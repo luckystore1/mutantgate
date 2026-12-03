@@ -1,0 +1,73 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: build & test (node ${{ matrix.node }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        node: ['20', '22', '24']
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run build
+      - run: node --test "dist/tests/*.test.js"
+      - run: node dist/src/cli.js --version
+      - run: node dist/src/cli.js --help
+      - name: MCP server handshake
+        run: |
+          printf '%s\n' '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18"}}' \
+            '{"jsonrpc":"2.0","id":2,"method":"tools/list"}' | node dist/src/cli.js mcp | tee /tmp/mcp.out
+          grep -q '"name":"mutantgate"' /tmp/mcp.out
+          grep -q 'mutantgate_fix_prompt' /tmp/mcp.out
+      - name: Registry metadata is valid JSON
+        run: node -e "for (const f of ['server.json','package.json','llms.txt']) require('fs').readFileSync(f); JSON.parse(require('fs').readFileSync('server.json','utf8')); JSON.parse(require('fs').readFileSync('package.json','utf8'));"
+
+  e2e:
+    name: cli & action end to end
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - name: Free and Pro CLI run on a throwaway repository
+        run: bash scripts/demo-selfcheck.sh
+      - name: GitHub Action entry point (INPUT_*, GITHUB_OUTPUT)
+        run: bash scripts/action-smoke.sh
+
+  dist-in-sync:
+    name: committed dist matches src
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - name: fail when dist/ is stale
+        run: git diff --exit-code -- dist

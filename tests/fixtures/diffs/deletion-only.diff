@@ -1,0 +1,13 @@
+diff --git a/src/a.ts b/src/a.ts
+index 1234567..89abcde 100644
+--- a/src/a.ts
++++ b/src/a.ts
+@@ -10,4 +10,0 @@ export function old() {
+-  const a = 1;
+-  const b = 2;
+-  convey();
+-  return a + b;
+@@ -30 +26,2 @@ export function kept() {
+-  return 1;
++  return 2;
++}

@@ -1,0 +1,13 @@
+diff --git "a/src/\355\213\260\354\212\244\355\212\270.ts" "b/src/\355\213\260\354\212\244\355\212\270.ts"
+index aaabbbb..cccdddd 100644
+--- "a/src/\355\213\260\354\212\244\355\212\270.ts"
++++ "b/src/\355\213\260\354\212\244\355\212\270.ts"
+@@ -2 +2,2 @@
++const title = "hello";
++const body = "world";
+diff --git "a/src/space name.ts" "b/src/space name.ts"
+index eeeffff..1112222 100644
+--- "a/src/space name.ts"
++++ "b/src/space name.ts"
+@@ -7,0 +8 @@
++export const spaced = true;

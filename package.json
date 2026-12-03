@@ -1,0 +1,51 @@
+{
+  "name": "mutantgate",
+  "version": "1.0.0",
+  "mcpName": "io.github.luckystore1/mutantgate",
+  "description": "Diff-scoped mutation testing for pull requests and coding agents: score only the lines that changed, then hand the surviving mutants to Claude Code, Cursor or Codex over MCP.",
+  "keywords": [
+    "mutation-testing",
+    "stryker",
+    "pull-request",
+    "github-action",
+    "code-review",
+    "test-quality",
+    "ai-agents"
+  ],
+  "license": "MIT",
+  "author": "MutantGate",
+  "homepage": "https://github.com/luckystore1/mutantgate",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/luckystore1/mutantgate.git"
+  },
+  "type": "commonjs",
+  "main": "dist/src/index.js",
+  "bin": {
+    "mutantgate": "dist/src/cli.js",
+    "mutantgate-mcp": "dist/src/mcp.js"
+  },
+  "files": [
+    "dist/src",
+    "action.yml",
+    "README.md",
+    "LICENSE",
+    "llms.txt",
+    "server.json"
+  ],
+  "engines": {
+    "node": ">=20.11"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "npm run build && node --test \"dist/tests/*.test.js\"",
+    "test:only": "node --test \"dist/tests/*.test.js\"",
+    "demo": "bash scripts/demo-selfcheck.sh",
+    "prepublishOnly": "npm run build"
+  },
+  "devDependencies": {
+    "@types/node": "^24.10.1",
+    "typescript": "^5.9.3"
+  }
+}

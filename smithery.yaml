@@ -1,0 +1,22 @@
+# Smithery registry metadata (https://smithery.ai/docs/build/project-config/smithery.yaml)
+# `smithery deploy` / the GitHub app reads this to build and list the server.
+startCommand:
+  type: stdio
+  configSchema:
+    type: object
+    properties:
+      licenseKey:
+        type: string
+        title: Pro license key
+        description: >-
+          Optional. mg1. Ed25519 offline token or Polar license key. Unlocks
+          mutantgate_fix_prompt and PR-comment output; the Free tools
+          (mutantgate_scope, mutantgate_scan) work without it.
+  commandFunction: |-
+    (config) => ({
+      command: "npx",
+      args: ["-y", "mutantgate", "mcp"],
+      env: config.licenseKey ? { MUTANTGATE_LICENSE_KEY: config.licenseKey } : {}
+    })
+  exampleConfig:
+    licenseKey: ""

@@ -1,0 +1,339 @@
+# MutantGate
+
+**Diff-scoped mutation testing for pull requests and coding agents.** Mutation-test only the lines a PR changed, get a score that says whether the tests actually catch bugs, and hand the surviving mutants to the agent that wrote them — in CI, in the terminal, or over MCP from Claude Code, Cursor or Codex.
+
+> Measured on a real PR ([`unjs/defu` #111](docs/benchmark-real.md)): Stryker reports **70.21%** for the package, while the lines the PR changed score **52.9%**. Six tests written against the survivors MutantGate listed moved that diff to **91.2%** (`exit 1` → `exit 0`). Cold run 19 s, warm 10 s. Every number in that document comes from a command that was run.
+
+[![CI](https://github.com/luckystore1/mutantgate/actions/workflows/ci.yml/badge.svg)](https://github.com/luckystore1/mutantgate/actions/workflows/ci.yml)
+[![release](https://img.shields.io/github/v/release/luckystore1/mutantgate)](https://github.com/luckystore1/mutantgate/releases)
+[![license: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
+```
+### MutantGate — diff mutation score: **33.3%** ❌ below threshold
+
+**1 of 3** injected bugs in the changed lines were caught by the test suite.
+
+| # | Location              | Mutation                    | Status   |
+|--:|-----------------------|-----------------------------|----------|
+| 1 | `src/pricing.ts:5`    | EqualityOperator → `>=`     | Survived |
+| 2 | `src/pricing.ts:6`    | BlockStatement → `{}`       | Survived |
+```
+
+---
+
+## The problem
+
+Coding agents write tests that pass. Passing is not the same as testing.
+
+An agent asked to "add tests for the new fee logic" will happily write three assertions on the happy path and leave the boundary at `subtotal > 20` untested. CI is green, coverage goes up, and the bug ships. The reviewer — who now spends more time reading agent PRs than writing code — has no cheap way to see which behaviours are actually asserted.
+
+The usual answer is mutation testing: change the code slightly, see whether the suite notices. It works, but whole-repository mutation testing takes 20–40 minutes on a real TypeScript project, so nobody puts it in a PR gate.
+
+Running Stryker with `--incremental` and `--mutate` fixes the runtime but creates a second problem: **the number is wrong for review.** Stryker reuses earlier results and reports the *package* score (say 87%, 38 survivors), while the diff may be 33% — or the other way round. A reviewer who sees "87%, fine" on a PR that added two untested branches is worse off than with no number at all.
+
+## What MutantGate does
+
+1. Computes the changed line spans with `git diff -U0` against the merge base.
+2. Runs Stryker with `--mutate` scoped to exactly those spans (`src/pricing.ts:5-6`), with `--incremental` for speed.
+3. Re-reads the Stryker JSON report and keeps **only the mutants whose whole location falls inside a changed span**, using the same comparison Stryker uses for `--mutate` ranges.
+4. Reports the diff mutation score, the surviving mutants, and (Pro) a PR comment plus a fix prompt for Claude Code / Codex / any coding agent.
+
+```
+PR event
+   │
+   ├─ git merge-base(base, head) → git diff -U0 → changed spans
+   │      src/pricing.ts:5-6, src/cart.ts:41
+   │
+   ├─ stryker run --mutate "src/pricing.ts:5-6,src/cart.ts:41" --incremental
+   │
+   ├─ mutation.json → keep mutants inside the spans → 1 killed / 2 survived → 33.3%
+   │
+   ├─ PR comment: score, survivors, where to look
+   └─ agent fix prompt: one survivor per task, with a definition of done
+```
+
+## Quickstart (5 minutes)
+
+> **npm release pending.** The package is not published to npm yet, so `npx mutantgate` / `npx -y mutantgate mcp` below return 404 for now — use `npx -y github:luckystore1/mutantgate` instead (same CLI, run straight from this repository). The GitHub Action (`uses: luckystore1/mutantgate@v1`) works as written.
+
+### 1. Install Stryker in your repository
+
+MutantGate orchestrates [StrykerJS](https://stryker-mutator.io); it does not bundle it. In your TypeScript/JavaScript project:
+
+```bash
+npm i -D @stryker-mutator/core @stryker-mutator/vitest-runner   # or jest-runner
+npx stryker init                                                 # writes stryker.conf.json
+```
+
+Minimal `stryker.conf.json`:
+
+```json
+{
+  "packageManager": "npm",
+  "reporters": ["json", "clear-text"],
+  "jsonReporterFile": "reports/mutation/mutation.json",
+  "testRunner": "vitest",
+  "mutate": ["src/**/*.ts", "!src/**/*.test.ts"],
+  "incremental": true,
+  "concurrency": 4
+}
+```
+
+`mutate` is replaced at run time by the diff scope, so it only matters for manual runs.
+
+### 2. Add the workflow
+
+```yaml
+name: Mutation gate
+on: pull_request
+
+permissions:
+  contents: read
+  pull-requests: write      # for the PR comment (Pro)
+
+jobs:
+  mutantgate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0     # MutantGate needs the merge base
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - uses: luckystore1/mutantgate@v1
+        with:
+          threshold: '70'
+          mode: block
+          license-key: ${{ secrets.MUTANTGATE_LICENSE_KEY }}   # optional; Free works without
+```
+
+That is the whole setup. First run on a PR with three changed lines and three mutants: if all three survive, the step fails with `33.3%` and lists them.
+
+### 3. Or run the CLI locally
+
+```bash
+npx mutantgate --base origin/main --threshold 70
+npx mutantgate --base origin/main --mutate-args      # src/pricing.ts:5-6,src/cart.ts:41
+npx mutantgate --base origin/main --format json      # machine readable
+npx mutantgate --base origin/main --report reports/mutation/mutation.json --no-run-stryker
+```
+
+### 4. Or let your coding agent call it (MCP)
+
+```bash
+claude mcp add mutantgate -- npx -y mutantgate mcp
+npx -y mutantgate mcp        # any MCP client, stdio, no runtime dependencies
+```
+
+| MCP tool | Plan | Returns |
+| --- | --- | --- |
+| `mutantgate_scope` | Free | The `--mutate` value for the changed lines (no test run). |
+| `mutantgate_scan` | Free | Diff mutation score, verdict, and every surviving mutant. |
+| `mutantgate_fix_prompt` | Pro | One repair task per survivor, with a definition of done. Without a verified `mg1.` Ed25519 or Polar license it returns the Free survivor list and explains the plan. |
+
+Client configs for Claude Code, Claude Desktop, Cursor and Codex, plus copy-paste
+`CLAUDE.md` / `AGENTS.md` / Cursor-rule snippets: [docs/agent-snippets.md](docs/agent-snippets.md).
+The server is listed in `server.json` (official MCP registry) and `smithery.yaml`.
+
+## Inputs
+
+| Input | Default | Description |
+| --- | --- | --- |
+| `base` | `origin/$GITHUB_BASE_REF`, else `origin/main` | Base ref of the three-dot diff. |
+| `head` | `HEAD` | Head ref. |
+| `threshold` | `70` | Minimum diff mutation score (0–100). |
+| `mode` | `block` | `block` fails the step below the threshold; `warning` only reports. |
+| `report-path` | – | Score an existing Stryker JSON report instead of running Stryker. |
+| `run-stryker` | `true` | Set `false` with `report-path` to skip the Stryker run. |
+| `stryker-config` | – | Path to `stryker.conf.json` (passed as `--configFile`). |
+| `stryker-timeout-seconds` | `900` | Hard timeout for the Stryker process. |
+| `incremental` | `true` | Pass `--incremental`. |
+| `include` | – | Globs of files that may be mutated (`src/**,!src/vendor/**`). |
+| `exclude` | – | Extra globs to skip; defaults already skip tests, mocks, fixtures, `dist/`, `*.d.ts`, generated files. |
+| `use-default-excludes` | `true` | Turn the default excludes off if you really want to mutate tests. |
+| `config` | auto | `.mutantgate.yml` or `.mutantgate.json` in the repository. |
+| `license-key` | – | Polar license key, or an `mg1.` signed offline license. |
+| `license-organization-id` | – | Polar organization id for the validation call. |
+| `polar-url` | – | Override the validation endpoint (sandbox, proxy, mock server). |
+| `offline-license` | `false` | Never call the network; accept only signed offline licenses. |
+| `comment` | `true` | Post/update the PR comment (Pro). |
+| `github-token` | `${{ github.token }}` | Token used for the comment; needs `pull-requests: write`. |
+| `fix-prompt-out` | `RUNNER_TEMP/mutantgate/mutantgate-fix-prompt.md` | Where the agent fix prompt is written (Pro). |
+| `format` | `console` | `console`, `json` or `markdown`. |
+| `working-directory` | `.` | Repository subdirectory. |
+| `fail-on-error` | `false` | Exit 3 when the score cannot be computed (git/Stryker/report problem). |
+| `fail-on-no-mutants` | `false` | Exit 1 when the changed lines contain no mutants at all. |
+| `cache-dir` | `RUNNER_TEMP/mutantgate` | License cache directory. |
+| `verbose` | `false` | Debug output (resolved refs, report path mapping, license source). |
+
+## Outputs
+
+| Output | Description |
+| --- | --- |
+| `score` | Diff mutation score in percent, empty when nothing is in scope. |
+| `detected` / `undetected` | Killed+Timeout / Survived+NoCoverage inside the changed lines. |
+| `verdict` | `pass`, `weak`, `no-mutants`, `skipped` or `error`. |
+| `passed` | `'true'` or `'false'`. |
+| `plan` | `free`, `solo`, `team`, `self-hosted`. |
+| `scope` | The Stryker `--mutate` value used (`src/a.ts:5-6,...`). |
+| `report-path`, `comment-path`, `fix-prompt-path` | Files written by the run. |
+
+Use them for later steps:
+
+```yaml
+      - id: gate
+        uses: luckystore1/mutantgate@v1
+        with: { threshold: '70', mode: warning }
+      - if: steps.gate.outputs.verdict == 'weak'
+        run: echo "Diff mutation score is ${{ steps.gate.outputs.score }}% — see the PR comment"
+```
+
+## Free vs Pro
+
+| | Free | Solo Pro | Team | Self-hosted |
+| --- | --- | --- | --- | --- |
+| Price | $0 | **$12/repo/month** or **$99/repo/year** | **$49/month** (5 repos) | **$299/month** |
+| Diff mutation score (console/JSON) | ✅ | ✅ | ✅ | ✅ |
+| Threshold gate and exit codes | ✅ | ✅ | ✅ | ✅ |
+| Stryker scope for external tools (`--mutate-args`) | ✅ | ✅ | ✅ | ✅ |
+| `mutantgate_scan` / `mutantgate_scope` over MCP | ✅ | ✅ | ✅ | ✅ |
+| PR comment with the survivor table | – | ✅ | ✅ | ✅ |
+| Agent fix prompt (`mutantgate_fix_prompt`, Claude Code / Codex) | – | ✅ | ✅ | ✅ |
+| Monorepo profiles, policy floor, forced block mode | – | – | ✅ | ✅ |
+| Air-gapped signed licenses, GitHub Enterprise | – | – | – | ✅ |
+| Support | community | email | priority | onboarding call |
+
+Free is a real gate: it fails the build, prints the score, and lists survivors in the log. Pro sells the two things a team cannot script in an afternoon — the comment a reviewer reads without opening logs, and the prompt that makes the agent fix its own tests.
+
+## Configuration file
+
+`.mutantgate.yml` (or `.mutantgate.json`) in the repository root:
+
+```yaml
+version: 1
+threshold: 70
+mode: block
+exclude:
+  - src/vendor/**
+reportPathPrefix: services/api        # if the Stryker report is rooted in a subdirectory
+
+profiles:
+  api:
+    paths:
+      - services/api/**
+    threshold: 80
+  web:
+    paths: [services/web/**]
+    threshold: 60
+    mode: warning
+
+policy:                               # Team: enforced over local settings
+  minThreshold: 50
+  requireBlockMode: true
+```
+
+The profile whose `paths` match the most changed files is used; `profile:` forces one. Every key has an environment variable equivalent (`MUTANTGATE_THRESHOLD`, `MUTANTGATE_MODE`, `MUTANTGATE_INCLUDE`, …) and a CLI flag, which wins over both the file (flags > env > config).
+
+## Licensing (Polar)
+
+Payments and license keys run through [Polar](https://polar.sh) as merchant of record; the GitHub Marketplace listing points at the same entitlement.
+
+1. Create the product in Polar with three benefits (`Solo Pro`, `Team`, `Self-hosted`).
+2. Create a license-key benefit and note the benefit ids.
+3. Point MutantGate at them (environment, optional — descriptions are also matched):
+
+```bash
+MUTANTGATE_POLAR_ORGANIZATION_ID=org_xxx
+MUTANTGATE_BENEFIT_SOLO=ben_xxx
+MUTANTGATE_BENEFIT_TEAM=ben_yyy
+MUTANTGATE_BENEFIT_SELF_HOSTED=ben_zzz
+MUTANTGATE_LICENSE_KEY=polar_lic_xxx
+```
+
+How validation behaves:
+
+- `POST https://api.polar.sh/v1/customers/license-keys/validate` with `{ "key", "organization_id" }` (the documented customer-portal path is tried automatically if that one returns 404; `MUTANTGATE_POLAR_URL` overrides both).
+- The key is **validated, never activated** — CI runs do not consume activations.
+- A successful response is cached for 24 h (`RUNNER_TEMP/mutantgate`), so a 20-job matrix hits Polar once.
+- Polar unreachable: the cached plan is used for up to 7 days; after that, the run degrades to Free with a warning. A license outage never blocks a merge.
+- The key is never written to disk or to the report; the cache stores a SHA-256 hash.
+
+**Air-gapped / GitHub Enterprise:** buy the self-hosted plan and use a signed offline license instead of a key. `mg1.<payload>.<ed25519 signature>` is verified locally against the embedded public key:
+
+```bash
+node tools/mint-license.mjs --plan self-hosted --org acme --days 365 --key ~/.mutantgate/signing-key.pem
+# → mg1.eyJ2IjoxLCJwbGFuIjoic2VsZi1ob3N0ZWQi...  (put it in a secret)
+```
+
+`MUTANTGATE_LICENSE_PUBLIC_KEY` replaces the embedded key when you rotate your signing key.
+
+**Sandbox:** point `--polar-url` at a local mock server; the response handling (granted / revoked / 422 / 5xx / timeout) is covered by tests.
+
+## Troubleshooting
+
+| Symptom | Cause | Fix |
+| --- | --- | --- |
+| `MG_E_SHALLOW: Cannot compute the merge base … in a shallow clone` | `actions/checkout` defaults to depth 1 | `with: fetch-depth: 0` — the step fails (exit 2) rather than reporting an empty diff |
+| `Base ref "origin/dev" does not exist` | base branch not fetched | add a fetch step, or pass `base: ${{ github.event.pull_request.base.sha }}` — the step fails (exit 2) because no score was computed |
+| `MG_E_REPORT_MISSING: … wrote no report` | Stryker crashed, or the json reporter is off | check the printed Stryker output; ensure `"reporters": ["json"]` and `jsonReporterFile` |
+| Score is empty / "no mutants in scope" | the PR only touched tests, docs or types | expected; use `fail-on-no-mutants: true` if you want it red |
+| Score much lower than the Stryker log | you are comparing a package score to a diff score | that is the point — MutantGate reports the diff |
+| `None of the changed files appear in the report` | monorepo: report paths are relative to a subdirectory | set `reportPathPrefix: services/api` |
+| Stryker times out | too many changed lines, cold incremental cache | narrow `include`, raise `stryker-timeout-seconds`, keep `incremental: true`, warm the cache in a nightly job |
+| Comment not posted | token lacks `pull-requests: write`, or not a PR event | add the permission; on `push` there is no PR to comment on |
+| `running in Free mode` with a key | Polar said revoked/expired, or the network was down and the cache expired | check the warning line; validate the key in the Polar portal |
+
+Exit codes: `0` pass (or warning mode / nothing to score), `1` below threshold in block mode, `2` usage or configuration — including an unknown base ref or a shallow clone without a merge base, because in those cases the gate did not run at all — `3` infrastructure (Stryker crash or timeout, unreadable report, network), which only fails the step when `fail-on-error: true`; otherwise it stays green with a warning.
+
+## Stryker versions
+
+MutantGate detects the installed Stryker major version and uses the matching CLI:
+Stryker ≤ 9 (`--configFile`, `--jsonReporterFile`) and Stryker 10+ (positional
+config file, `jsonReporter.fileName` via a generated overlay config that inherits
+your settings). Tested against 10.1.1; the compatibility path is covered by unit
+and integration tests. If a global binary rejects a legacy flag, the run retries
+once with the current interface.
+
+## For AI coding agents
+
+Machine-readable summary for LLM tooling: [`llms.txt`](llms.txt) (role, install,
+Free vs Pro, MCP tools, measured numbers, limitations). Registry metadata lives in
+[`server.json`](server.json) (`io.github.luckystore1/mutantgate`) and
+[`smithery.yaml`](smithery.yaml).
+
+## Honest limitations
+
+- **A high score is evidence, not proof.** Mutation testing samples behaviours; equivalent mutants survive forever. Read the survivor list, do not chase 100%.
+- **Only changed lines are mutated**, so untouched weak tests stay weak. Pair it with a nightly whole-package run if you care.
+- **TypeScript/JavaScript only** in this version (StrykerJS). Python/Go/Java adapters are the obvious next step, not a shipped feature.
+- **Speed is your suite's speed.** A diff of 20 lines still runs the tests that cover those lines. Repos with 30-minute E2E suites need unit tests before any mutation tool helps.
+- **Not a replacement for CodeRabbit/Greptile/Copilot review.** Those read the diff; MutantGate measures whether the tests would notice a bug in it.
+
+## Security and privacy
+
+- **Your code never leaves the runner.** MutantGate calls Polar only to validate a license key; no source, report, or mutant detail is uploaded.
+- The Action needs `contents: read` and (for comments) `pull-requests: write`. Nothing else.
+- Fork PRs: do not pass `license-key` as a plain input on `pull_request_target`; use `pull_request` with read-only tokens, as the example does.
+- The license key is read from a secret, hashed before caching, and never printed — `--verbose` redacts it.
+- Stryker runs inside your CI with your own permissions; MutantGate pins no remote code and has no runtime dependencies.
+
+## Development
+
+```bash
+npm ci
+npm run typecheck
+npm test              # builds, then node --test on 143 unit, integration and MCP tests
+npm run demo          # throwaway repo: Free run (exit 1) then Pro run (comment + prompt)
+bash scripts/action-smoke.sh   # drives dist/src/main.js with INPUT_* and GITHUB_OUTPUT
+```
+
+Layout: `src/diff.ts` (spans), `src/report.ts` (Stryker filtering and score), `src/license.ts` (Polar + cache), `src/license-key.ts` (offline tokens), `src/render.ts` (console/JSON/comment/prompt), `src/stryker.ts` (process control + Stryker version compatibility), `src/execute.ts` (orchestration), `src/main.ts` (Action entry), `src/mcp.ts` (MCP stdio server).
+
+More docs: [real-repository benchmark](docs/benchmark-real.md) · [agent snippets](docs/agent-snippets.md) · [release checklist (KO)](docs/release-checklist-ko.md) · [Marketplace copy](docs/marketplace-copy.md) · [launch posts](docs/launch-posts.md)
+
+## License
+
+MIT. MutantGate orchestrates Stryker Mutator (Apache-2.0), which you install in your own repository; Stryker is not bundled here. See [LICENSE](LICENSE) and the third-party notice it contains.

@@ -1,0 +1,138 @@
+name: "MutantGate — diff mutation score"
+description: "Mutation-test only the lines a pull request changed: diff mutation score, surviving mutants, and an agent-ready fix prompt."
+author: "MutantGate"
+branding:
+  icon: "shield"
+  color: "purple"
+
+inputs:
+  base:
+    description: "Base ref or commit of the diff, used as a three-dot range (git diff base...head). Leave empty to use origin/<$GITHUB_BASE_REF> on pull requests, or the parent commit otherwise."
+    required: false
+    default: ""
+  head:
+    description: "Head ref or commit of the diff."
+    required: false
+    default: "HEAD"
+  threshold:
+    description: "Minimum diff mutation score (0-100). Below it the step fails when mode=block."
+    required: false
+    default: "70"
+  mode:
+    description: "block = fail the step below the threshold; warning = report only, always exit 0 unless fail-on-error is set."
+    required: false
+    default: "block"
+  report-path:
+    description: "Use an existing Stryker JSON report instead of running Stryker (e.g. reports/mutation/mutation.json)."
+    required: false
+    default: ""
+  run-stryker:
+    description: "Run Stryker yourself (true) or only score an existing report (false)."
+    required: false
+    default: "true"
+  stryker-config:
+    description: "Path to the Stryker config to use (e.g. stryker.conf.json). Defaults to the project's own config."
+    required: false
+    default: ""
+  stryker-timeout-seconds:
+    description: "Hard timeout for the Stryker run. On timeout the step reports an infrastructure error instead of a score."
+    required: false
+    default: "900"
+  incremental:
+    description: "Pass --incremental to Stryker so unchanged mutants are reused between runs."
+    required: false
+    default: "true"
+  include:
+    description: "Comma or newline separated globs of files that must be mutation-tested (e.g. 'src/**,!src/vendor/**')."
+    required: false
+    default: ""
+  exclude:
+    description: "Comma or newline separated globs to skip on top of the defaults (tests, fixtures, generated code)."
+    required: false
+    default: ""
+  use-default-excludes:
+    description: "Skip test files, mocks, generated code, type declarations and build output by default."
+    required: false
+    default: "true"
+  config:
+    description: "Path to a MutantGate config file (.mutantgate.yml or .mutantgate.json). Auto-detected in the working directory."
+    required: false
+    default: ""
+  license-key:
+    description: "MutantGate license key. An 'mg1.' prefixed key is an offline signed license and is verified without network access. A Polar license key is validated against api.polar.sh."
+    required: false
+    default: ""
+  license-organization-id:
+    description: "Polar organization id used to validate the license key."
+    required: false
+    default: ""
+  polar-url:
+    description: "Override the Polar license validation endpoint (useful for a sandbox or a self-hosted proxy)."
+    required: false
+    default: ""
+  offline-license:
+    description: "Never call the license server; accept only 'mg1.' signed offline licenses."
+    required: false
+    default: "false"
+  comment:
+    description: "Post or update the MutantGate pull request comment (Pro). Set false to skip the API call."
+    required: false
+    default: "true"
+  github-token:
+    description: "Token used to write the pull request comment. Needs issues:write (pull-requests:write)."
+    required: false
+    default: "${{ github.token }}"
+  fix-prompt-out:
+    description: "Write the agent fix prompt to this path (Pro). Defaults to mutantgate-fix-prompt.md in RUNNER_TEMP."
+    required: false
+    default: ""
+  format:
+    description: "console, json or markdown. The console log always shows the summary."
+    required: false
+    default: "console"
+  working-directory:
+    description: "Repository subdirectory to run in."
+    required: false
+    default: "."
+  fail-on-error:
+    description: "Fail the step (exit 3) when the score cannot be computed: git errors, Stryker crash/timeout, unreadable report."
+    required: false
+    default: "false"
+  fail-on-no-mutants:
+    description: "Fail when the changed lines contain no mutants (for example the PR only touches tests)."
+    required: false
+    default: "false"
+  cache-dir:
+    description: "Directory for the license cache. Defaults to RUNNER_TEMP/mutantgate."
+    required: false
+    default: ""
+  verbose:
+    description: "Print debug details (resolved refs, report path mapping, license source)."
+    required: false
+    default: "false"
+
+outputs:
+  score:
+    description: "Diff mutation score in percent (empty when no mutants fall inside the changed lines)."
+  detected:
+    description: "Mutants inside the changed lines that the tests caught (Killed + Timeout)."
+  undetected:
+    description: "Mutants inside the changed lines that survived (Survived + NoCoverage)."
+  verdict:
+    description: "pass, weak, no-mutants or skipped."
+  passed:
+    description: "'true' when the gate passed, otherwise 'false'."
+  plan:
+    description: "Resolved license plan: free, solo, team or self-hosted."
+  scope:
+    description: "Stryker --mutate value used for this run (file:start-end,...)."
+  report-path:
+    description: "Path to the JSON result written by this run."
+  comment-path:
+    description: "Path to the generated pull request comment markdown."
+  fix-prompt-path:
+    description: "Path to the generated agent fix prompt (Pro)."
+
+runs:
+  using: "node24"
+  main: "dist/src/main.js"

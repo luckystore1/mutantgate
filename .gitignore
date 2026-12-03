@@ -1,0 +1,13 @@
+node_modules/
+coverage/
+*.log
+.mutantgate/
+.DS_Store
+.keys/
+reports/
+.stryker-tmp/
+
+# Private keys never belong in the repository. The only .pem files that are
+# tracked are the throwaway test fixture pair in tests/fixtures/license/.
+*.pem
+!tests/fixtures/license/*.pem
