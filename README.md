@@ -2,6 +2,8 @@
 
 **Diff-scoped mutation testing for pull requests and coding agents.** Mutation-test only the lines a PR changed, get a score that says whether the tests actually catch bugs, and hand the surviving mutants to the agent that wrote them — in CI, in the terminal, or over MCP from Claude Code, Cursor or Codex.
 
+> **Coverage only checks if a line ran; MutantGate checks if your tests actually break when the code is mutated.** A green suite proves the code executed — not that a test would have failed had the logic been wrong. Everything below is about measuring that difference.
+
 > Measured on a real PR ([`unjs/defu` #111](docs/benchmark-real.md)): Stryker reports **70.21%** for the package, while the lines the PR changed score **52.9%**. Six tests written against the survivors MutantGate listed moved that diff to **91.2%** (`exit 1` → `exit 0`). Cold run 19 s, warm 10 s. Every number in that document comes from a command that was run.
 
 [![CI](https://github.com/luckystore1/mutantgate/actions/workflows/ci.yml/badge.svg)](https://github.com/luckystore1/mutantgate/actions/workflows/ci.yml)
@@ -137,6 +139,20 @@ npx -y mutantgate mcp        # any MCP client, stdio, no runtime dependencies
 Client configs for Claude Code, Claude Desktop, Cursor and Codex, plus copy-paste
 `CLAUDE.md` / `AGENTS.md` / Cursor-rule snippets: [docs/agent-snippets.md](docs/agent-snippets.md).
 The server is listed in `server.json` (official MCP registry) and `smithery.yaml`.
+
+### 5. Or install it as an agent skill
+
+Agents that support [Agent Skills](https://skills.sh) — Claude Code, Codex, Cursor and
+the other clients listed there — can install the whole workflow with one command:
+
+```bash
+npx skills add luckystore1/mutantgate
+```
+
+That installs the [`mutantgate` skill](skills/mutantgate/SKILL.md): when to scan, how to
+read the diff score, and what to do with each surviving mutant (write the missing test,
+never raise the threshold to pass). Pair it with the MCP server from step 4 so the agent
+can call `mutantgate_scan`, or let the skill drive the CLI.
 
 ## Inputs
 
@@ -299,6 +315,10 @@ once with the current interface.
 
 ## For AI coding agents
 
+Agent skill: `npx skills add luckystore1/mutantgate` installs
+[`skills/mutantgate/SKILL.md`](skills/mutantgate/SKILL.md) — the same rules as the
+`CLAUDE.md` / `AGENTS.md` snippets, delivered as a skill the agent discovers on its own.
+
 Machine-readable summary for LLM tooling: [`llms.txt`](llms.txt) (role, install,
 Free vs Pro, MCP tools, measured numbers, limitations). Registry metadata lives in
 [`server.json`](server.json) (`io.github.luckystore1/mutantgate`) and
@@ -332,7 +352,7 @@ bash scripts/action-smoke.sh   # drives dist/src/main.js with INPUT_* and GITHUB
 
 Layout: `src/diff.ts` (spans), `src/report.ts` (Stryker filtering and score), `src/license.ts` (Polar + cache), `src/license-key.ts` (offline tokens), `src/render.ts` (console/JSON/comment/prompt), `src/stryker.ts` (process control + Stryker version compatibility), `src/execute.ts` (orchestration), `src/main.ts` (Action entry), `src/mcp.ts` (MCP stdio server).
 
-More docs: [real-repository benchmark](docs/benchmark-real.md) · [agent snippets](docs/agent-snippets.md) · [release checklist (KO)](docs/release-checklist-ko.md) · [Marketplace copy](docs/marketplace-copy.md) · [launch posts](docs/launch-posts.md)
+More docs: [real-repository benchmark](docs/benchmark-real.md) · [agent snippets](docs/agent-snippets.md) · [agent skill](skills/mutantgate/SKILL.md) · [Marketplace copy](docs/marketplace-copy.md) · [launch posts](docs/launch-posts.md)
 
 ## License
 

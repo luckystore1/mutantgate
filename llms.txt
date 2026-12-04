@@ -38,6 +38,11 @@ npx mutantgate --base origin/main --threshold 70
 claude mcp add mutantgate -- npx -y mutantgate mcp
 ```
 
+Agent skill: `npx skills add luckystore1/mutantgate` installs `skills/mutantgate/SKILL.md`,
+which tells the agent when to scan, how to read the diff score, and how to fix survivors.
+The analogy: coverage only checks if a line ran; MutantGate checks if the tests break when
+the code is mutated.
+
 ## MCP tools
 
 | Tool | Plan | What it returns |
