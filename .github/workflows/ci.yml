@@ -28,7 +28,7 @@ jobs:
       - run: npm ci
       - run: npm run typecheck
       - run: npm run build
-      - run: node --test "dist/tests/*.test.js"
+      - run: node --test dist/tests/*.test.js
       - run: node dist/src/cli.js --version
       - run: node dist/src/cli.js --help
       - name: MCP server handshake
