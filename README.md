@@ -386,3 +386,5 @@ More docs: [real-repository benchmark](docs/benchmark-real.md) · [agent snippet
 ## License
 
 MIT. MutantGate orchestrates Stryker Mutator (Apache-2.0), which you install in your own repository; Stryker is not bundled here. See [LICENSE](LICENSE) and the third-party notice it contains.
+
+**Not affiliated.** MutantGate is an independent project. It is not affiliated with, sponsored by, or endorsed by Stryker, Anthropic, or Anysphere. Stryker, Claude Code, Cursor, Codex and GitHub Actions are trademarks of their respective owners and are named only to describe what the tool works with. No logos or brand assets of those projects are used or redistributed here.
