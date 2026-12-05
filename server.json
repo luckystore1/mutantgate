@@ -1,10 +1,8 @@
 {
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.luckystore1/mutantgate",
-  "description": "Diff-scoped mutation testing: which changed lines do the tests actually catch?",
-  "title": "MutantGate",
+  "description": "Diff-scoped mutation testing for PRs: score only changed lines, list surviving mutants, gate CI.",
   "version": "1.0.0",
-  "websiteUrl": "https://github.com/luckystore1/mutantgate",
   "repository": {
     "url": "https://github.com/luckystore1/mutantgate",
     "source": "github"
@@ -12,7 +10,6 @@
   "packages": [
     {
       "registryType": "npm",
-      "registryBaseUrl": "https://registry.npmjs.org",
       "identifier": "mutantgate",
       "version": "1.0.0",
       "transport": {
@@ -21,17 +18,10 @@
       "environmentVariables": [
         {
           "name": "MUTANTGATE_LICENSE_KEY",
-          "description": "Pro license key (mg1. Ed25519 offline token or Polar key). Optional: the Free tools work without it.",
+          "description": "Optional MutantGate software license key.",
           "isRequired": false,
           "isSecret": true,
           "format": "string"
-        }
-      ],
-      "packageArguments": [
-        {
-          "type": "positional",
-          "value": "mcp",
-          "valueHint": "command"
         }
       ]
     }
