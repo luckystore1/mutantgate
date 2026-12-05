@@ -64,12 +64,19 @@ for manual Stryker runs.
 ## Install
 
 ```bash
-# npm package is not published yet — run the CLI straight from the repository
-npx -y github:luckystore1/mutantgate --help
+# run the CLI without installing it (Node 20.11+)
+npx -y mutantgate --help
 
-# or add the MCP server so this agent can call the tools directly
-claude mcp add mutantgate -- npx -y github:luckystore1/mutantgate mcp
+# or pin it in the repository
+npm i -D mutantgate
+
+# and add the MCP server so this agent can call the tools directly
+claude mcp add mutantgate -- npx -y mutantgate mcp
 ```
+
+Installing this skill through the skills CLI (`npx skills add luckystore1/mutantgate`) needs
+Node **22.20+**, the skills CLI's own requirement; the mutantgate CLI needs only Node 20.11+.
+The same skill is on Agensi — free: https://www.agensi.io/skills/mutantgate-diff-mutation-testing-for-prs
 
 The GitHub Action needs no local install:
 
@@ -91,7 +98,7 @@ task done.
 ### 1. Confirm the diff scope (fast, free)
 
 ```bash
-npx -y github:luckystore1/mutantgate --base origin/main --mutate-args
+npx -y mutantgate --base origin/main --mutate-args
 # → src/pricing.ts:5-6,src/cart.ts:41
 ```
 
@@ -101,7 +108,7 @@ mutatable files. Fix that before paying for a test run.
 ### 2. Scan
 
 ```bash
-npx -y github:luckystore1/mutantgate --base origin/main --threshold 70
+npx -y mutantgate --base origin/main --threshold 70
 ```
 
 or over MCP:

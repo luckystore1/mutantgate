@@ -23,6 +23,16 @@
 
 ---
 
+## Get it
+
+| Where | Install | Notes |
+| --- | --- | --- |
+| **npm** | `npx mutantgate` or `npm i -D mutantgate` | `mutantgate@1.0.0`; Node **20.11+** |
+| **GitHub Action** | `uses: luckystore1/mutantgate@v1` | no local install |
+| **Agent skill, free** ([Agensi](https://www.agensi.io/skills/mutantgate-diff-mutation-testing-for-prs)) | copy the SKILL.md into your agent | the same workflow as [`skills/mutantgate/SKILL.md`](skills/mutantgate/SKILL.md) |
+| **Agent skill pack, $12** ([Agensi](https://www.agensi.io/skills/mutantgate-pro-surviving-mutant-tests-and-pr-gate)) | [MutantGate Pro: Surviving Mutant Tests and PR Gate](https://www.agensi.io/skills/mutantgate-pro-surviving-mutant-tests-and-pr-gate) | 16 mutator recipes, survivor-kill playbook, PR-gate workflow and templates |
+| **Agent skill, GitHub** | `npx skills add luckystore1/mutantgate` | Node **22.20+** — that is the `skills` CLI's requirement, not MutantGate's |
+
 ## The problem
 
 Coding agents write tests that pass. Passing is not the same as testing.
@@ -56,7 +66,7 @@ PR event
 
 ## Quickstart (5 minutes)
 
-> **npm release pending.** The package is not published to npm yet, so `npx mutantgate` / `npx -y mutantgate mcp` below return 404 for now — use `npx -y github:luckystore1/mutantgate` instead (same CLI, run straight from this repository). The GitHub Action (`uses: luckystore1/mutantgate@v1`) works as written.
+> **Published on npm.** `npm i -D mutantgate` adds the CLI to a repository, or run it without installing with `npx mutantgate`; the MCP server comes from the same package as `npx -y mutantgate mcp`. The GitHub Action (`uses: luckystore1/mutantgate@v1`) needs no local install. The CLI requires **Node 20.11 or newer**.
 
 ### 1. Install Stryker in your repository
 
@@ -148,6 +158,11 @@ the other clients listed there — can install the whole workflow with one comma
 ```bash
 npx skills add luckystore1/mutantgate
 ```
+
+`npx skills add` requires **Node 22.20 or newer** (the `skills` CLI's own minimum); the
+MutantGate CLI it installs alongside needs only Node 20.11+. If you are on Node 20 or 22.0–22.19,
+install the skill by copying [`skills/mutantgate/SKILL.md`](skills/mutantgate/SKILL.md), or take
+the free [Agensi listing](https://www.agensi.io/skills/mutantgate-diff-mutation-testing-for-prs).
 
 That installs the [`mutantgate` skill](skills/mutantgate/SKILL.md): when to scan, how to
 read the diff score, and what to do with each surviving mutant (write the missing test,
@@ -281,7 +296,7 @@ How validation behaves:
 
 ```bash
 node tools/mint-license.mjs --plan self-hosted --org acme --days 365 --key ~/.mutantgate/signing-key.pem
-# → mg1.eyJ2IjoxLCJwbGFuIjoic2VsZi1ob3N0ZWQi...  (put it in a secret)
+# → mg1.<payload>.<signature>   (put it in a secret; never commit it)
 ```
 
 `MUTANTGATE_LICENSE_PUBLIC_KEY` replaces the embedded key when you rotate your signing key.

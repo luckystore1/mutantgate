@@ -17,7 +17,7 @@ MutantGate answers one question a reviewer or an agent cannot answer from covera
 
 ## Install
 
-> npm release pending: the npm package is not published yet, so `npx mutantgate` and `npx -y mutantgate mcp` return 404 for now. Use `npx -y github:luckystore1/mutantgate` instead — same CLI, run from the repository. The GitHub Action below works as written.
+> Install from npm: `npx mutantgate` for the CLI, `npx -y mutantgate mcp` for the MCP server, or `npm i -D mutantgate` to pin it. The GitHub Action below works as written. The package `mutantgate@1.0.0` requires Node **20.11+**.
 
 ```bash
 # CLI (in the repository that has Stryker installed)
@@ -40,6 +40,8 @@ claude mcp add mutantgate -- npx -y mutantgate mcp
 
 Agent skill: `npx skills add luckystore1/mutantgate` installs `skills/mutantgate/SKILL.md`,
 which tells the agent when to scan, how to read the diff score, and how to fix survivors.
+`npx skills add` needs Node **22.20+** (the skills CLI's requirement); the mutantgate CLI itself
+needs only Node 20.11+.
 The analogy: coverage only checks if a line ran; MutantGate checks if the tests break when
 the code is mutated.
 
@@ -102,6 +104,10 @@ Full commands and logs: [docs/benchmark-real.md](https://github.com/luckystore1/
 ## Links
 
 - README and full input/output reference: https://github.com/luckystore1/mutantgate
+- Free agent skill on Agensi: https://www.agensi.io/skills/mutantgate-diff-mutation-testing-for-prs
+- Paid skill pack on Agensi (MutantGate Pro, $12): https://www.agensi.io/skills/mutantgate-pro-surviving-mutant-tests-and-pr-gate
+- npm package: https://www.npmjs.com/package/mutantgate
+- Creator profile: https://www.agensi.io/creators/luckystore1
 - Benchmark with raw commands and logs: https://github.com/luckystore1/mutantgate/blob/main/docs/benchmark-real.md
 - Copy-paste agent instructions (CLAUDE.md, AGENTS.md, Cursor rules): https://github.com/luckystore1/mutantgate/blob/main/docs/agent-snippets.md
 - Pricing and checkout: https://polar.sh/mutantgate (not live yet — Polar products are pending; plans and prices are in the README)
