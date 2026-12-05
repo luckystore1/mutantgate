@@ -1,0 +1,325 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MutantGate — diff-scoped mutation testing for pull requests</title>
+<meta name="description" content="Mutation-test only the lines a pull request changed. MutantGate reports a diff mutation score, lists the mutants your tests missed, and gates the PR in GitHub Actions, the CLI or over MCP. Free and MIT.">
+<meta property="og:title" content="MutantGate — diff-scoped mutation testing for pull requests">
+<meta property="og:description" content="Coverage says a line ran. MutantGate says whether a test would fail if the logic changed. On a real PR: package score 70.21%, changed lines 52.9%.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://luckystore1.github.io/mutantgate/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%230b0d10'/%3E%3Ctext x='50' y='68' font-family='monospace' font-size='54' fill='%237ee787' text-anchor='middle'%3EM%3C/text%3E%3C/svg%3E">
+<style>
+  :root{
+    --bg:#0b0d10; --panel:#12151a; --panel2:#171b21; --line:#242a33;
+    --fg:#e6edf3; --dim:#9aa7b4; --dim2:#6e7b8a;
+    --green:#7ee787; --red:#ff7b72; --amber:#e3b341; --blue:#79c0ff;
+    --mono:ui-monospace,SFMono-Regular,SF Mono,Menlo,Consolas,"Liberation Mono",monospace;
+    --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--sans);line-height:1.6;-webkit-font-smoothing:antialiased}
+  a{color:var(--blue);text-decoration:none}
+  a:hover{text-decoration:underline}
+  .wrap{max-width:980px;margin:0 auto;padding:0 22px}
+  code,kbd,pre{font-family:var(--mono)}
+  /* nav */
+  header{position:sticky;top:0;z-index:10;background:rgba(11,13,16,.88);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+  .nav{display:flex;align-items:center;gap:18px;height:56px}
+  .brand{font-family:var(--mono);font-weight:700;letter-spacing:-.02em;color:var(--fg);font-size:16px}
+  .brand span{color:var(--green)}
+  .nav .sp{flex:1}
+  .nav a{color:var(--dim);font-size:14px}
+  .nav a:hover{color:var(--fg);text-decoration:none}
+  /* hero */
+  .hero{padding:56px 0 8px}
+  .eyebrow{font-family:var(--mono);font-size:12.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--green);margin:0 0 14px}
+  h1{font-size:clamp(30px,4.6vw,46px);line-height:1.15;letter-spacing:-.025em;margin:0 0 16px;font-weight:800}
+  .lede{font-size:18px;color:var(--dim);max-width:44em;margin:0 0 8px}
+  .lede strong{color:var(--fg);font-weight:600}
+  .sub{font-size:15px;color:var(--dim2);max-width:46em;margin:14px 0 0}
+  /* buttons */
+  .cta{display:flex;flex-wrap:wrap;gap:10px;margin:28px 0 0}
+  .btn{display:inline-flex;align-items:center;gap:8px;padding:11px 18px;border-radius:8px;font-weight:600;font-size:14.5px;border:1px solid var(--line);background:var(--panel2);color:var(--fg);transition:border-color .15s,background .15s}
+  .btn:hover{text-decoration:none;border-color:#3a4552;background:#1c2129}
+  .btn.primary{background:var(--green);border-color:var(--green);color:#08210f}
+  .btn.primary:hover{background:#a2f2a9;border-color:#a2f2a9}
+  .btn small{font-weight:500;opacity:.75}
+  /* terminal */
+  .term{margin:34px 0 0;background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden;box-shadow:0 18px 48px rgba(0,0,0,.45)}
+  .term-bar{display:flex;align-items:center;gap:7px;padding:10px 14px;background:#0e1116;border-bottom:1px solid var(--line)}
+  .dot{width:10px;height:10px;border-radius:50%;background:#2e353f}
+  .term-bar .t{margin-left:8px;font-family:var(--mono);font-size:12px;color:var(--dim2)}
+  .term pre{margin:0;padding:18px 18px 20px;font-size:13px;line-height:1.65;overflow-x:auto;color:#c9d4e0}
+  .term .c{color:var(--dim2)}
+  .term .g{color:var(--green)}
+  .term .r{color:var(--red)}
+  .term .y{color:var(--amber)}
+  .term .b{color:var(--blue)}
+  .term .w{color:var(--fg);font-weight:600}
+  /* sections */
+  section{padding:54px 0 0}
+  h2{font-size:24px;letter-spacing:-.015em;margin:0 0 8px}
+  .h2sub{color:var(--dim);margin:0 0 26px;font-size:15px;max-width:48em}
+  /* metric cards */
+  .metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+  .m{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px}
+  .m .k{font-size:12px;color:var(--dim2);text-transform:uppercase;letter-spacing:.08em;font-family:var(--mono)}
+  .m .v{font-family:var(--mono);font-size:26px;font-weight:700;margin-top:6px;letter-spacing:-.02em}
+  .m .n{font-size:12.5px;color:var(--dim);margin-top:2px}
+  .m.bad .v{color:var(--red)} .m.good .v{color:var(--green)} .m.pkg .v{color:var(--amber)}
+  .note{font-size:13px;color:var(--dim2);margin:14px 0 0}
+  /* columns */
+  .cols{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px 20px}
+  .card h3{margin:0 0 8px;font-size:16px}
+  .card p{margin:0;color:var(--dim);font-size:14.5px}
+  .card ul{margin:8px 0 0;padding-left:18px;color:var(--dim);font-size:14.5px}
+  .card li{margin:4px 0}
+  /* steps */
+  ol.steps{counter-reset:s;list-style:none;padding:0;margin:0;display:grid;gap:12px}
+  ol.steps li{counter-increment:s;position:relative;padding:14px 18px 14px 52px;background:var(--panel);border:1px solid var(--line);border-radius:10px;color:var(--dim);font-size:14.5px}
+  ol.steps li::before{content:counter(s);position:absolute;left:16px;top:14px;width:24px;height:24px;border-radius:50%;background:var(--panel2);border:1px solid var(--line);color:var(--green);font-family:var(--mono);font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center}
+  ol.steps b{color:var(--fg)}
+  /* install block */
+  .codeblock{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+  .codeblock pre{margin:0;padding:16px 18px;font-size:13px;line-height:1.7;overflow-x:auto;color:#c9d4e0}
+  .codeblock .lbl{font-family:var(--mono);font-size:11.5px;color:var(--dim2);padding:8px 18px;border-bottom:1px solid var(--line);background:#0e1116;letter-spacing:.06em;text-transform:uppercase}
+  /* offers */
+  .offers{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+  .offer{display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:20px}
+  .offer.free{border-color:#2c4a33}
+  .offer h3{margin:0 0 4px;font-size:17px;letter-spacing:-.01em}
+  .price{font-family:var(--mono);font-size:22px;font-weight:700;margin:0 0 10px}
+  .price .was{font-size:13px;color:var(--dim2);text-decoration:line-through;font-weight:500;margin-left:6px}
+  .offer p{margin:0 0 12px;color:var(--dim);font-size:14px;flex:1}
+  .offer .fine{font-size:12.5px;color:var(--dim2);margin:10px 0 0;border-top:1px solid var(--line);padding-top:10px}
+  .tagline{display:inline-block;font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--green);border:1px solid #2c4a33;border-radius:99px;padding:2px 8px;margin-bottom:10px}
+  .tagline.paid{color:var(--amber);border-color:#4a3f1f}
+  /* limits */
+  .limits{display:grid;grid-template-columns:1fr 1fr;gap:10px 26px;font-size:14.5px;color:var(--dim);margin:0;padding-left:18px}
+  .limits li{margin:2px 0}
+  /* footer */
+  footer{margin-top:64px;border-top:1px solid var(--line);padding:26px 0 44px;color:var(--dim2);font-size:13px}
+  footer a{color:var(--dim)}
+  .flinks{display:flex;flex-wrap:wrap;gap:16px;margin-bottom:10px}
+  @media (max-width:760px){
+    .metrics{grid-template-columns:repeat(2,1fr)}
+    .cols,.offers,.limits{grid-template-columns:1fr}
+    .nav .hide-sm{display:none}
+    section{padding-top:44px}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap nav">
+    <a class="brand" href="#top">Mutant<span>Gate</span></a>
+    <span class="sp"></span>
+    <a class="hide-sm" href="#measure">Measured</a>
+    <a class="hide-sm" href="#install">Install</a>
+    <a href="#get">Get it</a>
+    <a href="https://github.com/luckystore1/mutantgate">GitHub</a>
+  </div>
+</header>
+
+<main id="top">
+
+<div class="wrap hero">
+  <p class="eyebrow">MIT · npm mutantgate@1.0.0 · Node 20.11+</p>
+  <h1>Mutation-test only the lines<br>a pull request changed.</h1>
+  <p class="lede">Coverage tells you a line ran. MutantGate tells you whether <strong>a test would fail if that logic changed</strong> — by injecting small bugs into the exact lines of the diff, running your own test suite, and reporting the ones nobody caught.</p>
+  <p class="sub">Works as a CLI, a GitHub Action, or an MCP server for Claude Code, Cursor and Codex. TypeScript/JavaScript today, built on StrykerJS.</p>
+
+  <div class="cta">
+    <a class="btn primary" href="#install">Run it free <small>npx mutantgate</small></a>
+    <a class="btn" href="#get">Agent skill &amp; packs</a>
+    <a class="btn" href="https://github.com/luckystore1/mutantgate">Star on GitHub</a>
+  </div>
+
+  <div class="term">
+    <div class="term-bar"><i class="dot"></i><i class="dot"></i><i class="dot"></i><span class="t">npx mutantgate --base origin/main --threshold 70</span></div>
+<pre><span class="c"># PR #111 changed 19 lines in src/defu.ts</span>
+<span class="b">scope</span>   src/defu.ts:10-10,src/defu.ts:33-33,src/defu.ts:48-64
+<span class="b">mutants</span> 34 in the changed lines
+
+<span class="w">MutantGate — diff mutation score: <span class="r">52.9%</span> ❌ below threshold 70</span>
+
+<span class="w">18 of 34</span> injected bugs in the changed lines were caught by the test suite.
+
+| # | Location        | Mutation              | Status   |
+|--:|-----------------|-----------------------|----------|
+| 1 | <span class="y">src/defu.ts:52</span>  | ConditionalExpression | <span class="r">Survived</span> |
+| 2 | <span class="y">src/defu.ts:55</span>  | BlockStatement        | <span class="r">Survived</span> |
+| 3 | <span class="y">src/defu.ts:61</span>  | EqualityOperator      | <span class="r">Survived</span> |
+| … |                 | 13 more survivors     |          |
+
+<span class="c">→ write 6 tests against the survivors listed above</span>
+
+<span class="w">MutantGate — diff mutation score: <span class="g">91.2%</span> ✅ pass</span>
+<span class="g">exit 0</span>   <span class="c">19 s cold · 10 s warm incremental</span></pre>
+  </div>
+</div>
+
+<section id="measure">
+  <div class="wrap">
+    <h2>The number a reviewer actually needs</h2>
+    <p class="h2sub">Stryker reports the <em>package</em> score. On the same commit of a real PR, the lines the PR touched scored far worse. That gap is the whole product.</p>
+    <div class="metrics">
+      <div class="m pkg"><div class="k">Package score</div><div class="v">70.21%</div><div class="n">94 mutants · Stryker alone</div></div>
+      <div class="m bad"><div class="k">Diff score</div><div class="v">52.9%</div><div class="n">19 changed lines · 16 survived</div></div>
+      <div class="m good"><div class="k">After 6 tests</div><div class="v">91.2%</div><div class="n">3 survivors left · exit 0</div></div>
+      <div class="m"><div class="k">Runtime</div><div class="v">19 s</div><div class="n">10 s warm · PR-sized diff</div></div>
+    </div>
+    <p class="note">Measured, not projected: <a href="https://github.com/luckystore1/mutantgate/blob/main/docs/benchmark-real.md">unjs/defu PR #111</a> · Node 22.20.0 · Stryker 10.1.1 · vitest 4 · every command and raw log in that file.</p>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2>What it catches</h2>
+    <p class="h2sub">A surviving mutant is a behaviour no test asserts. Six tests aimed at the survivors on that PR took the diff from 52.9% to 91.2%.</p>
+    <div class="cols">
+      <div class="card">
+        <h3>Bugs a green suite misses</h3>
+        <ul>
+          <li><code>&gt;</code> → <code>&gt;=</code> on a fee boundary: no test noticed</li>
+          <li><code>return value</code> → <code>return 0</code>: nothing asserted the result</li>
+          <li><code>if (x)</code> → <code>if (true)</code>: the false branch never ran</li>
+          <li>A new helper validated by one happy-path test only</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>And tells you where to fix it</h3>
+        <ul>
+          <li>Score for <b>this diff's</b> changed lines, not the package</li>
+          <li>Survivor list with file, line, mutator and replacement</li>
+          <li>Exit code that fails a PR gate below your threshold</li>
+          <li>JSON or markdown output for the next step, human or agent</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="install">
+  <div class="wrap">
+    <h2>Three commands to a real score</h2>
+    <p class="h2sub">MutantGate orchestrates the Stryker already in your repository. Nothing to host, no account, no source code leaves your runner.</p>
+    <div class="codeblock">
+      <div class="lbl">terminal</div>
+<pre><span class="c"># 1. once per repo: Stryker + a JSON report</span>
+npm i -D @stryker-mutator/core @stryker-mutator/vitest-runner &amp;&amp; npx stryker init
+
+<span class="c"># 2. score the lines this branch changed</span>
+npx mutantgate --base origin/main --threshold 70
+
+<span class="c"># 3. (optional) let your agent call it directly</span>
+claude mcp add mutantgate -- npx -y mutantgate mcp</pre>
+    </div>
+    <div class="codeblock" style="margin-top:12px">
+      <div class="lbl">.github/workflows/mutation-gate.yml</div>
+<pre><span class="c">- uses: actions/checkout@v4</span>
+  with: { fetch-depth: 0 }        <span class="c"># the merge base is required</span>
+<span class="c">- uses: luckystore1/mutantgate@v1</span>
+  with:
+    threshold: '70'
+    mode: block                   <span class="c"># exit 1 below threshold</span></pre>
+    </div>
+    <p class="note">Free tier is a working gate: score, exit code and the survivor list. The built-in PR comment and the per-survivor fix prompt are a separately licensed feature, not part of the free tier. <a href="https://github.com/luckystore1/mutantgate#readme">Full input reference →</a></p>
+  </div>
+</section>
+
+<section id="get">
+  <div class="wrap">
+    <h2>Agent skills and template packs</h2>
+    <p class="h2sub">If you work through Claude Code, Cursor or Codex, the workflow also ships as an agent skill. The two paid items are <b>template packs</b> (prompts, workflows, configs) — <b>no software license is included</b>; everything in them runs on the free CLI.</p>
+    <div class="offers">
+
+      <div class="offer free">
+        <span class="tagline">Free</span>
+        <h3>MutantGate: Diff Mutation Testing for PRs</h3>
+        <p class="price">$0</p>
+        <p>The skill that teaches your agent when to scan, how to read the diff score, and how to turn each survivor into the missing test.</p>
+        <a class="btn" href="https://www.agensi.io/skills/mutantgate-diff-mutation-testing-for-prs">Get the free skill →</a>
+        <p class="fine">Also on GitHub: <code>npx skills add luckystore1/mutantgate</code></p>
+      </div>
+
+      <div class="offer">
+        <span class="tagline paid">Template pack</span>
+        <h3>MutantGate Survivor Pack: Test-Gen Prompts &amp; PR Gate Kit</h3>
+        <p class="price">$12</p>
+        <p>16 mutator recipes (the test that kills each mutant, and the trap that makes the test useless), a survivor-kill agent playbook, a ready-made GitHub Actions gate workflow, PR comment and approval templates, a monorepo preset.</p>
+        <a class="btn" href="https://www.agensi.io/skills/mutantgate-survivor-pack-test-gen-prompts-pr-gate-kit">Get the Survivor Pack →</a>
+        <p class="fine">Template pack, not a software license. Works with the free CLI.</p>
+      </div>
+
+      <div class="offer">
+        <span class="tagline paid">MCP security</span>
+        <h3>MCP Security Audit &amp; PR Gate: Claude Code &amp; Cursor</h3>
+        <p class="price">$9</p>
+        <p>Audits the MCP config a PR can change — pasted secrets, risky server flags, over-broad permissions — and gates the diff in GitHub Actions. Python 3 + <code>gh</code> on the runner.</p>
+        <a class="btn" href="https://www.agensi.io/skills/mcp-security-audit-pr-gate-claude-code-cursor">Get the MCP pack →</a>
+        <p class="fine">Template pack and workflow. No software license.</p>
+      </div>
+
+      <div class="offer">
+        <span class="tagline paid">Bundle</span>
+        <h3>MutantGate Complete: PR Mutation Gate + MCP Security Audit</h3>
+        <p class="price">$16 <span class="was">$21</span></p>
+        <p>Both packs at 24% off, for the team that reviews agent-written PRs and also lets agents touch MCP config. The free skill is separate and installed first.</p>
+        <a class="btn" href="https://www.agensi.io/bundles/mutantgate-complete-pr-mutation-gate-mcp-security-audit">Get the bundle →</a>
+        <p class="fine">Two template packs. No license keys, nothing to activate.</p>
+      </div>
+
+    </div>
+    <p class="note">Listings are on Agensi, which handles checkout and delivery. The free CLI and the source are always available on <a href="https://github.com/luckystore1/mutantgate">GitHub</a> and <a href="https://www.npmjs.com/package/mutantgate">npm</a> — inspect before you buy.</p>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2>How it works</h2>
+    <ol class="steps">
+      <li><b>Diff.</b> <code>git diff -U0</code> against the merge base gives the changed line spans — <code>src/defu.ts:48-64</code>, not the whole file.</li>
+      <li><b>Mutate.</b> Stryker runs with <code>--mutate</code> scoped to exactly those spans, plus <code>--incremental</code> for speed.</li>
+      <li><b>Filter.</b> The JSON report is re-read and only mutants whose whole location falls inside a span are kept, so the score is the diff's, not the package's.</li>
+      <li><b>Report.</b> Score, verdict, survivor list, non-zero exit below threshold — on the console, as JSON/markdown, in a GitHub Actions step summary, or over MCP.</li>
+    </ol>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2>Honest limitations</h2>
+    <ul class="limits">
+      <li><b>Evidence, not proof.</b> Equivalent mutants survive forever; read the survivor list instead of chasing 100%.</li>
+      <li><b>Only changed lines.</b> Untouched weak tests stay weak — pair it with a nightly whole-package run.</li>
+      <li><b>TypeScript/JavaScript.</b> It drives StrykerJS today; other languages are not shipped.</li>
+      <li><b>Speed is your suite's speed.</b> A 20-line diff still runs the tests covering those lines.</li>
+      <li><b>Not a diff reviewer.</b> CodeRabbit, Greptile and Copilot read the code; MutantGate measures whether the tests would notice a bug in it.</li>
+      <li><b>Your code stays home.</b> The only network call is license validation; no source, report or mutant detail is uploaded.</li>
+    </ul>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="flinks">
+      <a href="https://github.com/luckystore1/mutantgate">GitHub</a>
+      <a href="https://www.npmjs.com/package/mutantgate">npm</a>
+      <a href="https://github.com/luckystore1/mutantgate/blob/main/docs/benchmark-real.md">Benchmark</a>
+      <a href="https://github.com/luckystore1/mutantgate/blob/main/docs/agent-snippets.md">Agent snippets</a>
+      <a href="https://www.agensi.io/creators/luckystore1">Agensi creator page</a>
+    </div>
+    <p>MutantGate is MIT-licensed. It orchestrates Stryker Mutator (Apache-2.0), which you install in your own repository. © 2026 luckystore1</p>
+  </div>
+</footer>
+
+</body>
+</html>

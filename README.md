@@ -10,6 +10,16 @@
 [![release](https://img.shields.io/github/v/release/luckystore1/mutantgate)](https://github.com/luckystore1/mutantgate/releases)
 [![license: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
+**Start here** — [landing page](https://luckystore1.github.io/mutantgate/) · [npm](https://www.npmjs.com/package/mutantgate) · [measured benchmark](docs/benchmark-real.md)
+
+```bash
+npm i -D @stryker-mutator/core @stryker-mutator/vitest-runner && npx stryker init   # once per repo
+npx mutantgate --base origin/main --threshold 70                                    # score this PR's lines
+npm i -D mutantgate                                                                 # or pin it in package.json
+```
+
+Agent skills and template packs (Agensi handles checkout): **[free skill](https://www.agensi.io/skills/mutantgate-diff-mutation-testing-for-prs)** · **[Survivor Pack $12](https://www.agensi.io/skills/mutantgate-survivor-pack-test-gen-prompts-pr-gate-kit)** · **[MCP security pack $9](https://www.agensi.io/skills/mcp-security-audit-pr-gate-claude-code-cursor)** · **[bundle $16](https://www.agensi.io/bundles/mutantgate-complete-pr-mutation-gate-mcp-security-audit)**. The two paid items are template packs; no software licence is included and nothing in them needs one.
+
 ```
 ### MutantGate — diff mutation score: **33.3%** ❌ below threshold
 
@@ -30,7 +40,7 @@
 | **npm** | `npx mutantgate` or `npm i -D mutantgate` | `mutantgate@1.0.0`; Node **20.11+** |
 | **GitHub Action** | `uses: luckystore1/mutantgate@v1` | no local install |
 | **Agent skill, free** ([Agensi](https://www.agensi.io/skills/mutantgate-diff-mutation-testing-for-prs)) | copy the SKILL.md into your agent | the same workflow as [`skills/mutantgate/SKILL.md`](skills/mutantgate/SKILL.md) |
-| **Agent skill pack, $12** ([Agensi](https://www.agensi.io/skills/mutantgate-pro-surviving-mutant-tests-and-pr-gate)) | [MutantGate Pro: Surviving Mutant Tests and PR Gate](https://www.agensi.io/skills/mutantgate-pro-surviving-mutant-tests-and-pr-gate) | 16 mutator recipes, survivor-kill playbook, PR-gate workflow and templates |
+| **Agent skill pack, $12** ([Agensi](https://www.agensi.io/skills/mutantgate-survivor-pack-test-gen-prompts-pr-gate-kit)) | [MutantGate Survivor Pack: Test-Gen Prompts & PR Gate Kit](https://www.agensi.io/skills/mutantgate-survivor-pack-test-gen-prompts-pr-gate-kit) | template pack: 16 mutator recipes, survivor-kill playbook, PR-gate workflow and templates. No software licence included |
 | **Agent skill pack, $9** ([Agensi](https://www.agensi.io/skills/mcp-security-audit-pr-gate-claude-code-cursor)) | [MCP Security Audit & PR Gate: Claude Code & Cursor](https://www.agensi.io/skills/mcp-security-audit-pr-gate-claude-code-cursor) | audits the MCP config a PR can change and gates it |
 | **Both packs** ([Agensi](https://www.agensi.io/bundles/mutantgate-complete-pr-mutation-gate-mcp-security-audit)) | [MutantGate Complete bundle](https://www.agensi.io/bundles/mutantgate-complete-pr-mutation-gate-mcp-security-audit) | $16 instead of $21 (24% off) |
 | **Agent skill, GitHub** | `npx skills add luckystore1/mutantgate` | Node **22.20+** — that is the `skills` CLI's requirement, not MutantGate's |
@@ -239,7 +249,9 @@ Use them for later steps:
 | Air-gapped signed licenses, GitHub Enterprise | – | – | – | ✅ |
 | Support | community | email | priority | onboarding call |
 
-Free is a real gate: it fails the build, prints the score, and lists survivors in the log. Pro sells the two things a team cannot script in an afternoon — the comment a reviewer reads without opening logs, and the prompt that makes the agent fix its own tests.
+Free is a real gate: it fails the build, prints the score, and lists survivors in the log. The paid tiers add the two things a team cannot script in an afternoon — the comment a reviewer reads without opening logs, and the prompt that makes the agent fix its own tests.
+
+> **Where to buy today.** The paid *software* tiers above are not on sale yet (Polar checkout is still being set up), so there is no licence button to press. What is for sale now are the Agensi **template packs** in [Get it](#get-it) — the $12 Survivor Pack and the $9 MCP security pack. They are Markdown, YAML and config; none of them includes or needs a MutantGate licence key, and the free CLI is not limited by buying or not buying them.
 
 ## Configuration file
 

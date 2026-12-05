@@ -80,7 +80,9 @@ MCP config for clients that use a JSON file:
 | Monorepo profiles, policy floor, forced block mode | – | – | yes | yes |
 | Offline signed licenses, GitHub Enterprise | – | – | – | yes |
 
-Free is a working gate: it fails the build below the threshold and prints the survivors. Pro sells the two things a team would otherwise script themselves — the comment a reviewer reads without opening logs, and the prompt that makes the agent fix its own tests.
+Free is a working gate: it fails the build below the threshold and prints the survivors. The paid tiers add the two things a team would otherwise script themselves — the comment a reviewer reads without opening logs, and the prompt that makes the agent fix its own tests.
+
+Status: the paid software tiers are not on sale yet (Polar checkout pending). The paid items available today are the Agensi template packs listed under Links — they are prompts/workflows/configs, contain no software licence and need none.
 
 ## Measured behaviour (real runs, not estimates)
 
@@ -105,7 +107,8 @@ Full commands and logs: [docs/benchmark-real.md](https://github.com/luckystore1/
 
 - README and full input/output reference: https://github.com/luckystore1/mutantgate
 - Free agent skill on Agensi: https://www.agensi.io/skills/mutantgate-diff-mutation-testing-for-prs
-- Paid skill pack on Agensi (MutantGate Pro, $12): https://www.agensi.io/skills/mutantgate-pro-surviving-mutant-tests-and-pr-gate
+- Paid template pack on Agensi (MutantGate Survivor Pack, $12; no software licence included): https://www.agensi.io/skills/mutantgate-survivor-pack-test-gen-prompts-pr-gate-kit
+- Landing page: https://luckystore1.github.io/mutantgate/
 - MCP configuration security pack on Agensi ($9): https://www.agensi.io/skills/mcp-security-audit-pr-gate-claude-code-cursor
 - Both paid packs as one bundle ($16): https://www.agensi.io/bundles/mutantgate-complete-pr-mutation-gate-mcp-security-audit
 - npm package: https://www.npmjs.com/package/mutantgate
