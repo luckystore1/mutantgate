@@ -31,6 +31,8 @@
 | **GitHub Action** | `uses: luckystore1/mutantgate@v1` | no local install |
 | **Agent skill, free** ([Agensi](https://www.agensi.io/skills/mutantgate-diff-mutation-testing-for-prs)) | copy the SKILL.md into your agent | the same workflow as [`skills/mutantgate/SKILL.md`](skills/mutantgate/SKILL.md) |
 | **Agent skill pack, $12** ([Agensi](https://www.agensi.io/skills/mutantgate-pro-surviving-mutant-tests-and-pr-gate)) | [MutantGate Pro: Surviving Mutant Tests and PR Gate](https://www.agensi.io/skills/mutantgate-pro-surviving-mutant-tests-and-pr-gate) | 16 mutator recipes, survivor-kill playbook, PR-gate workflow and templates |
+| **Agent skill pack, $9** ([Agensi](https://www.agensi.io/skills/mcp-security-audit-pr-gate-claude-code-cursor)) | [MCP Security Audit & PR Gate: Claude Code & Cursor](https://www.agensi.io/skills/mcp-security-audit-pr-gate-claude-code-cursor) | audits the MCP config a PR can change and gates it |
+| **Both packs** ([Agensi](https://www.agensi.io/bundles/mutantgate-complete-pr-mutation-gate-mcp-security-audit)) | [MutantGate Complete bundle](https://www.agensi.io/bundles/mutantgate-complete-pr-mutation-gate-mcp-security-audit) | $16 instead of $21 (24% off) |
 | **Agent skill, GitHub** | `npx skills add luckystore1/mutantgate` | Node **22.20+** — that is the `skills` CLI's requirement, not MutantGate's |
 
 ## The problem

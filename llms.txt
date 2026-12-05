@@ -106,6 +106,8 @@ Full commands and logs: [docs/benchmark-real.md](https://github.com/luckystore1/
 - README and full input/output reference: https://github.com/luckystore1/mutantgate
 - Free agent skill on Agensi: https://www.agensi.io/skills/mutantgate-diff-mutation-testing-for-prs
 - Paid skill pack on Agensi (MutantGate Pro, $12): https://www.agensi.io/skills/mutantgate-pro-surviving-mutant-tests-and-pr-gate
+- MCP configuration security pack on Agensi ($9): https://www.agensi.io/skills/mcp-security-audit-pr-gate-claude-code-cursor
+- Both paid packs as one bundle ($16): https://www.agensi.io/bundles/mutantgate-complete-pr-mutation-gate-mcp-security-audit
 - npm package: https://www.npmjs.com/package/mutantgate
 - Creator profile: https://www.agensi.io/creators/luckystore1
 - Benchmark with raw commands and logs: https://github.com/luckystore1/mutantgate/blob/main/docs/benchmark-real.md
