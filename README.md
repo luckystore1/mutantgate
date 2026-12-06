@@ -9,6 +9,7 @@
 [![CI](https://github.com/luckystore1/mutantgate/actions/workflows/ci.yml/badge.svg)](https://github.com/luckystore1/mutantgate/actions/workflows/ci.yml)
 [![release](https://img.shields.io/github/v/release/luckystore1/mutantgate)](https://github.com/luckystore1/mutantgate/releases)
 [![license: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![MutantGate MCP server](https://glama.ai/mcp/servers/luckystore1/mutantgate/badges/score.svg)](https://glama.ai/mcp/servers/luckystore1/mutantgate)
 
 **Start here** — [landing page](https://luckystore1.github.io/mutantgate/) · [npm](https://www.npmjs.com/package/mutantgate) · [measured benchmark](docs/benchmark-real.md)
 
@@ -160,7 +161,10 @@ npx -y mutantgate mcp        # any MCP client, stdio, no runtime dependencies
 
 Client configs for Claude Code, Claude Desktop, Cursor and Codex, plus copy-paste
 `CLAUDE.md` / `AGENTS.md` / Cursor-rule snippets: [docs/agent-snippets.md](docs/agent-snippets.md).
-The server is listed in `server.json` (official MCP registry) and `smithery.yaml`.
+The server is listed in `server.json` (official MCP registry) and `smithery.yaml`, and on
+Glama: [glama.ai/mcp/servers/luckystore1/mutantgate](https://glama.ai/mcp/servers/luckystore1/mutantgate)
+— browse the server's tools and check its quality score there, or
+[test it online in MCP Inspector](https://glama.ai/mcp/inspector) before installing.
 
 ### 5. Or install it as an agent skill
 
