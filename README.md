@@ -34,6 +34,25 @@ Agent skills and template packs (Agensi handles checkout): **[free skill](https:
 
 ---
 
+## 10-second sanity check
+
+Before the five-minute setup, confirm the CLI runs on this machine — two commands, nothing to install:
+
+```bash
+node -v                    # 20.11+ (22.20+ only if you also plan to use `npx skills add`)
+npx mutantgate --version   # prints the CLI version, e.g. 1.0.0
+```
+
+If the first line says `v20.11` or newer and the second prints a version, your Node and the CLI are fine and the steps below will work. The first `npx` run fetches the package, which takes a few seconds. Node older than 20.11 is unsupported, and npm reports it as an `EBADENGINE` warning.
+
+### Hit a snag? A one-line report is enough
+
+If a step fails, open an [issue](https://github.com/luckystore1/mutantgate/issues) with a single line — no template, no log dump:
+
+> `<command> → <the line or error code it stopped at> (node <version>, <OS>)`
+
+For example: `npx mutantgate --base origin/main → MG_E_SHALLOW (node 22.20.0, macOS 15)`. Where it stopped plus your environment is usually the whole diagnosis — the [Troubleshooting](#troubleshooting) table covers the common causes first.
+
 ## Get it
 
 | Where | Install | Notes |
