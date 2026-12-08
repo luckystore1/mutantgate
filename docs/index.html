@@ -236,7 +236,7 @@ claude mcp add mutantgate -- npx -y mutantgate mcp</pre>
 <section id="get">
   <div class="wrap">
     <h2>Agent skills and template packs</h2>
-    <p class="h2sub">If you work through Claude Code, Cursor or Codex, the workflow also ships as an agent skill. The two paid items are <b>template packs</b> (prompts, workflows, configs) — <b>no software license is included</b>; everything in them runs on the free CLI.</p>
+    <p class="h2sub">If you work through Claude Code, Cursor or Codex, the workflow also ships as an agent skill. The Survivor Pack and the MCP pack are <b>template packs</b> (prompts, workflows, configs) — <b>no software license is included</b>; everything in them runs on the free CLI. The gates below ship a Python script that runs offline with the standard library.</p>
     <div class="offers">
 
       <div class="offer free">
@@ -253,7 +253,7 @@ claude mcp add mutantgate -- npx -y mutantgate mcp</pre>
         <h3>MutantGate Survivor Pack: Test-Gen Prompts &amp; PR Gate Kit</h3>
         <p class="price">$12</p>
         <p>16 mutator recipes (the test that kills each mutant, and the trap that makes the test useless), a survivor-kill agent playbook, a ready-made GitHub Actions gate workflow, PR comment and approval templates, a monorepo preset.</p>
-        <a class="btn" href="https://www.agensi.io/skills/mutantgate-survivor-pack-test-gen-prompts-pr-gate-kit">Get the Survivor Pack →</a>
+        <a class="btn" href="https://www.agensi.io/skills/mutantgate-survivor-pack-mutation-testing-prompts-pr-gate">Get the Survivor Pack →</a>
         <p class="fine">Template pack, not a software license. Works with the free CLI.</p>
       </div>
 
@@ -282,6 +282,33 @@ claude mcp add mutantgate -- npx -y mutantgate mcp</pre>
         <p>Scans HTML, CSS, JSX, Vue and Svelte for AI-slop tells, then makes your agent fix only the flagged lines until the gate exits 0. Standard library only, with baseline support.</p>
         <a class="btn" href="https://www.agensi.io/skills/ai-slop-ui-gate-scan-fix-block-ai-looking-frontends">Get the UI Gate →</a>
         <p class="fine">Gate script, checklist and baseline support. Commercial license.</p>
+      </div>
+
+      <div class="offer">
+        <span class="tagline paid">Webhooks &amp; billing</span>
+        <h3>Webhook &amp; Billing Idempotency Gate: Stripe, Clerk &amp; Polar</h3>
+        <p class="price">$9</p>
+        <p>Static PR gate for Stripe, Polar, Clerk and Svix webhooks: raw-body JSON traps, missing signatures, non-constant-time HMAC, replay and double-credit bugs, and client-trusted prices. Python 3.8+ standard library, nothing installed.</p>
+        <a class="btn" href="https://www.agensi.io/skills/webhook-billing-idempotency-gate-stripe-clerk-polar">Get the Webhook Gate →</a>
+        <p class="fine">Offline scanner and PR gate. No license key.</p>
+      </div>
+
+      <div class="offer">
+        <span class="tagline paid">File uploads</span>
+        <h3>File Upload &amp; Presigned URL Security Gate: S3, R2 &amp; Next.js</h3>
+        <p class="price">$9</p>
+        <p>Finds and blocks unsafe upload code: filenames used as paths, SVG/HTML served inline, missing size caps, unauthenticated presigned URLs, public documents, Zip-Slip and raw errors. Eight rules, file:line, exit 1 in CI.</p>
+        <a class="btn" href="https://www.agensi.io/skills/file-upload-presigned-url-security-gate-s3-r2-next-js">Get the Upload Gate →</a>
+        <p class="fine">Python 3.8+ standard library. Never runs your code.</p>
+      </div>
+
+      <div class="offer">
+        <span class="tagline paid">Next.js</span>
+        <h3>Next.js Server-Client Boundary &amp; Hydration Gate</h3>
+        <p class="price">$9</p>
+        <p>Offline static gate for App Router projects: unguarded Server Actions, <code>'use client'</code> files importing server modules, SSR hydration reads and <code>NEXT_PUBLIC_</code> secrets. Six rules with a baseline for accepted debt.</p>
+        <a class="btn" href="https://www.agensi.io/skills/next-js-server-client-boundary-hydration-gate">Get the Boundary Gate →</a>
+        <p class="fine">One Python file, Python 3.8+ standard library. No license key.</p>
       </div>
 
       <div class="offer">
