@@ -21,6 +21,12 @@ npm i -D mutantgate                                                             
 
 Agent skills and template packs (Agensi handles checkout): **[free skill](https://www.agensi.io/skills/mutantgate-diff-mutation-testing-for-prs)** · **[Survivor Pack $6 (-50% until Dec 12)](https://www.agensi.io/skills/mutantgate-survivor-pack-mutation-testing-prompts-pr-gate)** · **[MCP security pack $9](https://www.agensi.io/skills/mcp-security-audit-pr-gate-claude-code-cursor)** · **[bundle $16](https://www.agensi.io/bundles/mutantgate-complete-pr-mutation-gate-mcp-security-audit)**. The two paid items are template packs; no software licence is included and nothing in them needs one.
 
+Or install the free Claude Code skill directly without OAuth:
+
+```bash
+mkdir -p ~/.claude/skills/mutantgate && curl -fsSL https://raw.githubusercontent.com/luckystore1/mutantgate/main/skills/mutantgate/SKILL.md -o ~/.claude/skills/mutantgate/SKILL.md
+```
+
 ```
 ### MutantGate — diff mutation score: **33.3%** ❌ below threshold
 
