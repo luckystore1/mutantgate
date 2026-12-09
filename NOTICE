@@ -1,0 +1,5 @@
+Third-party notices
+
+MutantGate orchestrates Stryker Mutator (https://stryker-mutator.io), which is
+licensed under the Apache License 2.0. Stryker is installed by the user in their
+own repository and is not bundled with this package.
