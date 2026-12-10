@@ -21,10 +21,11 @@ npm i -D mutantgate                                                             
 
 Agent skills and template packs (Agensi handles checkout): **[free skill](https://www.agensi.io/skills/mutantgate-diff-mutation-testing-for-prs)** · **[Survivor Pack $6 (-50% until Dec 12)](https://www.agensi.io/skills/mutantgate-survivor-pack-mutation-testing-prompts-pr-gate)** · **[MCP security pack $9](https://www.agensi.io/skills/mcp-security-audit-pr-gate-claude-code-cursor)** · **[bundle $16](https://www.agensi.io/bundles/mutantgate-complete-pr-mutation-gate-mcp-security-audit)**. The two paid items are template packs; no software licence is included and nothing in them needs one.
 
-Or install the free Claude Code skill directly without OAuth:
+Or install the free Claude Code skills directly without OAuth:
 
 ```bash
 mkdir -p ~/.claude/skills/mutantgate && curl -fsSL https://raw.githubusercontent.com/luckystore1/mutantgate/main/skills/mutantgate/SKILL.md -o ~/.claude/skills/mutantgate/SKILL.md
+mkdir -p ~/.claude/skills/standup-10s/scripts && curl -fsSL https://raw.githubusercontent.com/luckystore1/mutantgate/main/skills/standup-10s/SKILL.md -o ~/.claude/skills/standup-10s/SKILL.md && curl -fsSL https://raw.githubusercontent.com/luckystore1/mutantgate/main/skills/standup-10s/scripts/standup.py -o ~/.claude/skills/standup-10s/scripts/standup.py
 ```
 
 ```
@@ -66,6 +67,7 @@ For example: `npx mutantgate --base origin/main → MG_E_SHALLOW (node 22.20.0, 
 | **npm** | `npx mutantgate` or `npm i -D mutantgate` | `mutantgate@1.0.0`; Node **20.11+** |
 | **GitHub Action** | `uses: luckystore1/mutantgate@v1` | no local install |
 | **Agent skill, free** ([Agensi](https://www.agensi.io/skills/mutantgate-diff-mutation-testing-for-prs)) | copy the SKILL.md into your agent | the same workflow as [`skills/mutantgate/SKILL.md`](skills/mutantgate/SKILL.md) |
+| **Daily standup skill, free** (`standup-10s`) | [`skills/standup-10s/`](skills/standup-10s/SKILL.md) | Git → 3-line Done/Next/Blockers in `<1s`, zero OAuth, stdlib Python 3 |
 | **Agent skill pack, $6 (-50% until Dec 12)** ([Agensi](https://www.agensi.io/skills/mutantgate-survivor-pack-mutation-testing-prompts-pr-gate)) | [MutantGate Survivor Pack: Mutation Testing Prompts & PR Gate](https://www.agensi.io/skills/mutantgate-survivor-pack-mutation-testing-prompts-pr-gate) | 10-file template pack: 16 mutator recipes, survivor-kill playbook, PR-gate workflow and templates. No software licence included |
 | **Agent skill pack, $9** ([Agensi](https://www.agensi.io/skills/mcp-security-audit-pr-gate-claude-code-cursor)) | [MCP Security Audit & PR Gate: Claude Code & Cursor](https://www.agensi.io/skills/mcp-security-audit-pr-gate-claude-code-cursor) | audits the MCP config a PR can change and gates it |
 | **Both packs** ([Agensi](https://www.agensi.io/bundles/mutantgate-complete-pr-mutation-gate-mcp-security-audit)) | [MutantGate Complete bundle](https://www.agensi.io/bundles/mutantgate-complete-pr-mutation-gate-mcp-security-audit) | $16 instead of $21 (24% off) |
