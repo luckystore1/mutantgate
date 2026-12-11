@@ -1,0 +1,55 @@
+{
+  "version": "1.0.0",
+  "blocked_paths": [
+    "(^|/)\\.env($|\\.)",
+    "\\.pem$",
+    "(^|/)id_rsa($|\\.)",
+    "(^|/)id_ed25519($|\\.)",
+    "(^|/)\\.aws/credentials$",
+    "(^|/)\\.ssh/(id_|config|authorized_keys)"
+  ],
+  "blocked_bash_patterns": [
+    {
+      "id": "AG-BASH-001",
+      "pattern": "\\brm\\s+-[a-zA-Z]*r[a-zA-Z]*f[a-zA-Z]*\\s+(/|~|\\$HOME|\\*)(\\s|$|;|&|\\|)",
+      "reason": "Destructive recursive delete targeting root, home, or wildcard"
+    },
+    {
+      "id": "AG-BASH-002",
+      "pattern": "\\b(curl|wget)\\b[^\\n|]*\\|\\s*(sh|bash|zsh)\\b",
+      "reason": "Piping remote script directly into shell"
+    },
+    {
+      "id": "AG-BASH-003",
+      "pattern": "\\bgit\\s+push\\b[^\\n]*(--force|-f)\\b[^\\n]*\\b(main|master)\\b",
+      "reason": "Force-pushing directly to main/master"
+    },
+    {
+      "id": "AG-BASH-004",
+      "pattern": "\\bchmod\\s+(-R\\s+)?777\\b",
+      "reason": "Setting world-writable 777 permissions"
+    },
+    {
+      "id": "AG-BASH-005",
+      "pattern": "\\b(dd\\s+[^\\n]*of=/dev/|mkfs(\\.[a-z0-9]+)?)\\b",
+      "reason": "Direct disk/device overwrite or format command"
+    }
+  ],
+  "blocked_content_patterns": [
+    {
+      "id": "AG-SEC-001",
+      "pattern": "\\bAKIA[0-9A-Z]{16}\\b",
+      "reason": "Hardcoded AWS Access Key ID detected"
+    },
+    {
+      "id": "AG-SEC-002",
+      "pattern": "\\bghp_[A-Za-z0-9]{20,}\\b",
+      "reason": "Hardcoded GitHub Personal Access Token detected"
+    },
+    {
+      "id": "AG-SEC-003",
+      "pattern": "\\bsk-ant-[A-Za-z0-9\\-_]{20,}\\b",
+      "reason": "Hardcoded Anthropic API key detected"
+    }
+  ]
+}
