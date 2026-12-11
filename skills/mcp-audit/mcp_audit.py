@@ -1,0 +1,202 @@
+#!/usr/bin/env python3
+"""mcp_audit.py - find idle, conflicting, double-loaded and broken MCP servers (stdlib only, Python 3.10+)."""
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import re
+import shutil
+import sys
+import time
+from collections import defaultdict
+from datetime import datetime
+from pathlib import Path
+
+RULES = {
+    "MA001": ("IDLE_SERVER", 1),
+    "MA002": ("NAME_CONFLICT", 2),
+    "MA003": ("DOUBLE_LOAD", 1),
+    "MA004": ("MISSING_BIN", 2),
+}
+NAME_RE = re.compile(r'"name"\s*:\s*"(mcp__[^"]+)"')
+TS_RE = re.compile(r'"timestamp"\s*:\s*"([^"]+)"')
+
+
+def config_paths(home: Path, cwd: Path) -> list[tuple[str, Path]]:
+    xdg = Path(os.environ.get("XDG_CONFIG_HOME", home / ".config"))
+    desktop = (
+        home / "Library/Application Support/Claude"
+        if sys.platform == "darwin"
+        else xdg / "Claude"
+    ) / "claude_desktop_config.json"
+    return [
+        ("claude", home / ".claude.json"),
+        ("mcpjson", cwd / ".mcp.json"),
+        ("cursor", home / ".cursor" / "mcp.json"),
+        ("desktop", desktop),
+    ]
+
+
+def read_json(path: Path) -> dict:
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+        return data if isinstance(data, dict) else {}
+    except (OSError, ValueError):
+        return {}
+
+
+def load_servers(home: Path, cwd: Path) -> list[dict]:
+    proj = (read_json(home / ".claude.json").get("projects") or {}).get(str(cwd)) or {}
+    disabled = set(proj.get("disabledMcpServers") or []) | set(proj.get("disabledMcpjsonServers") or [])
+    servers: list[dict] = []
+    for kind, path in config_paths(home, cwd):
+        data = read_json(path)
+        blocks = [data.get("mcpServers") or {}]
+        if kind == "claude":
+            blocks.append(proj.get("mcpServers") or {})
+        for block in blocks:
+            if not isinstance(block, dict):
+                continue
+            for name, cfg in block.items():
+                if not isinstance(cfg, dict) or cfg.get("disabled") or name in disabled:
+                    continue
+                url = cfg.get("url")
+                is_url = bool(url) or cfg.get("type") in ("http", "sse")
+                sig = (
+                    ("url", str(url))
+                    if is_url
+                    else ("cmd", str(cfg.get("command") or ""), tuple(map(str, cfg.get("args") or [])))
+                )
+                servers.append(
+                    {
+                        "name": name,
+                        "kind": kind,
+                        "src": str(path).replace(str(home), "~"),
+                        "is_url": is_url,
+                        "command": cfg.get("command"),
+                        "sig": sig,
+                    }
+                )
+    return servers
+
+
+def count_calls(home: Path, names: set[str], days: int) -> dict[str, int]:
+    cutoff = time.time() - days * 86400
+    prefixes = {n: "mcp__" + re.sub(r"[^A-Za-z0-9_-]", "_", n) + "__" for n in names}
+    counts = dict.fromkeys(names, 0)
+    root = home / ".claude" / "projects"
+    if not root.is_dir():
+        return counts
+    for f in root.rglob("*.jsonl"):
+        try:
+            if f.stat().st_mtime < cutoff:
+                continue
+            with f.open(encoding="utf-8", errors="replace") as fh:
+                for line in fh:
+                    if "mcp__" not in line:
+                        continue
+                    tools = NAME_RE.findall(line)
+                    if not tools:
+                        continue
+                    m = TS_RE.search(line)
+                    if m:
+                        try:
+                            if datetime.fromisoformat(m.group(1).replace("Z", "+00:00")).timestamp() < cutoff:
+                                continue
+                        except ValueError:
+                            pass
+                    for n, p in prefixes.items():
+                        counts[n] += sum(t.startswith(p) for t in tools)
+        except OSError:
+            continue
+    return counts
+
+
+def audit(servers: list[dict], home: Path, days: int) -> tuple[list[dict], int, int]:
+    findings: list[dict] = []
+
+    def add(code: str, srv: str, src: str, detail: str) -> None:
+        findings.append(
+            {
+                "code": code,
+                "rule": RULES[code][0],
+                "exit": RULES[code][1],
+                "server": srv,
+                "source": src,
+                "detail": detail,
+            }
+        )
+
+    by_name: dict[str, list[dict]] = defaultdict(list)
+    by_sig: dict[tuple, list[dict]] = defaultdict(list)
+    for s in servers:
+        by_name[s["name"]].append(s)
+        by_sig[s["sig"]].append(s)
+
+    counts = count_calls(home, set(by_name), days)
+    idle = [n for n in sorted(by_name) if counts[n] == 0]
+    for n in idle:
+        srcs = ", ".join(sorted({s["src"] for s in by_name[n]}))
+        add("MA001", n, srcs, f"0 calls in last {days}d")
+
+    for n, items in sorted(by_name.items()):
+        if len({i["sig"] for i in items}) > 1:
+            srcs = ", ".join(sorted({i["src"] for i in items}))
+            add("MA002", n, srcs, "differing command/args/url across configs")
+
+    for sig, items in by_sig.items():
+        names = sorted({i["name"] for i in items})
+        kinds = {i["kind"] for i in items}
+        if len(names) > 1 or ("claude" in kinds and "mcpjson" in kinds):
+            srcs = ", ".join(sorted({i["src"] for i in items}))
+            add("MA003", ", ".join(names), srcs, "same server loaded multiple times")
+
+    for s in servers:
+        cmd = s["command"]
+        if not s["is_url"] and cmd:
+            if not (Path(cmd).exists() if os.sep in str(cmd) else shutil.which(str(cmd))):
+                add("MA004", s["name"], s["src"], f"missing executable: {cmd}")
+
+    return findings, len(idle), len(by_name)
+
+
+def main(argv: list[str] | None = None) -> int:
+    ap = argparse.ArgumentParser(description="Audit idle, conflicting, double-loaded, and broken MCP servers.")
+    ap.add_argument("--days", type=int, default=14)
+    ap.add_argument("--tokens-per-server", type=int, default=508)
+    ap.add_argument("--json", action="store_true", dest="as_json")
+    ap.add_argument("--cwd", type=Path, default=Path("."))
+    ap.add_argument("--home", type=Path, default=Path.home())
+    args = ap.parse_args(argv)
+
+    cwd = args.cwd.resolve()
+    home = args.home.resolve()
+    servers = load_servers(home, cwd)
+    findings, idle_cnt, total_cnt = audit(servers, home, args.days)
+    exit_code = max((f["exit"] for f in findings), default=0)
+    waste = idle_cnt * args.tokens_per_server
+
+    if args.as_json:
+        print(
+            json.dumps(
+                {
+                    "total_servers": total_cnt,
+                    "idle_servers": idle_cnt,
+                    "est_waste_tokens_per_req": waste,
+                    "exit_code": exit_code,
+                    "findings": findings,
+                },
+                indent=2,
+            )
+        )
+        return exit_code
+
+    for f in findings:
+        print(f"{f['code']} {f['rule']:<13} | {f['server']:<20} | {f['source']} ({f['detail']})")
+    print(f"Idle: {idle_cnt}/{total_cnt}  Est. waste: ~{waste} tokens/req  Exit: {exit_code}")
+    return exit_code
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
