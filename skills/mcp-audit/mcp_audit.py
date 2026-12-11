@@ -18,6 +18,7 @@ RULES = {
     "MA002": ("NAME_CONFLICT", 2),
     "MA003": ("DOUBLE_LOAD", 1),
     "MA004": ("MISSING_BIN", 2),
+    "MA005": ("TOOL_SKEW", 0),
 }
 NAME_RE = re.compile(r'"name"\s*:\s*"(mcp__[^"]+)"')
 TS_RE = re.compile(r'"timestamp"\s*:\s*"([^"]+)"')
@@ -81,13 +82,14 @@ def load_servers(home: Path, cwd: Path) -> list[dict]:
     return servers
 
 
-def count_calls(home: Path, names: set[str], days: int) -> dict[str, int]:
+def count_calls(home: Path, names: set[str], days: int) -> tuple[dict[str, int], dict[str, dict[str, int]]]:
     cutoff = time.time() - days * 86400
     prefixes = {n: "mcp__" + re.sub(r"[^A-Za-z0-9_-]", "_", n) + "__" for n in names}
     counts = dict.fromkeys(names, 0)
+    tool_counts: dict[str, dict[str, int]] = {n: defaultdict(int) for n in names}
     root = home / ".claude" / "projects"
     if not root.is_dir():
-        return counts
+        return counts, {}
     for f in root.rglob("*.jsonl"):
         try:
             if f.stat().st_mtime < cutoff:
@@ -106,14 +108,17 @@ def count_calls(home: Path, names: set[str], days: int) -> dict[str, int]:
                                 continue
                         except ValueError:
                             pass
-                    for n, p in prefixes.items():
-                        counts[n] += sum(t.startswith(p) for t in tools)
+                    for t in tools:
+                        for n, p in prefixes.items():
+                            if t.startswith(p):
+                                counts[n] += 1
+                                tool_counts[n][t[len(p):]] += 1
         except OSError:
             continue
-    return counts
+    return counts, {n: dict(tc) for n, tc in tool_counts.items() if tc}
 
 
-def audit(servers: list[dict], home: Path, days: int) -> tuple[list[dict], int, int]:
+def audit(servers: list[dict], home: Path, days: int) -> tuple[list[dict], int, int, dict[str, dict[str, int]]]:
     findings: list[dict] = []
 
     def add(code: str, srv: str, src: str, detail: str) -> None:
@@ -134,11 +139,21 @@ def audit(servers: list[dict], home: Path, days: int) -> tuple[list[dict], int, 
         by_name[s["name"]].append(s)
         by_sig[s["sig"]].append(s)
 
-    counts = count_calls(home, set(by_name), days)
+    counts, tool_usage = count_calls(home, set(by_name), days)
     idle = [n for n in sorted(by_name) if counts[n] == 0]
     for n in idle:
         srcs = ", ".join(sorted({s["src"] for s in by_name[n]}))
         add("MA001", n, srcs, f"0 calls in last {days}d")
+
+    for n in sorted(tool_usage):
+        tc = tool_usage[n]
+        total = counts[n]
+        if len(tc) >= 3 and total >= 5:
+            top_tool, top_cnt = max(tc.items(), key=lambda kv: kv[1])
+            pct = round(top_cnt * 100 / total)
+            if pct >= 80:
+                srcs = ", ".join(sorted({s["src"] for s in by_name[n]}))
+                add("MA005", n, srcs, f"{top_tool} = {pct}% ({top_cnt}/{total} calls across {len(tc)} tools)")
 
     for n, items in sorted(by_name.items()):
         if len({i["sig"] for i in items}) > 1:
@@ -158,7 +173,7 @@ def audit(servers: list[dict], home: Path, days: int) -> tuple[list[dict], int, 
             if not (Path(cmd).exists() if os.sep in str(cmd) else shutil.which(str(cmd))):
                 add("MA004", s["name"], s["src"], f"missing executable: {cmd}")
 
-    return findings, len(idle), len(by_name)
+    return findings, len(idle), len(by_name), tool_usage
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -173,7 +188,7 @@ def main(argv: list[str] | None = None) -> int:
     cwd = args.cwd.resolve()
     home = args.home.resolve()
     servers = load_servers(home, cwd)
-    findings, idle_cnt, total_cnt = audit(servers, home, args.days)
+    findings, idle_cnt, total_cnt, tool_usage = audit(servers, home, args.days)
     exit_code = max((f["exit"] for f in findings), default=0)
     waste = idle_cnt * args.tokens_per_server
 
@@ -186,6 +201,7 @@ def main(argv: list[str] | None = None) -> int:
                     "est_waste_tokens_per_req": waste,
                     "exit_code": exit_code,
                     "findings": findings,
+                    "tool_usage": tool_usage,
                 },
                 indent=2,
             )
