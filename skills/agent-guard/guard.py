@@ -46,7 +46,7 @@ def check_path(path: str, rules: dict, tool_name: str) -> None:
     norm = path.replace("\\", "/")
     for pat in rules.get("blocked_paths", []):
         if re.search(pat, norm):
-            block("AG-PATH-001", f"Access to sensitive file path '{path}' is restricted", tool_name)
+            block("AG-PATH-001", "Access to sensitive file path is restricted", tool_name)
 
 
 def check_content(text: str, rules: dict, tool_name: str) -> None:
@@ -75,8 +75,8 @@ def main() -> None:
             block("AG-ERR-001", "Empty hook payload")
         payload = json.loads(raw)
         rules = load_rules()
-    except Exception as exc:
-        block("AG-ERR-002", f"Guard fail-closed on invalid input/rules: {exc}")
+    except Exception:
+        block("AG-ERR-002", "Guard fail-closed on invalid input or rules")
 
     tool_name = payload.get("tool_name", "")
     tool_input = payload.get("tool_input") or {}
