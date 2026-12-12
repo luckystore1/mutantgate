@@ -1,0 +1,819 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>supa-guard — Supabase RLS &amp; secret key scanner in your browser</title>
+<meta name="description" content="Paste your built JS, .env or SQL and supa-guard reports SG001–SG005 Supabase exposure — service_role keys in the bundle, tables without Row Level Security, permissive write policies — without uploading anything. Free rules, $5 full report, open-source CLI.">
+<meta property="og:title" content="supa-guard — is your Supabase service_role key in the bundle?">
+<meta property="og:description" content="A 5-rule Supabase hygiene scan that runs in the browser tab. No upload, no account. See the finding, then the fix_rls.sql.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://luckystore1.github.io/mutantgate/supa-guard/">
+<link rel="canonical" href="https://luckystore1.github.io/mutantgate/supa-guard/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%230b0d10'/%3E%3Ctext x='50' y='68' font-family='monospace' font-size='54' fill='%237ee787' text-anchor='middle'%3ES%3C/text%3E%3C/svg%3E">
+<style>
+  :root{
+    --bg:#0b0d10; --panel:#12151a; --panel2:#171b21; --line:#242a33;
+    --fg:#e6edf3; --dim:#9aa7b4; --dim2:#6e7b8a;
+    --green:#7ee787; --red:#ff7b72; --amber:#e3b341; --blue:#79c0ff;
+    --mono:ui-monospace,SFMono-Regular,SF Mono,Menlo,Consolas,"Liberation Mono",monospace;
+    --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--sans);line-height:1.6;-webkit-font-smoothing:antialiased}
+  a{color:var(--blue);text-decoration:none}
+  a:hover{text-decoration:underline}
+  .wrap{max-width:980px;margin:0 auto;padding:0 22px}
+  code,kbd,pre{font-family:var(--mono)}
+  .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+  /* nav */
+  header{position:sticky;top:0;z-index:10;background:rgba(11,13,16,.88);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+  .nav{display:flex;align-items:center;gap:18px;height:56px}
+  .brand{font-family:var(--mono);font-weight:700;letter-spacing:-.02em;color:var(--fg);font-size:16px}
+  .brand span{color:var(--green)}
+  .nav .sp{flex:1}
+  .nav a{color:var(--dim);font-size:14px}
+  .nav a:hover{color:var(--fg);text-decoration:none}
+  /* hero */
+  .hero{padding:52px 0 4px}
+  .eyebrow{font-family:var(--mono);font-size:12.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--green);margin:0 0 14px}
+  h1{font-size:clamp(29px,4.4vw,44px);line-height:1.16;letter-spacing:-.025em;margin:0 0 16px;font-weight:800}
+  .lede{font-size:18px;color:var(--dim);max-width:44em;margin:0 0 8px}
+  .lede strong{color:var(--fg);font-weight:600}
+  .sub{font-size:15px;color:var(--dim2);max-width:46em;margin:14px 0 0}
+  .cta{display:flex;flex-wrap:wrap;gap:10px;margin:26px 0 0}
+  .btn{display:inline-flex;align-items:center;gap:8px;padding:11px 18px;border-radius:8px;font-weight:600;font-size:14.5px;border:1px solid var(--line);background:var(--panel2);color:var(--fg);transition:border-color .15s,background .15s;cursor:pointer;font-family:var(--sans)}
+  .btn:hover{text-decoration:none;border-color:#3a4552;background:#1c2129}
+  .btn.primary{background:var(--green);border-color:var(--green);color:#08210f}
+  .btn.primary:hover{background:#a2f2a9;border-color:#a2f2a9}
+  .btn.sm{padding:8px 13px;font-size:13.5px}
+  .btn small{font-weight:500;opacity:.75}
+  /* checker */
+  section{padding:48px 0 0}
+  h2{font-size:24px;letter-spacing:-.015em;margin:0 0 8px}
+  .h2sub{color:var(--dim);margin:0 0 24px;font-size:15px;max-width:48em}
+  .checker{margin-top:26px;background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden;box-shadow:0 18px 48px rgba(0,0,0,.45)}
+  .pane-head{display:flex;align-items:center;gap:10px;padding:10px 14px;background:#0e1116;border-bottom:1px solid var(--line);font-family:var(--mono);font-size:11.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--dim2)}
+  .pane-head .right{margin-left:auto;text-transform:none;letter-spacing:0;color:#5f6b7a;font-size:11.5px}
+  .pane-head .right b{color:var(--green);font-weight:600}
+  textarea#code{display:block;width:100%;min-height:232px;border:0;border-bottom:1px solid var(--line);background:#0c0f13;color:#c9d4e0;font-family:var(--mono);font-size:13px;line-height:1.62;padding:14px 16px;resize:vertical;outline:none;tab-size:2}
+  textarea#code:focus{background:#0d1117}
+  textarea#code::placeholder{color:#4d5866}
+  .checker-bar{display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:12px 14px;background:var(--panel2)}
+  .consent{display:flex;align-items:flex-start;gap:8px;font-size:13.5px;color:var(--dim);max-width:38em;cursor:pointer;line-height:1.45}
+  .consent input{margin:3px 0 0;accent-color:var(--green);width:15px;height:15px;flex:0 0 auto}
+  .consent b{color:var(--fg);font-weight:600}
+  .acts{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+  .hint{margin:0;padding:0 14px 10px;background:var(--panel2);font-size:13px;color:var(--amber);display:none}
+  .hint.on{display:block}
+  /* results */
+  .results{margin-top:14px;background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+  pre.summary{margin:0;padding:16px 18px 12px;font-size:13px;line-height:1.7;white-space:pre-wrap;color:#c9d4e0}
+  pre.summary .ok{color:var(--green)}
+  pre.summary .warn{color:var(--amber)}
+  pre.summary .crit{color:var(--red)}
+  pre.summary .dim{color:var(--dim2)}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;padding:0 18px 16px}
+  .chip{display:inline-flex;align-items:baseline;gap:7px;font-family:var(--mono);font-size:11.5px;font-weight:600;letter-spacing:.04em;border:1px solid var(--line);border-radius:99px;padding:3px 11px;color:var(--dim2)}
+  .chip b{font-size:14px;font-weight:700;color:var(--dim)}
+  .chip.c{border-color:#5a2b28;color:var(--red)} .chip.c b{color:var(--red)}
+  .chip.h{border-color:#4a3f1f;color:var(--amber)} .chip.h b{color:var(--amber)}
+  .chip.m{border-color:#1f3b4a;color:var(--blue)} .chip.m b{color:var(--blue)}
+  .chip.off{opacity:.4}
+  .rows{border-top:1px solid var(--line)}
+  .row{display:grid;grid-template-columns:132px 1fr 46px;gap:14px;padding:13px 18px;border-bottom:1px solid var(--line);align-items:start}
+  .rleft{display:flex;flex-direction:column;gap:4px}
+  .sev{font-family:var(--mono);font-size:10px;letter-spacing:.1em;font-weight:700}
+  .sev.critical{color:var(--red)} .sev.high{color:var(--amber)} .sev.medium{color:var(--blue)} .sev.info{color:var(--dim2)}
+  .rid{font-family:var(--mono);font-size:13px;font-weight:700;color:var(--fg);letter-spacing:.02em}
+  .rlab{font-size:14px;color:var(--fg)}
+  .rev{margin-top:5px;font-family:var(--mono);font-size:12px;color:var(--dim2);word-break:break-all}
+  .rev code{color:var(--dim);font-size:12px}
+  .combo{display:inline-block;margin-left:8px;font-family:var(--mono);font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--amber);border:1px solid #4a3f1f;border-radius:99px;padding:1px 7px;vertical-align:1px}
+  .rcount{font-family:var(--mono);font-size:15px;font-weight:700;color:var(--dim);text-align:right;padding-top:10px}
+  .rfoot{padding:11px 18px;font-size:12.5px;color:var(--dim2);border-bottom:1px solid var(--line);background:#101318}
+  /* fix preview */
+  .fixbox{background:#0c0f13;border-bottom:1px solid var(--line)}
+  .fixbox .pane-head{background:#0e1116}
+  .fixbox .pane-head .right{color:var(--amber)}
+  pre.fixhead{margin:0;padding:14px 18px 0;font-size:12.5px;line-height:1.75;white-space:pre-wrap;color:#c9d4e0}
+  .fixblur{position:relative;padding:0 18px 14px;overflow:hidden}
+  pre.fixrest{margin:0;font-size:12.5px;line-height:1.75;white-space:pre-wrap;color:#c9d4e0;filter:blur(4.5px);opacity:.5;user-select:none;pointer-events:none;max-height:150px;overflow:hidden}
+  .fixoverlay{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;padding:0 18px;background:linear-gradient(180deg,rgba(12,15,19,.15),rgba(12,15,19,.94) 58%)}
+  .fixoverlay .lock{font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--amber)}
+  .fixoverlay p{margin:0;font-size:13px;color:var(--dim);max-width:34em}
+  .band{display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:16px 18px;background:var(--panel2)}
+  .band p{margin:0;font-size:13px;color:var(--dim);flex:1;min-width:240px}
+  .band p b{color:var(--fg)}
+  .empty{padding:16px 18px;font-size:14px;color:var(--dim);border-top:1px solid var(--line)}
+  .empty b{color:var(--fg)}
+  /* rules table */
+  .rules{border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--panel)}
+  .rule{display:grid;grid-template-columns:86px 1fr;gap:14px;padding:13px 18px;border-bottom:1px solid var(--line);font-size:14.5px;color:var(--dim)}
+  .rule:last-child{border-bottom:0}
+  .rule .k{font-family:var(--mono);font-size:13px;font-weight:700;color:var(--fg)}
+  .rule .k small{display:block;font-size:10px;letter-spacing:.09em;font-weight:700;margin-top:3px}
+  .rule code{color:#c9d4e0;font-size:13px}
+  /* url section */
+  .urlrow{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+  .urlrow input{flex:1;min-width:260px;background:#0c0f13;border:1px solid var(--line);border-radius:8px;color:var(--fg);font-family:var(--mono);font-size:13.5px;padding:11px 13px;outline:none}
+  .urlrow input:focus{border-color:#3a4552}
+  .urlrow input::placeholder{color:#4d5866}
+  .codeblock{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+  .codeblock pre{margin:0;padding:15px 18px;font-size:12.5px;line-height:1.75;overflow-x:auto;color:#c9d4e0}
+  .codeblock .lbl{font-family:var(--mono);font-size:11px;color:var(--dim2);padding:8px 18px;border-bottom:1px solid var(--line);background:#0e1116;letter-spacing:.07em;text-transform:uppercase}
+  .codeblock .c{color:var(--dim2)}
+  .note{font-size:13px;color:var(--dim2);margin:12px 0 0}
+  /* limits */
+  .limits{display:grid;grid-template-columns:1fr 1fr;gap:10px 26px;font-size:14.5px;color:var(--dim);margin:0;padding-left:18px}
+  .limits li{margin:2px 0}
+  .limits b{color:var(--fg)}
+  /* footer */
+  footer{margin-top:60px;border-top:1px solid var(--line);padding:26px 0 44px;color:var(--dim2);font-size:13px}
+  footer a{color:var(--dim)}
+  .flinks{display:flex;flex-wrap:wrap;gap:16px;margin-bottom:10px}
+  @media (max-width:760px){
+    .row{grid-template-columns:1fr 40px;gap:6px 10px}
+    .rleft{grid-column:1;flex-direction:row;align-items:center;gap:8px}
+    .rmid{grid-column:1}
+    .rcount{grid-column:2;grid-row:1/3;text-align:right;padding-top:0;align-self:center}
+    .rules .rule{grid-template-columns:1fr;gap:4px}
+    .limits{grid-template-columns:1fr}
+    .nav .hide-sm{display:none}
+    section{padding-top:38px}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap nav">
+    <a class="brand" href="../">Mutant<span>Gate</span></a>
+    <span class="sp"></span>
+    <a class="hide-sm" href="#checker">Checker</a>
+    <a class="hide-sm" href="#rules">Rules</a>
+    <a href="#cli">CLI</a>
+    <a href="https://github.com/luckystore1/mutantgate/tree/main/skills/supa-guard">GitHub</a>
+  </div>
+</header>
+
+<main>
+
+<div class="wrap hero">
+  <p class="eyebrow">supa-guard 0.1.0 · 5 rules · runs in this tab</p>
+  <h1>Is your Supabase <code style="font-size:.92em">service_role</code> key<br>sitting in the bundle?</h1>
+  <p class="lede">Vibe-coded apps ship fast and leak the same two things: a <strong>server key in client code</strong>, and <strong>a table with no Row Level Security</strong>. Paste your built JS, your <code>.env</code> or your SQL below and supa-guard checks both — in the browser, <strong>nothing uploaded</strong> — then shows the policy that fixes it.</p>
+  <p class="sub">No account, no install, no request leaves this page. The same rules run over a whole repository or a live URL from the open-source CLI.</p>
+
+  <div class="cta">
+    <a class="btn primary" href="#checker">Scan your app <small>free</small></a>
+    <a class="btn" href="https://github.com/luckystore1/mutantgate/tree/main/skills/supa-guard">Open-source CLI</a>
+    <a class="btn" href="#buy">Full report + fix_rls.sql · $5</a>
+  </div>
+</div>
+
+<section id="checker">
+  <div class="wrap">
+    <div class="checker">
+      <div class="pane-head">
+        <span>paste &amp; scan</span>
+        <span class="right"><b>0 requests</b> · stays in this tab</span>
+      </div>
+      <label class="sr-only" for="code">Code, .env content or SQL to scan</label>
+      <textarea id="code" spellcheck="false" autocapitalize="off" autocomplete="off" aria-describedby="privacy" placeholder="/* dist/assets/index-8f2c1d.js, .env, supabase/migrations/*.sql — anything you can paste */"></textarea>
+      <div class="checker-bar">
+        <label class="consent" for="consent">
+          <input type="checkbox" id="consent">
+          <span><b>I own this project or have written permission to audit it.</b> The scanner refuses to run otherwise — and the demo below is ours, not yours.</span>
+        </label>
+        <div class="acts">
+          <button class="btn sm" type="button" id="example">Load vulnerable example</button>
+          <button class="btn sm" type="button" id="clear">Clear</button>
+          <button class="btn sm primary" type="button" id="scan">Scan</button>
+        </div>
+      </div>
+      <p class="hint" id="hint">Tick the ownership box above first — supa-guard only scans a project its operator is allowed to audit.</p>
+    </div>
+
+    <div class="results" id="results" hidden aria-live="polite">
+      <div class="pane-head">
+        <span>result</span>
+        <span class="right" id="res-meta"></span>
+      </div>
+      <pre class="summary" id="summary"></pre>
+      <div class="chips" id="chips">
+        <span class="chip c" data-k="critical">CRITICAL <b id="c-crit">0</b></span>
+        <span class="chip h" data-k="high">HIGH <b id="c-high">0</b></span>
+        <span class="chip m" data-k="medium">MEDIUM <b id="c-med">0</b></span>
+        <span class="chip i" data-k="info">INFO <b id="c-info">0</b></span>
+      </div>
+      <div class="rows" id="rows"></div>
+      <div class="rfoot" id="rfoot">Keys are masked on screen — first and last characters only. Line numbers refer to what you pasted.</div>
+
+      <div class="fixbox" id="fixbox" hidden>
+        <div class="pane-head">
+          <span>fix_rls.sql · preview</span>
+          <span class="right" id="fixmeta"></span>
+        </div>
+        <pre class="fixhead" id="fixhead"></pre>
+        <div class="fixblur">
+          <pre class="fixrest" id="fixrest" aria-hidden="true"></pre>
+          <div class="fixoverlay">
+            <span class="lock">the rest is behind the $5 skill</span>
+            <p id="fixoverlaytext">Every table in your paste, with its owner column and a policy per verb.</p>
+            <!-- TODO: the supa-guard listing is under Agensi review; swap every
+                 agensi.io/creators/luckystore1 link below for the individual
+                 skill URL once it is approved. -->
+            <a class="btn sm primary" href="https://www.agensi.io/creators/luckystore1">Get the full report — $5</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="empty" id="empty" hidden></div>
+
+      <div class="band" id="band" hidden>
+        <p><b>What the free scan gives you:</b> severity and count per rule, the masked evidence. <b>The $5 skill gives you</b> the full line-by-line report, the tailored <code>fix_rls.sql</code> for every table, the key-rotation checklist and the CI gate.</p>
+        <a class="btn primary" href="https://www.agensi.io/creators/luckystore1">Get supa-guard — $5</a>
+        <a class="btn" href="#cli">Run it free on the CLI</a>
+      </div>
+    </div>
+
+    <p class="note" id="privacy">Your paste is scanned by JavaScript in this page only: no <code>fetch</code>, no XHR, no analytics, no cookie. Still — a real <code>service_role</code> key belongs in the CLI's hands, not a web form's. If you already ship one, <b>rotate it in the Supabase dashboard first</b>; scanning is the second step.</p>
+  </div>
+</section>
+
+<section id="rules">
+  <div class="wrap">
+    <h2>Five rules, the same five in the CLI</h2>
+    <p class="h2sub">Each finding carries a rule id, a severity and a masked piece of evidence. These ids are stable across the browser scan, the repository scan and the paid report, so a finding pasted into an issue still means the same thing.</p>
+    <div class="rules">
+      <div class="rule"><div class="k">SG001<small style="color:var(--red)">CRITICAL</small></div><div><code>service_role</code> JWT or <code>sb_secret_*</code> key exposed. This key bypasses RLS entirely — anyone who reads it owns every row.</div></div>
+      <div class="rule"><div class="k">SG002<small style="color:var(--amber)">HIGH</small></div><div>A <code>public</code> table created without <code>ENABLE ROW LEVEL SECURITY</code>, or with it explicitly disabled. With the anon key in your bundle, that table is a public API.</div></div>
+      <div class="rule"><div class="k">SG003<small style="color:var(--red)">CRITICAL</small></div><div>A server secret under a client-exposed prefix — <code>NEXT_PUBLIC_</code>, <code>VITE_</code>, <code>EXPO_PUBLIC_</code>, <code>REACT_APP_</code>, <code>PUBLIC_</code> — or <code>createClient(…, service_role)</code> in client code.</div></div>
+      <div class="rule"><div class="k">SG004<small style="color:var(--amber)">HIGH</small></div><div>A permissive write policy: <code>USING (true)</code>, <code>WITH CHECK (true)</code> or <code>TO anon</code> on <code>INSERT</code>/<code>UPDATE</code>/<code>DELETE</code>/<code>ALL</code>. RLS is on, and it says yes to everyone.</div></div>
+      <div class="rule"><div class="k">SG005<small style="color:var(--dim2)">INFO</small></div><div>Your project URL, anon or <code>sb_publishable_*</code> key. Normal in a client <i>if</i> RLS holds — flagged as a <b>combo risk</b> when SG002 or SG004 is present, because then the public key opens the door.</div></div>
+    </div>
+  </div>
+</section>
+
+<section id="cli">
+  <div class="wrap">
+    <h2>Pointing at a live URL? One line, locally.</h2>
+    <p class="h2sub">A browser cannot read another origin's bundle — CORS blocks it — so a URL is scanned by the same rules running on your machine. The site is fetched, its same-origin scripts and module preloads are followed (up to 40 chunks), and every hit is masked in the output.</p>
+    <div class="urlrow">
+      <label class="sr-only" for="appurl">Your app URL</label>
+      <input id="appurl" type="url" inputmode="url" spellcheck="false" placeholder="https://your-app.vercel.app">
+      <button class="btn" type="button" id="copycmd">Copy command</button>
+    </div>
+    <div class="codeblock">
+      <div class="lbl">terminal</div>
+<pre><span class="c"># fetch the zero-dependency scanner (Python 3, standard library only)</span>
+curl -fsSLO https://raw.githubusercontent.com/luckystore1/mutantgate/main/skills/supa-guard/scripts/supa_guard.py
+
+<span class="c"># then scan a deployment — or a repo for SQL, env and bundle findings</span>
+<span id="cmdline">python3 supa_guard.py url https://your-app.vercel.app --tier free</span></pre>
+    </div>
+    <p class="note">Repository scan with the full report and <code>fix_rls.sql</code>: <code>python3 supa_guard.py repo ./my-app --tier full --out ./supa-report</code> · exit code 1 on HIGH or CRITICAL, so it drops straight into CI. <a href="https://github.com/luckystore1/mutantgate/tree/main/skills/supa-guard">Read the rule reference →</a></p>
+  </div>
+</section>
+
+<section id="buy">
+  <div class="wrap">
+    <h2>Free rules, paid report</h2>
+    <p class="h2sub">The scanner is MIT and stays free. What the $5 skill adds is the part that takes an afternoon: the per-table fix SQL with your real owner column, the key-rotation order that does not lock out your own app, and the GitHub Actions gate that stops the next leak at the PR.</p>
+    <div class="rules">
+      <div class="rule"><div class="k" style="color:var(--green)">FREE</div><div>Browser scan of a pasted bundle, <code>.env</code> or SQL · repository and URL scans from the CLI · the five rule ids · masked evidence · exit code for CI.</div></div>
+      <div class="rule"><div class="k" style="color:var(--amber)">$5</div><div>Full <code>report.md</code> with file:line for every finding · <code>fix_rls.sql</code> per table, per verb, with your owner column · key-rotation checklist · workflow file · agent prompts so Claude Code or Cursor applies the fix and re-runs the scan.</div></div>
+    </div>
+    <div class="cta">
+      <a class="btn primary" href="https://www.agensi.io/creators/luckystore1">Get supa-guard on Agensi — $5</a>
+      <a class="btn" href="https://github.com/luckystore1/mutantgate/tree/main/skills/supa-guard">Inspect it on GitHub first</a>
+    </div>
+    <p class="note">Listings are on Agensi, which handles checkout and delivery. The scanner source is public — read it before you buy.</p>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2>What this page does not see</h2>
+    <ul class="limits">
+      <li><b>Only what you paste.</b> A bundle, one migration file, a snippet — not your whole repo. The CLI walks the tree.</li>
+      <li><b>Regex, not a parser.</b> SQL is read as text, so dynamically built policies (<code>EXECUTE format(…)</code>) are invisible.</li>
+      <li><b>No live database.</b> It reads your SQL, not the tables actually deployed — a migration that never ran looks clean.</li>
+      <li><b>Placeholders are skipped.</b> <code>your_key</code>, <code>changeme</code>, empty values in a <code>.env.example</code> are not findings.</li>
+      <li><b>Client/server is assumed.</b> The CLI knows <code>src/</code> from <code>supabase/functions/</code>; a paste has no path, so SG003 is reported wherever the pattern appears.</li>
+      <li><b>Evidence is masked, not hidden.</b> First and last characters stay visible — enough to recognise a key, not enough to use it.</li>
+    </ul>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="flinks">
+      <a href="../">MutantGate</a>
+      <a href="https://github.com/luckystore1/mutantgate/tree/main/skills/supa-guard">supa-guard on GitHub</a>
+      <a href="https://www.agensi.io/creators/luckystore1">Agensi creator page</a>
+      <a href="https://supabase.com/docs/guides/database/postgres/row-level-security">Supabase RLS docs</a>
+    </div>
+    <p>supa-guard is an independent open-source tool. It is not affiliated with, sponsored by, or endorsed by Supabase. Supabase is a trademark of its owner, named here only to say what the tool checks. Scan only deployments and repositories you own or are permitted to audit.</p>
+    <p>Scanner MIT-licensed. © 2026 luckystore1</p>
+  </div>
+</footer>
+
+<script>
+(function () {
+  'use strict';
+
+  var VERSION = '0.1.0';
+
+  // ---- scanner core (ported from scripts/supa_guard.py) ----
+  var SUPA_URL_RE = /https:\/\/[a-z0-9]{20}\.supabase\.co/g;
+  var JWT_RE = /eyJ[A-Za-z0-9_-]{10,}\.eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}/g;
+  var SB_SECRET_RE = /\bsb_secret_[A-Za-z0-9_-]{8,}\b/g;
+  var SB_PUB_RE = /\bsb_publishable_[A-Za-z0-9_-]{8,}\b/g;
+  var CLIENT_ENV_SECRET_RE = /\b((?:NEXT_PUBLIC_|VITE_|EXPO_PUBLIC_|REACT_APP_|PUBLIC_)[A-Z0-9_]*(?:SERVICE_ROLE|SECRET)[A-Z0-9_]*)\b/g;
+  var CREATE_CLIENT_SECRET_RE = /createClient\([^)]*(?:SERVICE_ROLE|sb_secret_)[^)]*\)/i;
+  var TOKEN_HINT_RE = /sb_secret_|sb_publishable_|eyJ[A-Za-z0-9_-]{10,}\./;
+  var ENV_LINE_RE = /^\s*(?:export\s+)?[A-Z][A-Z0-9_]*\s*=/;
+  var MAX_CHARS = 2000000;
+
+  var CREATE_TABLE_RE = /CREATE\s+TABLE\s+(?:IF\s+NOT\s+EXISTS\s+)?(?:([a-zA-Z0-9_`"]+)\.)?([a-zA-Z0-9_`"]+)\s*\(([\s\S]*?)\)\s*;/gi;
+  var ENABLE_RLS_RE = /ALTER\s+TABLE\s+(?:IF\s+EXISTS\s+)?(?:([a-zA-Z0-9_`"]+)\.)?([a-zA-Z0-9_`"]+)\s+ENABLE\s+ROW\s+LEVEL\s+SECURITY/gi;
+  var DISABLE_RLS_RE = /ALTER\s+TABLE\s+(?:IF\s+EXISTS\s+)?(?:([a-zA-Z0-9_`"]+)\.)?([a-zA-Z0-9_`"]+)\s+DISABLE\s+ROW\s+LEVEL\s+SECURITY/gi;
+  var CREATE_POLICY_RE = /CREATE\s+POLICY\s+([a-zA-Z0-9_`"]+)\s+ON\s+(?:([a-zA-Z0-9_`"]+)\.)?([a-zA-Z0-9_`"]+)([\s\S]*?);/gi;
+
+  var RULES = {
+    SG001: { sev: 'critical', label: 'service_role / secret key exposed' },
+    SG002: { sev: 'high',     label: 'RLS disabled or missing on a public table' },
+    SG003: { sev: 'critical', label: 'server secret under a client-exposed prefix' },
+    SG004: { sev: 'high',     label: 'permissive write RLS policy (USING true / anon)' },
+    SG005: { sev: 'info',     label: 'anon/publishable key or Supabase URL detected' }
+  };
+
+  function maskSecret(val) {
+    if (val.length <= 12) return val.slice(0, 3) + '...' + val.slice(-2);
+    return val.slice(0, 6) + '...' + val.slice(-4);
+  }
+
+  function decodeJwtPayload(token) {
+    try {
+      var parts = token.split('.');
+      if (parts.length !== 3) return {};
+      var b = parts[1].replace(/-/g, '+').replace(/_/g, '/');
+      var pad = new Array(((4 - (b.length % 4)) % 4) + 1).join('=');
+      var data = JSON.parse(decodeURIComponent(escape(atob(b + pad))));
+      return (data && typeof data === 'object') ? data : {};
+    } catch (e) { return {}; }
+  }
+
+  function stripSqlComments(sql) {
+    return sql.replace(/\/\*[\s\S]*?\*\//g, ' ').replace(/--[^\n]*/g, '');
+  }
+
+  function cleanIdent(ident) {
+    if (!ident) return '';
+    return ident.trim().replace(/^["`]|["`]$/g, '').toLowerCase();
+  }
+
+  function isPlaceholderLine(line) {
+    // Only an env-style assignment can be a template placeholder; a line of
+    // JavaScript is never skipped for containing the word "example".
+    if (!ENV_LINE_RE.test(line)) return false;
+    var low = line.toLowerCase();
+    var marks = ['your_', 'placeholder', 'example', 'changeme', '<your', 'xxx'];
+    for (var i = 0; i < marks.length; i++) if (low.indexOf(marks[i]) !== -1) return true;
+    if (line.indexOf('=') !== -1) {
+      var rhs = line.split('=').slice(1).join('=').trim().replace(/^["']|["']$/g, '');
+      if (!rhs) return true;
+    }
+    return false;
+  }
+
+  function lineAt(text, index) {
+    return text.slice(0, index).split('\n').length;
+  }
+
+  function scanText(text) {
+    var findings = [];
+    var lines = text.split(/\r?\n/);
+
+    for (var i = 0; i < lines.length; i++) {
+      var line = lines[i];
+      var loc = 'snippet:' + (i + 1);
+      // A .env template line with a placeholder value is not a finding,
+      // but never skip a line that actually carries a token.
+      if (!TOKEN_HINT_RE.test(line) && isPlaceholderLine(line)) continue;
+
+      var m;
+      var sRe = SB_SECRET_RE; sRe.lastIndex = 0;
+      while ((m = sRe.exec(line)) !== null) {
+        findings.push({ rule: 'SG001', severity: 'critical', location: loc, evidence: maskSecret(m[0]),
+          message: 'Supabase service/secret key (sb_secret_*) exposed' });
+      }
+      var jwtRe = JWT_RE; jwtRe.lastIndex = 0;
+      while ((m = jwtRe.exec(line)) !== null) {
+        var tok = m[0];
+        var payload = decodeJwtPayload(tok);
+        if (payload.iss !== 'supabase') continue;
+        if (payload.role === 'service_role') {
+          findings.push({ rule: 'SG001', severity: 'critical', location: loc, evidence: maskSecret(tok),
+            message: 'Supabase service_role JWT exposed' });
+        } else if (payload.role === 'anon') {
+          findings.push({ rule: 'SG005', severity: 'info', location: loc, evidence: maskSecret(tok),
+            message: 'Supabase anon JWT detected (normal in client if RLS is enabled)' });
+        }
+      }
+      var pubRe = SB_PUB_RE; pubRe.lastIndex = 0;
+      while ((m = pubRe.exec(line)) !== null) {
+        findings.push({ rule: 'SG005', severity: 'info', location: loc, evidence: maskSecret(m[0]),
+          message: 'Supabase publishable key detected (normal in client if RLS is enabled)' });
+      }
+      var urlRe = SUPA_URL_RE; urlRe.lastIndex = 0;
+      while ((m = urlRe.exec(line)) !== null) {
+        findings.push({ rule: 'SG005', severity: 'info', location: loc, evidence: m[0],
+          message: 'Supabase project URL detected' });
+      }
+      var envRe = CLIENT_ENV_SECRET_RE; envRe.lastIndex = 0;
+      while ((m = envRe.exec(line)) !== null) {
+        findings.push({ rule: 'SG003', severity: 'critical', location: loc, evidence: m[1],
+          message: 'Server secret env var ' + m[1] + ' exposed to a client prefix' });
+      }
+      if (CREATE_CLIENT_SECRET_RE.test(line)) {
+        findings.push({ rule: 'SG003', severity: 'critical', location: loc,
+          evidence: 'createClient(..., service_role)',
+          message: 'createClient called with service_role in client code' });
+      }
+    }
+
+    // --- SQL analysis over the whole paste ---
+    var sql = stripSqlComments(text);
+    var created = {};      // table -> { loc, owner }
+    var rlsOn = {};
+    var rlsOff = {};
+    var t;
+
+    var ctRe = new RegExp(CREATE_TABLE_RE.source, 'gi');
+    while ((t = ctRe.exec(sql)) !== null) {
+      var schema = cleanIdent(t[1]) || 'public';
+      if (schema !== 'public') continue;
+      var tbl = cleanIdent(t[2]);
+      var body = t[3];
+      var owner = '/* TODO: owner column */';
+      var cols = ['user_id', 'owner_id', 'profile_id'];
+      for (var c = 0; c < cols.length; c++) {
+        if (new RegExp('\\b' + cols[c] + '\\b', 'i').test(body)) { owner = cols[c]; break; }
+      }
+      created[tbl] = { loc: 'snippet:' + lineAt(sql, t.index), owner: owner };
+    }
+
+    var enRe = new RegExp(ENABLE_RLS_RE.source, 'gi');
+    while ((t = enRe.exec(sql)) !== null) {
+      var sch = cleanIdent(t[1]) || 'public';
+      if (sch === 'public') rlsOn[cleanIdent(t[2])] = true;
+    }
+
+    var disRe = new RegExp(DISABLE_RLS_RE.source, 'gi');
+    while ((t = disRe.exec(sql)) !== null) {
+      var sch2 = cleanIdent(t[1]) || 'public';
+      if (sch2 === 'public') rlsOff[cleanIdent(t[2])] = 'snippet:' + lineAt(sql, t.index);
+    }
+
+    var polRe = new RegExp(CREATE_POLICY_RE.source, 'gi');
+    while ((t = polRe.exec(sql)) !== null) {
+      var pname = cleanIdent(t[1]);
+      var sch3 = cleanIdent(t[2]) || 'public';
+      var ptbl = cleanIdent(t[3]);
+      var pbody = t[4];
+      if (sch3 !== 'public') continue;
+      var isWrite = /\bFOR\s+(INSERT|UPDATE|DELETE|ALL)\b/i.test(pbody) || !/\bFOR\s+SELECT\b/i.test(pbody);
+      var hasTrue = /(?:USING|WITH\s+CHECK)\s*\(\s*true\s*\)/i.test(pbody);
+      var toAnon = /\bTO\s+(?:anon|public)\b/i.test(pbody);
+      if (isWrite && (hasTrue || toAnon)) {
+        var ownerCol = (created[ptbl] && created[ptbl].owner) || '/* TODO: owner column */';
+        findings.push({
+          rule: 'SG004', severity: 'high', location: 'snippet:' + lineAt(sql, t.index),
+          evidence: 'policy ' + pname + ' on ' + ptbl,
+          message: "Overly permissive write policy '" + pname + "' on public." + ptbl,
+          table: ptbl, ownerCol: ownerCol, policyName: pname
+        });
+      }
+    }
+
+    for (var name in created) {
+      if (!Object.prototype.hasOwnProperty.call(created, name)) continue;
+      if (!rlsOn[name] || rlsOff[name]) {
+        findings.push({
+          rule: 'SG002', severity: 'high',
+          location: rlsOff[name] || created[name].loc,
+          evidence: 'public.' + name,
+          message: 'Table public.' + name + ' has RLS disabled or missing ENABLE ROW LEVEL SECURITY',
+          table: name, ownerCol: created[name].owner
+        });
+      }
+    }
+
+    return findings;
+  }
+
+  function fixBlock(table, owner) {
+    var o = owner || '/* TODO: owner column */';
+    return 'alter table public.' + table + ' enable row level security;\n' +
+      'create policy "' + table + '_select_own" on public.' + table + '\n' +
+      '  for select to authenticated using ((select auth.uid()) = ' + o + ');\n' +
+      'create policy "' + table + '_write_own" on public.' + table + '\n' +
+      '  for all to authenticated\n' +
+      '  using ((select auth.uid()) = ' + o + ')\n' +
+      '  with check ((select auth.uid()) = ' + o + ');';
+  }
+
+  function fixSql(findings) {
+    // Same blocks the CLI writes, ordered so a preview opens on the ENABLE
+    // statement rather than on a DROP.
+    var blocks = [];
+    var seen = {};
+    var i, f;
+    for (i = 0; i < findings.length; i++) {
+      f = findings[i];
+      if (f.rule === 'SG002' && f.table && !seen[f.table]) {
+        seen[f.table] = true;
+        blocks.push(fixBlock(f.table, f.ownerCol));
+      }
+    }
+    for (i = 0; i < findings.length; i++) {
+      f = findings[i];
+      if (f.rule === 'SG004' && f.table) {
+        blocks.push('drop policy if exists "' + f.policyName + '" on public.' + f.table + ';\n' +
+          fixBlock(f.table, f.ownerCol));
+      }
+    }
+    return blocks.join('\n\n');
+  }
+  // ---- end scanner core ----
+
+  var EXAMPLE = [
+    '// dist/assets/index-8f2c1d.js  — the bundle every visitor downloads',
+    'const SUPABASE_URL = "https://abcdefghij1234567890.supabase.co";',
+    'const ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFiY2RlZmdoaWoxMjM0NTY3ODkwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3MzAwMDAwMDAsImV4cCI6MTkwMDAwMDAwMH0.q8Zr2mKd9TfLw3VxNcYh";',
+    'const SERVICE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFiY2RlZmdoaWoxMjM0NTY3ODkwIiwicm9sZSI6InNlcnZpY2Vfcm9sZSIsImlhdCI6MTczMDAwMDAwMCwiZXhwIjoxOTAwMDAwMDAwfQ.q8Zr2mKd9TfLw3VxNcYh";',
+    'const sb = createClient(SUPABASE_URL, SERVICE_KEY);',
+    '',
+    '# .env — committed, because of course it is',
+    'NEXT_PUBLIC_SUPABASE_SERVICE_ROLE_KEY=sb_secret_9fJ2kLmQ7pXv4RtY6wZc',
+    '',
+    '-- supabase/migrations/001_init.sql',
+    'create table public.notes (',
+    '  id uuid primary key default gen_random_uuid(),',
+    '  user_id uuid not null references auth.users(id),',
+    '  body text,',
+    '  created_at timestamptz default now()',
+    ');',
+    '',
+    'create table public.items (',
+    '  id uuid primary key,',
+    '  owner_id uuid not null,',
+    '  title text',
+    ');',
+    '',
+    'alter table public.items enable row level security;',
+    '',
+    'create policy "allow_all_items" on public.items',
+    '  for all to public',
+    '  using (true)',
+    '  with check (true);'
+  ].join('\n');
+
+  var $ = function (id) { return document.getElementById(id); };
+  var codeEl = $('code'), consentEl = $('consent'), resultsEl = $('results');
+  var hintEl = $('hint'), rowsEl = $('rows'), summaryEl = $('summary');
+  var fixBox = $('fixbox'), fixHead = $('fixhead'), fixRest = $('fixrest');
+  var fixMeta = $('fixmeta'), fixOverlayText = $('fixoverlaytext');
+  var emptyEl = $('empty'), bandEl = $('band'), metaEl = $('res-meta');
+  var demoLoaded = false;
+  var timer = null;
+
+  function allowed() {
+    if (consentEl.checked) return true;
+    return demoLoaded && codeEl.value === EXAMPLE;
+  }
+
+  function setCounts(counts) {
+    $('c-crit').textContent = counts.critical;
+    $('c-high').textContent = counts.high;
+    $('c-med').textContent = counts.medium;
+    $('c-info').textContent = counts.info;
+    var chips = document.querySelectorAll('#chips .chip');
+    for (var i = 0; i < chips.length; i++) {
+      var k = chips[i].getAttribute('data-k');
+      chips[i].classList.toggle('off', (counts[k] || 0) === 0);
+    }
+  }
+
+  function buildRow(id, list) {
+    var meta = RULES[id];
+    var row = document.createElement('div');
+    row.className = 'row';
+
+    var left = document.createElement('div');
+    left.className = 'rleft';
+    var sev = document.createElement('span');
+    sev.className = 'sev ' + meta.sev;
+    sev.textContent = meta.sev.toUpperCase();
+    var rid = document.createElement('span');
+    rid.className = 'rid';
+    rid.textContent = id;
+    left.appendChild(sev);
+    left.appendChild(rid);
+
+    var mid = document.createElement('div');
+    mid.className = 'rmid';
+    var lab = document.createElement('div');
+    lab.className = 'rlab';
+    lab.textContent = meta.label;
+    if (id === 'SG005' && list.combo) {
+      var combo = document.createElement('span');
+      combo.className = 'combo';
+      combo.textContent = 'combo risk';
+      lab.appendChild(combo);
+    }
+    var ev = document.createElement('div');
+    ev.className = 'rev';
+    var first = list[0];
+    var loc = document.createElement('code');
+    loc.textContent = first.location;
+    var evc = document.createElement('code');
+    evc.textContent = first.evidence;
+    ev.appendChild(loc);
+    ev.appendChild(document.createTextNode(' · '));
+    ev.appendChild(evc);
+    if (list.length > 1) ev.appendChild(document.createTextNode(' +' + (list.length - 1) + ' more'));
+    ev.title = list.map(function (f) { return f.location + '  ' + f.evidence; }).join('\n');
+    mid.appendChild(lab);
+    mid.appendChild(ev);
+
+    var count = document.createElement('div');
+    count.className = 'rcount';
+    count.textContent = '×' + list.length;
+
+    row.appendChild(left);
+    row.appendChild(mid);
+    row.appendChild(count);
+    return row;
+  }
+
+  function render(findings, text, ms, truncated) {
+    var counts = { critical: 0, high: 0, medium: 0, info: 0 };
+    var by = {};
+    findings.forEach(function (f) {
+      counts[f.severity] = (counts[f.severity] || 0) + 1;
+      (by[f.rule] = by[f.rule] || []).push(f);
+    });
+    var combo = !!by.SG005 && (!!by.SG002 || !!by.SG004);
+    if (by.SG005) by.SG005.combo = combo;
+
+    var lines = text.split(/\r?\n/).length;
+    var bytes = new Blob([text]).size;
+
+    metaEl.textContent = lines + ' lines · ' + bytes + ' bytes · ' + ms.toFixed(1) + ' ms · 0 requests';
+    $('rfoot').textContent = truncated
+      ? 'Only the first ' + (MAX_CHARS / 1000000) + ' MB was scanned — use the CLI for a bundle this size. Keys are masked on screen; line numbers refer to what you pasted.'
+      : 'Keys are masked on screen — first and last characters only. Line numbers refer to what you pasted.';
+    summaryEl.textContent = '';
+    summaryEl.appendChild(document.createTextNode(
+      'supa-guard ' + VERSION + ' (browser) -- pasted snippet (' + lines + ' lines, ' + bytes + ' bytes)\n'));
+    var countsLine = document.createElement('span');
+    countsLine.className = findings.length ? 'warn' : 'ok';
+    countsLine.textContent = 'CRITICAL ' + counts.critical + ' | HIGH ' + counts.high +
+      ' | MEDIUM ' + counts.medium + ' | INFO ' + counts.info + ' — ' + findings.length +
+      ' finding' + (findings.length === 1 ? '' : 's');
+    summaryEl.appendChild(countsLine);
+
+    setCounts(counts);
+
+    rowsEl.textContent = '';
+    ['SG001', 'SG002', 'SG003', 'SG004', 'SG005'].forEach(function (id) {
+      if (by[id]) rowsEl.appendChild(buildRow(id, by[id]));
+    });
+
+    var fix = fixSql(findings);
+    if (fix) {
+      var fl = fix.split('\n');
+      var head = fl.slice(0, 2).join('\n');
+      var rest = fl.slice(2).join('\n');
+      fixHead.textContent = head;
+      fixRest.textContent = rest;
+      fixMeta.textContent = '2 of ' + fl.length + ' lines';
+      fixOverlayText.textContent = fl.length - 2 + ' more lines: row level security, a select policy and a write policy for every table in your paste, with its owner column.';
+      document.querySelector('.fixblur').hidden = !rest;
+      fixBox.hidden = false;
+      bandEl.hidden = false;
+      emptyEl.hidden = true;
+    } else {
+      fixBox.hidden = true;
+      bandEl.hidden = findings.length === 0;
+      emptyEl.hidden = findings.length !== 0;
+      if (!findings.length) {
+        emptyEl.textContent = '';
+        var b = document.createElement('b');
+        b.textContent = 'No Supabase exposure issues detected in this paste. ';
+        emptyEl.appendChild(b);
+        emptyEl.appendChild(document.createTextNode(
+          'That covers what you pasted. The CLI walks the whole repo, including the SQL migrations and the built assets the browser never sees, and exits 1 on HIGH or CRITICAL.'));
+      }
+    }
+
+    resultsEl.hidden = false;
+  }
+
+  function runScan(fromButton) {
+    var text = codeEl.value;
+    if (!text.trim()) {
+      resultsEl.hidden = true;
+      hintEl.classList.remove('on');
+      return;
+    }
+    if (!allowed()) {
+      resultsEl.hidden = true;
+      hintEl.classList.add('on');
+      return;
+    }
+    hintEl.classList.remove('on');
+    var truncated = text.length > MAX_CHARS;
+    var scanInput = truncated ? text.slice(0, MAX_CHARS) : text;
+    var t0 = (window.performance && performance.now) ? performance.now() : Date.now();
+    var findings = scanText(scanInput);
+    var t1 = (window.performance && performance.now) ? performance.now() : Date.now();
+    render(findings, scanInput, t1 - t0, truncated);
+    if (fromButton) resultsEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+
+  codeEl.addEventListener('input', function () {
+    demoLoaded = false;
+    clearTimeout(timer);
+    timer = setTimeout(function () { runScan(false); }, 320);
+  });
+
+  consentEl.addEventListener('change', function () { runScan(false); });
+
+  $('scan').addEventListener('click', function () { runScan(true); });
+
+  $('clear').addEventListener('click', function () {
+    codeEl.value = '';
+    demoLoaded = false;
+    resultsEl.hidden = true;
+    hintEl.classList.remove('on');
+    codeEl.focus();
+  });
+
+  $('example').addEventListener('click', function () {
+    codeEl.value = EXAMPLE;
+    demoLoaded = true;
+    // The demo snippet is ours, so it scans without the ownership gate.
+    runScan(false);
+    resultsEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  });
+
+  // URL command builder
+  var urlEl = $('appurl');
+  var cmdLine = $('cmdline');
+  var copyBtn = $('copycmd');
+
+  function commandFor() {
+    var u = (urlEl.value || '').trim() || 'https://your-app.vercel.app';
+    return 'python3 supa_guard.py url ' + u + ' --tier free';
+  }
+
+  urlEl.addEventListener('input', function () { cmdLine.textContent = commandFor(); });
+
+  copyBtn.addEventListener('click', function () {
+    var cmd = commandFor();
+    cmdLine.textContent = cmd;
+    var done = function () {
+      copyBtn.textContent = 'Copied';
+      setTimeout(function () { copyBtn.textContent = 'Copy command'; }, 1600);
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(cmd).then(done, function () { fallbackCopy(cmd, done); });
+    } else {
+      fallbackCopy(cmd, done);
+    }
+  });
+
+  function fallbackCopy(text, done) {
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed';
+    ta.style.left = '-9999px';
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand('copy'); done(); } catch (e) {}
+    document.body.removeChild(ta);
+  }
+})();
+</script>
+
+</body>
+</html>
