@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>10-Second Vibe Deploy Check — Free Browser Pre-Flight | MutantGate</title>
+  <meta name="description" content="Paste your .env.example, package.json, file list, or OAuth callback snippet. Runs 100% locally in your browser — catches localhost redirects, leaked NEXT_PUBLIC_ secrets, and lockfile conflicts before you deploy." />
+  <style>
+    :root {
+      --bg: #0b0e14;
+      --card: #131822;
+      --border: #232b3b;
+      --text: #e6edf3;
+      --muted: #8b949e;
+      --accent: #3fb950;
+      --warn: #d29922;
+      --crit: #f85149;
+      --btn: #238636;
+      --btn-hover: #2ea043;
+      --blue: #58a6ff;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      padding: 24px 16px 64px;
+    }
+    .wrap { max-width: 860px; margin: 0 auto; }
+    .top-link { font-size: 13px; color: var(--muted); text-decoration: none; }
+    .top-link:hover { color: var(--text); }
+    h1 { font-size: 28px; margin: 12px 0 8px; line-height: 1.25; }
+    .sub { color: var(--muted); font-size: 15px; margin: 0 0 20px; }
+    .badge {
+      display: inline-block; font-size: 12px; font-weight: 600;
+      padding: 3px 10px; border-radius: 999px;
+      background: rgba(63,185,80,0.14); color: var(--accent);
+      border: 1px solid rgba(63,185,80,0.35);
+    }
+    .panel {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 12px; padding: 18px; margin-bottom: 18px;
+    }
+    .toolbar {
+      display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
+      justify-content: space-between; margin-bottom: 10px;
+    }
+    .btn-ghost {
+      background: transparent; color: var(--blue); border: 1px solid var(--border);
+      padding: 6px 12px; border-radius: 8px; font-size: 13px; cursor: pointer;
+    }
+    .btn-ghost:hover { border-color: var(--blue); }
+    textarea {
+      width: 100%; min-height: 170px; background: #090c10; color: var(--text);
+      border: 1px solid var(--border); border-radius: 8px; padding: 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 13px; resize: vertical;
+    }
+    textarea:focus { outline: none; border-color: var(--blue); }
+    .actions {
+      display: flex; flex-wrap: wrap; gap: 12px; align-items: center;
+      justify-content: space-between; margin-top: 12px;
+    }
+    .btn-primary {
+      background: var(--btn); color: #fff; border: none;
+      padding: 10px 18px; border-radius: 8px; font-size: 14px; font-weight: 600;
+      cursor: pointer; text-decoration: none; display: inline-block;
+    }
+    .btn-primary:hover { background: var(--btn-hover); }
+    .privacy { font-size: 12px; color: var(--muted); }
+    .finding {
+      border-left: 3px solid var(--crit); background: rgba(248,81,73,0.08);
+      padding: 12px 14px; border-radius: 0 8px 8px 0; margin-bottom: 10px;
+    }
+    .finding.high { border-left-color: var(--warn); background: rgba(210,153,34,0.08); }
+    .finding.pass { border-left-color: var(--accent); background: rgba(63,185,80,0.08); }
+    .rule-id { font-family: monospace; font-weight: 700; font-size: 13px; }
+    .fix-box {
+      margin-top: 8px; background: #090c10; padding: 8px 10px;
+      border-radius: 6px; font-family: monospace; font-size: 12px;
+      color: #a5d6ff; white-space: pre-wrap;
+    }
+    .upsell {
+      background: linear-gradient(135deg, rgba(63,185,80,0.12), rgba(88,166,255,0.10));
+      border: 1px solid rgba(63,185,80,0.4); border-radius: 12px; padding: 20px;
+      margin-top: 18px;
+    }
+    .upsell h2 { margin: 0 0 8px; font-size: 19px; }
+    .upsell ul { margin: 8px 0 16px 20px; padding: 0; color: var(--muted); font-size: 14px; }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <a class="top-link" href="../">&larr; MutantGate Skills</a>
+    <div style="margin-top:12px;">
+      <span class="badge">100% Client-Side &middot; Nothing Uploaded</span>
+    </div>
+    <h1>Does your vibe-coded app break the moment you deploy?</h1>
+    <p class="sub">
+      Paste your <code>.env.example</code>, <code>package.json</code>, auth snippet, or <code>ls -la</code> file list.
+      This free check runs <strong>3 of 6</strong> launch-blocker rules locally in your browser in under 1 second.
+    </p>
+
+    <div class="panel">
+      <div class="toolbar">
+        <strong style="font-size:14px;">Paste snippet or file list</strong>
+        <div style="display:flex; gap:8px;">
+          <button class="btn-ghost" type="button" onclick="loadSample()">Load sample broken project</button>
+          <button class="btn-ghost" type="button" onclick="clearInput()">Clear</button>
+        </div>
+      </div>
+      <textarea id="input" placeholder="Example:
+NEXT_PUBLIC_SUPABASE_SERVICE_ROLE_KEY=sb_secret_demo_123
+redirectTo: 'http://localhost:3000/auth/callback'
+package-lock.json
+pnpm-lock.yaml"></textarea>
+      <div class="actions">
+        <button class="btn-primary" type="button" onclick="runCheck()">Run 10-Second Check (Free)</button>
+        <span class="privacy">Runs offline in browser JS. Your code never leaves this tab.</span>
+      </div>
+    </div>
+
+    <div id="results" class="panel hidden">
+      <h2 id="summary" style="margin:0 0 12px; font-size:18px;"></h2>
+      <div id="findings"></div>
+    </div>
+
+    <div class="upsell">
+      <h2>3 / 6 rules checked here &rarr; Want the full 6-rule repo scan + copy-paste fixes?</h2>
+      <p style="margin:0; font-size:14px; color:var(--muted);">
+        Browser paste can't scan your whole folder tree, <code>.git</code> history, or framework config traps.
+        <strong>vibe-deploy-doctor ($5 one-time)</strong> runs offline in your terminal via Python 3.8+ (zero dependencies) and checks all 6 rules:
+      </p>
+      <ul>
+        <li><strong>VDD001</strong> — Committed <code>.env</code> / secret files &amp; missing <code>.gitignore</code></li>
+        <li><strong>VDD002</strong> — Secret keys inside <code>NEXT_PUBLIC_*</code> / <code>VITE_*</code> client bundles</li>
+        <li><strong>VDD003</strong> — Hardcoded <code>localhost</code> / <code>127.0.0.1</code> OAuth &amp; API URLs</li>
+        <li><strong>VDD004</strong> — Missing <code>.env.example</code> &amp; undocumented env vars</li>
+        <li><strong>VDD005</strong> — Conflicting lockfiles (<code>package-lock.json</code> + <code>pnpm-lock.yaml</code> / <code>yarn.lock</code>)</li>
+        <li><strong>VDD006</strong> — Missing framework build/deploy config &amp; output traps</li>
+      </ul>
+      <a class="btn-primary" href="https://www.agensi.io/skills/vibe-deploy-doctor-find-why-your-app-breaks-on-launch?ref=checker" target="_blank" rel="noopener">
+        Get Full 6-Rule Scan &amp; Fixes ($5 on Agensi) &rarr;
+      </a>
+    </div>
+  </div>
+
+  <script>
+    function loadSample() {
+      document.getElementById('input').value = [
+        '# .env.local',
+        'NEXT_PUBLIC_STRIPE_SECRET_KEY=sk_live_example_mask',
+        'NEXT_PUBLIC_SUPABASE_ANON_KEY=eyJ...',
+        '',
+        '# app/auth/login/route.ts',
+        "const { data } = await supabase.auth.signInWithOAuth({",
+        "  provider: 'google',",
+        "  options: { redirectTo: 'http://localhost:3000/auth/callback' }",
+        '});',
+        '',
+        '# ls -la',
+        'package.json',
+        'package-lock.json',
+        'pnpm-lock.yaml'
+      ].join('\n');
+      runCheck();
+    }
+
+    function clearInput() {
+      document.getElementById('input').value = '';
+      document.getElementById('results').classList.add('hidden');
+    }
+
+    function escapeHtml(s) {
+      return s.replace(/[&<>"']/g, function(c) {
+        return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
+      });
+    }
+
+    function runCheck() {
+      var text = document.getElementById('input').value || '';
+      var lines = text.split(/\r?\n/);
+      var findings = [];
+
+      // VDD002: Public prefix holding secret or hardcoded secret token
+      var secretNameRe = /\b(NEXT_PUBLIC_|VITE_|PUBLIC_)[A-Z0-9_]*(SECRET|PRIVATE|SERVICE_ROLE|ADMIN|TOKEN|PASSWORD|KEY)[A-Z0-9_]*\b/i;
+      var secretValRe = /\b(sk_live_|sb_secret_|ghp_|AKIA[0-9A-Z]{8,})/;
+      lines.forEach(function(line, idx) {
+        if (secretNameRe.test(line) && !/ANON_KEY/i.test(line)) {
+          findings.push({
+            id: 'VDD002',
+            sev: 'critical',
+            title: 'Client-exposed secret variable on line ' + (idx + 1),
+            detail: line.trim().slice(0, 120),
+            fix: 'Remove NEXT_PUBLIC_/VITE_ prefix so it is never bundled into browser JS, and rotate the key.'
+          });
+        } else if (secretValRe.test(line)) {
+          findings.push({
+            id: 'VDD002',
+            sev: 'critical',
+            title: 'Hardcoded live secret prefix on line ' + (idx + 1),
+            detail: line.trim().slice(0, 120),
+            fix: 'Move the secret to server-only env vars and rotate it immediately.'
+          });
+        }
+      });
+
+      // VDD003: Hardcoded localhost / 127.0.0.1
+      var localRe = /(https?:\/\/)?(localhost|127\.0\.0\.1)(:\d+)?/i;
+      lines.forEach(function(line, idx) {
+        if (localRe.test(line) && !/^\s*(#|\/\/)/.test(line)) {
+          findings.push({
+            id: 'VDD003',
+            sev: 'high',
+            title: 'Hardcoded localhost URL on line ' + (idx + 1),
+            detail: line.trim().slice(0, 120),
+            fix: "Replace with: `${process.env.NEXT_PUBLIC_SITE_URL || window.location.origin}/auth/callback` and add production URL to OAuth allowlist."
+          });
+        }
+      });
+
+      // VDD005: Multiple lockfiles
+      var locks = [];
+      if (/package-lock\.json/i.test(text)) locks.push('package-lock.json');
+      if (/pnpm-lock\.yaml/i.test(text)) locks.push('pnpm-lock.yaml');
+      if (/yarn\.lock/i.test(text)) locks.push('yarn.lock');
+      if (/bun\.lockb?/i.test(text)) locks.push('bun.lockb');
+      if (locks.length >= 2) {
+        findings.push({
+          id: 'VDD005',
+          sev: 'high',
+          title: 'Conflicting lockfiles detected (' + locks.join(' + ') + ')',
+          detail: 'Vercel / Cloudflare Pages may pick the wrong package manager and fail install.',
+          fix: 'Keep only one lockfile (e.g. rm ' + locks.slice(1).join(' ') + ') and commit.'
+        });
+      }
+
+      var box = document.getElementById('results');
+      var sum = document.getElementById('summary');
+      var list = document.getElementById('findings');
+      box.classList.remove('hidden');
+
+      if (!text.trim()) {
+        sum.textContent = 'Paste a snippet above first.';
+        list.innerHTML = '';
+        return;
+      }
+
+      if (findings.length === 0) {
+        sum.innerHTML = '0 issues found in these 3 rules <span style="color:var(--muted); font-size:14px;">(VDD001, VDD004, VDD006 require full repo scan)</span>';
+        list.innerHTML = '<div class="finding pass"><div class="rule-id">PASS (3/6 browser rules)</div><div>No obvious localhost redirect, NEXT_PUBLIC_ secret, or lockfile conflict in the pasted text.</div></div>';
+      } else {
+        sum.innerHTML = 'Found ' + findings.length + ' deploy blocker(s) <span style="color:var(--crit); font-size:14px;">(3/6 rules checked)</span>';
+        list.innerHTML = findings.map(function(f) {
+          var cls = f.sev === 'high' ? 'finding high' : 'finding';
+          return '<div class="' + cls + '">' +
+            '<div class="rule-id">[' + f.sev.toUpperCase() + '] ' + f.id + ' — ' + escapeHtml(f.title) + '</div>' +
+            '<div style="font-size:13px; color:var(--muted); margin-top:4px;"><code>' + escapeHtml(f.detail) + '</code></div>' +
+            '<div class="fix-box">Fix: ' + escapeHtml(f.fix) + '</div>' +
+          '</div>';
+        }).join('');
+      }
+    }
+  </script>
+</body>
+</html>
