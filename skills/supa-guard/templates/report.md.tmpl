@@ -1,0 +1,14 @@
+# supa-guard Security Report (v$version)
+
+- **Target**: `$target`
+- **Total findings**: $total
+
+## Findings
+
+$findings_md
+
+## Key Rotation Checklist (if SG001/SG003 triggered)
+1. Open Supabase Dashboard -> Project Settings -> API -> Rotate `service_role` / `sb_secret_*` key immediately.
+2. Remove `NEXT_PUBLIC_` / `VITE_` / `EXPO_PUBLIC_` prefixes from server keys in `.env` and hosting provider settings.
+3. Move admin/service_role calls into server-only routes (`supabase/functions/`, `/api/`, `'use server'`).
+4. Apply `fix_rls.sql` via `supabase db push` or SQL Editor, then re-deploy and re-run `supa-guard`.
