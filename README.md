@@ -10,6 +10,7 @@
 [![release](https://img.shields.io/github/v/release/luckystore1/mutantgate)](https://github.com/luckystore1/mutantgate/releases)
 [![license: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![MutantGate MCP server](https://glama.ai/mcp/servers/luckystore1/mutantgate/badges/score.svg)](https://glama.ai/mcp/servers/luckystore1/mutantgate)
+[![Listed on mcpservers.org](https://mcpservers.org/badge.svg)](https://mcpservers.org/servers/luckystore1/mutantgate)
 
 **Start here** — [landing page](https://luckystore1.github.io/mutantgate/) · [npm](https://www.npmjs.com/package/mutantgate) · [measured benchmark](docs/benchmark-real.md)
 
