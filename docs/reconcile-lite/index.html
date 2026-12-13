@@ -367,6 +367,12 @@
         if (s.indexOf(sym) !== -1) { currency = SYMBOL_CURRENCY[sym]; break; }
       }
     }
+    if (!currency) {
+      if (/원|KRW/.test(upper)) currency = 'KRW';
+      else if (/엔/.test(s)) currency = 'JPY';
+      else if (/유로/.test(s)) currency = 'EUR';
+      else if (/달러/.test(s)) currency = 'USD';
+    }
     var negative = false;
     if (/^\(.*\)$/.test(s)) { negative = true; s = s.slice(1, -1); }
     if (/^-\s*/.test(s)) { negative = true; s = s.replace(/^-\s*/, ''); }
