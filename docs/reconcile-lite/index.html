@@ -1085,7 +1085,9 @@
       var found = subsets(scaled, pay.remaining, maxCombo);
       if (found.length !== 1) return;
       found[0].forEach(function (x) { apply(x.inv, pay, x.inv.balance, 'review', ''); x.inv.combo = true; x.inv.review = true; });
-      found[0][0].inv.notes.push('One receipt of ' + money(pay.amount, pay.currency) + ' covers ' + found[0].length + ' invoices — confirm');
+      found[0].forEach(function (x) {
+        x.inv.notes.push('One receipt of ' + money(pay.amount, pay.currency) + ' covers ' + found[0].length + ' invoices — confirm it is meant for this one too');
+      });
     });
 
     /* --- pass 5: partial payment signalled by the payer name ---------- */
@@ -1128,6 +1130,7 @@
     }).map(function (p) {
       var reason;
       if (p.isRefund) reason = 'Negative amount — refund, fee or money out, not a customer receipt';
+      else if (p.duplicate) reason = 'Looks like a second entry of another receipt — check the books before counting it';
       else if (p.applied > 0) reason = 'Partly applied (' + money(p.applied, p.currency) + ' applied); ' + money(p.remaining, p.currency) + ' left over';
       else if (p.matches.length === 0) reason = 'No invoice matched — different client, a future invoice, or a payment on account';
       else reason = 'Left over after matching';
@@ -1386,14 +1389,15 @@
       return;
     }
     renderMapping();
-    renderAll();
+    if (canRun()) run(true); else renderAll();
   }
 
   function setMeta(kind, html, bad) {
     var box = $('[data-meta="' + kind + '"]');
     if (!box) return;
     box.innerHTML = '';
-    var span = el('span', bad ? 'bad' : '', html);
+    var span = el('span', bad ? 'bad' : '');
+    span.innerHTML = html;
     box.appendChild(span);
   }
 
