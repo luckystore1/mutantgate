@@ -265,12 +265,15 @@ export async function POST(req: Request) {
       }
 
       // ---------- Does this paste even contain a paid model call? ----------
-      var providerCallRe = /(chat\.completions\.create|responses\.create|\.messages\.create|generateContent|getGenerativeModel|generateText|ollama\.(chat|generate)|new\s+(OpenAI|Anthropic|GoogleGenerativeAI|Groq)\s*\()/;
-      var callLine = -1;
+      var callRe = /(chat\.completions\.create|responses\.create|\.messages\.create|generateContent|getGenerativeModel|generateText|ollama\.(chat|generate))/;
+      var constructRe = /new\s+(OpenAI|Anthropic|GoogleGenerativeAI|Groq)\s*\(/;
+      var callLine = -1, constructLine = -1;
       lines.forEach(function(line, idx) {
-        if (callLine === -1 && providerCallRe.test(line)) callLine = idx + 1;
+        if (callLine === -1 && callRe.test(line)) callLine = idx + 1;
+        if (constructLine === -1 && constructRe.test(line)) constructLine = idx + 1;
       });
-      var hasCall = callLine !== -1 || (constructsClient && /messages|messages\s*:/.test(text));
+      var anchorLine = callLine !== -1 ? callLine : constructLine;
+      var hasCall = anchorLine !== -1;
 
       // ---------- ACG003: public AI route with no rate limit ----------
       var routeRe = /(export\s+(async\s+)?function\s+(POST|PUT|PATCH)|export\s+const\s+(POST|PUT|PATCH)|app\.(post|put|patch)\s*\(|router\.(post|put|patch)\s*\(|@app\.(post|put|patch)|@router\.(post|put|patch)|Deno\.serve|Bun\.serve|NextRequest|NextResponse|server\.post\(|export\s+default\s+async\s+function)/;
@@ -279,7 +282,7 @@ export async function POST(req: Request) {
       if (hasCall && routeRe.test(text) && !limiterRe.test(text)) {
         findings.push({
           id: 'ACG003', sev: 'high',
-          title: 'AI route calls a paid model with no rate limit' + (callLine > 0 ? ' (line ' + callLine + ')' : ''),
+          title: 'AI route calls a paid model with no rate limit' + (anchorLine > 0 ? ' (call at line ' + anchorLine + ')' : ''),
           detail: 'One loop, one script, one share on a forum — and every request is your invoice. No ratelimit / throttle / 429 check appears in this paste.',
           fix: 'Limit per user (and per IP for anonymous traffic): const { success } = await ratelimit.limit(user.id); if (!success) return new Response("Too many requests", { status: 429 });'
         });
@@ -290,7 +293,7 @@ export async function POST(req: Request) {
       if (hasCall && !ceilingRe.test(text)) {
         findings.push({
           id: 'ACG004', sev: 'high',
-          title: 'Model call with no output token ceiling' + (callLine > 0 ? ' (line ' + callLine + ')' : ''),
+          title: 'Model call with no output token ceiling' + (anchorLine > 0 ? ' (call at line ' + anchorLine + ')' : ''),
           detail: 'An open-ended answer is an open-ended bill. No max_tokens / maxOutputTokens / max_output_tokens in this paste.',
           fix: 'Put a ceiling on the answer: max_tokens: 400 (or maxOutputTokens for Gemini). Size it to the longest answer the feature actually needs.'
         });
