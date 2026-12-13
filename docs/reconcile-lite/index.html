@@ -1,0 +1,1833 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>reconcile-lite — match invoices to bank &amp; Stripe receipts in your browser</title>
+<meta name="description" content="Drop your invoice CSV and your bank or Stripe export. Get paid, partly paid, unpaid, combined and duplicate receipts back in seconds, plus a markdown report for your accountant. 100% in your browser: nothing is uploaded." />
+<link rel="canonical" href="https://luckystore1.github.io/mutantgate/reconcile-lite/" />
+<style>
+  :root{
+    --bg:#0b0e14; --card:#121722; --card2:#0e131c; --border:#232b3b; --text:#e6edf3;
+    --muted:#8b949e; --accent:#3fb950; --warn:#d29922; --crit:#f85149; --blue:#58a6ff;
+    --purple:#bc8cff; --btn:#238636; --btn2:#2ea043;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);line-height:1.55;
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    padding:22px 16px 70px}
+  .wrap{max-width:1000px;margin:0 auto}
+  a{color:var(--blue)}
+  .top{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:13px;color:var(--muted)}
+  .top a{color:var(--muted);text-decoration:none}
+  .top a:hover{color:var(--text)}
+  h1{font-size:clamp(26px,4.2vw,40px);line-height:1.15;margin:18px 0 10px;letter-spacing:-0.02em}
+  .lede{font-size:17px;color:#c9d1d9;max-width:760px;margin:0 0 14px}
+  .badges{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 22px}
+  .badge{display:inline-block;font-size:12px;font-weight:600;padding:4px 11px;border-radius:999px;
+    background:rgba(63,185,80,.12);color:var(--accent);border:1px solid rgba(63,185,80,.35)}
+  .badge.blue{background:rgba(88,166,255,.10);color:var(--blue);border-color:rgba(88,166,255,.3)}
+  .badge.grey{background:rgba(139,148,158,.1);color:var(--muted);border-color:var(--border)}
+  .panel{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:18px;margin:0 0 18px}
+  .panel h2{font-size:16px;margin:0 0 4px}
+  .panel .hint{color:var(--muted);font-size:13px;margin:0 0 14px}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  @media(max-width:760px){.grid2{grid-template-columns:1fr}}
+  .drop{border:1.5px dashed #2d3648;border-radius:12px;padding:16px;background:var(--card2);transition:.15s}
+  .drop.over{border-color:var(--accent);background:rgba(63,185,80,.06)}
+  .drop h3{font-size:14px;margin:0 0 2px;display:flex;align-items:center;gap:8px}
+  .drop .sub{font-size:12px;color:var(--muted);margin:0 0 10px}
+  .drop .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+  .btn{display:inline-block;background:#1b2230;color:var(--text);border:1px solid var(--border);
+    padding:8px 13px;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;text-decoration:none}
+  .btn:hover{border-color:#3a465d;background:#222b3b}
+  .btn.primary{background:var(--btn);border-color:var(--btn);color:#fff}
+  .btn.primary:hover{background:var(--btn2)}
+  .btn.ghost{background:transparent;color:var(--blue);border-color:var(--border)}
+  .btn.sm{padding:5px 10px;font-size:12px;font-weight:500}
+  .file-meta{font-size:12px;color:var(--muted);margin-top:10px;min-height:16px}
+  .file-meta b{color:var(--text);font-weight:600}
+  .file-meta .bad{color:var(--crit)}
+  details.paste{margin-top:10px}
+  details.paste summary{cursor:pointer;font-size:12px;color:var(--blue);outline:none}
+  textarea{width:100%;min-height:110px;margin-top:8px;background:#090c10;color:var(--text);
+    border:1px solid var(--border);border-radius:8px;padding:10px;font-size:12px;
+    font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;resize:vertical}
+  textarea:focus{outline:none;border-color:var(--blue)}
+  .toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:14px}
+  .map-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:10px}
+  .field label{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);margin-bottom:3px}
+  select,input[type=number]{width:100%;background:#0b1018;color:var(--text);border:1px solid var(--border);
+    border-radius:7px;padding:7px 9px;font-size:13px}
+  select:focus,input:focus,:focus-visible{outline:2px solid rgba(88,166,255,.5);outline-offset:1px}
+  .opts{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-end;margin-top:12px}
+  .opts .field{min-width:130px}
+  .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:4px 0 16px}
+  .tile{background:var(--card2);border:1px solid var(--border);border-radius:10px;padding:12px 13px}
+  .tile .k{font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+  .tile .v{font-size:20px;font-weight:700;margin-top:2px;font-variant-numeric:tabular-nums}
+  .tile .n{font-size:12px;color:var(--muted)}
+  .tile.alert .v{color:var(--crit)}
+  .tile.good .v{color:var(--accent)}
+  .tile.warn .v{color:var(--warn)}
+  .notice{border-left:3px solid var(--warn);background:rgba(210,153,34,.08);padding:10px 13px;
+    border-radius:0 8px 8px 0;font-size:13px;margin:0 0 12px;color:#e5d3a6}
+  .notice.bad{border-left-color:var(--crit);background:rgba(248,81,73,.09);color:#ffb4ae}
+  h3.sec{font-size:14px;margin:22px 0 8px;display:flex;align-items:center;gap:8px}
+  h3.sec .count{font-size:11px;background:#1b2230;border:1px solid var(--border);color:var(--muted);
+    padding:1px 7px;border-radius:999px;font-weight:600}
+  .tw{overflow-x:auto;border:1px solid var(--border);border-radius:10px}
+  table{width:100%;border-collapse:collapse;font-size:13px;min-width:620px}
+  th,td{padding:8px 10px;text-align:left;border-bottom:1px solid #1b2230;vertical-align:top}
+  th{background:#0e131c;color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.04em;font-weight:600;white-space:nowrap}
+  td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+  tr:last-child td{border-bottom:none}
+  tr.review td{background:rgba(210,153,34,.045)}
+  .pill{display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;white-space:nowrap}
+  .pill.paid{background:rgba(63,185,80,.15);color:var(--accent)}
+  .pill.partial{background:rgba(210,153,34,.15);color:var(--warn)}
+  .pill.unpaid{background:rgba(248,81,73,.14);color:#ff8b84}
+  .pill.overpaid{background:rgba(88,166,255,.15);color:var(--blue)}
+  .pill.review{background:rgba(188,140,255,.15);color:var(--purple)}
+  .pill.credit{background:rgba(139,148,158,.15);color:var(--muted)}
+  .note{color:var(--muted);font-size:12px}
+  .exports{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 6px}
+  .empty{color:var(--muted);font-size:13px;padding:10px 0}
+  .pro{background:linear-gradient(135deg,rgba(63,185,80,.10),rgba(88,166,255,.09));
+    border:1px solid rgba(63,185,80,.38);border-radius:14px;padding:20px;margin:22px 0 18px}
+  .pro h2{margin:8px 0 6px;font-size:20px}
+  .pro ul{margin:10px 0 16px 20px;padding:0;color:#c9d1d9;font-size:14px}
+  .pro li{margin-bottom:6px}
+  .pro .fine{font-size:12px;color:var(--muted);margin:10px 0 0;max-width:720px}
+  .hidden{display:none!important}
+  .colophon{border-top:1px solid var(--border);margin-top:26px;padding-top:16px;font-size:13px;color:var(--muted)}
+  .colophon h3{font-size:13px;color:var(--text);margin:16px 0 6px}
+  .colophon ol,.colophon ul{margin:6px 0 0 18px;padding:0}
+  .colophon li{margin-bottom:4px}
+  code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px;
+    background:#0b1018;border:1px solid var(--border);border-radius:4px;padding:1px 4px}
+  .skipped{margin-top:8px;font-size:12px;color:var(--muted)}
+  .skipped summary{cursor:pointer;color:var(--blue)}
+  .kbd{font-size:11px;color:var(--muted)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <a href="../">&larr; MutantGate tools</a>
+    <span>reconcile-lite <span class="kbd">v1.0</span></span>
+  </div>
+
+  <h1>Month-end reconciliation in one pass — not one afternoon</h1>
+  <p class="lede">
+    Drop your invoice list and the matching bank or Stripe export. reconcile-lite tells you which invoices are
+    paid in full, partly paid, still unpaid, paid by several receipts together, or look like duplicates —
+    then writes the markdown your accountant actually asks for.
+  </p>
+  <div class="badges">
+    <span class="badge">100% in your browser — nothing uploaded</span>
+    <span class="badge blue">No sign-up, no install</span>
+    <span class="badge grey">MIT · works offline once loaded</span>
+  </div>
+
+  <div class="toolbar">
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button class="btn primary" type="button" id="sampleBtn">Load a sample month</button>
+      <button class="btn" type="button" id="resetBtn">Reset</button>
+    </div>
+    <span class="note">Two CSVs in, one report out. Sample data is fictional.</span>
+  </div>
+
+  <div class="panel">
+    <h2>1 · Your two files</h2>
+    <p class="hint">CSV, or a raw paste from your banking site or spreadsheet. Column names are detected; you can fix them below.</p>
+    <div class="grid2">
+      <div class="drop" id="drop-invoice">
+        <h3>Invoices <span class="badge grey" style="font-weight:500">what you billed</span></h3>
+        <p class="sub">invoice number, client, issue/due date, total</p>
+        <div class="row">
+          <button class="btn sm" type="button" data-pick="invoice">Choose CSV</button>
+          <input type="file" id="file-invoice" accept=".csv,.txt,text/csv,text/plain" class="hidden" />
+          <span class="note" data-state="invoice">no file yet</span>
+        </div>
+        <div class="file-meta" data-meta="invoice"></div>
+        <details class="paste">
+          <summary>or paste rows</summary>
+          <textarea data-paste="invoice" placeholder="Invoice Number,Client,Issue Date,Due Date,Total&#10;INV-1001,Acme Studio,2026-11-01,2026-11-15,1200.00"></textarea>
+          <button class="btn sm ghost" type="button" data-paste-apply="invoice">Use this text</button>
+        </details>
+      </div>
+
+      <div class="drop" id="drop-payment">
+        <h3>Receipts <span class="badge grey" style="font-weight:500">what actually arrived</span></h3>
+        <p class="sub">bank credits, Stripe payouts, Wise transfers</p>
+        <div class="row">
+          <button class="btn sm" type="button" data-pick="payment">Choose CSV</button>
+          <input type="file" id="file-payment" accept=".csv,.txt,text/csv,text/plain" class="hidden" />
+          <span class="note" data-state="payment">no file yet</span>
+        </div>
+        <div class="file-meta" data-meta="payment"></div>
+        <details class="paste">
+          <summary>or paste rows</summary>
+          <textarea data-paste="payment" placeholder="Date,Description,Payer,Amount&#10;2026-11-14,ACME STUDIO payment INV-1001,Acme Studio,1200.00"></textarea>
+          <button class="btn sm ghost" type="button" data-paste-apply="payment">Use this text</button>
+        </details>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel hidden" id="mapPanel">
+    <h2>2 · Columns <span class="badge grey" id="mapMode" style="font-weight:500"></span></h2>
+    <p class="hint" id="mapHint">Detected from the header row. Change anything that is assigned to the wrong column.</p>
+    <div class="grid2">
+      <div>
+        <div class="field" style="margin-bottom:8px"><label>Invoices file</label></div>
+        <div class="map-grid" id="map-invoice"></div>
+      </div>
+      <div>
+        <div class="field" style="margin-bottom:8px"><label>Receipts file</label></div>
+        <div class="map-grid" id="map-payment"></div>
+      </div>
+    </div>
+    <div class="opts">
+      <div class="field">
+        <label for="tol">Amount tolerance</label>
+        <select id="tol">
+          <option value="0">exact to the cent</option>
+          <option value="0.01" selected>±0.01 (default)</option>
+          <option value="0.05">±0.05</option>
+          <option value="0.5">±0.50</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="order">Day/month order</label>
+        <select id="order">
+          <option value="auto" selected>auto-detect</option>
+          <option value="mdy">month first (11/16)</option>
+          <option value="dmy">day first (16/11)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="window">Partial-payment window</label>
+        <select id="window">
+          <option value="60">60 days after due</option>
+          <option value="120" selected>120 days</option>
+          <option value="365">1 year</option>
+        </select>
+      </div>
+      <button class="btn primary" type="button" id="runBtn">Reconcile again</button>
+    </div>
+  </div>
+
+  <div id="results"></div>
+
+  <section class="pro" id="pro">
+    <span class="badge">Pro pack · $9 once · for the 20% this page leaves out</span>
+    <h2>When your books are messier than one currency and clean amounts</h2>
+    <ul>
+      <li><b>Multi-currency with your own FX table</b> — EUR invoices settled by USD receipts, with the rate and date recorded per match instead of silently ignored.</li>
+      <li><b>Tax and withholding classification</b> — VAT/GST/원천징수 columns split out, so a 10% withheld payment is counted as paid in full instead of "partly paid".</li>
+      <li><b>Matching rules you write</b> — your own aliases per client, reference patterns, bank fee thresholds and "always match these two" pairs, saved in a small config file.</li>
+      <li><b>Local Python CLI + the same engine</b> — run a whole folder of monthly exports headless, write the report to disk, and keep it in git next to the books. No browser, no upload, same numbers.</li>
+    </ul>
+    <a class="btn primary" id="buyPro" href="#pro" data-checkout="pending">Get the Pro pack — $9</a>
+    <p class="fine" id="proNote">
+      Checkout is not connected on this page yet — on purpose. The free tool above is complete and stays free;
+      the Pro pack is written and packaged, and this button is wired to its $9 checkout link the moment the
+      payment account is verified. No payment details are collected here, and nothing on this page tracks you.
+    </p>
+  </section>
+
+  <div class="colophon">
+    <h3>How the matching works</h3>
+    <ol>
+      <li><b>Reference first.</b> A receipt whose memo names an invoice number is applied to that invoice (INV-1042, #1042 and a bare 1042 all count).</li>
+      <li><b>Then exact amounts.</b> A receipt equal to one open balance is applied to it. If two invoices share that amount, the closer one by due date wins and the result is flagged for you to confirm.</li>
+      <li><b>Groups.</b> Two to three receipts from one payer that add up to an invoice, or one receipt that adds up to several invoices, are matched as a group — and flagged, because a human should confirm.</li>
+      <li><b>Partial payments.</b> A smaller receipt from the same payer as an open invoice is suggested as a part-payment, with the remaining balance kept.</li>
+      <li><b>Duplicates.</b> Two receipts with the same amount, same payer and a date within a day of each other are reported as a suspected double entry — and the invoice they touch is marked.</li>
+    </ol>
+    <h3>What it will not do (honestly)</h3>
+    <ul>
+      <li>It does not convert currencies. Mixed-currency files are matched only within a currency and say so.</li>
+      <li>It does not read dates written as "last Friday" or amounts written as words.</li>
+      <li>It is a first pass, not an audit. Anything marked <span class="pill review">review</span> needs your eyes before the books go out.</li>
+      <li>It keeps nothing: reload the page and everything is gone. Use the download buttons to keep the report.</li>
+    </ul>
+    <h3>Privacy</h3>
+    <p style="margin:6px 0 0">The file is read with the browser's FileReader and matched by JavaScript on this page. There is no server, no analytics, no font or script loaded from a third party. You can open the page, switch off the network, and it still runs. The whole tool is one HTML file you can save and keep.</p>
+    <p style="margin:10px 0 0">MIT licensed. Built by <a href="https://github.com/luckystore1">luckystore1</a> · <a href="https://github.com/luckystore1/mutantgate">source</a></p>
+  </div>
+</div>
+
+<script>
+/*!
+ * reconcile-lite — local invoice / receipt reconciler
+ * Runs entirely in the browser. No network calls, no upload, no dependencies.
+ * MIT License.
+ *
+ * The module is deliberately dependency-free and side-effect-free so the same
+ * code can be (a) inlined into the static page and (b) unit tested from Node
+ * or QuickJS against the CSV fixtures in tests/fixtures.
+ */
+(function (root, factory) {
+  if (typeof module === 'object' && module.exports) module.exports = factory();
+  else root.ReconcileLite = factory();
+})(typeof globalThis !== 'undefined' ? globalThis : this, function () {
+  'use strict';
+
+  var VERSION = '1.0.0';
+
+  /* ------------------------------------------------------------------ *
+   * CSV
+   * ------------------------------------------------------------------ */
+
+  function stripBOM(s) {
+    return s && s.charCodeAt(0) === 0xfeff ? s.slice(1) : s;
+  }
+
+  function countOutsideQuotes(line, delim) {
+    var n = 0, inQ = false;
+    for (var i = 0; i < line.length; i++) {
+      var c = line.charAt(i);
+      if (c === '"') { inQ = !inQ; continue; }
+      if (!inQ && c === delim) n++;
+    }
+    return n;
+  }
+
+  function detectDelimiter(text) {
+    var lines = stripBOM(text).split(/\r?\n/).slice(0, 30).filter(function (l) { return l.trim(); });
+    if (!lines.length) return ',';
+    var best = ',', bestScore = -1;
+    [',', ';', '\t', '|'].forEach(function (d) {
+      var counts = lines.map(function (l) { return countOutsideQuotes(l, d); });
+      var mean = counts.reduce(function (a, b) { return a + b; }, 0) / counts.length;
+      if (mean <= 0) return;
+      var sd = Math.sqrt(counts.reduce(function (a, b) { return a + (b - mean) * (b - mean); }, 0) / counts.length);
+      var score = mean - sd; // consistent columns beat occasional commas inside text
+      if (score > bestScore) { bestScore = score; best = d; }
+    });
+    return best;
+  }
+
+  function parseDelimited(text, delimiter) {
+    var rows = [], row = [], field = '', inQ = false, i = 0;
+    text = stripBOM(String(text || ''));
+    while (i < text.length) {
+      var c = text.charAt(i);
+      if (inQ) {
+        if (c === '"') {
+          if (text.charAt(i + 1) === '"') { field += '"'; i += 2; continue; }
+          inQ = false; i++; continue;
+        }
+        field += c; i++; continue;
+      }
+      if (c === '"' && !field.trim()) { inQ = true; field = ''; i++; continue; }
+      if (c === delimiter) { row.push(field); field = ''; i++; continue; }
+      if (c === '\r') { i++; continue; }
+      if (c === '\n') { row.push(field); rows.push(row); row = []; field = ''; i++; continue; }
+      field += c; i++;
+    }
+    if (field.length || row.length) { row.push(field); rows.push(row); }
+    return rows
+      .map(function (r) { return r.map(function (c) { return String(c == null ? '' : c).trim(); }); })
+      .filter(function (r) { return r.some(function (c) { return c !== ''; }); });
+  }
+
+  /* ------------------------------------------------------------------ *
+   * Values
+   * ------------------------------------------------------------------ */
+
+  var SYMBOL_CURRENCY = {
+    '$': 'USD', '€': 'EUR', '£': 'GBP', '₩': 'KRW', '¥': 'JPY', '₹': 'INR',
+    '₽': 'RUB', '₺': 'TRY', '₪': 'ILS', '₫': 'VND', '₴': 'UAH', '₱': 'PHP', '฿': 'THB'
+  };
+  var CODES = ('USD EUR GBP KRW JPY CHF CAD AUD NZD SEK NOK DKK ISK PLN CZK HUF RON BGN HRK ' +
+    'BRL MXN ARS CLP COP PEN UYU INR SGD HKD TWD CNY THB VND IDR MYR PHP TRY ZAR AED SAR ' +
+    'QAR KWD ILS RUB UAH NGN KES GHS EGP MAD').split(' ');
+
+  /** Parse a money cell into { value, currency } (currency may be ''). */
+  function parseMoney(raw) {
+    if (raw == null) return null;
+    var s = String(raw).trim();
+    if (!s) return null;
+    if (/^\d{1,4}[-/.]\d{1,2}[-/.]\d{1,4}/.test(s)) return null; // a date, not an amount
+    var currency = '';
+    var upper = s.toUpperCase();
+    for (var k = 0; k < CODES.length; k++) {
+      var re = new RegExp('(^|[^A-Z])' + CODES[k] + '([^A-Z]|$)');
+      if (re.test(upper)) { currency = CODES[k]; break; }
+    }
+    if (!currency) {
+      for (var sym in SYMBOL_CURRENCY) {
+        if (s.indexOf(sym) !== -1) { currency = SYMBOL_CURRENCY[sym]; break; }
+      }
+    }
+    var negative = false;
+    if (/^\(.*\)$/.test(s)) { negative = true; s = s.slice(1, -1); }
+    if (/^-\s*/.test(s)) { negative = true; s = s.replace(/^-\s*/, ''); }
+    if (/\s*-$/.test(s)) { negative = true; s = s.replace(/\s*-$/, ''); }
+
+    // Drop what is not part of the number, then insist nothing else is left:
+    // "INV-2001" or "paid in full" must not silently become an amount.
+    var work = s.replace(/[$€£¥₩₹₽₺₪₫₴₱฿]/g, ' ');
+    CODES.forEach(function (code) { work = work.replace(new RegExp('(^|[^A-Z])' + code + '([^A-Z]|$)', 'gi'), ' '); });
+    if (/\bDR\b/i.test(work)) { negative = true; work = work.replace(/\bDR\b/gi, ' '); }
+    work = work.replace(/\bCR\b/gi, ' ');
+    if (/[A-Za-z]/.test(work)) return null;
+
+    var digits = work.replace(/[^\d.,]/g, '');
+    if (!/\d/.test(digits)) return null;
+    var lastDot = digits.lastIndexOf('.');
+    var lastComma = digits.lastIndexOf(',');
+    var decimalSep = '';
+    if (lastDot !== -1 && lastComma !== -1) {
+      decimalSep = lastDot > lastComma ? '.' : ',';
+      var after = digits.length - Math.max(lastDot, lastComma) - 1;
+      if (after === 3) decimalSep = ''; // 1,234.567 style grouping: no reliable decimals
+    } else if (lastDot !== -1 || lastComma !== -1) {
+      var sep = lastDot !== -1 ? '.' : ',';
+      var parts = digits.split(sep);
+      var tail = parts[parts.length - 1];
+      if (parts.length > 2) decimalSep = '';                    // 1.234.567
+      else if (tail.length === 3 && parts[0].length <= 3) decimalSep = ''; // 1,234 = thousands
+      else decimalSep = sep;
+    }
+    var intPart = digits, fracPart = '';
+    if (decimalSep) {
+      var idx = digits.lastIndexOf(decimalSep);
+      intPart = digits.slice(0, idx).replace(/[.,]/g, '');
+      fracPart = digits.slice(idx + 1).replace(/[.,]/g, '');
+    } else {
+      intPart = digits.replace(/[.,]/g, '');
+    }
+    var value = Number(intPart + (fracPart ? '.' + fracPart : ''));
+    if (!isFinite(value)) return null;
+    if (negative) value = -value;
+    return { value: value, currency: currency };
+  }
+
+  function pad2(n) { return n < 10 ? '0' + n : String(n); }
+
+  /** Parse a date cell into 'YYYY-MM-DD' (or null). */
+  function parseDate(raw, order) {
+    if (raw == null) return null;
+    var s = String(raw).trim();
+    if (!s) return null;
+    var m;
+    if ((m = s.match(/^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})/))) {
+      return m[1] + '-' + pad2(+m[2]) + '-' + pad2(+m[3]);
+    }
+    if ((m = s.match(/^(\d{1,2})[-/.](\d{1,2})[-/.](\d{4})/))) {
+      var a = +m[1], b = +m[2], y = m[3];
+      var firstIsDay;
+      if (a > 12) firstIsDay = true;
+      else if (b > 12) firstIsDay = false;
+      else if (order === 'dmy') firstIsDay = true;
+      else if (order === 'mdy') firstIsDay = false;
+      else firstIsDay = false; // default US order, stated in the UI
+      return y + '-' + pad2(firstIsDay ? b : a) + '-' + pad2(firstIsDay ? a : b);
+    }
+    if ((m = s.match(/^(\d{1,2})[-\s]([A-Za-z]{3,9})[-\s](\d{2,4})$/))) {
+      return isoFromParts(m[1], m[2], m[3]);
+    }
+    if ((m = s.match(/^([A-Za-z]{3,9})[-\s](\d{1,2}),?[-\s](\d{2,4})$/))) {
+      return isoFromParts(m[2], m[1], m[3]);
+    }
+    if (/^\d{5}(\.\d+)?$/.test(s)) {
+      var serial = Number(s);
+      if (serial > 20000 && serial < 80000) { // Excel / Sheets serial date
+        var d = new Date(Date.UTC(1899, 11, 30) + serial * 86400000);
+        return d.getUTCFullYear() + '-' + pad2(d.getUTCMonth() + 1) + '-' + pad2(d.getUTCDate());
+      }
+    }
+    var t = Date.parse(s);
+    if (!isNaN(t)) {
+      var dd = new Date(t);
+      return dd.getUTCFullYear() + '-' + pad2(dd.getUTCMonth() + 1) + '-' + pad2(dd.getUTCDate());
+    }
+    return null;
+  }
+
+  var MONTHS = { jan: 1, feb: 2, mar: 3, apr: 4, may: 5, jun: 6, jul: 7, aug: 8, sep: 9, sept: 9, oct: 10, nov: 11, dec: 12 };
+
+  /** Look at the whole file once: 15/11/2026 can only be day-first. */
+  function detectDateOrder(text) {
+    var dmy = 0, mdy = 0;
+    String(text || '').split(/\r?\n/).forEach(function (line) {
+      if (/^\s*\d{4}[-/.]\d{1,2}[-/.]\d{1,2}/.test(line)) return; // ISO: no ambiguity
+      var re = /(^|[^\d])(\d{1,2})[-/.](\d{1,2})[-/.](\d{4})/g;
+      var m;
+      while ((m = re.exec(line))) {
+        var a = +m[2], b = +m[3];
+        if (a > 12 && b <= 12) dmy++;
+        else if (b > 12 && a <= 12) mdy++;
+      }
+    });
+    if (dmy && !mdy) return 'dmy';
+    if (mdy && !dmy) return 'mdy';
+    return null;
+  }
+  function isoFromParts(day, monthName, year) {
+    var mo = MONTHS[String(monthName).toLowerCase().slice(0, 4)];
+    if (!mo) mo = MONTHS[String(monthName).toLowerCase().slice(0, 3)];
+    if (!mo) return null;
+    var y = Number(year);
+    if (y < 100) y += y < 70 ? 2000 : 1900;
+    return y + '-' + pad2(mo) + '-' + pad2(+day);
+  }
+
+  function dayNumber(iso) {
+    if (!iso) return null;
+    var p = iso.split('-');
+    return Date.UTC(+p[0], +p[1] - 1, +p[2]) / 86400000;
+  }
+
+  function round2(n) { return Math.round((n + Number.EPSILON) * 100) / 100; }
+
+  /** Human/ref-normalised key for invoice numbers: "INV-001042" -> "INV1042". */
+  function normalizeNumber(v) {
+    return String(v == null ? '' : v).toUpperCase().replace(/[^A-Z0-9]/g, '');
+  }
+  function digitsOf(v) { return String(v == null ? '' : v).replace(/\D/g, '').replace(/^0+(?=\d)/, ''); }
+
+  function normalizeParty(v) {
+    return String(v == null ? '' : v)
+      .toLowerCase()
+      .replace(/&/g, ' and ')
+      .replace(/\b(ltd|limited|inc|incorporated|llc|l\.l\.c|co|corp|corporation|gmbh|sarl|b\.v|plc|pte|pty|oy|ab|as|a\/s|s\.a|srl|주식회사|유한회사|\(주\))\b/g, ' ')
+      .replace(/[^a-z0-9가-힣]+/g, ' ')
+      .trim();
+  }
+
+  /** Token similarity in [0,1] for payer vs client names. */
+  function partySimilarity(a, b) {
+    var na = normalizeParty(a), nb = normalizeParty(b);
+    if (!na || !nb) return 0;
+    if (na === nb) return 1;
+    if (na.length >= 4 && nb.length >= 4 && (na.indexOf(nb) !== -1 || nb.indexOf(na) !== -1)) return 0.9;
+    var ta = na.split(' ').filter(function (t) { return t.length > 1; });
+    var tb = nb.split(' ').filter(function (t) { return t.length > 1; });
+    if (!ta.length || !tb.length) return 0;
+    var hit = 0;
+    ta.forEach(function (t) { if (tb.indexOf(t) !== -1) hit++; });
+    return hit / Math.min(ta.length, tb.length);
+  }
+
+  /* ------------------------------------------------------------------ *
+   * Columns
+   * ------------------------------------------------------------------ */
+
+  var ROLE_SYNONYMS = {
+    invoice: {
+      number: ['invoicenumber', 'invoiceno', 'invoiceid', 'invoicenum', 'invoice', 'billnumber', 'billno', 'docnumber', 'docno', 'documentno', 'number', 'no', 'num', 'id', 'reference', 'ref', 'invoice#', 'inv',
+        'rechnungsnummer', 'rechnung', 'factuurnummer', 'numerofacture', 'numerodefactura', 'factura', 'numero'],
+      client: ['client', 'clientname', 'customer', 'customername', 'billto', 'billto name', 'company', 'companyname', 'account', 'accountname', 'debtor', 'buyer', 'name', 'organisation', 'organization',
+        'kunde', 'kundenname', 'cliente', 'klant'],
+      date: ['invoicedate', 'issuedate', 'issue', 'issued', 'date', 'created', 'sent', 'documentdate',
+        'datum', 'rechnungsdatum', 'fecha', 'factuurdatum'],
+      due: ['duedate', 'dueon', 'paymentdue', 'due', 'deadline', 'paymentdate', 'expirydate',
+        'fallig', 'fallig am', 'falligkeit', 'verfall', 'echeance', 'vencimiento', 'vervaldatum'],
+      amount: ['invoicetotal', 'totalamount', 'amountdue', 'totaldue', 'grandtotal', 'gross', 'total', 'amount', 'sum', 'value', 'net', 'netsales', 'price', 'invoiceamount', 'balance',
+        'betrag', 'gesamtbetrag', 'summe', 'montant', 'importe', 'totaal', 'bedrag'],
+      currency: ['currency', 'ccy', 'curr', 'currencycode', 'wahrung', 'devise', 'moneda', 'valuta'],
+      tax: ['tax', 'vat', 'gst', 'taxamount', 'vatamount', 'salestax', 'mwst', 'ust', 'tva', 'iva', 'btw'],
+      status: ['status', 'state', 'paid', 'bezahlt']
+    },
+    payment: {
+      date: ['paymentdate', 'transactiondate', 'valuedate', 'postingdate', 'posted', 'receiveddate', 'received', 'bookdate', 'date', 'time', 'created', 'datepaid',
+        'buchungstag', 'buchungsdatum', 'datum', 'fecha', 'dateoperation'],
+      amount: ['creditamount', 'credit', 'deposit', 'moneyin', 'inflow', 'netamount', 'net', 'amount', 'paid', 'payment', 'value', 'sum', 'total', 'gross',
+        'gutschrift', 'eingang', 'haben', 'betrag', 'montant', 'importe', 'abono'],
+      debit: ['debitamount', 'debit', 'moneyout', 'withdrawal', 'outflow', 'charge', 'lastschrift', 'soll'],
+      currency: ['currency', 'ccy', 'curr', 'currencycode', 'wahrung', 'devise', 'moneda'],
+      reference: ['paymentreference', 'transactiondescription', 'description', 'memo', 'narrative', 'particulars', 'details', 'reference', 'ref', 'note', 'notes', 'comment', 'message', 'purpose', 'label', 'subject', 'transaction', 'invoice', 'invoicenumber',
+        'verwendungszweck', 'buchungstext', 'beschreibung', 'libelle', 'concepto', 'descripcion', 'omschrijving'],
+      payer: ['payer', 'payee', 'remitter', 'sendername', 'sender', 'originator', 'counterparty', 'customer', 'client', 'name', 'accountname', 'depositor', 'from', 'paidby',
+        'auftraggeber', 'zahler', 'nombre', 'ordenante', 'naam', 'tegenpartij'],
+      type: ['debitcredit', 'drcr', 'direction', 'type', 'kind', 'transactiontype', 'sollhaben']
+    }
+  };
+
+  function normHeader(h) {
+    var s = String(h == null ? '' : h);
+    if (s.normalize) s = s.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    return s.toLowerCase().replace(/[^a-z0-9가-힣#+/]/g, ' ').replace(/\s+/g, ' ').trim();
+  }
+
+  function headerScore(header, synonyms) {
+    var h = normHeader(header);
+    if (!h || h.length > 40) return 0;
+    var flat = h.replace(/\s/g, '');
+    var best = 0;
+    for (var i = 0; i < synonyms.length; i++) {
+      var s = synonyms[i].replace(/\s/g, '');
+      if (flat === s) return 100 - i * 0.01;
+      if (flat.indexOf(s) !== -1 || s.indexOf(flat) !== -1) {
+        var sc = 50 + Math.min(flat.length, s.length) / Math.max(flat.length, s.length) * 40 - i * 0.01;
+        if (sc > best) best = sc;
+      }
+    }
+    return best;
+  }
+
+  /** Number of rows in a column that parse as money / date. */
+  function columnParses(rows, idx, kind, order) {
+    var seen = 0, ok = 0;
+    for (var i = 0; i < rows.length && seen < 25; i++) {
+      var cell = rows[i][idx];
+      if (cell == null || cell === '') continue;
+      seen++;
+      if (kind === 'money' ? !!parseMoney(cell) : !!parseDate(cell, order)) ok++;
+    }
+    return seen === 0 ? 0 : ok / seen;
+  }
+
+  function pickHeaderRow(rows, kind) {
+    var syn = ROLE_SYNONYMS[kind], bestIdx = 0, bestScore = -1;
+    for (var i = 0; i < Math.min(rows.length, 8); i++) {
+      var cells = rows[i].filter(function (c) { return c !== ''; });
+      if (!cells.length) continue;
+      var dataish = cells.filter(function (c) { return !!parseMoney(c) || !!parseDate(c, 'auto'); }).length;
+      if (dataish / cells.length >= 0.4) continue; // this is a data row, not a header
+      var score = 0;
+      rows[i].forEach(function (cell) { score += headerScore(cell, syn.amount) > 30 ? 1 : 0; });
+      rows[i].forEach(function (cell) {
+        for (var r in syn) {
+          if (headerScore(cell, syn[r]) > 60) { score += 1; break; }
+        }
+      });
+      if (score > bestScore) { bestScore = score; bestIdx = i; }
+    }
+    return { index: bestIdx, score: Math.max(0, bestScore) };
+  }
+
+  /** Median of the numeric values in a column (used only for header-less files). */
+  function medianColumn(values) {
+    var n = values.slice().sort(function (a, b) { return a - b; });
+    if (!n.length) return 0;
+    var mid = Math.floor(n.length / 2);
+    return n.length % 2 ? n[mid] : (n[mid - 1] + n[mid]) / 2;
+  }
+
+  /**
+   * Header-less files (a raw paste from a banking site or Excel) still carry a
+   * shape: a date column, money columns, text columns. Guess from the data.
+   */
+  function inferByShape(rows, kind, order) {
+    var data = rows.slice(1);
+    var cols = (rows[0] || []).length;
+    var stats = [];
+    for (var c = 0; c < cols; c++) {
+      var money = 0, date = 0, text = 0, seen = 0, len = 0, ids = 0, values = [], uniq = {};
+      data.forEach(function (r) {
+        var v = r[c];
+        if (v == null || v === '') return;
+        seen++; len += v.length;
+        var m = parseMoney(v);
+        if (m) { money++; values.push(Math.abs(m.value)); }
+        if (parseDate(v, order)) date++;
+        if (!/^[\d.,\s()$€£¥₩+-]+$/.test(v)) text++;
+        if (/^(?=.*\d)[A-Za-z0-9][A-Za-z0-9._\/-]{2,}$/.test(v)) ids++;
+        uniq[v] = 1;
+      });
+      stats.push({ c: c, seen: seen, money: seen ? money / seen : 0, date: seen ? date / seen : 0, text: seen ? text / seen : 0, avgLen: seen ? len / seen : 0, median: medianColumn(values), idRatio: seen ? ids / seen : 0, unique: Object.keys(uniq).length });
+    }
+    var mapping = {};
+    var dateCol = stats.filter(function (s) { return s.date >= 0.7; })[0];
+    var moneyCols = stats.filter(function (s) { return s.money >= 0.7 && (!dateCol || s.c !== dateCol.c); });
+    moneyCols.sort(function (a, b) { return b.median - a.median; });
+    var amountCol = moneyCols[0];
+    var textCols = stats.filter(function (s) { return s.text >= 0.5 && (!dateCol || s.c !== dateCol.c) && (!amountCol || s.c !== amountCol.c); });
+    textCols.sort(function (a, b) { return b.avgLen - a.avgLen; });
+    mapping.date = dateCol ? dateCol.c : -1;
+    mapping.amount = amountCol ? amountCol.c : -1;
+    mapping.number = -1;
+    mapping.due = -1;
+    mapping.currency = -1;
+    mapping.tax = -1;
+    mapping.status = -1;
+    mapping.debit = -1;
+    mapping.type = -1;
+    if (kind === 'invoice') {
+      var idCol = textCols.filter(function (s) { return s.idRatio >= 0.6 && s.unique >= Math.max(2, s.seen * 0.8); })[0];
+      if (idCol) {
+        mapping.number = idCol.c;
+        mapping.client = (textCols.filter(function (s) { return s.c !== idCol.c; })[0] || {}).c;
+        if (mapping.client == null) mapping.client = -1;
+      } else {
+        mapping.client = textCols.length ? textCols[0].c : -1;
+      }
+    } else {
+      mapping.reference = textCols.length ? textCols[0].c : -1;
+      mapping.payer = textCols.length > 1 ? textCols[1].c : -1;
+    }
+    return mapping;
+  }
+
+  function inferColumns(rows, kind, order) {
+    var syn = ROLE_SYNONYMS[kind];
+    var mapping = {};
+    var header = rows[0] || [];
+    var used = {};
+    Object.keys(syn).forEach(function (role) {
+      var best = { idx: -1, score: 0 };
+      for (var i = 0; i < header.length; i++) {
+        if (used[i]) continue;
+        var sc = headerScore(header[i], syn[role]);
+        if (sc > best.score) best = { idx: i, score: sc };
+      }
+      if (best.idx === -1) { mapping[role] = -1; return; }
+      // A money/date role must be borne out by the data, not just the header.
+      if (role === 'amount' || role === 'date' || role === 'due') {
+        var ratio = columnParses(rows.slice(1), best.idx, role === 'amount' ? 'money' : 'date', order);
+        if (ratio < 0.5 && best.score < 100) { mapping[role] = -1; return; }
+      }
+      mapping[role] = best.idx;
+      used[best.idx] = true;
+    });
+    return mapping;
+  }
+
+  function buildRecords(table, mapping, kind, order) {
+    var rows = table.rows, out = [], skipped = [];
+    for (var i = 1; i < rows.length; i++) {
+      var r = rows[i];
+      var get = function (role) {
+        var idx = mapping[role];
+        return idx == null || idx < 0 ? '' : (r[idx] == null ? '' : r[idx]);
+      };
+      var amountCell = get('amount');
+      var money = parseMoney(amountCell);
+      // A debit/credit column pair: debit rows are money out and are not receipts.
+      var typeCell = kind === 'payment' ? get('type') : '';
+      var isDebitRow = kind === 'payment' && /^(d|dr|debit|out|outgoing|withdrawal|charge|fee)$/i.test(typeCell.trim());
+      if (isDebitRow) { skipped.push({ row: i + 1, reason: 'money out / ' + typeCell.trim() }); continue; }
+      if (!money) {
+        if (r.some(function (c) { return c !== ''; })) {
+          skipped.push({ row: i + 1, reason: amountCell ? 'amount not readable: "' + amountCell + '"' : (kind === 'payment' ? 'no amount in the receipts column (money-out row?)' : 'no amount column') });
+        }
+        continue;
+      }
+      if (kind === 'invoice') {
+        var num = get('number');
+        out.push({
+          row: i + 1,
+          number: num || ('row-' + (i + 1)),
+          client: get('client'),
+          issueDate: parseDate(get('date'), order),
+          dueDate: parseDate(get('due'), order) || parseDate(get('date'), order),
+          amount: round2(money.value),
+          currency: (money.currency || get('currency') || '').toUpperCase(),
+          tax: (function () { var t = parseMoney(get('tax')); return t ? round2(t.value) : null; })(),
+          originalStatus: get('status')
+        });
+      } else {
+        out.push({
+          row: i + 1,
+          date: parseDate(get('date'), order),
+          amount: round2(money.value),
+          currency: (money.currency || get('currency') || '').toUpperCase(),
+          reference: (get('reference') + ' ' + get('payer')).trim(),
+          payer: get('payer')
+        });
+      }
+    }
+    return { records: out, skipped: skipped };
+  }
+
+  function parseTable(text, kind, order) {
+    var delimiter = detectDelimiter(text);
+    var rows = parseDelimited(text, delimiter);
+    if (!order || order === 'auto') order = detectDateOrder(text) || order || 'auto';
+    if (!rows.length) return { rows: [], headers: [], headerIndex: 0, delimiter: delimiter, mapping: {}, records: [], skipped: [], kind: kind };
+    var header = pickHeaderRow(rows, kind);
+    var hasHeader = header.score >= 2;
+    var body, mapping;
+    if (hasHeader) {
+      body = rows.slice(header.index);
+      mapping = inferColumns(body, kind, order);
+    } else {
+      body = [rows[0].map(function (_, i) { return 'Column ' + (i + 1); })].concat(rows);
+      mapping = inferByShape(body, kind, order);
+    }
+    var table = { rows: body, headers: body[0] || [], headerIndex: hasHeader ? header.index : -1, hasHeader: hasHeader, delimiter: delimiter };
+    var built = buildRecords(table, mapping, kind, order);
+    table.mapping = mapping;
+    table.records = built.records;
+    table.skipped = built.skipped;
+    table.totalDataRows = body.length - 1;
+    table.kind = kind;
+    return table;
+  }
+
+  /** Re-build records after the user changes a column mapping. */
+  function rebuild(table, mapping, order) {
+    var built = buildRecords(table, mapping, table.kind, order);
+    table.mapping = mapping;
+    table.records = built.records;
+    table.skipped = built.skipped;
+    return table;
+  }
+
+  /* ------------------------------------------------------------------ *
+   * Matching
+   * ------------------------------------------------------------------ */
+
+  function payClientSimilarity(pay, inv) {
+    if (!inv.client) return 0;
+    var a = partySimilarity(pay.payer, inv.client);
+    var b = partySimilarity(pay.reference, inv.client);
+    return Math.max(a, b);
+  }
+
+  function invoiceKeys(inv) {
+    var keys = [];
+    var n = normalizeNumber(inv.number);
+    if (n) keys.push(n);
+    var d = digitsOf(inv.number);
+    if (d && d.length >= 3 && d !== n) keys.push('#' + d);
+    return keys;
+  }
+
+  function referenceHits(payment, inv) {
+    var ref = normalizeNumber(payment.reference + ' ' + (payment.payer || ''));
+    if (!ref) return 0;
+    var raw = String(payment.reference + ' ' + (payment.payer || '')).toUpperCase();
+    var hits = 0;
+    invoiceKeys(inv).forEach(function (k) {
+      if (k.charAt(0) === '#') {
+        var d = k.slice(1);
+        var tokens = raw.split(/[^A-Z0-9]+/);
+        for (var i = 0; i < tokens.length; i++) {
+          if (tokens[i].replace(/^0+/, '') === d && /\d/.test(tokens[i])) { hits = Math.max(hits, 0.9); return; }
+        }
+        if (ref.indexOf(d) !== -1 && d.length >= 4) hits = Math.max(hits, 0.7);
+      } else if (k.length >= 4) {
+        if (ref.indexOf(k) !== -1) hits = Math.max(hits, 1);
+      } else {
+        var toks = ref.split(/[^A-Z0-9]+/);
+        if (toks.indexOf(k) !== -1) hits = Math.max(hits, 0.8);
+      }
+    });
+    return hits;
+  }
+
+  function money(n, currency) {
+    var zeroDec = /^(JPY|KRW|VND|IDR|CLP|HUF|ISK)$/.test(currency || '');
+    var digits = zeroDec ? 0 : 2;
+    var abs = Math.abs(n);
+    var s = abs.toFixed(digits).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+    return (n < 0 ? '-' : '') + s;
+  }
+
+  function pickPrimaryCurrency(invoices, payments) {
+    var counts = {};
+    invoices.concat(payments).forEach(function (r) {
+      var c = r.currency;
+      if (c) counts[c] = (counts[c] || 0) + 1;
+    });
+    var best = '', n = -1;
+    Object.keys(counts).forEach(function (c) { if (counts[c] > n) { n = counts[c]; best = c; } });
+    return best;
+  }
+
+  function reconcile(invoiceRecords, paymentRecords, options) {
+    var opt = options || {};
+    var tol = Number(opt.tolerance);
+    if (!isFinite(tol) || tol < 0) tol = 0.01;
+    // Comparisons run on rounded cents so 100 - 100.01 is exactly one tolerance away.
+    var near = function (a, b) { return Math.abs(round2(a - b)) <= tol + 1e-9; };
+    var windowDays = Number(opt.dateWindowDays) > 0 ? Number(opt.dateWindowDays) : 120;
+    var maxCombo = Math.min(4, Math.max(2, Number(opt.maxCombo) || 3));
+
+    var primary = pickPrimaryCurrency(invoiceRecords, paymentRecords);
+    var warnings = [];
+
+    var invoices = invoiceRecords.map(function (r, i) {
+      return {
+        id: 'i' + (i + 1),
+        row: r.row,
+        number: r.number,
+        numberKey: normalizeNumber(r.number),
+        client: r.client || '',
+        issueDate: r.issueDate || null,
+        dueDate: r.dueDate || null,
+        amount: r.amount,
+        currency: (r.currency || primary || '').toUpperCase(),
+        tax: r.tax,
+        isCredit: r.amount < 0,
+        paid: 0,
+        balance: r.amount,
+        matches: [],
+        confidence: '',
+        notes: [],
+        duplicate: false,
+        combo: false,
+        review: false,
+        status: 'unpaid'
+      };
+    });
+
+    var payments = paymentRecords.map(function (r, i) {
+      return {
+        id: 'p' + (i + 1),
+        row: r.row,
+        date: r.date || null,
+        amount: r.amount,
+        currency: (r.currency || primary || '').toUpperCase(),
+        reference: r.reference || '',
+        payer: r.payer || '',
+        remaining: r.amount,
+        applied: 0,
+        matches: [],
+        duplicate: false,
+        isRefund: r.amount < 0
+      };
+    });
+
+    var currencies = {};
+    invoices.concat(payments).forEach(function (r) { if (r.currency) currencies[r.currency] = 1; });
+    var currencyList = Object.keys(currencies);
+    if (currencyList.length > 1) {
+      warnings.push({
+        code: 'multi-currency',
+        text: 'This file set mixes ' + currencyList.join(', ') + '. Amounts are only matched inside the same currency and are never converted — multi-currency totals with an FX table are part of the Pro pack.'
+      });
+    }
+    var foreign = invoices.filter(function (i) { return i.currency !== primary && i.currency; }).length +
+      payments.filter(function (p) { return p.currency !== primary && p.currency; }).length;
+    if (primary && foreign > 0) {
+      warnings.push({
+        code: 'foreign-rows',
+        text: foreign + ' row(s) are in a currency other than ' + primary + ' and stay unmatched by design (no FX in the free tool). They are listed so nothing disappears silently.'
+      });
+    }
+
+    /* --- duplicate detection on the inputs ---------------------------- */
+    var byNumber = {};
+    invoices.forEach(function (inv) {
+      if (!inv.numberKey) return;
+      (byNumber[inv.numberKey] = byNumber[inv.numberKey] || []).push(inv);
+    });
+    Object.keys(byNumber).forEach(function (k) {
+      if (byNumber[k].length > 1) {
+        byNumber[k].forEach(function (inv) {
+          inv.duplicate = true;
+          inv.notes.push('Invoice number appears ' + byNumber[k].length + ' times in the invoice file');
+        });
+      }
+    });
+
+    var duplicatePairs = [];
+    for (var a = 0; a < payments.length; a++) {
+      for (var b = a + 1; b < payments.length; b++) {
+        var pa = payments[a], pb = payments[b];
+        if (pa.isRefund || pb.isRefund) continue;
+        if (!near(pa.amount, pb.amount)) continue;
+        if (pa.currency !== pb.currency) continue;
+        var dayGap = (pa.date && pb.date) ? Math.abs(dayNumber(pa.date) - dayNumber(pb.date)) : 0;
+        if (dayGap > 1) continue;
+        var samePayer = pa.payer && pb.payer && partySimilarity(pa.payer, pb.payer) >= 0.8;
+        var sameRef = pa.reference && pb.reference && normalizeNumber(pa.reference) === normalizeNumber(pb.reference);
+        if (!samePayer && !sameRef && !(pa.payer && pb.payer && partySimilarity(pa.payer, pb.payer) >= 0.5)) continue;
+        if (samePayer || sameRef) {
+          pa.duplicate = true; pb.duplicate = true;
+          duplicatePairs.push({ a: pa, b: pb });
+        }
+      }
+    }
+
+    /* --- helpers ------------------------------------------------------ */
+    function apply(inv, pay, amount, confidence, note) {
+      var take = Math.min(Math.abs(amount), pay.remaining);
+      if (take <= 0) return;
+      inv.paid = round2(inv.paid + take);
+      inv.balance = round2(inv.amount - inv.paid);
+      pay.remaining = round2(pay.remaining - take);
+      pay.applied = round2(pay.applied + take);
+      inv.matches.push({ paymentId: pay.id, paymentRow: pay.row, amount: take, date: pay.date, reference: pay.reference, confidence: confidence, note: note || '' });
+      pay.matches.push(inv.id);
+      if (confidence === 'reference') inv.confidence = inv.confidence || 'reference';
+      else if (confidence === 'amount') inv.confidence = inv.confidence || 'amount';
+      else if (confidence === 'review') inv.confidence = 'review';
+      if (note) inv.notes.push(note);
+    }
+
+    function openInvoices() { return invoices.filter(function (i) { return !i.isCredit && i.balance > tol; }); }
+    function openPayments() { return payments.filter(function (p) { return !p.isRefund && p.remaining > tol; }); }
+    function sameCurrency(inv, pay) {
+      return !inv.currency || !pay.currency || inv.currency === pay.currency;
+    }
+
+    /* --- pass 1: the receipt names the invoice ------------------------ */
+    openPayments().forEach(function (pay) {
+      var hits = [];
+      openInvoices().forEach(function (inv) {
+        if (!sameCurrency(inv, pay)) return;
+        var score = referenceHits(pay, inv);
+        if (score > 0) hits.push({ inv: inv, score: score });
+      });
+      if (!hits.length) return;
+      hits.sort(function (x, y) { return y.score - x.score; });
+
+      if (hits.length === 1) {
+        var inv1 = hits[0].inv;
+        if (near(inv1.balance, pay.remaining)) {
+          apply(inv1, pay, pay.remaining, 'reference', near(pay.remaining, inv1.amount) ? '' : 'Receipt named this invoice and covered the open balance');
+        } else {
+          apply(inv1, pay, Math.min(pay.remaining, inv1.balance), 'reference', 'Receipt named this invoice; amount does not equal the invoice total');
+        }
+        return;
+      }
+
+      // Several named invoices: one receipt paying a group of invoices together.
+      var group = [hits[0].inv];
+      var groupSum = round2(hits[0].inv.balance);
+      if (!near(groupSum, pay.remaining)) {
+        var rest = hits.slice(1);
+        var picked = [hits[0].inv];
+        var sum = hits[0].inv.balance;
+        for (var i = 0; i < rest.length; i++) {
+          if (round2(sum + rest[i].inv.balance) <= pay.remaining + tol + 1e-9) {
+            sum = round2(sum + rest[i].inv.balance);
+            picked.push(rest[i].inv);
+          }
+        }
+        if (near(sum, pay.remaining) && picked.length > 1) {
+          picked.forEach(function (inv) { apply(inv, pay, inv.balance, 'reference', 'One receipt covers ' + picked.length + ' invoices named in its reference'); inv.combo = true; });
+          return;
+        }
+      }
+      var exact = hits.filter(function (h) { return near(h.inv.balance, pay.remaining); });
+      var target = exact.length ? exact[0].inv : hits[0].inv;
+      apply(target, pay, Math.min(pay.remaining, target.balance), 'reference', 'Reference names several invoices; applied to ' + target.number + ' — verify');
+    });
+
+    /* --- pass 2: unique exact amount --------------------------------- */
+    openPayments().forEach(function (pay) {
+      if (pay.matches.length) return;
+      var cands = openInvoices().filter(function (inv) {
+        return sameCurrency(inv, pay) && near(inv.balance, pay.remaining) && inv.matches.length === 0;
+      });
+      if (!cands.length) return;
+      if (cands.length === 1) {
+        var only = cands[0];
+        apply(only, pay, pay.remaining, 'amount', pay.reference ? 'Amount match; reference did not name an invoice' : '');
+        return;
+      }
+      var byPayer = cands.filter(function (i) { return payClientSimilarity(pay, i) >= 0.5; });
+      var pool = byPayer.length ? byPayer : cands;
+      var payDay = dayNumber(pay.date);
+      pool.sort(function (x, y) {
+        if (payDay == null) return 0;
+        var dx = Math.abs(dayNumber(x.dueDate || x.issueDate) - payDay);
+        var dy = Math.abs(dayNumber(y.dueDate || y.issueDate) - payDay);
+        return dx - dy;
+      });
+      var chosen = pool[0];
+      chosen.review = true;
+      apply(chosen, pay, pay.remaining, 'review', cands.length + ' open invoices are exactly ' + money(pay.remaining, pay.currency) + ' — assigned to the closest by date; verify');
+    });
+
+    /* --- pass 3: several receipts make up one invoice ----------------- */
+    function subsets(items, target, maxSize) {
+      var found = [];
+      var sorted = items.slice().sort(function (x, y) { return x.remaining - y.remaining; });
+      (function walk(start, chosen, sum) {
+        if (found.length > 6) return;
+        if (chosen.length >= 2 && near(sum, target)) { found.push(chosen.slice()); return; }
+        if (chosen.length >= maxSize) return;
+        for (var i = start; i < sorted.length; i++) {
+          var next = sum + sorted[i].remaining;
+          if (round2(next) > target + tol + 1e-9) break;
+          chosen.push(sorted[i]);
+          walk(i + 1, chosen, next);
+          chosen.pop();
+        }
+      })(0, [], 0);
+      return found;
+    }
+
+    openInvoices().forEach(function (inv) {
+      if (inv.matches.length) return;
+      var pool = openPayments().filter(function (p) {
+        if (!sameCurrency(inv, p)) return false;
+        if (p.matches.length) return false;
+        if (inv.client && p.payer && payClientSimilarity(p, inv) < 0.5) return false;
+        if (p.date && inv.issueDate && dayNumber(p.date) < dayNumber(inv.issueDate) - 30) return false;
+        if (p.date && inv.dueDate && dayNumber(p.date) > dayNumber(inv.dueDate) + windowDays) return false;
+        return true;
+      });
+      if (pool.length < 2) return;
+      var combos = subsets(pool, inv.balance, maxCombo);
+      if (combos.length !== 1) return;
+      var combo = combos[0];
+      combo.forEach(function (p) { apply(inv, p, p.remaining, 'review', ''); });
+      inv.combo = true;
+      inv.review = true;
+      inv.notes.push('Sum of ' + combo.length + ' receipts equals the invoice total — confirm they belong together');
+    });
+
+    /* --- pass 4: one receipt covers several invoices ------------------ */
+    openPayments().forEach(function (pay) {
+      if (pay.matches.length) return;
+      var pool = openInvoices().filter(function (inv) {
+        if (!sameCurrency(inv, pay)) return false;
+        if (inv.matches.length) return false;
+        if (inv.client && pay.payer && payClientSimilarity(pay, inv) < 0.5) return false;
+        if (pay.date && inv.issueDate && dayNumber(inv.issueDate) > dayNumber(pay.date) + 5) return false;
+        return true;
+      });
+      if (pool.length < 2) return;
+      var scaled = pool.map(function (i) { return { inv: i, remaining: i.balance }; });
+      var found = subsets(scaled, pay.remaining, maxCombo);
+      if (found.length !== 1) return;
+      found[0].forEach(function (x) { apply(x.inv, pay, x.inv.balance, 'review', ''); x.inv.combo = true; x.inv.review = true; });
+      found[0][0].inv.notes.push('One receipt of ' + money(pay.amount, pay.currency) + ' covers ' + found[0].length + ' invoices — confirm');
+    });
+
+    /* --- pass 5: partial payment signalled by the payer name ---------- */
+    openPayments().forEach(function (pay) {
+      if (pay.matches.length || !pay.payer) return;
+      var cands = openInvoices().filter(function (inv) {
+        if (!sameCurrency(inv, pay)) return false;
+        if (inv.matches.length) return false;
+        if (pay.remaining >= inv.balance - tol - 1e-9) return false;
+        if (payClientSimilarity(pay, inv) < 0.6) return false;
+        if (pay.date && inv.issueDate && dayNumber(pay.date) < dayNumber(inv.issueDate) - 10) return false;
+        if (pay.date && inv.dueDate && dayNumber(pay.date) > dayNumber(inv.dueDate) + windowDays) return false;
+        return true;
+      });
+      if (cands.length !== 1) return;
+      var inv5 = cands[0];
+      inv5.review = true;
+      apply(inv5, pay, pay.remaining, 'review', 'Partial payment suggested from the payer name — confirm this is for ' + inv5.number);
+    });
+
+    /* --- status ------------------------------------------------------- */
+    invoices.forEach(function (inv) {
+      if (inv.isCredit) { inv.status = 'credit'; return; }
+      if (inv.paid <= tol + 1e-9) inv.status = 'unpaid';
+      else if (Math.abs(round2(inv.balance)) <= tol + 1e-9) inv.status = 'paid';
+      else if (inv.balance > tol + 1e-9) inv.status = 'partial';
+      else inv.status = 'overpaid';
+      if (inv.confidence === 'review') inv.review = true;
+      var dupReceipt = inv.matches.some(function (m) {
+        return payments.some(function (p) { return p.id === m.paymentId && p.duplicate; });
+      });
+      if (dupReceipt) {
+        inv.receiptDuplicate = true;
+        inv.notes.push('One of its receipts also appears a second time — check whether the customer paid twice');
+      }
+    });
+
+    var unapplied = payments.filter(function (p) {
+      return p.remaining > tol || p.isRefund;
+    }).map(function (p) {
+      var reason;
+      if (p.isRefund) reason = 'Negative amount — refund, fee or money out, not a customer receipt';
+      else if (p.applied > 0) reason = 'Partly applied (' + money(p.applied, p.currency) + ' applied); ' + money(p.remaining, p.currency) + ' left over';
+      else if (p.matches.length === 0) reason = 'No invoice matched — different client, a future invoice, or a payment on account';
+      else reason = 'Left over after matching';
+      return { payment: p, reason: reason };
+    });
+
+    var summary = {
+      invoiceCount: invoices.length,
+      paymentCount: payments.length,
+      invoiced: round2(invoices.filter(function (i) { return !i.isCredit; }).reduce(function (s, i) { return s + i.amount; }, 0)),
+      creditNotes: round2(invoices.filter(function (i) { return i.isCredit; }).reduce(function (s, i) { return s + i.amount; }, 0)),
+      receipts: round2(payments.filter(function (p) { return !p.isRefund; }).reduce(function (s, p) { return s + p.amount; }, 0)),
+      refunds: round2(payments.filter(function (p) { return p.isRefund; }).reduce(function (s, p) { return s + p.amount; }, 0)),
+      applied: round2(invoices.reduce(function (s, i) { return s + i.paid; }, 0)),
+      outstanding: round2(invoices.reduce(function (s, i) { return s + (i.balance > tol ? i.balance : 0); }, 0)),
+      overpayment: round2(invoices.reduce(function (s, i) { return s + (i.balance < -tol ? -i.balance : 0); }, 0)),
+      unapplied: round2(unapplied.reduce(function (s, u) { return s + (u.payment.isRefund ? 0 : u.payment.remaining); }, 0)),
+      counts: {
+        paid: invoices.filter(function (i) { return i.status === 'paid'; }).length,
+        partial: invoices.filter(function (i) { return i.status === 'partial'; }).length,
+        unpaid: invoices.filter(function (i) { return i.status === 'unpaid'; }).length,
+        overpaid: invoices.filter(function (i) { return i.status === 'overpaid'; }).length,
+        credit: invoices.filter(function (i) { return i.status === 'credit'; }).length,
+        review: invoices.filter(function (i) { return i.review || i.duplicate; }).length
+      },
+      duplicatePairs: duplicatePairs.length,
+      duplicateReceipts: round2(duplicatePairs.reduce(function (s, d) { return s + d.a.amount; }, 0)),
+      primaryCurrency: primary
+    };
+
+    if (summary.duplicatePairs > 0) {
+      warnings.push({
+        code: 'duplicates',
+        text: summary.duplicatePairs + ' pair(s) of receipts look like the same payment entered twice (' + money(summary.duplicateReceipts, primary) + '). Both are counted in "received" — delete the duplicate in your books and re-run.'
+      });
+    }
+
+    return {
+      invoices: invoices,
+      payments: payments,
+      unapplied: unapplied,
+      summary: summary,
+      warnings: warnings,
+      options: { tolerance: tol, dateWindowDays: windowDays, maxCombo: maxCombo },
+      generatedAt: opt.now || null,
+      primaryCurrency: primary
+    };
+  }
+
+  /* ------------------------------------------------------------------ *
+   * Exports
+   * ------------------------------------------------------------------ */
+
+  function statusLabel(inv) {
+    if (inv.status === 'paid') return inv.combo ? 'PAID (sum of receipts)' : 'PAID';
+    if (inv.status === 'partial') return 'PARTIAL';
+    if (inv.status === 'unpaid') return 'UNPAID';
+    if (inv.status === 'overpaid') return 'OVERPAID';
+    if (inv.status === 'credit') return 'CREDIT NOTE';
+    return inv.status.toUpperCase();
+  }
+
+  function receiptRef(inv, payments) {
+    return inv.matches.map(function (m) {
+      var p = payments.filter(function (x) { return x.id === m.paymentId; })[0];
+      return (p && p.date ? p.date : 'row ' + m.paymentRow) + ' ' + money(m.amount, inv.currency);
+    }).join('; ');
+  }
+
+  function toMarkdown(result, meta) {
+    meta = meta || {};
+    var s = result.summary;
+    var c = s.primaryCurrency || '';
+    var L = [];
+    L.push('# Reconciliation report' + (meta.period ? ' — ' + meta.period : ''));
+    L.push('');
+    if (meta.generatedAt) L.push('_Generated ' + meta.generatedAt + ' by reconcile-lite. Amounts in ' + (c || 'source currency') + '._');
+    L.push('');
+    L.push('## Summary');
+    L.push('');
+    L.push('| | Count | Amount |');
+    L.push('| --- | ---: | ---: |');
+    L.push('| Invoices | ' + s.invoiceCount + ' | ' + money(s.invoiced, c) + ' |');
+    L.push('| Paid in full | ' + s.counts.paid + ' | |');
+    L.push('| Partly paid | ' + s.counts.partial + ' | |');
+    L.push('| Unpaid | ' + s.counts.unpaid + ' | ' + money(s.outstanding, c) + ' |');
+    L.push('| Overpaid | ' + s.counts.overpaid + ' | ' + money(s.overpayment, c) + ' |');
+    L.push('| Needs a human check | ' + s.counts.review + ' | |');
+    L.push('| Receipts in file | ' + s.paymentCount + ' | ' + money(s.receipts, c) + ' |');
+    L.push('| Applied to invoices | | ' + money(s.applied, c) + ' |');
+    L.push('| Unapplied receipts | | ' + money(s.unapplied, c) + ' |');
+    L.push('');
+    if (s.creditNotes) L.push('Credit notes (excluded from totals): ' + money(s.creditNotes, c) + '.');
+    L.push('');
+    L.push('## Open and unclear items');
+    L.push('');
+    var open = result.invoices.filter(function (i) {
+      return i.status === 'partial' || i.status === 'unpaid' || i.status === 'overpaid' || i.review || i.duplicate;
+    });
+    if (!open.length) {
+      L.push('None — every invoice is paid in full with no ambiguity.');
+    } else {
+      L.push('| Invoice | Client | Due | Total | Received | Balance | Status | Note |');
+      L.push('| --- | --- | --- | ---: | ---: | ---: | --- | --- |');
+      open.forEach(function (i) {
+        L.push('| ' + i.number + ' | ' + (i.client || '') + ' | ' + (i.dueDate || i.issueDate || '') + ' | ' + money(i.amount, i.currency) +
+          ' | ' + money(i.paid, i.currency) + ' | ' + money(i.balance, i.currency) + ' | ' + statusLabel(i) + ' | ' +
+          i.notes.join('; ').replace(/\|/g, '/') + ' |');
+      });
+    }
+    L.push('');
+    L.push('## All invoices');
+    L.push('');
+    L.push('| Invoice | Client | Issued | Due | Total | Received | Balance | Status | Matched receipts |');
+    L.push('| --- | --- | --- | --- | ---: | ---: | ---: | --- | --- |');
+    result.invoices.forEach(function (i) {
+      L.push('| ' + i.number + ' | ' + (i.client || '') + ' | ' + (i.issueDate || '') + ' | ' + (i.dueDate || '') + ' | ' +
+        money(i.amount, i.currency) + ' | ' + money(i.paid, i.currency) + ' | ' + money(i.balance, i.currency) + ' | ' +
+        statusLabel(i) + ' | ' + receiptRef(i, result.payments) + ' |');
+    });
+    L.push('');
+    L.push('## Unapplied receipts');
+    L.push('');
+    if (!result.unapplied.length) L.push('None.');
+    else {
+      L.push('| Date | Amount | Payer / reference | Why it is unapplied |');
+      L.push('| --- | ---: | --- | --- |');
+      result.unapplied.forEach(function (u) {
+        var p = u.payment;
+        L.push('| ' + (p.date || 'row ' + p.row) + ' | ' + money(p.amount, p.currency) + ' | ' +
+          (p.reference || p.payer || '').replace(/\|/g, '/') + ' | ' + u.reason + ' |');
+      });
+    }
+    L.push('');
+    L.push('## Suspected duplicates');
+    L.push('');
+    var dups = result.invoices.filter(function (i) { return i.duplicate; });
+    var dupPays = result.payments.filter(function (p) { return p.duplicate; });
+    if (!dups.length && !dupPays.length) L.push('None.');
+    dups.forEach(function (i) { L.push('- Invoice ' + i.number + ' (' + (i.client || '') + ', ' + money(i.amount, i.currency) + ') is listed more than once.'); });
+    dupPays.forEach(function (p) { L.push('- Receipt ' + (p.date || 'row ' + p.row) + ' ' + money(p.amount, p.currency) + ' (' + (p.payer || p.reference || '') + ') resembles another receipt.'); });
+    L.push('');
+    L.push('## How this was matched');
+    L.push('');
+    L.push('1. A receipt whose reference names an invoice number was applied to that invoice (strongest evidence).');
+    L.push('2. A receipt equal to exactly one open balance was applied to it; when several invoices shared the amount, the closest by due date was chosen and flagged for review.');
+    L.push('3. A smaller receipt from the same payer as an open invoice was suggested as a partial payment.');
+    L.push('4. Two to ' + result.options.maxCombo + ' receipts from one payer summing to an invoice, or one receipt summing to several invoices, were matched as a group and flagged.');
+    L.push('5. Nothing is uploaded: the files were parsed and matched in the browser.');
+    L.push('');
+    if (result.warnings.length) {
+      L.push('## Warnings');
+      L.push('');
+      result.warnings.forEach(function (w) { L.push('- ' + w.text); });
+      L.push('');
+    }
+    L.push('_Suggestions flagged "verify" are a first pass, not an audit. Check them before sending books to an accountant._');
+    return L.join('\n');
+  }
+
+  function csvCell(v) {
+    var s = v == null ? '' : String(v);
+    return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+  }
+
+  function toCSV(result) {
+    var rows = [['invoice', 'client', 'issued', 'due', 'currency', 'total', 'received', 'balance', 'status', 'confidence', 'matched_receipts', 'review_flag', 'note']];
+    result.invoices.forEach(function (i) {
+      rows.push([
+        i.number, i.client, i.issueDate || '', i.dueDate || '', i.currency,
+        i.amount.toFixed(2), i.paid.toFixed(2), i.balance.toFixed(2), statusLabel(i),
+        i.confidence, receiptRef(i, result.payments), i.review || i.duplicate ? 'yes' : '',
+        i.notes.join('; ')
+      ]);
+    });
+    rows.push([]);
+    rows.push(['date', 'amount', 'currency', 'payer_or_reference', 'applied', 'left_over', 'why_unapplied']);
+    result.payments.forEach(function (p) {
+      rows.push([p.date || '', p.amount.toFixed(2), p.currency, p.reference || p.payer, p.applied.toFixed(2), p.remaining.toFixed(2),
+        p.isRefund ? 'refund/money out' : (p.remaining > 0.005 ? 'unapplied' : '')]);
+    });
+    return rows.map(function (r) { return r.map(csvCell).join(','); }).join('\n');
+  }
+
+  return {
+    VERSION: VERSION,
+    parseDelimited: parseDelimited,
+    detectDelimiter: detectDelimiter,
+    parseMoney: parseMoney,
+    parseDate: parseDate,
+    detectDateOrder: detectDateOrder,
+    parseTable: parseTable,
+    inferColumns: inferColumns,
+    rebuild: rebuild,
+    normalizeNumber: normalizeNumber,
+    partySimilarity: partySimilarity,
+    reconcile: reconcile,
+    toMarkdown: toMarkdown,
+    toCSV: toCSV,
+    money: money
+  };
+});
+</script>
+<script>
+(function () {
+  'use strict';
+  var RL = window.ReconcileLite;
+  var SAMPLE_INVOICES = "Invoice Number,Client,Issue Date,Due Date,Currency,Total\nINV-1001,Acme Studio,2026-11-01,2026-11-15,USD,\"1,200.00\"\nINV-1002,Blue Harbor Ltd,2026-11-02,2026-11-16,USD,\"2,400.00\"\nINV-1003,Cedar & Co,2026-11-03,2026-11-17,USD,\"850.00\"\nINV-1004,Delta Labs,2026-11-03,2026-11-17,USD,\"850.00\"\nINV-1005,Evergreen Boutique,2026-11-05,2026-11-19,USD,\"600.00\"\nINV-1006,Field Notes LLC,2026-11-06,2026-11-20,USD,\"3,000.00\"\nINV-1007,Field Notes LLC,2026-11-08,2026-11-22,USD,\"1,750.00\"\nINV-1008,Harbor Print,2026-11-10,2026-11-24,USD,\"420.00\"\nINV-1009,Iris Media,2026-11-12,2026-11-26,USD,\"980.00\"\nINV-1010,Juniper Yoga,2026-11-14,2026-11-28,USD,\"240.00\"\nINV-1011,Kite Digital,2026-11-15,2026-11-29,USD,\"1,100.00\"\n";
+  var SAMPLE_PAYMENTS = "Date,Description,Payer,Amount,Currency\n2026-11-14,ACME STUDIO payment INV-1001,Acme Studio,\"1,200.00\",USD\n2026-11-16,BLUE HARBOR partial,Blue Harbor Ltd,\"1,000.00\",USD\n2026-11-21,BLUE HARBOR rest,Blue Harbor Ltd,\"1,400.00\",USD\n2026-11-17,WIRE 8891,Cedar & Co,\"850.00\",USD\n2026-11-19,EVERGREEN on account,Evergreen Boutique,\"250.00\",USD\n2026-11-20,FIELD NOTES batch,Field Notes LLC,\"4,750.00\",USD\n2026-11-23,Wire ref 8891,Harbor Print,\"420.00\",USD\n2026-11-24,IRIS MEDIA INV-1009,Iris Media,\"980.00\",USD\n2026-11-24,IRIS MEDIA INV-1009,Iris Media,\"980.00\",USD\n2026-11-26,JUNIPER class pack,Juniper Yoga,\"240.00\",USD\n2026-12-01,STRIPE PAYOUT 11/30,Stripe,\"315.00\",USD\n2026-12-02,ACME STUDIO refund,Acme Studio,\"-120.00\",USD\n";
+
+  // One line to switch on selling: paste the $9 checkout URL (Polar, Gumroad,
+  // Lemon Squeezy — whichever account is connected) and the button becomes a link.
+  var CHECKOUT_URL = '';
+
+  var ROLES = {
+    invoice: [
+      ['number', 'Invoice number'], ['client', 'Client'], ['date', 'Issue date'],
+      ['due', 'Due date'], ['amount', 'Invoice total'], ['currency', 'Currency'],
+      ['tax', 'Tax (optional)'], ['status', 'Status (optional)']
+    ],
+    payment: [
+      ['date', 'Receipt date'], ['amount', 'Amount in'], ['debit', 'Amount out (ignored)'],
+      ['reference', 'Reference / memo'], ['payer', 'Payer'], ['currency', 'Currency'],
+      ['type', 'Debit/credit flag']
+    ]
+  };
+  var FILE_LABEL = { invoice: 'Invoices', payment: 'Receipts' };
+  var state = {
+    invoice: { text: '', name: '', table: null },
+    payment: { text: '', name: '', table: null }
+  };
+  var opts = { tolerance: 0.01, dateOrder: 'auto', dateWindowDays: 120 };
+  var last = null;
+
+  function $(sel, root) { return (root || document).querySelector(sel); }
+  function $$(sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
+  function el(tag, cls, text) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text != null) n.textContent = text;
+    return n;
+  }
+
+  /* ---------------------------------------------------------------- *
+   * Files -> tables
+   * ---------------------------------------------------------------- */
+  function loadText(kind, text, name) {
+    state[kind].text = text || '';
+    state[kind].name = name || '';
+    if (!text || !text.trim()) { state[kind].table = null; renderAll(); return; }
+    try {
+      state[kind].table = RL.parseTable(text, kind, opts.dateOrder);
+    } catch (err) {
+      state[kind].table = null;
+      setMeta(kind, 'Could not read this file: ' + err.message, true);
+      return;
+    }
+    renderMapping();
+    renderAll();
+  }
+
+  function setMeta(kind, html, bad) {
+    var box = $('[data-meta="' + kind + '"]');
+    if (!box) return;
+    box.innerHTML = '';
+    var span = el('span', bad ? 'bad' : '', html);
+    box.appendChild(span);
+  }
+
+  function describeTable(kind) {
+    var t = state[kind].table;
+    if (!t) { setMeta(kind, ''); return; }
+    var parts = [];
+    if (!t.records.length && t.totalDataRows > 0) {
+      setMeta(kind, 'no usable rows — pick the right amount (and date) columns below', true);
+      return;
+    }
+    parts.push('<b>' + t.records.length + '</b> ' + (kind === 'invoice' ? 'invoices' : 'receipts') + ' read');
+    if (t.skipped.length) parts.push('<span class="bad">' + t.skipped.length + ' row(s) skipped</span>');
+    parts.push(t.hasHeader ? 'header row found' : 'no header row — columns guessed');
+    setMeta(kind, parts.join(' · '));
+    var old = $('[data-meta="' + kind + '"] .skipped');
+    if (old) old.remove();
+    if (t.skipped.length) {
+      var det = el('details', 'skipped');
+      det.appendChild(el('summary', '', 'Which rows were skipped, and why'));
+      var ul = el('ul');
+      t.skipped.slice(0, 12).forEach(function (s) {
+        ul.appendChild(el('li', '', 'row ' + s.row + ': ' + s.reason));
+      });
+      if (t.skipped.length > 12) ul.appendChild(el('li', '', '…and ' + (t.skipped.length - 12) + ' more'));
+      det.appendChild(ul);
+      $('[data-meta="' + kind + '"]').appendChild(det);
+    }
+  }
+
+  /* ---------------------------------------------------------------- *
+   * Column mapping UI
+   * ---------------------------------------------------------------- */
+  function renderMapping() {
+    var any = state.invoice.table || state.payment.table;
+    $('#mapPanel').classList.toggle('hidden', !any);
+    ['invoice', 'payment'].forEach(function (kind) {
+      var host = $('#map-' + kind);
+      host.innerHTML = '';
+      var t = state[kind].table;
+      if (!t) { host.appendChild(el('div', 'empty', 'Load a file to map its columns.')); return; }
+      ROLES[kind].forEach(function (role) {
+        var key = role[0], label = role[1];
+        var wrap = el('div', 'field');
+        var lab = el('label', '', label);
+        lab.setAttribute('for', 'map-' + kind + '-' + key);
+        var sel = el('select');
+        sel.id = 'map-' + kind + '-' + key;
+        sel.appendChild(new Option('— not used —', '-1'));
+        t.headers.forEach(function (h, i) {
+          sel.appendChild(new Option(h || ('Column ' + (i + 1)), String(i)));
+        });
+        sel.value = String(t.mapping[key] == null ? -1 : t.mapping[key]);
+        sel.addEventListener('change', function () {
+          t.mapping[key] = parseInt(sel.value, 10);
+          RL.rebuild(t, t.mapping, opts.dateOrder);
+          describeTable(kind);
+          run(false);
+        });
+        wrap.appendChild(lab);
+        wrap.appendChild(sel);
+        host.appendChild(wrap);
+      });
+      describeTable(kind);
+    });
+    var hasHeader = (state.invoice.table && state.invoice.table.hasHeader) || (state.payment.table && state.payment.table.hasHeader);
+    $('#mapMode').textContent = (state.invoice.table && state.payment.table)
+      ? (hasHeader ? 'auto-detected from headers' : 'guessed from the data — check these')
+      : '';
+    $('#mapHint').textContent = (state.invoice.table && state.payment.table && (!state.invoice.table.hasHeader || !state.payment.table.hasHeader))
+      ? 'At least one file has no header row, so the columns were guessed from the shape of the data. Fix any that landed on the wrong column — the reconciliation re-runs immediately.'
+      : 'Detected from the header row. Change anything that is assigned to the wrong column.';
+  }
+
+  /* ---------------------------------------------------------------- *
+   * Run + render
+   * ---------------------------------------------------------------- */
+  function canRun() {
+    return !!(state.invoice.table && state.payment.table &&
+      state.invoice.table.records.length && state.payment.table.records.length);
+  }
+
+  function run(scroll) {
+    if (!canRun()) { renderAll(); return; }
+    try {
+      last = RL.reconcile(state.invoice.table.records, state.payment.table.records, opts);
+    } catch (err) {
+      $('#results').innerHTML = '';
+      var p = el('div', 'notice bad', 'The reconciliation failed: ' + err.message);
+      $('#results').appendChild(p);
+      return;
+    }
+    renderResults(scroll !== false);
+  }
+
+  function money(n, cur) { return (cur ? cur + ' ' : '') + RL.money(n, cur); }
+
+  function tile(k, v, n, cls) {
+    var t = el('div', 'tile' + (cls ? ' ' + cls : ''));
+    t.appendChild(el('div', 'k', k));
+    t.appendChild(el('div', 'v', v));
+    if (n) t.appendChild(el('div', 'n', n));
+    return t;
+  }
+
+  function statusPill(i) {
+    var map = { paid: 'paid', partial: 'partial', unpaid: 'unpaid', overpaid: 'overpaid', credit: 'credit' };
+    var label = i.status === 'paid' && i.combo ? 'paid · group' : i.status;
+    var pill = el('span', 'pill ' + (map[i.status] || 'review'), label.toUpperCase());
+    return pill;
+  }
+
+  function table(headers, rows, opts2) {
+    opts2 = opts2 || {};
+    var tw = el('div', 'tw');
+    var tb = el('table');
+    var thead = el('thead'), tr = el('tr');
+    headers.forEach(function (h) {
+      var th = el('th', h.num ? 'num' : '', h.label);
+      tr.appendChild(th);
+    });
+    thead.appendChild(tr); tb.appendChild(thead);
+    var tbody = el('tbody');
+    rows.forEach(function (r) {
+      var row = el('tr', r.cls || '');
+      r.cells.forEach(function (c) {
+        var td = el('td', c.num ? 'num' : '');
+        if (c.node) td.appendChild(c.node);
+        else td.textContent = c.text == null ? '' : c.text;
+        if (c.title) td.title = c.title;
+        row.appendChild(td);
+      });
+      tbody.appendChild(row);
+    });
+    tb.appendChild(tbody);
+    tw.appendChild(tb);
+    return tw;
+  }
+
+  function section(title, count, node) {
+    var h = el('h3', 'sec', title);
+    if (count != null) h.appendChild(el('span', 'count', String(count)));
+    var frag = document.createDocumentFragment();
+    frag.appendChild(h);
+    frag.appendChild(node);
+    return frag;
+  }
+
+  function receiptRef(i) {
+    if (!i.matches || !i.matches.length) return '';
+    return i.matches.map(function (m) {
+      return (m.date || ('row ' + m.paymentRow)) + ' ' + RL.money(m.amount, i.currency);
+    }).join(' · ');
+  }
+
+  function renderResults(scroll) {
+    var host = $('#results');
+    host.innerHTML = '';
+    var res = last;
+    if (!res) return;
+    var s = res.summary;
+    var c = s.primaryCurrency || '';
+
+    var panel = el('div', 'panel');
+    var head = el('div', 'toolbar');
+    head.appendChild(el('h2', '', '3 · Result'));
+    var stamp = el('span', 'note', state.invoice.name || 'invoices' + '  ⟷  ' + (state.payment.name || 'receipts'));
+    head.appendChild(stamp);
+    panel.appendChild(head);
+
+    var tiles = el('div', 'tiles');
+    tiles.appendChild(tile('Invoiced', money(s.invoiced, c), s.invoiceCount + ' invoices'));
+    tiles.appendChild(tile('Received', money(s.receipts, c), s.paymentCount + ' receipts'));
+    tiles.appendChild(tile('Matched', money(s.applied, c), s.counts.paid + ' paid in full', 'good'));
+    tiles.appendChild(tile('Outstanding', money(s.outstanding, c), s.counts.unpaid + ' unpaid · ' + s.counts.partial + ' partial', s.outstanding > 0 ? 'alert' : 'good'));
+    if (s.unapplied) tiles.appendChild(tile('Unapplied', money(s.unapplied, c), res.unapplied.length + ' receipt(s)', 'warn'));
+    if (s.overpayment) tiles.appendChild(tile('Overpaid', money(s.overpayment, c), s.counts.overpaid + ' invoice(s)', 'warn'));
+    panel.appendChild(tiles);
+
+    res.warnings.forEach(function (w) {
+      panel.appendChild(el('div', 'notice' + (w.code === 'duplicates' ? ' bad' : ''), w.text));
+    });
+
+    // Needs attention
+    var open = res.invoices.filter(function (i) {
+      return i.status === 'partial' || i.status === 'unpaid' || i.status === 'overpaid' || i.review || i.receiptDuplicate;
+    });
+    if (open.length) {
+      var openRows = open.map(function (i) {
+        return {
+          cls: i.review || i.receiptDuplicate ? 'review' : '',
+          cells: [
+            { text: i.number },
+            { text: i.client },
+            { text: i.dueDate || i.issueDate || '' },
+            { text: RL.money(i.amount, i.currency), num: true },
+            { text: RL.money(i.paid, i.currency), num: true },
+            { text: RL.money(i.balance, i.currency), num: true },
+            { node: statusPill(i) },
+            { text: i.notes.join(' ') }
+          ]
+        };
+      });
+      panel.appendChild(section('Needs a human check', open.length, table([
+        { label: 'Invoice' }, { label: 'Client' }, { label: 'Due' }, { label: 'Total', num: true },
+        { label: 'Received', num: true }, { label: 'Balance', num: true }, { label: 'Status' }, { label: 'Why it is here' }
+      ], openRows)));
+    } else {
+      panel.appendChild(section('Needs a human check', 0, el('div', 'empty', 'Nothing — every invoice is settled with no ambiguity. That is rare; enjoy it.')));
+    }
+
+    // All invoices
+    var allRows = res.invoices.map(function (i) {
+      return {
+        cls: i.status === 'unpaid' || i.status === 'partial' ? 'review' : '',
+        cells: [
+          { text: i.number },
+          { text: i.client },
+          { text: i.issueDate || '' },
+          { text: i.dueDate || '' },
+          { text: RL.money(i.amount, i.currency), num: true },
+          { text: RL.money(i.paid, i.currency), num: true },
+          { text: RL.money(i.balance, i.currency), num: true },
+          { node: statusPill(i) },
+          { text: receiptRef(i) }
+        ]
+      };
+    });
+    panel.appendChild(section('Every invoice', res.invoices.length, table([
+      { label: 'Invoice' }, { label: 'Client' }, { label: 'Issued' }, { label: 'Due' },
+      { label: 'Total', num: true }, { label: 'Received', num: true }, { label: 'Balance', num: true },
+      { label: 'Status' }, { label: 'Matched receipts' }
+    ], allRows)));
+
+    // Unapplied
+    if (res.unapplied.length) {
+      var unRows = res.unapplied.map(function (u) {
+        var p = u.payment;
+        return {
+          cells: [
+            { text: p.date || ('row ' + p.row) },
+            { text: RL.money(p.amount, p.currency), num: true },
+            { text: p.payer || '' },
+            { text: p.reference || '' },
+            { text: u.reason }
+          ]
+        };
+      });
+      panel.appendChild(section('Receipts that matched nothing', res.unapplied.length, table([
+        { label: 'Date' }, { label: 'Amount', num: true }, { label: 'Payer' }, { label: 'Reference' }, { label: 'Why' }
+      ], unRows)));
+    }
+
+    // Duplicates
+    var dupReceipts = res.payments.filter(function (p) { return p.duplicate; });
+    if (dupReceipts.length) {
+      var dRows = dupReceipts.map(function (p) {
+        return {
+          cells: [
+            { text: p.date || ('row ' + p.row) },
+            { text: RL.money(p.amount, p.currency), num: true },
+            { text: p.payer || '' },
+            { text: p.reference || '' },
+            { text: 'Same amount, payer and near-identical date as another receipt' }
+          ]
+        };
+      });
+      panel.appendChild(section('Suspected double entries', dupReceipts.length, table([
+        { label: 'Date' }, { label: 'Amount', num: true }, { label: 'Payer' }, { label: 'Reference' }, { label: 'Why' }
+      ], dRows)));
+    }
+
+    // Exports
+    var ex = el('div', 'exports');
+    var mdName = 'reconciliation-' + (new Date().toISOString().slice(0, 7)) + '.md';
+    var bMd = el('button', 'btn primary', 'Download report (.md)');
+    bMd.type = 'button';
+    bMd.addEventListener('click', function () { download(mdName, markdown(), 'text/markdown'); });
+    var bCsv = el('button', 'btn', 'Download results (.csv)');
+    bCsv.type = 'button';
+    bCsv.addEventListener('click', function () { download(mdName.replace(/\.md$/, '') + '.csv', RL.toCSV(res), 'text/csv'); });
+    var bCopy = el('button', 'btn ghost', 'Copy markdown');
+    bCopy.type = 'button';
+    bCopy.addEventListener('click', function () {
+      var text = markdown();
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function () {
+          bCopy.textContent = 'Copied';
+          setTimeout(function () { bCopy.textContent = 'Copy markdown'; }, 1500);
+        }, fallbackCopy);
+      } else fallbackCopy();
+      function fallbackCopy() {
+        var ta = el('textarea');
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand('copy'); bCopy.textContent = 'Copied'; } catch (e) { bCopy.textContent = 'Copy failed'; }
+        document.body.removeChild(ta);
+      }
+    });
+    ex.appendChild(bMd); ex.appendChild(bCsv); ex.appendChild(bCopy);
+    panel.appendChild(ex);
+    panel.appendChild(el('p', 'note', 'The .md is what you hand over; the .csv opens in a spreadsheet. Both are generated on your machine from the data above.'));
+
+    host.appendChild(panel);
+    if (scroll) host.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  function markdown() {
+    var d = new Date();
+    var stamp = d.toISOString().slice(0, 10);
+    var invName = state.invoice.name || 'invoices.csv';
+    var payName = state.payment.name || 'receipts.csv';
+    return RL.toMarkdown(last, {
+      period: stamp.slice(0, 7),
+      generatedAt: stamp + ' (local browser, ' + invName + ' ⟷ ' + payName + ')'
+    });
+  }
+
+  function download(name, text, type) {
+    var blob = new Blob([text], { type: type + ';charset=utf-8' });
+    var url = URL.createObjectURL(blob);
+    var a = el('a');
+    a.href = url; a.download = name;
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function () { URL.revokeObjectURL(url); a.remove(); }, 1500);
+  }
+
+  function renderAll() {
+    ['invoice', 'payment'].forEach(function (kind) {
+      var label = $('[data-state="' + kind + '"]');
+      if (label) label.textContent = state[kind].name ? state[kind].name : 'no file yet';
+    });
+    if (!canRun()) {
+      $('#results').innerHTML = '';
+      if (state.invoice.table || state.payment.table) {
+        var p = el('div', 'panel');
+        p.appendChild(el('h2', '', 'Waiting for the other file'));
+        p.appendChild(el('p', 'hint', 'Reconciliation needs both sides: the invoices you issued and the receipts that arrived. Load the second file, or press “Load a sample month” to see the whole thing work.'));
+        $('#results').appendChild(p);
+      }
+      return;
+    }
+    renderResults();
+  }
+
+  /* ---------------------------------------------------------------- *
+   * Wiring
+   * ---------------------------------------------------------------- */
+  function readFile(file, kind) {
+    if (!file) return;
+    var reader = new FileReader();
+    reader.onload = function () { loadText(kind, String(reader.result), file.name); };
+    reader.onerror = function () { setMeta(kind, 'Could not read this file.', true); };
+    reader.readAsText(file);
+  }
+
+  ['invoice', 'payment'].forEach(function (kind) {
+    var input = $('#file-' + kind);
+    var drop = $('#drop-' + kind);
+    $('[data-pick="' + kind + '"]').addEventListener('click', function () { input.click(); });
+    input.addEventListener('change', function () { readFile(input.files[0], kind); });
+    ['dragenter', 'dragover'].forEach(function (ev) {
+      drop.addEventListener(ev, function (e) { e.preventDefault(); drop.classList.add('over'); });
+    });
+    ['dragleave', 'drop'].forEach(function (ev) {
+      drop.addEventListener(ev, function (e) { e.preventDefault(); drop.classList.remove('over'); });
+    });
+    drop.addEventListener('drop', function (e) {
+      var f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+      if (f) readFile(f, kind);
+    });
+
+    // Dropping onto the page should not navigate away from the work.
+    window.addEventListener('dragover', function (e) { e.preventDefault(); });
+    window.addEventListener('drop', function (e) { e.preventDefault(); });
+  });
+
+  $$('[data-paste-apply]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var kind = btn.getAttribute('data-paste-apply');
+      var ta = $('[data-paste="' + kind + '"]');
+      loadText(kind, ta.value, 'pasted ' + FILE_LABEL[kind].toLowerCase());
+    });
+  });
+
+  $('#tol').addEventListener('change', function () { opts.tolerance = parseFloat(this.value); run(false); });
+  $('#window').addEventListener('change', function () { opts.dateWindowDays = parseInt(this.value, 10); run(false); });
+  $('#order').addEventListener('change', function () {
+    opts.dateOrder = this.value;
+    ['invoice', 'payment'].forEach(function (kind) {
+      if (state[kind].text) loadText(kind, state[kind].text, state[kind].name);
+    });
+  });
+  $('#runBtn').addEventListener('click', function () { run(false); });
+  $('#resetBtn').addEventListener('click', function () {
+    state.invoice = { text: '', name: '', table: null };
+    state.payment = { text: '', name: '', table: null };
+    last = null;
+    $$('textarea').forEach(function (t) { t.value = ''; });
+    $('#mapPanel').classList.add('hidden');
+    ['invoice', 'payment'].forEach(function (k) { setMeta(k, ''); });
+    renderAll();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+  $('#sampleBtn').addEventListener('click', function () {
+    opts.dateOrder = 'auto'; $('#order').value = 'auto';
+    loadText('invoice', SAMPLE_INVOICES, 'sample-invoices.csv (fictional)');
+    loadText('payment', SAMPLE_PAYMENTS, 'sample-payments.csv (fictional)');
+  });
+
+  // Checkout button: honest until a real link is connected.
+  var buy = $('#buyPro');
+  buy.addEventListener('click', function (e) {
+    if (CHECKOUT_URL) return; // let the link work
+    e.preventDefault();
+    var note = $('#proNote');
+    note.innerHTML = '';
+    note.appendChild(el('b', '', 'Nothing was charged. '));
+    note.appendChild(document.createTextNode(
+      'The $9 checkout link is not connected to this page yet, so the button deliberately does nothing rather than take an order it cannot fulfil. ' +
+      'The free tool above is complete and unlimited; when the payment account is verified this button becomes the $9 checkout.'
+    ));
+    note.style.color = '#e5d3a6';
+  });
+  if (CHECKOUT_URL) {
+    buy.setAttribute('href', CHECKOUT_URL);
+    buy.removeAttribute('data-checkout');
+    buy.setAttribute('rel', 'noopener');
+  }
+
+  renderAll();
+})();
+</script>
+</body>
+</html>
