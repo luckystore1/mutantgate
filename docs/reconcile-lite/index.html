@@ -232,11 +232,14 @@
       <li><b>Matching rules you write</b> — your own aliases per client, reference patterns, bank fee thresholds and "always match these two" pairs, saved in a small config file.</li>
       <li><b>Local Python CLI + the same engine</b> — run a whole folder of monthly exports headless, write the report to disk, and keep it in git next to the books. No browser, no upload, same numbers.</li>
     </ul>
-    <a class="btn primary" id="buyPro" href="#pro" data-checkout="pending">Get the Pro pack — $9</a>
+    <a class="btn primary" id="buyPro" href="https://buy.polar.sh/polar_cl_frWXiH34lJSpMFysX11I9IX3Nay9HvxFoe0032jPBi9" rel="noopener">Get the Pro pack — $9</a>
     <p class="fine" id="proNote">
-      Checkout is not connected on this page yet — on purpose. The free tool above is complete and stays free;
-      the Pro pack is written and packaged, and this button is wired to its $9 checkout link the moment the
-      payment account is verified. No payment details are collected here, and nothing on this page tracks you.
+      One-time $9, no subscription. The zip (engine, CLI, sample config and README) is delivered the
+      moment the card clears — on the Polar confirmation page and again by email — and stays in your
+      Polar customer portal. Because the file is delivered immediately, it is not refundable once
+      downloaded; if it will not run on your machine, reply to the order email within 14 days and we
+      will fix it or refund you. Checkout is run by Polar as merchant of record, so card details never
+      touch this page, and the free tool above stays free and unlimited.
     </p>
   </section>
 
@@ -1357,9 +1360,9 @@
   var SAMPLE_INVOICES = "Invoice Number,Client,Issue Date,Due Date,Currency,Total\nINV-1001,Acme Studio,2026-11-01,2026-11-15,USD,\"1,200.00\"\nINV-1002,Blue Harbor Ltd,2026-11-02,2026-11-16,USD,\"2,400.00\"\nINV-1003,Cedar & Co,2026-11-03,2026-11-17,USD,\"850.00\"\nINV-1004,Delta Labs,2026-11-03,2026-11-17,USD,\"850.00\"\nINV-1005,Evergreen Boutique,2026-11-05,2026-11-19,USD,\"600.00\"\nINV-1006,Field Notes LLC,2026-11-06,2026-11-20,USD,\"3,000.00\"\nINV-1007,Field Notes LLC,2026-11-08,2026-11-22,USD,\"1,750.00\"\nINV-1008,Harbor Print,2026-11-10,2026-11-24,USD,\"420.00\"\nINV-1009,Iris Media,2026-11-12,2026-11-26,USD,\"980.00\"\nINV-1010,Juniper Yoga,2026-11-14,2026-11-28,USD,\"240.00\"\nINV-1011,Kite Digital,2026-11-15,2026-11-29,USD,\"1,100.00\"\n";
   var SAMPLE_PAYMENTS = "Date,Description,Payer,Amount,Currency\n2026-11-14,ACME STUDIO payment INV-1001,Acme Studio,\"1,200.00\",USD\n2026-11-16,BLUE HARBOR partial,Blue Harbor Ltd,\"1,000.00\",USD\n2026-11-21,BLUE HARBOR rest,Blue Harbor Ltd,\"1,400.00\",USD\n2026-11-17,WIRE 8891,Cedar & Co,\"850.00\",USD\n2026-11-19,EVERGREEN on account,Evergreen Boutique,\"250.00\",USD\n2026-11-20,FIELD NOTES batch,Field Notes LLC,\"4,750.00\",USD\n2026-11-23,Wire ref 8891,Harbor Print,\"420.00\",USD\n2026-11-24,IRIS MEDIA INV-1009,Iris Media,\"980.00\",USD\n2026-11-24,IRIS MEDIA INV-1009,Iris Media,\"980.00\",USD\n2026-11-26,JUNIPER class pack,Juniper Yoga,\"240.00\",USD\n2026-12-01,STRIPE PAYOUT 11/30,Stripe,\"315.00\",USD\n2026-12-02,ACME STUDIO refund,Acme Studio,\"-120.00\",USD\n";
 
-  // One line to switch on selling: paste the $9 checkout URL (Polar, Gumroad,
-  // Lemon Squeezy — whichever account is connected) and the button becomes a link.
-  var CHECKOUT_URL = '';
+  // One line to switch on selling: the live $9 checkout link (Polar, org luckystore1,
+  // product reconcile-lite Pro). Empty it and the button falls back to an honest "not connected".
+  var CHECKOUT_URL = 'https://buy.polar.sh/polar_cl_frWXiH34lJSpMFysX11I9IX3Nay9HvxFoe0032jPBi9';
 
   var ROLES = {
     invoice: [
