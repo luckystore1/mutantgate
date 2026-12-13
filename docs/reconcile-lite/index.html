@@ -442,11 +442,8 @@
         return d.getUTCFullYear() + '-' + pad2(d.getUTCMonth() + 1) + '-' + pad2(d.getUTCDate());
       }
     }
-    var t = Date.parse(s);
-    if (!isNaN(t)) {
-      var dd = new Date(t);
-      return dd.getUTCFullYear() + '-' + pad2(dd.getUTCMonth() + 1) + '-' + pad2(dd.getUTCDate());
-    }
+    // No generic Date.parse fallback: it reads "INV-2001" as November 2001, which
+    // would turn an invoice number column into a date column.
     return null;
   }
 
@@ -1467,11 +1464,11 @@
       });
       describeTable(kind);
     });
-    var hasHeader = (state.invoice.table && state.invoice.table.hasHeader) || (state.payment.table && state.payment.table.hasHeader);
+    var headerless = (state.invoice.table && !state.invoice.table.hasHeader) || (state.payment.table && !state.payment.table.hasHeader);
     $('#mapMode').textContent = (state.invoice.table && state.payment.table)
-      ? (hasHeader ? 'auto-detected from headers' : 'guessed from the data — check these')
-      : '';
-    $('#mapHint').textContent = (state.invoice.table && state.payment.table && (!state.invoice.table.hasHeader || !state.payment.table.hasHeader))
+      ? (headerless ? 'guessed from the data — check these' : 'auto-detected from headers')
+      : (headerless ? 'no header row found' : '');
+    $('#mapHint').textContent = headerless
       ? 'At least one file has no header row, so the columns were guessed from the shape of the data. Fix any that landed on the wrong column — the reconciliation re-runs immediately.'
       : 'Detected from the header row. Change anything that is assigned to the wrong column.';
   }
