@@ -101,7 +101,8 @@
     <h1>Does your vibe-coded app break the moment you deploy?</h1>
     <p class="sub">
       Paste your <code>.env.example</code>, <code>package.json</code>, auth snippet, or <code>ls -la</code> file list.
-      This free check runs <strong>3 of 6</strong> launch-blocker rules locally in your browser in under 1 second.
+      This check runs <strong>two of the six</strong> repo rules (VDD003 localhost URLs, VDD005 lockfiles) plus a secret scan — locally in your browser, in under 1 second.
+      <br /><strong>The full skill is free on Agensi</strong> — all six rules over your whole repo, with copy-paste fixes.
     </p>
 
     <div class="panel">
@@ -129,22 +130,25 @@ pnpm-lock.yaml"></textarea>
     </div>
 
     <div class="upsell">
-      <h2>3 / 6 rules checked here &rarr; Want the full 6-rule repo scan + copy-paste fixes?</h2>
+      <h2>Want all six rules over the whole repo — with the copy-paste fix for each?</h2>
       <p style="margin:0; font-size:14px; color:var(--muted);">
-        Browser paste can't scan your whole folder tree, <code>.git</code> history, or framework config traps.
-        <strong>vibe-deploy-doctor ($5 one-time)</strong> runs offline in your terminal via Python 3.8+ (zero dependencies) and checks all 6 rules:
+        Browser paste can't read <code>.git</code> history, your folder tree, <code>.env.example</code> drift, or framework config traps.
+        <strong>vibe-deploy-doctor is free on Agensi</strong> and runs offline in your terminal via Python 3.8+ (zero dependencies), checking all six rules:
       </p>
       <ul>
-        <li><strong>VDD001</strong> — Committed <code>.env</code> / secret files &amp; missing <code>.gitignore</code></li>
-        <li><strong>VDD002</strong> — Secret keys inside <code>NEXT_PUBLIC_*</code> / <code>VITE_*</code> client bundles</li>
-        <li><strong>VDD003</strong> — Hardcoded <code>localhost</code> / <code>127.0.0.1</code> OAuth &amp; API URLs</li>
-        <li><strong>VDD004</strong> — Missing <code>.env.example</code> &amp; undocumented env vars</li>
-        <li><strong>VDD005</strong> — Conflicting lockfiles (<code>package-lock.json</code> + <code>pnpm-lock.yaml</code> / <code>yarn.lock</code>)</li>
-        <li><strong>VDD006</strong> — Missing framework build/deploy config &amp; output traps</li>
+        <li><strong>VDD001</strong> (block) — <code>.env</code> tracked by git or not covered by <code>.gitignore</code></li>
+        <li><strong>VDD002</strong> (warn) — env keys your code reads that <code>.env.example</code> never declares</li>
+        <li><strong>VDD003</strong> (block) — <code>localhost</code> / <code>127.0.0.1</code> in an OAuth, callback, redirect or webhook URL</li>
+        <li><strong>VDD004</strong> (warn) — CORS <code>*</code> with credentials, <code>wrangler.toml</code> traps, a <code>vercel.json</code> rewrite over <code>/api</code></li>
+        <li><strong>VDD005</strong> (block) — two lockfiles, or a <code>package.json</code> with no build/start script</li>
+        <li><strong>VDD006</strong> (warn) — no <code>/api/health</code> route, so a broken release looks quiet</li>
       </ul>
       <a class="btn-primary" href="https://www.agensi.io/skills/vibe-deploy-doctor-find-why-your-app-breaks-on-launch?ref=checker" target="_blank" rel="noopener">
-        Get Full 6-Rule Scan &amp; Fixes ($5 on Agensi) &rarr;
+        Install the full skill — free on Agensi &rarr;
       </a>
+      <p style="margin:14px 0 0; font-size:13px; color:var(--muted);">
+        If this caught something you didn't know about, a one-line review on Agensi takes 20 seconds and is what makes a free skill visible to the next vibe coder.
+      </p>
     </div>
   </div>
 
@@ -191,17 +195,17 @@ pnpm-lock.yaml"></textarea>
       lines.forEach(function(line, idx) {
         if (secretNameRe.test(line) && !/ANON_KEY/i.test(line)) {
           findings.push({
-            id: 'VDD002',
+            id: 'SECRET',
             sev: 'critical',
-            title: 'Client-exposed secret variable on line ' + (idx + 1),
+            title: 'Client-exposed secret variable on line ' + (idx + 1) + ' (extra check, not one of the six repo rules)',
             detail: line.trim().slice(0, 120),
             fix: 'Remove NEXT_PUBLIC_/VITE_ prefix so it is never bundled into browser JS, and rotate the key.'
           });
         } else if (secretValRe.test(line)) {
           findings.push({
-            id: 'VDD002',
+            id: 'SECRET',
             sev: 'critical',
-            title: 'Hardcoded live secret prefix on line ' + (idx + 1),
+            title: 'Hardcoded live secret prefix on line ' + (idx + 1) + ' (extra check, not one of the six repo rules)',
             detail: line.trim().slice(0, 120),
             fix: 'Move the secret to server-only env vars and rotate it immediately.'
           });
@@ -250,10 +254,10 @@ pnpm-lock.yaml"></textarea>
       }
 
       if (findings.length === 0) {
-        sum.innerHTML = '0 issues found in these 3 rules <span style="color:var(--muted); font-size:14px;">(VDD001, VDD004, VDD006 require full repo scan)</span>';
-        list.innerHTML = '<div class="finding pass"><div class="rule-id">PASS (3/6 browser rules)</div><div>No obvious localhost redirect, NEXT_PUBLIC_ secret, or lockfile conflict in the pasted text.</div></div>';
+        sum.innerHTML = '0 issues found in these checks <span style="color:var(--muted); font-size:14px;">(VDD001, VDD002, VDD004, VDD006 need the full repo scan)</span>';
+        list.innerHTML = '<div class="finding pass"><div class="rule-id">PASS (browser checks)</div><div>No obvious localhost redirect, NEXT_PUBLIC_ secret, or lockfile conflict in the pasted text.</div></div>';
       } else {
-        sum.innerHTML = 'Found ' + findings.length + ' deploy blocker(s) <span style="color:var(--crit); font-size:14px;">(3/6 rules checked)</span>';
+        sum.innerHTML = 'Found ' + findings.length + ' deploy blocker(s) <span style="color:var(--crit); font-size:14px;">(browser checks: 2 of 6 rules + secret scan)</span>';
         list.innerHTML = findings.map(function(f) {
           var cls = f.sev === 'high' ? 'finding high' : 'finding';
           return '<div class="' + cls + '">' +
