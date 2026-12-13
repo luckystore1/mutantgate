@@ -1084,7 +1084,7 @@
       var scaled = pool.map(function (i) { return { inv: i, remaining: i.balance }; });
       var found = subsets(scaled, pay.remaining, maxCombo);
       if (found.length !== 1) return;
-      found[0].forEach(function (x) { apply(x.inv, pay, x.inv.balance, 'review', ''); x.inv.combo = true; x.inv.review = true; });
+      found[0].forEach(function (x) { apply(x.inv, pay, x.inv.balance, 'review', ''); x.inv.groupReceipt = true; x.inv.review = true; });
       found[0].forEach(function (x) {
         x.inv.notes.push('One receipt of ' + money(pay.amount, pay.currency) + ' covers ' + found[0].length + ' invoices — confirm it is meant for this one too');
       });
@@ -1158,6 +1158,9 @@
       },
       duplicatePairs: duplicatePairs.length,
       duplicateReceipts: round2(duplicatePairs.reduce(function (s, d) { return s + d.a.amount; }, 0)),
+      needsAttention: invoices.filter(function (i) {
+        return i.status === 'partial' || i.status === 'unpaid' || i.status === 'overpaid' || i.review || i.receiptDuplicate;
+      }).length,
       primaryCurrency: primary
     };
 
@@ -1185,7 +1188,7 @@
    * ------------------------------------------------------------------ */
 
   function statusLabel(inv) {
-    if (inv.status === 'paid') return inv.combo ? 'PAID (sum of receipts)' : 'PAID';
+    if (inv.status === 'paid') return inv.combo ? 'PAID (sum of receipts)' : (inv.groupReceipt ? 'PAID (receipt covers several)' : 'PAID');
     if (inv.status === 'partial') return 'PARTIAL';
     if (inv.status === 'unpaid') return 'UNPAID';
     if (inv.status === 'overpaid') return 'OVERPAID';
@@ -1218,7 +1221,7 @@
     L.push('| Partly paid | ' + s.counts.partial + ' | |');
     L.push('| Unpaid | ' + s.counts.unpaid + ' | ' + money(s.outstanding, c) + ' |');
     L.push('| Overpaid | ' + s.counts.overpaid + ' | ' + money(s.overpayment, c) + ' |');
-    L.push('| Needs a human check | ' + s.counts.review + ' | |');
+    L.push('| Open or flagged | ' + s.needsAttention + ' | |');
     L.push('| Receipts in file | ' + s.paymentCount + ' | ' + money(s.receipts, c) + ' |');
     L.push('| Applied to invoices | | ' + money(s.applied, c) + ' |');
     L.push('| Unapplied receipts | | ' + money(s.unapplied, c) + ' |');
@@ -1506,7 +1509,7 @@
 
   function statusPill(i) {
     var map = { paid: 'paid', partial: 'partial', unpaid: 'unpaid', overpaid: 'overpaid', credit: 'credit' };
-    var label = i.status === 'paid' && i.combo ? 'paid · group' : i.status;
+    var label = i.status === 'paid' && i.combo ? 'paid · group' : (i.status === 'paid' && i.groupReceipt ? 'paid · one receipt' : i.status);
     var pill = el('span', 'pill ' + (map[i.status] || 'review'), label.toUpperCase());
     return pill;
   }
