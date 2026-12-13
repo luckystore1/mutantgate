@@ -632,16 +632,22 @@
       stats.push({ c: c, seen: seen, money: seen ? money / seen : 0, date: seen ? date / seen : 0, text: seen ? text / seen : 0, avgLen: seen ? len / seen : 0, median: medianColumn(values), idRatio: seen ? ids / seen : 0, unique: Object.keys(uniq).length });
     }
     var mapping = {};
-    var dateCol = stats.filter(function (s) { return s.date >= 0.7; })[0];
-    var moneyCols = stats.filter(function (s) { return s.money >= 0.7 && (!dateCol || s.c !== dateCol.c); });
+    var dateCols = stats.filter(function (s) { return s.date >= 0.7; }).sort(function (a, b) { return a.c - b.c; });
+    var dateCol = dateCols[0];
+    var dueCol = dateCols.length > 1 ? dateCols[1] : null;
+    var moneyCols = stats.filter(function (s) {
+      return s.money >= 0.7 && (!dateCol || s.c !== dateCol.c) && (!dueCol || s.c !== dueCol.c);
+    });
     moneyCols.sort(function (a, b) { return b.median - a.median; });
     var amountCol = moneyCols[0];
-    var textCols = stats.filter(function (s) { return s.text >= 0.5 && (!dateCol || s.c !== dateCol.c) && (!amountCol || s.c !== amountCol.c); });
+    var textCols = stats.filter(function (s) {
+      return s.text >= 0.5 && (!dateCol || s.c !== dateCol.c) && (!dueCol || s.c !== dueCol.c) && (!amountCol || s.c !== amountCol.c);
+    });
     textCols.sort(function (a, b) { return b.avgLen - a.avgLen; });
     mapping.date = dateCol ? dateCol.c : -1;
+    mapping.due = dueCol ? dueCol.c : -1;
     mapping.amount = amountCol ? amountCol.c : -1;
     mapping.number = -1;
-    mapping.due = -1;
     mapping.currency = -1;
     mapping.tax = -1;
     mapping.status = -1;
