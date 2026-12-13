@@ -81,6 +81,8 @@
   th,td{padding:8px 10px;text-align:left;border-bottom:1px solid #1b2230;vertical-align:top}
   th{background:#0e131c;color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.04em;font-weight:600;white-space:nowrap}
   td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+  td:first-child{white-space:nowrap}
+  td.nw{white-space:nowrap}
   tr:last-child td{border-bottom:none}
   tr.review td{background:rgba(210,153,34,.045)}
   .pill{display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;white-space:nowrap}
@@ -1531,7 +1533,9 @@
     rows.forEach(function (r) {
       var row = el('tr', r.cls || '');
       r.cells.forEach(function (c) {
-        var td = el('td', c.num ? 'num' : '');
+        var cls = c.num ? 'num' : '';
+        if (!c.num && c.text && /^\d{4}-\d{2}-\d{2}$/.test(c.text)) cls = 'nw';
+        var td = el('td', cls);
         if (c.node) td.appendChild(c.node);
         else td.textContent = c.text == null ? '' : c.text;
         if (c.title) td.title = c.title;
@@ -1571,7 +1575,7 @@
     var panel = el('div', 'panel');
     var head = el('div', 'toolbar');
     head.appendChild(el('h2', '', '3 · Result'));
-    var stamp = el('span', 'note', state.invoice.name || 'invoices' + '  ⟷  ' + (state.payment.name || 'receipts'));
+    var stamp = el('span', 'note', (state.invoice.name || 'invoices') + '  ⟷  ' + (state.payment.name || 'receipts'));
     head.appendChild(stamp);
     panel.appendChild(head);
 
