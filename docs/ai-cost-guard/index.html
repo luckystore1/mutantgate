@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>10-Second AI Bill Check — Free Browser Scan | ai-cost-guard</title>
+  <meta name="description" content="Paste your AI route, client component or .env and check 3 of the 6 cost rules that turn an AI feature into a surprise API bill. Runs 100% locally in your browser — exposed provider keys, an AI route with no rate limit, a call with no output ceiling." />
+  <style>
+    :root {
+      --bg: #0b0e14;
+      --card: #131822;
+      --border: #232b3b;
+      --text: #e6edf3;
+      --muted: #8b949e;
+      --accent: #3fb950;
+      --warn: #d29922;
+      --crit: #f85149;
+      --btn: #238636;
+      --btn-hover: #2ea043;
+      --blue: #58a6ff;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      padding: 24px 16px 64px;
+    }
+    .wrap { max-width: 860px; margin: 0 auto; }
+    .top-link { font-size: 13px; color: var(--muted); text-decoration: none; }
+    .top-link:hover { color: var(--text); }
+    h1 { font-size: 28px; margin: 12px 0 8px; line-height: 1.25; }
+    .sub { color: var(--muted); font-size: 15px; margin: 0 0 20px; }
+    .badge {
+      display: inline-block; font-size: 12px; font-weight: 600;
+      padding: 3px 10px; border-radius: 999px;
+      background: rgba(63,185,80,0.14); color: var(--accent);
+      border: 1px solid rgba(63,185,80,0.35);
+    }
+    .panel {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 12px; padding: 18px; margin-bottom: 18px;
+    }
+    .toolbar {
+      display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
+      justify-content: space-between; margin-bottom: 10px;
+    }
+    .btn-ghost {
+      background: transparent; color: var(--blue); border: 1px solid var(--border);
+      padding: 6px 12px; border-radius: 8px; font-size: 13px; cursor: pointer;
+    }
+    .btn-ghost:hover { border-color: var(--blue); }
+    textarea {
+      width: 100%; min-height: 190px; background: #090c10; color: var(--text);
+      border: 1px solid var(--border); border-radius: 8px; padding: 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 13px; resize: vertical;
+    }
+    textarea:focus { outline: none; border-color: var(--blue); }
+    .actions {
+      display: flex; flex-wrap: wrap; gap: 12px; align-items: center;
+      justify-content: space-between; margin-top: 12px;
+    }
+    .btn-primary {
+      background: var(--btn); color: #fff; border: none;
+      padding: 10px 18px; border-radius: 8px; font-size: 14px; font-weight: 600;
+      cursor: pointer; text-decoration: none; display: inline-block;
+    }
+    .btn-primary:hover { background: var(--btn-hover); }
+    .privacy { font-size: 12px; color: var(--muted); }
+    .finding {
+      border-left: 3px solid var(--crit); background: rgba(248,81,73,0.08);
+      padding: 12px 14px; border-radius: 0 8px 8px 0; margin-bottom: 10px;
+    }
+    .finding.high { border-left-color: var(--warn); background: rgba(210,153,34,0.08); }
+    .finding.pass { border-left-color: var(--accent); background: rgba(63,185,80,0.08); }
+    .rule-id { font-family: monospace; font-weight: 700; font-size: 13px; }
+    .fix-box {
+      margin-top: 8px; background: #090c10; padding: 8px 10px;
+      border-radius: 6px; font-family: monospace; font-size: 12px;
+      color: #a5d6ff; white-space: pre-wrap;
+    }
+    .upsell {
+      background: linear-gradient(135deg, rgba(63,185,80,0.12), rgba(88,166,255,0.10));
+      border: 1px solid rgba(63,185,80,0.4); border-radius: 12px; padding: 20px;
+      margin-top: 18px;
+    }
+    .upsell h2 { margin: 0 0 8px; font-size: 19px; }
+    .upsell ul { margin: 8px 0 16px 20px; padding: 0; color: var(--muted); font-size: 14px; }
+    .upsell li { margin: 5px 0; }
+    .upsell code { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 12.5px; color: #a5d6ff; }
+    .hidden { display: none; }
+    .foot { font-size: 12.5px; color: var(--muted); margin-top: 22px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <a class="top-link" href="../">&larr; MutantGate Skills</a>
+    <div style="margin-top:12px;">
+      <span class="badge">100% Client-Side &middot; Nothing Uploaded</span>
+    </div>
+    <h1>Can one stranger run up your AI bill tonight?</h1>
+    <p class="sub">
+      Paste your AI route, client component or <code>.env</code>. This free check runs
+      <strong>3 of 6</strong> pre-launch cost rules locally in your browser in under a second:
+      a provider key in the browser bundle, an AI endpoint with no rate limit, a model call with no answer ceiling.
+    </p>
+
+    <div class="panel">
+      <div class="toolbar">
+        <strong style="font-size:14px;">Paste code or env lines</strong>
+        <div style="display:flex; gap:8px;">
+          <button class="btn-ghost" type="button" onclick="loadSample()">Load broken sample</button>
+          <button class="btn-ghost" type="button" onclick="clearInput()">Clear</button>
+        </div>
+      </div>
+      <textarea id="input" placeholder="Example:
+NEXT_PUBLIC_OPENAI_API_KEY=sk-proj-...
+export async function POST(req: Request) {
+  const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
+  const { messages } = await req.json();
+  const res = await openai.chat.completions.create({ model: 'gpt-4o-mini', messages });
+}"></textarea>
+      <div class="actions">
+        <button class="btn-primary" type="button" onclick="runCheck()">Run 10-Second Check (Free)</button>
+        <span class="privacy">Runs offline in browser JS. Your code never leaves this tab, and key values are masked in the report.</span>
+      </div>
+    </div>
+
+    <div id="results" class="panel hidden">
+      <h2 id="summary" style="margin:0 0 12px; font-size:18px;"></h2>
+      <div id="findings"></div>
+      <p class="privacy" style="margin:12px 0 0;">
+        This is a text scan of one paste. The full scan walks your whole repo, one file at a time — see the 6-rule scan below.
+      </p>
+    </div>
+
+    <div class="upsell" id="full-scan">
+      <h2>3 / 6 rules checked here &rarr; want the full 6-rule scan and the fix templates?</h2>
+      <p style="margin:0; font-size:14px; color:var(--muted);">
+        A paste cannot see your file tree, which route is really public, or what your <code>.env.example</code> promises.
+        <strong>ai-cost-guard ($5 one-time)</strong> runs offline in your terminal on Python 3.8+ (zero dependencies, exit 1 = BLOCK) and checks all 6 rules:
+      </p>
+      <ul>
+        <li><strong>ACG001</strong> — Provider key under <code>NEXT_PUBLIC_</code>/<code>VITE_</code>/<code>PUBLIC_</code>, <code>dangerouslyAllowBrowser</code>, or a client component calling the provider</li>
+        <li><strong>ACG002</strong> — Model route or Edge Function with no session or token check <em>(browser check cannot tell which route is public)</em></li>
+        <li><strong>ACG003</strong> — Model route with no per-user or per-IP rate limit</li>
+        <li><strong>ACG004</strong> — Model call with no <code>max_tokens</code> / <code>maxOutputTokens</code> ceiling</li>
+        <li><strong>ACG005</strong> — <code>while(true)</code> retry with no attempt cap, or raw request input with no length cap <em>(needs the whole file)</em></li>
+        <li><strong>ACG006</strong> — No monthly spend cap or kill switch in the env checklist <em>(needs your env files)</em></li>
+      </ul>
+      <p style="margin:0 0 16px; font-size:14px; color:var(--muted);">
+        Plus paste-ready metered route templates for Next.js App Router, Supabase Edge Functions, FastAPI and an in-memory limiter, and the spend-cap checklist.
+        Measured on the shipped fixtures: fail-app 13 findings / exit 1, pass-app 0 findings / exit 0.
+      </p>
+      <a class="btn-primary" href="https://www.agensi.io/skills/ai-cost-guard-stop-surprise-ai-api-bills-before-launch?ref=pages-cost-checker" target="_blank" rel="noopener">
+        Get the full 6-rule scan &amp; fix templates ($5 on Agensi) &rarr;
+      </a>
+    </div>
+
+    <p class="foot">
+      Works with Next.js, Express, Hono and FastAPI code and <code>.env</code>-style files. Static text analysis only: it does not run your app, call a provider, or read a gateway or dashboard limit.
+      MutantGate is an independent open-source project; OpenAI, Anthropic, Google and the named frameworks are trademarks of their respective owners, named here only to say what the scanner recognizes.
+    </p>
+  </div>
+
+  <script>
+    var SAMPLE = [
+      '# .env.local',
+      'NEXT_PUBLIC_OPENAI_API_KEY=sk-proj-demo000000000000000000000000',
+      'OPENAI_API_KEY=sk-proj-demo000000000000000000000000',
+      '',
+      '# app/api/chat/route.ts',
+      'import OpenAI from "openai";',
+      'const openai = new OpenAI({ apiKey: process.env.NEXT_PUBLIC_OPENAI_API_KEY });',
+      '',
+      'export async function POST(req: Request) {',
+      '  const { messages } = await req.json();',
+      '  const res = await openai.chat.completions.create({',
+      '    model: "gpt-4o-mini",',
+      '    messages,',
+      '  });',
+      '  return Response.json(res);',
+      '}'
+    ].join('\n');
+
+    function loadSample() {
+      document.getElementById('input').value = SAMPLE;
+      runCheck();
+    }
+
+    function clearInput() {
+      document.getElementById('input').value = '';
+      document.getElementById('results').classList.add('hidden');
+    }
+
+    function escapeHtml(s) {
+      return String(s).replace(/[&<>"']/g, function(c) {
+        return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
+      });
+    }
+
+    // Mask anything that looks like a live credential before it is rendered.
+    function maskSecrets(s) {
+      return String(s)
+        .replace(/\b(sk-ant-|sk-proj-|sk-|AIza|gsk_|xai-)[A-Za-z0-9_\-]{6,}/g, function(m) {
+          return m.slice(0, 8) + '...[masked]';
+        })
+        .replace(/(=\s*)['"]?[A-Za-z0-9_\-]{24,}['"]?/g, '$1...[masked]');
+    }
+
+    function runCheck() {
+      var text = document.getElementById('input').value || '';
+      var lines = text.split(/\r?\n/);
+      var findings = [];
+
+      // ---------- ACG001: provider credential reachable from the browser ----------
+      var clientPrefixRe = /\b(NEXT_PUBLIC_|VITE_|REACT_APP_|EXPO_PUBLIC_|NUXT_PUBLIC_|GATSBY_|VUE_APP_|ASTRO_PUBLIC_|PUBLIC_)[A-Z0-9_]*\b/;
+      var keyNameRe = /(OPENAI|ANTHROPIC|CLAUDE|GEMINI|GOOGLE|GROQ|MISTRAL|TOGETHER|PERPLEXITY|COHERE|XAI|API_KEY|APIKEY|_SECRET|SECRET_|_TOKEN|ACCESS_TOKEN|SERVICE_ROLE)/i;
+      var literalKeyRe = /\b(sk-ant-[A-Za-z0-9_\-]{12,}|sk-proj-[A-Za-z0-9_\-]{12,}|sk-[A-Za-z0-9]{20,}|AIza[0-9A-Za-z_\-]{20,}|gsk_[A-Za-z0-9]{20,}|xai-[A-Za-z0-9]{20,})/;
+      var exposed = [];
+
+      var envAssignmentRe = /^\s*[A-Z][A-Z0-9_]*\s*=/;
+
+      lines.forEach(function(line, idx) {
+        if (/^\s*(#|\/\/)/.test(line)) return; // comment-only lines are documentation, not code
+        var prefixed = clientPrefixRe.test(line) && keyNameRe.test(line);
+        // A literal key is a browser risk only outside a plain server env assignment:
+        // in code, in a client file, or in a shipped bundle.
+        var literal = literalKeyRe.test(line) && !(envAssignmentRe.test(line) && !clientPrefixRe.test(line));
+        if (prefixed || literal) {
+          exposed.push({ line: idx + 1, text: line.trim().slice(0, 110), why: prefixed ? 'client prefix + key name' : 'key written into code' });
+        }
+      });
+
+      var hasUseClient = /["']use client["']/.test(text);
+      var constructsClient = /new\s+(OpenAI|Anthropic|GoogleGenerativeAI|Groq|MistralClient)\s*\(/.test(text) ||
+                             /from\s+["'](openai|@anthropic-ai\/sdk|@google\/generative-ai|groq-sdk)["']/.test(text);
+      var allowBrowser = /dangerouslyAllowBrowser\s*:\s*true/.test(text);
+
+      if (exposed.length) {
+        findings.push({
+          id: 'ACG001',
+          sev: 'critical',
+          title: 'Provider key in a client-exposed place (' + exposed.length + ' line' + (exposed.length > 1 ? 's' : '') + ')',
+          detail: exposed.map(function(e) { return 'line ' + e.line + ' (' + e.why + '): ' + maskSecrets(e.text); }).join('  |  '),
+          fix: 'Drop the client prefix, read the key only in a server route (process.env.OPENAI_API_KEY), and rotate the exposed key. Anything shipped to a browser is spent by strangers.'
+        });
+      } else if (allowBrowser) {
+        findings.push({
+          id: 'ACG001', sev: 'critical',
+          title: 'dangerouslyAllowBrowser: true puts the provider key in the bundle',
+          detail: 'The SDK will read its key in the browser tab, where anyone can take it.',
+          fix: 'Call the provider from a server route and remove dangerouslyAllowBrowser.'
+        });
+      } else if (hasUseClient && constructsClient) {
+        findings.push({
+          id: 'ACG001', sev: 'critical',
+          title: 'A "use client" file constructs the provider client',
+          detail: 'Code shipped to the browser is calling the model provider directly.',
+          fix: 'Move the call into app/api/... and fetch that route from the component instead.'
+        });
+      }
+
+      // ---------- Does this paste even contain a paid model call? ----------
+      var providerCallRe = /(chat\.completions\.create|responses\.create|\.messages\.create|generateContent|getGenerativeModel|generateText|ollama\.(chat|generate)|new\s+(OpenAI|Anthropic|GoogleGenerativeAI|Groq)\s*\()/;
+      var callLine = -1;
+      lines.forEach(function(line, idx) {
+        if (callLine === -1 && providerCallRe.test(line)) callLine = idx + 1;
+      });
+      var hasCall = callLine !== -1 || (constructsClient && /messages|messages\s*:/.test(text));
+
+      // ---------- ACG003: public AI route with no rate limit ----------
+      var routeRe = /(export\s+(async\s+)?function\s+(POST|PUT|PATCH)|export\s+const\s+(POST|PUT|PATCH)|app\.(post|put|patch)\s*\(|router\.(post|put|patch)\s*\(|@app\.(post|put|patch)|@router\.(post|put|patch)|Deno\.serve|Bun\.serve|NextRequest|NextResponse|server\.post\(|export\s+default\s+async\s+function)/;
+      var limiterRe = /(ratelimit|rate_limit|rateLimiter|Ratelimit|\.limit\s*\(|slowapi|throttle|upstash|check_rate_limit|too many requests|status:\s*429|429)/i;
+
+      if (hasCall && routeRe.test(text) && !limiterRe.test(text)) {
+        findings.push({
+          id: 'ACG003', sev: 'high',
+          title: 'AI route calls a paid model with no rate limit' + (callLine > 0 ? ' (line ' + callLine + ')' : ''),
+          detail: 'One loop, one script, one share on a forum — and every request is your invoice. No ratelimit / throttle / 429 check appears in this paste.',
+          fix: 'Limit per user (and per IP for anonymous traffic): const { success } = await ratelimit.limit(user.id); if (!success) return new Response("Too many requests", { status: 429 });'
+        });
+      }
+
+      // ---------- ACG004: model call with no output ceiling ----------
+      var ceilingRe = /(max_tokens|max_output_tokens|maxOutputTokens|max_completion_tokens|max_new_tokens|num_predict)/;
+      if (hasCall && !ceilingRe.test(text)) {
+        findings.push({
+          id: 'ACG004', sev: 'high',
+          title: 'Model call with no output token ceiling' + (callLine > 0 ? ' (line ' + callLine + ')' : ''),
+          detail: 'An open-ended answer is an open-ended bill. No max_tokens / maxOutputTokens / max_output_tokens in this paste.',
+          fix: 'Put a ceiling on the answer: max_tokens: 400 (or maxOutputTokens for Gemini). Size it to the longest answer the feature actually needs.'
+        });
+      }
+
+      var box = document.getElementById('results');
+      var sum = document.getElementById('summary');
+      var list = document.getElementById('findings');
+      box.classList.remove('hidden');
+
+      if (!text.trim()) {
+        sum.textContent = 'Paste a snippet above first.';
+        list.innerHTML = '';
+        return;
+      }
+
+      if (findings.length === 0) {
+        sum.innerHTML = 'No ACG001 / ACG003 / ACG004 hit in this paste <span style="color:var(--muted); font-size:14px;">(3 of 6 rules checked here)</span>';
+        list.innerHTML = '<div class="finding pass"><div class="rule-id">PASS (3/6 browser rules)</div>' +
+          '<div>No client-exposed provider key, no un-metered AI route and no missing output ceiling in the pasted text. ' +
+          'A clean paste is not a clean app: session checks (ACG002), unbounded retries and prompts (ACG005) and the spend cap (ACG006) need the full repo scan.</div></div>';
+      } else {
+        var crit = findings.filter(function(f) { return f.sev === 'critical'; }).length;
+        sum.innerHTML = 'Found ' + findings.length + ' cost risk' + (findings.length > 1 ? 's' : '') +
+          (crit ? ' <span style="color:var(--crit)">(' + crit + ' critical)</span>' : '') +
+          ' <span style="color:var(--muted); font-size:14px;">&middot; 3 of 6 rules checked</span>';
+        list.innerHTML = findings.map(function(f) {
+          var cls = f.sev === 'high' ? 'finding high' : 'finding';
+          return '<div class="' + cls + '">' +
+            '<div class="rule-id">[' + f.sev.toUpperCase() + '] ' + f.id + ' — ' + escapeHtml(f.title) + '</div>' +
+            '<div style="font-size:13px; color:var(--muted); margin-top:4px;">' + escapeHtml(f.detail) + '</div>' +
+            '<div class="fix-box">Fix: ' + escapeHtml(f.fix) + '</div>' +
+          '</div>';
+        }).join('');
+      }
+    }
+  </script>
+</body>
+</html>
