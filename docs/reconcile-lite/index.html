@@ -342,6 +342,7 @@
    * ------------------------------------------------------------------ */
 
   var SYMBOL_CURRENCY = {
+    '￦': 'KRW', '￥': 'JPY', '＄': 'USD',
     '$': 'USD', '€': 'EUR', '£': 'GBP', '₩': 'KRW', '¥': 'JPY', '₹': 'INR',
     '₽': 'RUB', '₺': 'TRY', '₪': 'ILS', '₫': 'VND', '₴': 'UAH', '₱': 'PHP', '฿': 'THB'
   };
@@ -373,7 +374,8 @@
 
     // Drop what is not part of the number, then insist nothing else is left:
     // "INV-2001" or "paid in full" must not silently become an amount.
-    var work = s.replace(/[$€£¥₩₹₽₺₪₫₴₱฿]/g, ' ');
+    var work = s.replace(/[$€£¥₩₹₽₺₪₫₴₱฿￦]/g, ' ');
+    work = work.replace(/\s*(원|엔|유로|달러)\s*/g, ' ');
     CODES.forEach(function (code) { work = work.replace(new RegExp('(^|[^A-Z])' + code + '([^A-Z]|$)', 'gi'), ' '); });
     if (/\bDR\b/i.test(work)) { negative = true; work = work.replace(/\bDR\b/gi, ' '); }
     work = work.replace(/\bCR\b/gi, ' ');
@@ -418,10 +420,10 @@
     var s = String(raw).trim();
     if (!s) return null;
     var m;
-    if ((m = s.match(/^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})/))) {
+    if ((m = s.match(/^(\d{4})\s*[-/.]\s*(\d{1,2})\s*[-/.]\s*(\d{1,2})/))) {
       return m[1] + '-' + pad2(+m[2]) + '-' + pad2(+m[3]);
     }
-    if ((m = s.match(/^(\d{1,2})[-/.](\d{1,2})[-/.](\d{4})/))) {
+    if ((m = s.match(/^(\d{1,2})\s*[-/.]\s*(\d{1,2})\s*[-/.]\s*(\d{4})/))) {
       var a = +m[1], b = +m[2], y = m[3];
       var firstIsDay;
       if (a > 12) firstIsDay = true;
@@ -1763,12 +1765,26 @@
   /* ---------------------------------------------------------------- *
    * Wiring
    * ---------------------------------------------------------------- */
+  // Bank exports are not always UTF-8 (Korean banks ship EUC-KR), and a
+  // mis-decoded file is worse than a rejected one.
+  function decodeBuffer(buf) {
+    try {
+      return new TextDecoder('utf-8', { fatal: true }).decode(buf);
+    } catch (e) {
+      try { return new TextDecoder('euc-kr').decode(buf); } catch (e2) { return new TextDecoder('utf-8').decode(buf); }
+    }
+  }
+
   function readFile(file, kind) {
     if (!file) return;
     var reader = new FileReader();
-    reader.onload = function () { loadText(kind, String(reader.result), file.name); };
+    reader.onload = function () {
+      var text;
+      try { text = decodeBuffer(reader.result); } catch (e) { text = String(reader.result); }
+      loadText(kind, text, file.name);
+    };
     reader.onerror = function () { setMeta(kind, 'Could not read this file.', true); };
-    reader.readAsText(file);
+    reader.readAsArrayBuffer(file);
   }
 
   ['invoice', 'payment'].forEach(function (kind) {
