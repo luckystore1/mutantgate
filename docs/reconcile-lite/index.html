@@ -1388,6 +1388,7 @@
       setMeta(kind, 'Could not read this file: ' + err.message, true);
       return;
     }
+    updateFileLabels();
     renderMapping();
     if (canRun()) run(true); else renderAll();
   }
@@ -1727,11 +1728,15 @@
     setTimeout(function () { URL.revokeObjectURL(url); a.remove(); }, 1500);
   }
 
-  function renderAll() {
+  function updateFileLabels() {
     ['invoice', 'payment'].forEach(function (kind) {
       var label = $('[data-state="' + kind + '"]');
       if (label) label.textContent = state[kind].name ? state[kind].name : 'no file yet';
     });
+  }
+
+  function renderAll() {
+    updateFileLabels();
     if (!canRun()) {
       $('#results').innerHTML = '';
       if (state.invoice.table || state.payment.table) {
