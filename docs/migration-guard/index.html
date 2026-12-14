@@ -1311,8 +1311,13 @@ Ctrl / ⌘ + Enter checks immediately. Nothing leaves this tab."></textarea>
 
   function toMarkdown(result, opts) {
     opts = opts || {};
-    var d = opts.date ? new Date(opts.date) : new Date();
-    var stamp = d.getUTCFullYear() + '-' + pad2(d.getUTCMonth() + 1) + '-' + pad2(d.getUTCDate());
+    var stamp;
+    if (typeof opts.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(opts.date)) {
+      stamp = opts.date;  // already a calendar date: use it as written
+    } else {
+      var d = opts.date ? new Date(opts.date) : new Date();
+      stamp = d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
+    }
     var s = result.summary;
     var verdictText = s.verdict === 'blocked'
       ? 'BLOCKED — ' + s.critical + ' statement(s) can take production down'
