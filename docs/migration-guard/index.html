@@ -1,0 +1,1685 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>migration-guard — catch the migration that takes production down</title>
+<meta name="description" content="Paste a SQL, Prisma or Drizzle migration (or the git diff) and see in one second which statement will drop a column, rename a field, lock the table or edit a migration that already ran. 100% in your browser: nothing is uploaded." />
+<link rel="canonical" href="https://luckystore1.github.io/mutantgate/migration-guard/" />
+<style>
+  :root{
+    --bg:#0b0e14; --card:#121722; --card2:#0e131c; --border:#232b3b; --text:#e6edf3;
+    --muted:#8b949e; --accent:#3fb950; --warn:#d29922; --crit:#f85149; --blue:#58a6ff;
+    --purple:#bc8cff; --btn:#238636; --btn2:#2ea043;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);line-height:1.55;
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    padding:22px 16px 70px}
+  .wrap{max-width:1000px;margin:0 auto}
+  a{color:var(--blue)}
+  .top{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:13px;color:var(--muted)}
+  .top a{color:var(--muted);text-decoration:none}
+  .top a:hover{color:var(--text)}
+  h1{font-size:clamp(26px,4.2vw,40px);line-height:1.15;margin:18px 0 10px;letter-spacing:-0.02em}
+  .lede{font-size:17px;color:#c9d1d9;max-width:780px;margin:0 0 14px}
+  .badges{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 22px}
+  .badge{display:inline-block;font-size:12px;font-weight:600;padding:4px 11px;border-radius:999px;
+    background:rgba(63,185,80,.12);color:var(--accent);border:1px solid rgba(63,185,80,.35)}
+  .badge.blue{background:rgba(88,166,255,.10);color:var(--blue);border-color:rgba(88,166,255,.3)}
+  .badge.grey{background:rgba(139,148,158,.1);color:var(--muted);border-color:var(--border)}
+  .panel{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:18px;margin:0 0 18px}
+  .panel h2{font-size:16px;margin:0 0 4px}
+  .panel .hint{color:var(--muted);font-size:13px;margin:0 0 14px}
+  .btn{display:inline-block;background:#1b2230;color:var(--text);border:1px solid var(--border);
+    padding:8px 13px;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;text-decoration:none}
+  .btn:hover{border-color:#3a465d;background:#222b3b}
+  .btn.primary{background:var(--btn);border-color:var(--btn);color:#fff}
+  .btn.primary:hover{background:var(--btn2)}
+  .btn.ghost{background:transparent;color:var(--blue);border-color:var(--border)}
+  .btn.sm{padding:5px 10px;font-size:12px;font-weight:500}
+  .btn[disabled]{opacity:.5;cursor:not-allowed}
+  .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+  .toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:12px}
+  textarea{width:100%;min-height:230px;background:#090c10;color:var(--text);
+    border:1px solid var(--border);border-radius:10px;padding:12px;font-size:12.5px;
+    font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;resize:vertical;line-height:1.5;
+    tab-size:2}
+  textarea:focus{outline:none;border-color:var(--blue)}
+  .chip{font-size:11px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;
+    padding:2px 9px;border-radius:999px;border:1px solid var(--border);color:var(--muted);background:#0b1018}
+  .chip.on{color:var(--blue);border-color:rgba(88,166,255,.4);background:rgba(88,166,255,.1)}
+  .chip.crit{color:var(--crit);border-color:rgba(248,81,73,.4);background:rgba(248,81,73,.1)}
+  .chip.warn{color:var(--warn);border-color:rgba(210,153,34,.4);background:rgba(210,153,34,.1)}
+  .chip.good{color:var(--accent);border-color:rgba(63,185,80,.4);background:rgba(63,185,80,.1)}
+  .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:4px 0 16px}
+  .tile{background:var(--card2);border:1px solid var(--border);border-radius:10px;padding:12px 13px}
+  .tile .k{font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+  .tile .v{font-size:22px;font-weight:700;margin-top:2px;font-variant-numeric:tabular-nums}
+  .tile .n{font-size:12px;color:var(--muted)}
+  .tile.alert .v{color:var(--crit)}
+  .tile.good .v{color:var(--accent)}
+  .tile.warn .v{color:var(--warn)}
+  .verdict{border-radius:12px;padding:14px 16px;margin:0 0 14px;border:1px solid;font-size:14px}
+  .verdict b{font-size:15px}
+  .verdict.blocked{border-color:rgba(248,81,73,.45);background:rgba(248,81,73,.09)}
+  .verdict.blocked b{color:#ff8b84}
+  .verdict.review{border-color:rgba(210,153,34,.45);background:rgba(210,153,34,.08)}
+  .verdict.review b{color:#e5b45a}
+  .verdict.safe{border-color:rgba(63,185,80,.45);background:rgba(63,185,80,.08)}
+  .verdict.safe b{color:var(--accent)}
+  .verdict .sub{color:var(--muted);font-size:13px;margin-top:4px}
+  .finding{border:1px solid var(--border);border-radius:12px;padding:14px 15px;margin:0 0 12px;background:var(--card2)}
+  .finding.critical{border-left:3px solid var(--crit)}
+  .finding.warn{border-left:3px solid var(--warn)}
+  .finding.safe{border-left:3px solid #2d3648}
+  .finding .head{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:6px}
+  .finding .rid{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:11px;
+    font-weight:700;color:var(--muted);border:1px solid var(--border);border-radius:5px;padding:0 5px}
+  .finding h3{font-size:14.5px;margin:0;font-weight:650;line-height:1.35;flex:1 1 320px}
+  .finding .where{font-size:12px;color:var(--muted);font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+    margin:0 0 8px;word-break:break-all}
+  .pill{display:inline-block;font-size:10.5px;font-weight:800;letter-spacing:.06em;
+    padding:2px 8px;border-radius:999px;text-transform:uppercase}
+  .pill.critical{background:rgba(248,81,73,.16);color:#ff8b84}
+  .pill.warn{background:rgba(210,153,34,.16);color:#e5b45a}
+  .pill.safe{background:rgba(139,148,158,.16);color:var(--muted)}
+  .finding p{margin:6px 0;font-size:13.5px;color:#c9d1d9}
+  .finding .lbl{font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin:10px 0 4px}
+  pre{margin:6px 0 0;background:#090c10;border:1px solid var(--border);border-radius:8px;padding:10px 11px;
+    overflow-x:auto;font-size:12px;line-height:1.5;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+    color:#c9d1d9;white-space:pre}
+  .prewrap{position:relative}
+  .copy{position:absolute;top:6px;right:6px;background:#1b2230;border:1px solid var(--border);color:var(--muted);
+    border-radius:6px;font-size:11px;padding:2px 7px;cursor:pointer}
+  .copy:hover{color:var(--text);border-color:#3a465d}
+  .exports{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 4px}
+  .empty{color:var(--muted);font-size:13px;padding:8px 0}
+  .hidden{display:none!important}
+  .pro{background:linear-gradient(135deg,rgba(248,81,73,.10),rgba(88,166,255,.08));
+    border:1px solid rgba(248,81,73,.34);border-radius:14px;padding:20px;margin:24px 0 18px}
+  .pro h2{margin:8px 0 6px;font-size:21px}
+  .pro ul{margin:10px 0 16px 20px;padding:0;color:#c9d1d9;font-size:14px}
+  .pro li{margin-bottom:7px}
+  .pro .price{font-size:15px;color:#c9d1d9;margin:0 0 12px}
+  .pro .price b{font-size:22px;color:#fff}
+  .pro .fine{font-size:12px;color:var(--muted);margin:10px 0 0;max-width:720px}
+  .colophon{border-top:1px solid var(--border);margin-top:26px;padding-top:16px;font-size:13px;color:var(--muted)}
+  .colophon h3{font-size:13px;color:var(--text);margin:16px 0 6px}
+  .colophon ol,.colophon ul{margin:6px 0 0 18px;padding:0}
+  .colophon li{margin-bottom:5px}
+  code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px;
+    background:#0b1018;border:1px solid var(--border);border-radius:4px;padding:1px 4px}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th,td{padding:7px 9px;text-align:left;border-bottom:1px solid #1b2230;vertical-align:top}
+  th{background:#0e131c;color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.04em}
+  tr:last-child td{border-bottom:none}
+  .tw{overflow-x:auto;border:1px solid var(--border);border-radius:10px}
+  .filters{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
+  .filters .btn.on{background:#222b3b;border-color:#3a465d;color:#fff}
+  .spin{display:inline-block;width:12px;height:12px;border:2px solid rgba(255,255,255,.3);
+    border-top-color:#fff;border-radius:50%;animation:sp .7s linear infinite;vertical-align:-2px;margin-right:6px}
+  @keyframes sp{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <a href="../">&larr; MutantGate tools</a>
+    <span>migration-guard <span class="chip" id="verChip">v1.0</span></span>
+  </div>
+
+  <h1>Your AI wrote a migration. This is the 10 seconds before it reaches production.</h1>
+  <p class="lede">
+    Paste the migration file, the <code>git diff</code>, the Prisma schema diff or the Drizzle schema.
+    migration-guard reads every statement and tells you which one drops a column the running deploy still
+    selects, renames a field at 02:00, adds <code>NOT NULL</code> to a table with rows, or edits a migration
+    that has already run — and gives you the expand-and-contract route that ships the same change without the outage.
+  </p>
+  <div class="badges">
+    <span class="badge">100% in your browser — nothing uploaded</span>
+    <span class="badge blue">No sign-up, no install</span>
+    <span class="badge grey">MIT · works offline once loaded</span>
+  </div>
+
+  <div class="panel">
+    <div class="toolbar">
+      <div class="row">
+        <button class="btn primary" type="button" id="checkBtn">Check the migration</button>
+        <button class="btn" type="button" id="resetBtn">Clear</button>
+      </div>
+      <div class="row">
+        <span class="chip" id="fmtChip">waiting for input</span>
+        <span class="chip grey" id="sizeChip">0 chars</span>
+      </div>
+    </div>
+
+    <div class="row" style="margin-bottom:10px">
+      <span style="font-size:12px;color:var(--muted)">Try a real one:</span>
+      <button class="btn sm" type="button" data-sample="safe">Safe migration</button>
+      <button class="btn sm" type="button" data-sample="warn">Warning: locks</button>
+      <button class="btn sm" type="button" data-sample="critical">Critical: the 02:00 incident</button>
+    </div>
+
+    <textarea id="input" spellcheck="false" placeholder="Paste one of:
+  • prisma/migrations/20261215093000_cleanup/migration.sql
+  • supabase/migrations/*.sql  ·  drizzle/*.sql  ·  alembic versions
+  • git diff origin/main -- prisma/migrations (or the whole commit diff)
+  • git diff -- prisma/schema.prisma
+  • src/db/schema.ts (Drizzle)
+
+Ctrl / ⌘ + Enter checks immediately. Nothing leaves this tab."></textarea>
+
+    <div class="row" style="margin-top:10px;justify-content:space-between">
+      <span class="empty" id="status">Not checked yet. Paste a migration — or press one of the samples above.</span>
+      <span class="empty">Ctrl / ⌘ + Enter</span>
+    </div>
+  </div>
+
+  <div id="results" class="hidden">
+    <div class="panel" style="padding:16px">
+      <div id="verdict"></div>
+      <div class="tiles" id="tiles"></div>
+      <div class="filters" id="filters">
+        <button class="btn sm on" type="button" data-filter="all">All</button>
+        <button class="btn sm" type="button" data-filter="critical">Critical</button>
+        <button class="btn sm" type="button" data-filter="warn">Warnings</button>
+        <button class="btn sm" type="button" data-filter="safe">Safe</button>
+      </div>
+      <div id="findings"></div>
+      <div class="exports">
+        <button class="btn" type="button" id="mdBtn">Download the report (.md)</button>
+        <button class="btn ghost" type="button" id="jsonBtn">Download findings (.json)</button>
+      </div>
+      <p class="empty" style="margin:8px 0 0">
+        The report is written for a PR description or a teammate: what is dangerous, why, and the SQL that does the same job safely.
+      </p>
+    </div>
+  </div>
+
+  <div class="pro">
+    <span class="badge grey">$9 one-time · Pro pack</span>
+    <h2>Block it before the commit, not after the outage</h2>
+    <p class="price"><b>$9</b> one-time · no subscription · ZIP download, your licence forever</p>
+    <ul>
+      <li><b><code>migration-guard</code> CLI</b> — Python 3.8+, zero dependencies, no network. Scans every migrations folder and the <code>git diff</code> against the base branch; JSON + Markdown report.</li>
+      <li><b><code>--ci</code> gate</b> — exit code 1 on any CRITICAL statement, so a bad migration cannot merge.</li>
+      <li><b>pre-commit hook installer</b> — one command, refuses the commit that edits an applied migration.</li>
+      <li><b>GitHub Actions workflow</b> — drop it in <code>.github/workflows/</code> and every PR gets the check.</li>
+      <li><b>Expand-and-Contract playbook</b> — 14 copy-paste recipes (Postgres + MySQL): drop column, rename, retype, NOT NULL, RLS, indexes, backfills in batches.</li>
+      <li><b>AI agent rules pack</b> — <code>CLAUDE.md</code>, <code>.cursorrules</code>, <code>AGENTS.md</code> snippets that stop the agent from touching applied migrations in the first place.</li>
+    </ul>
+    <div class="row">
+      <a class="btn primary" id="buyBtn" href="#" target="_blank" rel="noopener">Get the $9 pack</a>
+      <span class="empty" id="proNote">Loading checkout…</span>
+    </div>
+    <p class="fine">
+      The free checker on this page stays free and stays offline. The pack is the part you run without thinking:
+      in the hook, in CI, and in the agent's rules, on every change, on every repo.
+    </p>
+  </div>
+
+  <div class="colophon">
+    <h3>Why an edit to an applied migration is worse than a DROP</h3>
+    <p>
+      A migration is a record of something that already happened. Prisma, Rails, Supabase and Flyway all keep a
+      table of which files ran. When an agent "fixes" <code>20260112090000_init/migration.sql</code> instead of adding
+      a new file, nothing happens to production — until the next environment is built from that history, or the next
+      <code>migrate deploy</code> compares checksums and refuses to run. Then the database and the repository disagree,
+      and nobody can tell which one is true. That is why <code>MG008</code> is one rule and not a warning.
+    </p>
+    <h3>What it reads</h3>
+    <div class="tw">
+      <table>
+        <thead><tr><th>Input</th><th>What it needs</th><th>What you get</th></tr></thead>
+        <tbody>
+          <tr><td><code>migration.sql</code> (Prisma, Supabase, Drizzle, plain)</td><td>the file, or the added lines of the diff</td><td>every destructive or locking statement, with line numbers</td></tr>
+          <tr><td><code>git diff</code></td><td>a diff that includes the migration folder</td><td>edited / renamed / deleted applied migrations (<code>MG008</code>) plus the new migration's statements</td></tr>
+          <tr><td><code>schema.prisma</code> diff</td><td>the diff, not the file (a file has no baseline)</td><td>removed field, type change, <code>@map</code> rename — the three that generate destructive SQL</td></tr>
+          <tr><td><code>schema.ts</code> (Drizzle)</td><td>the file itself</td><td><code>dropColumn</code>, <code>renameColumn</code>, <code>alterColumn</code> and destructive raw <code>sql``</code> blocks</td></tr>
+          <tr><td>a command</td><td><code>prisma migrate reset</code>, <code>db push --force-reset</code></td><td>caught before it is pasted into a shell pointing at production</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <h3>What it deliberately does not do</h3>
+    <ul>
+      <li>It does not connect to your database, read your schema, or guess your row counts. A static read of the migration is enough to know that a <code>DROP COLUMN</code> breaks a running deploy.</li>
+      <li>It does not replace <code>prisma migrate diff</code> or a backup. It is the seatbelt, not the brake: the brake is a snapshot and a rollback plan.</li>
+      <li>It does not call anything out to the network. Open devtools with the page loaded and watch: no requests.</li>
+    </ul>
+    <h3>Rules</h3>
+    <ul>
+      <li><b>Critical</b> — MG001 DROP TABLE · MG002 DROP COLUMN · MG003 RENAME · MG004 type change · MG005 NOT NULL without DEFAULT · MG006 TRUNCATE · MG007 RLS off / policy dropped · MG008 applied migration edited · MG009 DROP SCHEMA/TYPE/DATABASE · MG010 DELETE without WHERE · MG011 Prisma field removed or retyped · MG012 Drizzle drop/rename/alter · MG013 reset or force-push command</li>
+      <li><b>Warning</b> — MG101 SET NOT NULL · MG102 ADD CONSTRAINT / @unique · MG103 index without CONCURRENTLY · MG104 UPDATE without WHERE · MG105 volatile DEFAULT · MG107 destructive raw SQL</li>
+      <li><b>Safe</b> — additive DDL, nullable columns, concurrent indexes, constant defaults, bounded data changes, validated constraints, functions and views</li>
+    </ul>
+    <p style="margin-top:14px">
+      Built by <a href="../">MutantGate</a>. Same family: <a href="../reconcile-lite/">reconcile-lite</a> (invoices ↔ receipts),
+      <a href="../supa-guard/">supa-guard</a> (RLS &amp; secret leaks), <a href="../vibe-deploy-doctor/">vibe-deploy-doctor</a>.
+      MIT. No tracking, no cookies, no account.
+    </p>
+  </div>
+</div>
+
+<script>
+/*!
+ * migration-guard — catch the migration that takes production down
+ * Static analysis for SQL, Prisma and Drizzle migrations, and for git diffs
+ * that touch already-applied migrations. Runs entirely in the browser: no
+ * network calls, no upload, no dependencies. MIT License.
+ *
+ * The module is dependency-free and side-effect-free so the same code can be
+ * (a) inlined into the static page and (b) unit tested from Node or QuickJS
+ * against the fixtures in tests/fixtures.
+ */
+(function (root, factory) {
+  if (typeof module === 'object' && module.exports) module.exports = factory();
+  else root.MigrationGuard = factory();
+})(typeof globalThis !== 'undefined' ? globalThis : this, function () {
+  'use strict';
+
+  var VERSION = '1.0.0';
+
+  /* ================================================================== *
+   * 0. Small helpers
+   * ================================================================== */
+
+  function lineStarts(text) {
+    var starts = [0], i = 0;
+    while ((i = text.indexOf('\n', i)) !== -1) { i++; starts.push(i); }
+    return starts;
+  }
+
+  function lineAt(starts, pos) {
+    var lo = 0, hi = starts.length - 1;
+    while (lo < hi) {
+      var mid = (lo + hi + 1) >> 1;
+      if (starts[mid] <= pos) lo = mid; else hi = mid - 1;
+    }
+    return lo + 1;
+  }
+
+  function collapse(s) {
+    return String(s).replace(/\s+/g, ' ').trim();
+  }
+
+  function snippet(s, n) {
+    var c = collapse(s);
+    n = n || 180;
+    return c.length > n ? c.slice(0, n - 1) + '…' : c;
+  }
+
+  function unquote(id) {
+    return String(id).replace(/"/g, '').replace(/`/g, '');
+  }
+
+  function pad(s) { return s; }
+
+  /* ================================================================== *
+   * 1. Lexing: strip comments (same length), split statements on ';'
+   * ================================================================== */
+
+  function stripComments(text) {
+    var n = text.length, out = new Array(n), i = 0, state = 'code', tag = null;
+    for (var k = 0; k < n; k++) out[k] = text.charAt(k);
+    while (i < n) {
+      var c = text.charAt(i);
+      if (state === 'code') {
+        if (c === '-' && text.charAt(i + 1) === '-') {
+          while (i < n && text.charAt(i) !== '\n') { out[i] = ' '; i++; }
+          continue;
+        }
+        if (c === '/' && text.charAt(i + 1) === '*') {
+          out[i] = ' '; out[i + 1] = ' '; i += 2;
+          while (i < n && !(text.charAt(i) === '*' && text.charAt(i + 1) === '/')) {
+            if (text.charAt(i) !== '\n') out[i] = ' ';
+            i++;
+          }
+          if (i < n) { out[i] = ' '; out[i + 1] = ' '; i += 2; }
+          continue;
+        }
+        if (c === "'") { state = 'sq'; i++; continue; }
+        if (c === '"') { state = 'dq'; i++; continue; }
+        if (c === '$') {
+          var m = /^\$[A-Za-z_][A-Za-z_0-9]*\$|^\$\$/.exec(text.slice(i, i + 96));
+          if (m) { tag = m[0]; state = 'dollar'; i += tag.length; continue; }
+        }
+        i++; continue;
+      }
+      if (state === 'sq') {
+        if (c === "'") {
+          if (text.charAt(i + 1) === "'") { i += 2; continue; }
+          state = 'code';
+        }
+        i++; continue;
+      }
+      if (state === 'dq') {
+        if (c === '"') {
+          if (text.charAt(i + 1) === '"') { i += 2; continue; }
+          state = 'code';
+        }
+        i++; continue;
+      }
+      if (state === 'dollar') {
+        if (text.slice(i, i + tag.length) === tag) { state = 'code'; i += tag.length; continue; }
+        i++; continue;
+      }
+    }
+    return out.join('');
+  }
+
+  // Split the comment-free text into statements, keeping the original offsets.
+  function splitStatements(raw, stripped) {
+    var n = stripped.length, out = [], start = 0, i = 0, state = 'code', tag = null;
+    while (i < n) {
+      var c = stripped.charAt(i);
+      if (state === 'code') {
+        if (c === "'") { state = 'sq'; i++; continue; }
+        if (c === '"') { state = 'dq'; i++; continue; }
+        if (c === '$') {
+          var m = /^\$[A-Za-z_][A-Za-z_0-9]*\$|^\$\$/.exec(stripped.slice(i, i + 96));
+          if (m) { tag = m[0]; state = 'dollar'; i += tag.length; continue; }
+        }
+        if (c === ';') {
+          out.push({ start: start, end: i, text: raw.slice(start, i + 1) });
+          start = i + 1;
+        }
+        i++; continue;
+      }
+      if (state === 'sq') {
+        if (c === "'") {
+          if (stripped.charAt(i + 1) === "'") { i += 2; continue; }
+          state = 'code';
+        }
+        i++; continue;
+      }
+      if (state === 'dq') {
+        if (c === '"') {
+          if (stripped.charAt(i + 1) === '"') { i += 2; continue; }
+          state = 'code';
+        }
+        i++; continue;
+      }
+      if (state === 'dollar') {
+        if (stripped.slice(i, i + tag.length) === tag) { state = 'code'; i += tag.length; continue; }
+        i++; continue;
+      }
+    }
+    if (start < n) out.push({ start: start, end: n, text: raw.slice(start) });
+    return out;
+  }
+
+  /* ================================================================== *
+   * 2. Rules
+   *
+   * Every rule returns 0..n findings for one statement. A finding carries
+   * why it is dangerous and the expand-and-contract route that is safe on a
+   * table with live traffic.
+   * ================================================================== */
+
+  var IDENT = '("[^"]+"|[A-Za-z_][A-Za-z_0-9$]*(?:\\.[A-Za-z_][A-Za-z_0-9$]*)?)';
+  var Q = '("[^"]+"(?:\\."[^"]+")*|`[^`]+`|\'[^\']+\'|[A-Za-z_][A-Za-z_0-9$]*(?:\\.[A-Za-z_][A-Za-z_0-9$]*)*)';
+
+  function cmp(rx, s) { return rx.exec(s); }
+
+  function backupTable(table, col) {
+    return unquote(table).replace(/[".]/g, '_') + '_' + unquote(col).replace(/[".]/g, '_') + '_backup';
+  }
+
+  var RULES = [];
+
+  function rule(fn) { RULES.push(fn); }
+
+  /* ---- MG001 DROP TABLE ------------------------------------------- */
+  rule(function (s) {
+    var m = cmp(/^DROP\s+TABLE\s+(?:IF\s+EXISTS\s+)?([\s\S]+)$/i, s);
+    if (!m) return null;
+    var names = m[1].replace(/\bCASCADE\b|\bRESTRICT\b/gi, '')
+      .split(',').map(function (x) { return collapse(x); }).filter(Boolean);
+    var t = names[0] || 'the_table';
+    return [{
+      id: 'MG001', severity: 'critical', doc: 'drop-table',
+      title: 'DROP TABLE ' + unquote(t) + ' — every row is gone, and the old code still queries it',
+      why: 'The data is destroyed, not hidden: restoring means a backup, and the deploy that is still running keeps selecting from a table that no longer exists. That is a 500 for every request that touches it.',
+      fixLang: 'sql',
+      fix: [
+        '-- 1) snapshot the rows first (cheap insurance, drop the copy afterwards)',
+        'CREATE TABLE ' + unquote(t).replace(/"/g, '') + '_backup AS SELECT * FROM ' + t + ';',
+        '-- 2) deploy code that no longer reads or writes it, and let one release pass',
+        '-- 3) rename instead of drop, so a rollback still has the data',
+        'ALTER TABLE ' + t + ' RENAME TO ' + unquote(t).replace(/"/g, '') + '_deprecated;',
+        '-- 4) next release, once nothing has touched it: really drop it',
+        'DROP TABLE ' + unquote(t).replace(/"/g, '') + '_deprecated;'
+      ].join('\n')
+    }];
+  });
+
+  /* ---- MG002 DROP COLUMN ------------------------------------------ */
+  rule(function (s) {
+    var m = cmp(new RegExp('ALTER\\s+TABLE\\s+(?:IF\\s+EXISTS\\s+)?(?:ONLY\\s+)?' + Q + '[\\s\\S]*?\\bDROP\\s+(?:COLUMN\\s+)?(?:IF\\s+EXISTS\\s+)?(?!CONSTRAINT\\b|INDEX\\b|POLICY\\b|TRIGGER\\b|DEFAULT\\b|NOT\\b|EXPRESSION\\b)' + Q, 'i'), s);
+    if (!m) return null;
+    var t = m[1], c = m[2];
+    if (/^DROP\s+(CONSTRAINT|INDEX|POLICY|TRIGGER|DEFAULT)\b/i.test(s)) return null;
+    var bt = backupTable(t, c);
+    return [{
+      id: 'MG002', severity: 'critical', doc: 'drop-column',
+      title: 'DROP COLUMN ' + unquote(t) + '.' + unquote(c) + ' — the live deploy still selects it',
+      why: 'A migration runs before (or during) the new code deploy, so for the length of the rollout the old pods are selecting a column that no longer exists. Any rollback cannot bring the values back either.',
+      fixLang: 'sql',
+      fix: [
+        '-- Expand: keep the column, stop using it (deploy 1 = code only, no migration)',
+        '-- Move the values somewhere you can restore from:',
+        'CREATE TABLE ' + bt + ' AS SELECT id, ' + c + ' FROM ' + t + ';',
+        '-- Contract, in a separate migration, a full release later:',
+        'ALTER TABLE ' + t + ' ALTER COLUMN ' + c + ' DROP NOT NULL;  -- old code keeps writing it',
+        '-- After the window (7–30 days with no errors):',
+        'ALTER TABLE ' + t + ' DROP COLUMN ' + c + ';'
+      ].join('\n')
+    }];
+  });
+
+  /* ---- MG003 RENAME COLUMN / TABLE -------------------------------- */
+  rule(function (s) {
+    var m = cmp(new RegExp('ALTER\\s+TABLE\\s+(?:IF\\s+EXISTS\\s+)?(?:ONLY\\s+)?' + Q + '\\s+RENAME\\s+COLUMN\\s+' + Q + '\\s+TO\\s+' + Q, 'i'), s) ||
+      cmp(new RegExp('ALTER\\s+TABLE\\s+(?:IF\\s+EXISTS\\s+)?(?:ONLY\\s+)?' + Q + '\\s+RENAME\\s+' + Q + '\\s+TO\\s+' + Q, 'i'), s);
+    if (!m) return null;
+    var t = m[1], from = m[2], to = m[3];
+    var nn = unquote(to), fn = unquote(from), tn = unquote(t);
+    return [{
+      id: 'MG003', severity: 'critical', doc: 'rename-column',
+      title: 'RENAME COLUMN ' + tn + '.' + fn + ' → ' + nn + ' — instant 500 for the deploy that is still the running one',
+      why: 'Old code keeps querying the old name for as long as the rollout lasts (and forever if you roll back). Unlike a new column, a rename has no version that both old and new code can read.',
+      fixLang: 'sql',
+      fix: [
+        '-- Migration 1: add the new name, leave the old one alone',
+        'ALTER TABLE ' + t + ' ADD COLUMN IF NOT EXISTS ' + to + ' /* same type as ' + fn + ' */;',
+        '-- backfill in batches (never one UPDATE over the whole table)',
+        'UPDATE ' + t + ' SET ' + to + ' = ' + from + ' WHERE ' + to + ' IS NULL AND id IN (',
+        '  SELECT id FROM ' + t + ' WHERE ' + to + ' IS NULL LIMIT 5000);',
+        '-- Migration 2: a trigger keeps both columns in sync while both are written',
+        '-- Deploy 3: code reads and writes ' + nn + ' only',
+        '-- Deploy 4 (a release later): drop the trigger and the old column',
+        'ALTER TABLE ' + t + ' DROP COLUMN ' + from + ';'
+      ].join('\n')
+    }];
+  });
+
+  rule(function (s) {
+    var m = cmp(new RegExp('ALTER\\s+TABLE\\s+(?:IF\\s+EXISTS\\s+)?(?:ONLY\\s+)?' + Q + '\\s+RENAME\\s+TO\\s+' + Q, 'i'), s);
+    if (!m) return null;
+    var t = m[1], to = m[2], oldN = unquote(t);
+    return [{
+      id: 'MG003', severity: 'critical', doc: 'rename-table',
+      title: 'RENAME TO ' + unquote(to) + ' — the old name disappears for every running query',
+      why: 'Renaming a table breaks every query, view, function and job that still uses the old name, and rolling back the code does not undo the migration.',
+      fixLang: 'sql',
+      fix: [
+        '-- Keep the old name working with a view while code migrates',
+        'ALTER TABLE ' + t + ' RENAME TO ' + to + ';',
+        'CREATE VIEW ' + oldN + ' AS SELECT * FROM ' + to + ';  -- old deploys keep working',
+        '-- Add an INSTEAD OF trigger (or make the view updatable) for writes',
+        '-- Deploy code that uses ' + unquote(to) + ', then drop the view when no old pods remain.'
+      ].join('\n')
+    }];
+  });
+
+  /* ---- MG004 ALTER COLUMN ... TYPE -------------------------------- */
+  rule(function (s) {
+    var m = cmp(new RegExp('ALTER\\s+TABLE\\s+(?:IF\\s+EXISTS\\s+)?(?:ONLY\\s+)?' + Q + '[\\s\\S]*?ALTER\\s+(?:COLUMN\\s+)?' + Q + '\\s+(?:SET\\s+DATA\\s+)?TYPE\\s+([\\s\\S]+)$', 'i'), s);
+    if (!m) return null;
+    var t = m[1], c = m[2], ty = collapse(m[3]).replace(/^SET\s+DATA\s+TYPE\s+/i, '');
+    var tn = unquote(t), cn = unquote(c);
+    return [{
+      id: 'MG004', severity: 'critical', doc: 'alter-type',
+      title: 'ALTER COLUMN ' + tn + '.' + cn + ' TYPE ' + snippet(ty, 40) + ' — full table rewrite under an exclusive lock',
+      why: 'Postgres rewrites the whole table while holding ACCESS EXCLUSIVE (writes block for the length of the rewrite), and any value that does not cast cleanly aborts the migration halfway. MySQL is stricter still: it fails if old code writes the old type.',
+      fixLang: 'sql',
+      fix: [
+        '-- Expand: add a new column with the new type, write both, backfill in batches',
+        'ALTER TABLE ' + t + ' ADD COLUMN IF NOT EXISTS ' + cn + '_new ' + ty + ';',
+        'UPDATE ' + t + ' SET ' + cn + '_new = ' + cn + '::' + ty.replace(/\s+/g, '') + ' WHERE ' + cn + '_new IS NULL AND id IN (',
+        '  SELECT id FROM ' + t + ' WHERE ' + cn + '_new IS NULL LIMIT 5000);',
+        '-- Deploy: code reads ' + cn + '_new, writes both columns',
+        '-- Contract (later migration):',
+        'ALTER TABLE ' + t + ' DROP COLUMN ' + cn + ', RENAME COLUMN ' + cn + '_new TO ' + cn + ';',
+        '-- Alternative when the types are compatible in place (e.g. varchar(50) → text):',
+        '-- ALTER TABLE ' + t + ' ALTER COLUMN ' + cn + ' TYPE ' + ty + ';  -- no rewrite, still takes the lock'
+      ].join('\n')
+    }];
+  });
+
+  /* ---- MG004b MySQL MODIFY / CHANGE COLUMN ------------------------ */
+  rule(function (s) {
+    var m = cmp(new RegExp('ALTER\\s+TABLE\\s+' + Q + '\\s+MODIFY\\s+(?:COLUMN\\s+)?' + Q + '\\s+([\\s\\S]+)$', 'i'), s);
+    if (!m) return null;
+    var t = m[1], c = m[2], ty = collapse(m[3]).split(/\bNOT\s+NULL\b|\bNULL\b|\bDEFAULT\b/i)[0].trim();
+    var cn = unquote(c);
+    return [{
+      id: 'MG004', severity: 'critical', doc: 'alter-type',
+      title: 'MODIFY COLUMN ' + unquote(t) + '.' + cn + ' ' + snippet(ty, 40) + ' — MySQL rebuilds the table and old code writes the old type',
+      why: 'MySQL copies the table to change a column definition (blocking writes and doubling disk), and any value that does not fit the new definition is truncated or rejected. Old code that still writes the previous type fails during the rollout.',
+      fixLang: 'sql',
+      fix: [
+        '-- Expand: add a new column and copy in chunks (pt-online-schema-change / gh-ost do the same safely)',
+        'ALTER TABLE ' + t + ' ADD COLUMN ' + cn + '_new ' + ty + ';',
+        '-- backfill in chunks of 5,000 rows, then in a later migration:',
+        'ALTER TABLE ' + t + ' DROP COLUMN ' + c + ', CHANGE COLUMN ' + cn + '_new ' + c + ' ' + ty + ';'
+      ].join('\n')
+    }];
+  });
+
+  rule(function (s) {
+    var m = cmp(new RegExp('ALTER\\s+TABLE\\s+' + Q + '\\s+CHANGE\\s+(?:COLUMN\\s+)?' + Q + '\\s+' + Q, 'i'), s);
+    if (!m) return null;
+    return [{
+      id: 'MG003', severity: 'critical', doc: 'rename-column',
+      title: 'CHANGE COLUMN ' + unquote(m[2]) + ' → ' + unquote(m[3]) + ' in ' + unquote(m[1]) + ' — rename and retype in one blocking step',
+      why: 'MySQL CHANGE renames and retypes in a single table copy: writes block for the copy, and every query still using the old name breaks at once.',
+      fixLang: 'sql',
+      fix: [
+        'ALTER TABLE ' + m[1] + ' ADD COLUMN ' + m[3] + ' /* type */;',
+        '-- backfill in chunks, deploy code that reads the new name, then drop the old column a release later.'
+      ].join('\n')
+    }];
+  });
+
+  /* ---- MG005 ADD COLUMN ... NOT NULL without DEFAULT --------------- */
+  rule(function (s) {
+    var m = cmp(new RegExp('ALTER\\s+TABLE\\s+(?:IF\\s+EXISTS\\s+)?(?:ONLY\\s+)?' + Q + '\\s+ADD\\s+(?:COLUMN\\s+)?(?:IF\\s+NOT\\s+EXISTS\\s+)?' + Q + '\\s+([\\s\\S]+)$', 'i'), s);
+    if (!m) return null;
+    var rest = m[3];
+    if (!/\bNOT\s+NULL\b/i.test(rest)) return null;
+    var hasDefault = /\bDEFAULT\b/i.test(rest);
+    var t = m[1], c = m[2], tn = unquote(t), cn = unquote(c);
+    if (!hasDefault) {
+      return [{
+        id: 'MG005', severity: 'critical', doc: 'add-not-null',
+        title: 'ADD COLUMN ' + tn + '.' + cn + ' NOT NULL without DEFAULT — fails the moment the table has one row',
+        why: 'On a non-empty table there is no value for the existing rows, so the migration errors out before it finishes (and on MySQL it may silently backfill an implicit default you did not choose).',
+        fixLang: 'sql',
+        fix: [
+          '-- 1) add it nullable',
+          'ALTER TABLE ' + t + ' ADD COLUMN IF NOT EXISTS ' + c + ' /* type */;',
+          '-- 2) backfill in batches, not one UPDATE',
+          'UPDATE ' + t + ' SET ' + c + ' = /* value */ WHERE ' + c + ' IS NULL AND id IN (',
+          '  SELECT id FROM ' + t + ' WHERE ' + c + ' IS NULL LIMIT 5000);',
+          '-- 3) only when zero rows are NULL: enforce it without a long scan',
+          'ALTER TABLE ' + t + ' ADD CONSTRAINT ' + unquote(c).replace(/\W/g, '_') + '_not_null CHECK (' + c + ' IS NOT NULL) NOT VALID;',
+          'ALTER TABLE ' + t + ' VALIDATE CONSTRAINT ' + unquote(c).replace(/\W/g, '_') + '_not_null;',
+          'ALTER TABLE ' + t + ' ALTER COLUMN ' + c + ' SET NOT NULL;'
+        ].join('\n')
+      }];
+    }
+    if (/DEFAULT\s+(now\(\)|CURRENT_TIMESTAMP|gen_random_uuid\(\)|uuid_generate_v4\(\))/i.test(rest)) {
+      return [{
+        id: 'MG105', severity: 'warn', doc: 'volatile-default',
+        title: 'ADD COLUMN ' + tn + '.' + cn + ' with a volatile DEFAULT — rewrites the table on older engines',
+        why: 'From Postgres 11 a *constant* default is metadata-only, but now() / gen_random_uuid() still forces a rewrite of every row; on Postgres 10 and MySQL it is a full copy either way.',
+        fixLang: 'sql',
+        fix: [
+          'ALTER TABLE ' + t + ' ADD COLUMN IF NOT EXISTS ' + c + ' /* type */;',
+          'UPDATE ' + t + ' SET ' + collapse(rest).replace(/\bNOT\s+NULL\b/gi, '').trim() + ' WHERE ' + c + ' IS NULL AND id IN (',
+          '  SELECT id FROM ' + t + ' WHERE ' + c + ' IS NULL LIMIT 5000);',
+          'ALTER TABLE ' + t + ' ALTER COLUMN ' + c + ' SET DEFAULT now();  -- new rows only'
+        ].join('\n')
+      }];
+    }
+    return null;
+  });
+
+  /* ---- MG006 TRUNCATE -------------------------------------------- */
+  rule(function (s) {
+    var m = cmp(new RegExp('^TRUNCATE\\s+(?:TABLE\\s+)?(?:ONLY\\s+)?' + Q, 'i'), s);
+    if (!m) return null;
+    var t = m[1], tn = unquote(t);
+    return [{
+      id: 'MG006', severity: 'critical', doc: 'truncate',
+      title: 'TRUNCATE ' + tn + ' — a migration that empties a table on purpose',
+      why: 'TRUNCATE is not filtered by any app-level soft-delete, takes an ACCESS EXCLUSIVE lock, and cannot be undone without a backup. If the point was to clear test or seed rows, a migration is the wrong place: it runs on every environment, production included.',
+      fixLang: 'sql',
+      fix: [
+        '-- if this is a data clean-up, scope it and keep the rows you might need',
+        'CREATE TABLE ' + tn + '_backup AS SELECT * FROM ' + t + ' WHERE /* the rows you are about to remove */;',
+        'DELETE FROM ' + t + ' WHERE /* explicit condition, batched */ id IN (',
+        '  SELECT id FROM ' + t + ' WHERE /* condition */ LIMIT 5000);',
+        '-- if it is really a fresh environment, guard it:',
+        'DO $$ BEGIN IF current_database() NOT LIKE \'%test%\' THEN RAISE EXCEPTION \'refusing to truncate in %\', current_database(); END IF; END $$;'
+      ].join('\n')
+    }];
+  });
+
+  /* ---- MG007 RLS off / policies dropped --------------------------- */
+  rule(function (s) {
+    var m = cmp(/ALTER\s+TABLE\s+([\s\S]*?)\bDISABLE\s+ROW\s+LEVEL\s+SECURITY\b/i, s) ||
+      cmp(/ALTER\s+TABLE\s+([\s\S]*?)\bNO\s+FORCE\s+ROW\s+LEVEL\s+SECURITY\b/i, s);
+    if (!m) return null;
+    var t = collapse(m[1]).replace(/\bONLY\b/i, '').trim();
+    return [{
+      id: 'MG007', severity: 'critical', doc: 'disable-rls',
+      title: 'Row Level Security switched off on ' + unquote(t) + ' — every row is now public',
+      why: 'On Supabase and any Postgres behind a public anon key, RLS is the only thing between a stranger and the whole table. Turning it off in a migration turns it off in production for everyone who can reach the API.',
+      fixLang: 'sql',
+      fix: [
+        '-- keep RLS on, and fix the policy instead',
+        'ALTER TABLE ' + t + ' ENABLE ROW LEVEL SECURITY;',
+        'ALTER TABLE ' + t + ' FORCE ROW LEVEL SECURITY;',
+        'CREATE POLICY ' + unquote(t).replace(/\W/g, '_') + '_owner_select ON ' + t,
+        '  FOR SELECT USING (auth.uid() = user_id);',
+        '-- then verify with the anon key, not the service key:',
+        '-- select * from ' + unquote(t) + ' limit 1;  -- must return 0 rows for another user'
+      ].join('\n')
+    }];
+  });
+
+  rule(function (s) {
+    var m = cmp(new RegExp('^DROP\\s+POLICY\\s+(?:IF\\s+EXISTS\\s+)?' + Q + '\\s+ON\\s+' + Q, 'i'), s);
+    if (!m) return null;
+    return [{
+      id: 'MG007', severity: 'critical', doc: 'disable-rls',
+      title: 'DROP POLICY ' + unquote(m[1]) + ' on ' + unquote(m[2]) + ' — the table loses its access rule',
+      why: 'Dropping the only policy leaves the table readable or writable by whoever the grant allows (on Supabase: the anon key). Replace the policy in the same migration, never just remove it.',
+      fixLang: 'sql',
+      fix: [
+        'BEGIN;',
+        'DROP POLICY IF EXISTS ' + m[1] + ' ON ' + m[2] + ';',
+        'CREATE POLICY ' + m[1] + ' ON ' + m[2] + ' FOR SELECT USING (auth.uid() = user_id);',
+        'COMMIT;'
+      ].join('\n')
+    }];
+  });
+
+  /* ---- MG009 DROP DATABASE / SCHEMA / TYPE ------------------------ */
+  rule(function (s) {
+    var m = cmp(/^DROP\s+(DATABASE|SCHEMA|TYPE|EXTENSION)\s+(?:IF\s+EXISTS\s+)?([\s\S]+)$/i, s);
+    if (!m) return null;
+    var kind = m[1].toUpperCase(), obj = collapse(m[2]).replace(/\bCASCADE\b|\bRESTRICT\b/gi, '').trim();
+    return [{
+      id: 'MG009', severity: 'critical', doc: 'drop-schema-object',
+      title: 'DROP ' + kind + ' ' + unquote(obj) + ' — removes an object other people\'s data depends on',
+      why: 'A type, schema or extension drop cascades into every column that uses it. It is the kind of statement that belongs in a reviewed change window with a backup, not in an agent-generated migration.',
+      fixLang: 'sql',
+      fix: [
+        '-- Types: create the replacement and migrate columns across before dropping anything',
+        'CREATE TYPE ' + unquote(obj).replace(/\W/g, '_') + '_new AS ENUM (/* values */);',
+        'ALTER TABLE affected ALTER COLUMN status TYPE ' + unquote(obj).replace(/\W/g, '_') + '_new',
+        '  USING status::text::' + unquote(obj).replace(/\W/g, '_') + '_new;',
+        '-- Schema/extension: confirm with the owner of the data, take a dump first, and do it outside the migration.',
+        '-- pg_dump --schema-only --schema=' + unquote(obj) + ' > ' + unquote(obj) + '_before.sql'
+      ].join('\n')
+    }];
+  });
+
+  /* ---- MG010 DELETE without WHERE --------------------------------- */
+  rule(function (s) {
+    var m = cmp(new RegExp('^DELETE\\s+FROM\\s+(?:ONLY\\s+)?' + Q + '([\\s\\S]*)$', 'i'), s);
+    if (!m) return null;
+    var rest = m[2];
+    if (/\bWHERE\b/i.test(rest)) return null;
+    return [{
+      id: 'MG010', severity: 'critical', doc: 'delete-without-where',
+      title: 'DELETE FROM ' + unquote(m[1]) + ' with no WHERE — the whole table, on every environment',
+      why: 'An unbounded DELETE removes every row and is replayed on production by whoever runs the migration next. Migrations are for structure; row clean-up belongs in a one-off script with a condition and a backup.',
+      fixLang: 'sql',
+      fix: [
+        'CREATE TABLE ' + unquote(m[1]).replace(/\W/g, '_') + '_backup AS SELECT * FROM ' + m[1] + ';',
+        'DELETE FROM ' + m[1] + ' WHERE /* explicit condition */ id IN (',
+        '  SELECT id FROM ' + m[1] + ' WHERE /* condition */ LIMIT 5000);'
+      ].join('\n')
+    }];
+  });
+
+  /* ---- MG013 reset / force-push commands -------------------------- */
+  rule(function (s) {
+    var m = cmp(/\b(prisma\s+migrate\s+reset|migrate\s+reset|db\s+push\s+--force-reset|drizzle-kit\s+push|--force-reset|prisma\s+db\s+push\s+--accept-data-loss)\b/i, s);
+    if (!m) return null;
+    return [{
+      id: 'MG013', severity: 'critical', doc: 'reset-command',
+      title: m[1] + ' — wipes the database and replays migrations from zero',
+      why: 'Reset commands drop the schema. They are great on a laptop and catastrophic with one screenshot of copy-paste against a production DATABASE_URL. Keep them out of scripts an agent can run and out of anything CI touches.',
+      fixLang: 'bash',
+      fix: [
+        '# local only, guarded by the URL:',
+        'case "$DATABASE_URL" in *localhost*|*127.0.0.1*) prisma migrate reset --force ;;',
+        '  *) echo "refusing to reset a non-local database"; exit 1 ;; esac',
+        '# on a shared database use the additive route instead:',
+        '# prisma migrate deploy   (applies pending migrations, never resets)'
+      ].join('\n')
+    }];
+  });
+
+  /* ---- MG101 SET NOT NULL ----------------------------------------- */
+  rule(function (s) {
+    var m = cmp(new RegExp('ALTER\\s+TABLE\\s+(?:IF\\s+EXISTS\\s+)?(?:ONLY\\s+)?' + Q + '[\\s\\S]*?ALTER\\s+(?:COLUMN\\s+)?' + Q + '\\s+SET\\s+NOT\\s+NULL', 'i'), s);
+    if (!m) return null;
+    var t = m[1], c = m[2], cn = unquote(c);
+    var guard = cn.replace(/\W/g, '_') + '_not_null';
+    return [{
+      id: 'MG101', severity: 'warn', doc: 'set-not-null',
+      title: 'SET NOT NULL on ' + unquote(t) + '.' + cn + ' — full scan under an exclusive lock',
+      why: 'Postgres has to read every row while holding ACCESS EXCLUSIVE, and it fails outright if even one row is still NULL. On a big table that is a stall; on a half-filled column it is a failed deploy that leaves the migration marked as partially applied.',
+      fixLang: 'sql',
+      fix: [
+        '-- 1) backfill in batches until no NULLs remain',
+        "SELECT count(*) FROM " + t + ' WHERE ' + c + ' IS NULL;',
+        '-- 2) validate without locking writers',
+        'ALTER TABLE ' + t + ' ADD CONSTRAINT ' + guard + ' CHECK (' + c + ' IS NOT NULL) NOT VALID;',
+        'ALTER TABLE ' + t + ' VALIDATE CONSTRAINT ' + guard + ';',
+        '-- 3) now the SET NOT NULL takes no scan at all',
+        'ALTER TABLE ' + t + ' ALTER COLUMN ' + c + ' SET NOT NULL;',
+        'ALTER TABLE ' + t + ' DROP CONSTRAINT ' + guard + ';'
+      ].join('\n')
+    }];
+  });
+
+  /* ---- MG102 ADD CONSTRAINT (FK / CHECK / UNIQUE) ------------------ */
+  rule(function (s) {
+    var m = cmp(new RegExp('ALTER\\s+TABLE\\s+(?:IF\\s+EXISTS\\s+)?(?:ONLY\\s+)?' + Q + '\\s+ADD\\s+CONSTRAINT\\s+' + Q + '\\s+(FOREIGN\\s+KEY|UNIQUE|CHECK|EXCLUDE)([\\s\\S]*)$', 'i'), s);
+    if (!m) return null;
+    var t = m[1], name = m[2], kind = m[3].toUpperCase(), rest = m[4];
+    if (/\bNOT\s+VALID\b/i.test(rest)) return null;
+    var guard = unquote(name);
+    if (kind === 'UNIQUE') {
+      var cols = (cmp(/\(([\s\S]*?)\)/, rest) || [null, 'the columns'])[1];
+      return [{
+        id: 'MG102', severity: 'warn', doc: 'add-constraint',
+        title: 'ADD CONSTRAINT ' + guard + ' UNIQUE — builds an index while writes wait',
+        why: 'A unique constraint builds its index under a lock that blocks writes for the whole build, and it fails if duplicate rows exist. Both problems disappear if the index is built concurrently first.',
+        fixLang: 'sql',
+        fix: [
+          'CREATE UNIQUE INDEX CONCURRENTLY ' + guard + '_idx ON ' + t + ' (' + cols + ');',
+          'ALTER TABLE ' + t + ' ADD CONSTRAINT ' + guard + ' UNIQUE USING INDEX ' + guard + '_idx;',
+          '-- CREATE UNIQUE INDEX CONCURRENTLY cannot run inside a transaction block: keep it as its own migration.'
+        ].join('\n')
+      }];
+    }
+    return [{
+      id: 'MG102', severity: 'warn', doc: 'add-constraint',
+      title: 'ADD CONSTRAINT ' + guard + ' ' + kind + ' — validated against every existing row',
+      why: 'Without NOT VALID the constraint is checked against the whole table inside the migration, holding a lock on writes, and an existing bad row fails the deploy. Adding it NOT VALID and validating afterwards keeps writes moving.',
+      fixLang: 'sql',
+      fix: [
+        'ALTER TABLE ' + t + ' ADD CONSTRAINT ' + guard + ' ' + kind + collapse(rest).split(/\bNOT\s+VALID\b/i)[0].trim() + ' NOT VALID;',
+        'ALTER TABLE ' + t + ' VALIDATE CONSTRAINT ' + guard + ';  -- only takes a SHARE UPDATE EXCLUSIVE lock',
+        '-- clean up rows that violate it before VALIDATE, or the second step fails.'
+      ].join('\n')
+    }];
+  });
+
+  /* ---- MG103 CREATE INDEX without CONCURRENTLY --------------------- */
+  rule(function (s) {
+    var m = cmp(/^CREATE\s+(UNIQUE\s+)?INDEX\s+(CONCURRENTLY\s+)?/i, s);
+    if (!m) return null;
+    if (m[2]) return null;
+    var name = (cmp(/INDEX\s+(?:IF\s+NOT\s+EXISTS\s+)?("[^"]+"|[A-Za-z_][\w$]*)/i, s) || [null, 'the index'])[1];
+    var on = (cmp(/\bON\s+("[^"]+"|[A-Za-z_][\w$]*(?:\.[A-Za-z_][\w$]*)?)/i, s) || [null, 'the table'])[1];
+    return [{
+      id: 'MG103', severity: 'warn', doc: 'create-index',
+      title: 'CREATE INDEX ' + unquote(name) + ' on ' + unquote(on) + ' without CONCURRENTLY — writes block while it builds',
+      why: 'A plain CREATE INDEX holds a lock that blocks INSERT/UPDATE for the whole build. On a table with traffic that is a visible stall; CONCURRENTLY builds it alongside writes.',
+      fixLang: 'sql',
+      fix: [
+        'CREATE INDEX CONCURRENTLY IF NOT EXISTS ' + name + ' ON ' + on + ' (/* columns */);',
+        '-- must be its own statement, outside any BEGIN/COMMIT: a failed concurrent build leaves an INVALID index,',
+        '-- drop it (DROP INDEX CONCURRENTLY ' + unquote(name) + ';) and retry.'
+      ].join('\n')
+    }];
+  });
+
+  /* ---- MG104 UPDATE without WHERE --------------------------------- */
+  rule(function (s) {
+    var m = cmp(new RegExp('^UPDATE\\s+(?:ONLY\\s+)?' + Q + '([\\s\\S]*)$', 'i'), s);
+    if (!m) return null;
+    var rest = m[2];
+    if (/\bWHERE\b/i.test(rest)) return null;
+    return [{
+      id: 'MG104', severity: 'warn', doc: 'update-without-where',
+      title: 'UPDATE ' + unquote(m[1]) + ' with no WHERE — rewrites every row',
+      why: 'A whole-table update rewrites the table (double the disk, long locks, and every row gets a new version), and it runs again on any environment that replays migrations. Backfills are safer in batches with a condition that makes them resumable.',
+      fixLang: 'sql',
+      fix: [
+        'UPDATE ' + m[1] + ' SET /* ... */ WHERE /* changed rows only */ AND id IN (',
+        '  SELECT id FROM ' + m[1] + ' WHERE /* changed rows only */ LIMIT 5000);',
+        '-- repeat until it returns 0 rows; the WHERE makes it safe to re-run.'
+      ].join('\n')
+    }];
+  });
+
+  /* ---- MG107 raw SQL inside Drizzle ------------------------------- */
+  rule(function (s) {
+    var m = cmp(/sql`([^`]*)`/i, s);
+    if (!m) return null;
+    if (!/\b(DROP|ALTER|TRUNCATE|DELETE|UPDATE|RENAME)\b/i.test(m[1])) return null;
+    return [{
+      id: 'MG107', severity: 'warn', doc: 'raw-sql',
+      title: 'raw sql`` block with a destructive statement — not visible to Drizzle\'s planner',
+      why: 'Raw SQL escapes the typed helpers, so Drizzle cannot warn you and neither can a schema diff. It is the part of a generated migration that most needs a human read.',
+      fixLang: 'sql',
+      fix: [
+        '-- replace the raw block with the typed helper when one exists:',
+        'dropColumn { table, column } / renameColumn / alterColumn',
+        '-- if it must stay raw, keep it to additive SQL and put the destructive part in a later migration.'
+      ].join('\n')
+    }];
+  });
+
+  /* ================================================================== *
+   * 3. Per-statement analysis
+   * ================================================================== */
+
+  var SKIP = /^(BEGIN|COMMIT|END|START\s+TRANSACTION|ROLLBACK|SET|\\[a-z]|SELECT\s+1|--)$/i;
+
+  function classifySafe(s) {
+    if (/^(CREATE\s+(TABLE|VIEW|MATERIALIZED\s+VIEW|SCHEMA|EXTENSION|SEQUENCE)\b)/i.test(s)) {
+      return { id: 'MG900', title: 'Additive DDL', why: 'Creates a new object; nothing that exists is read by older code.' };
+    }
+    if (/^CREATE\s+(UNIQUE\s+)?INDEX\s+CONCURRENTLY\b/i.test(s)) {
+      return { id: 'MG901', title: 'Index built concurrently', why: 'Builds without blocking writes on the table.' };
+    }
+    if (/^ALTER\s+TABLE\b[\s\S]*\bADD\s+(?!CONSTRAINT\b|PRIMARY\b|UNIQUE\b|FOREIGN\b|CHECK\b|EXCLUDE\b)(COLUMN\s+)?(IF\s+NOT\s+EXISTS\s+)?[\w"]+\s+[\w(][\s\S]*\bNOT\s+NULL\b[\s\S]*\bDEFAULT\s+([\d'"-]|true|false)/i.test(s)) {
+      return { id: 'MG911', title: 'NOT NULL column with a constant default', why: 'Postgres 11+ stores a constant default as metadata instead of rewriting the table, and existing rows read it too.' };
+    }
+    if (/^ALTER\s+TABLE\b[\s\S]*\bADD\s+(?!CONSTRAINT\b|PRIMARY\b|UNIQUE\b|FOREIGN\b|CHECK\b|EXCLUDE\b)(COLUMN\s+)?(IF\s+NOT\s+EXISTS\s+)?[\w"]+\s+[\w(]/i.test(s) && !/\bNOT\s+NULL\b/i.test(s)) {
+      return { id: 'MG902', title: 'Nullable column added', why: 'Old code ignores it, and new rows simply leave it NULL when the writer does not set it.' };
+    }
+    if (/^ALTER\s+TABLE\b[\s\S]*\bADD\s+CONSTRAINT\b[\s\S]*\bNOT\s+VALID\b/i.test(s)) {
+      return { id: 'MG909', title: 'Constraint added NOT VALID', why: 'New writes are checked at once and existing rows are validated separately, so the migration does not scan the table.' };
+    }
+    if (/^CREATE\s+(OR\s+REPLACE\s+)?(FUNCTION|PROCEDURE|TRIGGER|RULE|TYPE|DOMAIN)\b/i.test(s)) {
+      return { id: 'MG908', title: 'Function / trigger / type created', why: 'Adds a new object; existing tables and queries are untouched.' };
+    }
+    if (/^(INSERT|COMMENT\s+ON|GRANT|CREATE\s+OR\s+REPLACE\s+VIEW)\b/i.test(s)) {
+      return { id: 'MG903', title: 'Non-structural statement', why: 'Reference data or permissions; no change to tables that live queries depend on.' };
+    }
+    if (/^(UPDATE|DELETE)\b[\s\S]*\bWHERE\b/i.test(s)) {
+      return { id: 'MG906', title: 'Bounded data change', why: 'Has a WHERE clause, so it touches a known subset — keep it batched if the subset can be large.' };
+    }
+    if (/^ALTER\s+TABLE\b[\s\S]*\b(DROP\s+CONSTRAINT|DROP\s+TRIGGER|ADD\s+TRIGGER)\b/i.test(s)) {
+      return { id: 'MG907', title: 'Constraint / trigger change', why: 'No rows or columns are lost; the change is reversible from a migration.' };
+    }
+    if (/^ALTER\s+TABLE\b[\s\S]*\b(ENABLE\s+ROW\s+LEVEL\s+SECURITY|CREATE\s+POLICY)\b/i.test(s)) {
+      return { id: 'MG904', title: 'Tightening access', why: 'Adds a rule or turns RLS on; it narrows access rather than removing it.' };
+    }
+    if (/^(DROP\s+(INDEX|VIEW|MATERIALIZED\s+VIEW|TRIGGER|SEQUENCE))\b/i.test(s)) {
+      return { id: 'MG905', title: 'Drops a non-data object', why: 'No rows are lost; the object can be recreated from a migration.' };
+    }
+    return { id: 'MG910', title: 'Unclassified statement', why: 'No known destructive pattern matched — read it once yourself, or add a rule for it.' };
+  }
+
+  function analyzeStatement(raw) {
+    var s = collapse(raw).replace(/;$/, '').trim();
+    if (!s) return [];
+    var head = s.replace(/^\(+/, '');
+    if (SKIP.test(head) || head.length < 3) return [];
+    var out = [];
+    for (var i = 0; i < RULES.length; i++) {
+      var hits = RULES[i](s);
+      if (hits) {
+        for (var j = 0; j < hits.length; j++) out.push(hits[j]);
+      }
+    }
+    if (!out.length) {
+      var safe = classifySafe(head);
+      out.push({
+        id: safe.id, severity: 'safe', doc: 'safe', title: safe.title, why: safe.why,
+        fixLang: '', fix: ''
+      });
+    }
+    return out;
+  }
+
+  function analyzeSqlText(text, file, lineMap) {
+    var stripped = stripComments(text);
+    var starts = lineStarts(text);
+    var parts = splitStatements(text, stripped);
+    var findings = [], total = 0;
+    for (var i = 0; i < parts.length; i++) {
+      var raw = parts[i].text;
+      var clean = stripped.slice(parts[i].start, parts[i].end);
+      if (!collapse(clean)) continue;
+      var lead = clean.length - clean.replace(/^\s+/, '').length;
+      var stmtLine = lineAt(starts, parts[i].start + lead);
+      var hits = analyzeStatement(clean);
+      if (!hits.length) continue;
+      total++;
+      for (var j = 0; j < hits.length; j++) {
+        var h = hits[j];
+        h.file = file || '';
+        h.line = lineMap ? lineMap(stmtLine) : stmtLine;
+        h.statementLine = stmtLine;
+        h.snippet = snippet(raw);
+        findings.push(h);
+      }
+    }
+    return { findings: findings, statements: total };
+  }
+
+  /* ================================================================== *
+   * 4. git diff parsing
+   * ================================================================== */
+
+  function parseDiff(text) {
+    var lines = text.split('\n');
+    var files = [], cur = null, oldN = 0, newN = 0, inHunk = false;
+    function push() { if (cur) files.push(cur); }
+
+    for (var i = 0; i < lines.length; i++) {
+      var L = lines[i];
+      if (L.indexOf('diff --git ') === 0) {
+        push();
+        var mm = /^diff --git a\/(.+) b\/(.+)$/.exec(L);
+        cur = {
+          path: mm ? mm[2] : '', oldPath: mm ? mm[1] : '', status: 'modified',
+          added: [], removed: [], hunks: 0
+        };
+        inHunk = false;
+        continue;
+      }
+      if (!cur) continue;
+      if (L.indexOf('new file mode') === 0) { cur.status = 'added'; continue; }
+      if (L.indexOf('deleted file mode') === 0) { cur.status = 'deleted'; continue; }
+      if (L.indexOf('rename from ') === 0) { cur.oldPath = L.slice(12).trim(); cur.status = 'renamed'; continue; }
+      if (L.indexOf('rename to ') === 0) { cur.path = L.slice(10).trim(); cur.status = 'renamed'; continue; }
+      if (L.indexOf('--- ') === 0) {
+        var a = L.slice(4).trim().replace(/^a\//, '');
+        if (a !== '/dev/null') cur.oldPath = a;
+        continue;
+      }
+      if (L.indexOf('+++ ') === 0) {
+        var b = L.slice(4).trim().replace(/^b\//, '');
+        if (b !== '/dev/null') cur.path = b;
+        continue;
+      }
+      var h = /^@@ -(\d+)(?:,\d+)? \+(\d+)(?:,\d+)? @@/.exec(L);
+      if (h) {
+        oldN = parseInt(h[1], 10); newN = parseInt(h[2], 10);
+        cur.hunks++; inHunk = true;
+        continue;
+      }
+      if (!inHunk) continue;
+      if (L.charAt(0) === '+') { cur.added.push({ line: newN, text: L.slice(1) }); newN++; continue; }
+      if (L.charAt(0) === '-') { cur.removed.push({ line: oldN, text: L.slice(1) }); oldN++; continue; }
+      if (L.charAt(0) === ' ' || L === '') { oldN++; newN++; continue; }
+      if (L.charAt(0) === '\\') continue; // "\ No newline at end of file"
+    }
+    push();
+    return files;
+  }
+
+  function isMigrationPath(p) {
+    if (!p) return false;
+    var s = String(p).replace(/\\/g, '/');
+    if (/(^|\/)(migrations?|migrate|db\/migrate|supabase\/migrations|prisma\/migrations|drizzle|alembic\/versions|knex_migrations)(\/|$)/i.test(s)) return true;
+    if (/\/\d{10,}_[^/]*\.sql$/i.test(s)) return true;
+    if (/\/\d{3,}[_-][^/]*\.sql$/i.test(s)) return true;
+    if (/\.sql$/i.test(s) && /(schema|migration|init)/i.test(s)) return true;
+    return false;
+  }
+
+  function diffFindings(text) {
+    var files = parseDiff(text), findings = [], statements = 0, notDiff = files.length === 0;
+
+    for (var i = 0; i < files.length; i++) {
+      var f = files[i];
+      var path = f.path || f.oldPath;
+      var migr = isMigrationPath(path) || isMigrationPath(f.oldPath);
+
+      if (migr && (f.status === 'modified' || f.status === 'deleted' || f.status === 'renamed')) {
+        var removedSql = f.removed.map(function (r) { return r.text; }).join('\n');
+        var destructive = /(CREATE|ALTER|INSERT|UPDATE|DELETE)\b/i.test(removedSql);
+        findings.push({
+          id: 'MG008', severity: 'critical', doc: 'edited-applied-migration',
+          title: (f.status === 'renamed' ? 'Applied migration renamed: ' : f.status === 'deleted' ? 'Applied migration deleted: ' : 'Applied migration edited: ') + path,
+          why: destructive
+            ? 'Migrations are applied once and recorded by checksum/name. Editing a file that already ran on production means the database keeps the old result while the repository claims the new one — the next environment (or the next `migrate deploy`) diverges from production, and the generated SQL is no longer an honest history of how the schema got here.'
+            : 'This file has already run on production. Changing it changes the recorded history instead of the database, so any environment built from it now differs from production. Diffs to applied migrations should never be edited in place.',
+          fixLang: 'bash',
+          fix: [
+            '# 1) undo the edit to the applied file',
+            'git checkout origin/main -- ' + path,
+            '# 2) put the same intent in a NEW migration that runs after it',
+            'npx prisma migrate dev --name ' + (path.split('/').pop() || 'change').replace(/\.sql$/, '').replace(/^\d+_?/, '') + '_followup',
+            '# 3) if the edited file already ran in production, record the truth instead of rewriting it',
+            '#    npx prisma migrate resolve --applied <new_migration_name>',
+            '#    supabase: supabase migration repair --status applied <version>',
+            '# 4) check nothing diverged:',
+            '#    npx prisma migrate diff --from-url "$DATABASE_URL" --to-schema-datamodel prisma/schema.prisma'
+          ].join('\n'),
+          line: f.removed.length ? f.removed[0].line : 0,
+          file: path,
+          snippet: f.removed.length ? snippet(f.removed.slice(0, 3).map(function (r) { return '- ' + r.text; }).join(' ')) : '(file removed or renamed)'
+        });
+      }
+
+      if (migr && f.status === 'added' && f.added.length) {
+        var addedText = f.added.map(function (a) { return a.text; }).join('\n');
+        var map = (function (added) {
+          return function (lineNo) {
+            var idx = Math.max(0, Math.min(added.length - 1, lineNo - 1));
+            return added[idx] ? added[idx].line : lineNo;
+          };
+        })(f.added);
+        var r = analyzeSqlText(addedText, path, map);
+        findings = findings.concat(r.findings);
+        statements += r.statements;
+      }
+
+      if (migr && f.status === 'modified' && f.added.length) {
+        // additive lines inside an applied migration are still a history edit (MG008 covers it)
+        statements += 0;
+      }
+
+      if (/\.prisma$/i.test(path)) {
+        var pr = prismaDiffFindings(f);
+        findings = findings.concat(pr.findings);
+      }
+      if (/\.(ts|tsx|js|mjs)$/i.test(path) && /drizzle|schema/i.test(path)) {
+        var dr = drizzleTextFindings(f.added.map(function (a) { return a.text; }).join('\n'), path);
+        findings = findings.concat(dr);
+      }
+    }
+
+    return { findings: findings, statements: statements, files: files, isDiff: !notDiff };
+  }
+
+  /* ================================================================== *
+   * 5. Prisma / Drizzle
+   * ================================================================== */
+
+  function prismaDiffFindings(f) {
+    var out = [], model = '';
+    var removed = f.removed, added = f.added;
+    var addedByName = {};
+    for (var a = 0; a < added.length; a++) {
+      var mAdd = /^\s*([A-Za-z_]\w*)\s+([A-Za-z_]\w*)(\[\])?\??/.exec(added[a].text);
+      if (mAdd) addedByName[mAdd[1]] = added[a].text;
+    }
+    for (var i = 0; i < removed.length; i++) {
+      var t = removed[i].text;
+      var mm = /^\s*model\s+([A-Za-z_]\w*)\s*\{/.exec(t);
+      if (mm) { model = mm[1]; continue; }
+      var mf = /^\s*([A-Za-z_]\w*)\s+([A-Za-z_]\w*)(\[\])?(\?)?(.*)$/.exec(t);
+      if (!mf) continue;
+      if (/^\s*(@@|@|}|datasource|generator|provider|url|relationMode)/.test(t)) continue;
+      var field = mf[1], type = mf[2];
+      var line = removed[i].line;
+      if (addedByName[field]) {
+        var mNew = /^\s*([A-Za-z_]\w*)\s+([A-Za-z_]\w*)/.exec(addedByName[field]);
+        var mRen = /@map\("([^"]+)"\)/.exec(t);
+        if (mRen) {
+          var mNewMap = /@map\("([^"]+)"\)/.exec(addedByName[field]);
+          if (!mNewMap || mNewMap[1] !== mRen[1]) {
+            out.push({
+              id: 'MG011', severity: 'critical', doc: 'prisma-map',
+              title: 'Prisma column mapping changed: ' + (model || 'model') + '.' + field + ' (' + mRen[1] + ' → ' + (mNewMap ? mNewMap[1] : field) + ')',
+              why: 'Changing @map renames the database column Prisma uses. The generated migration will RENAME or drop-and-add, and the deploy that is still running writes to the old name.',
+              fixLang: 'sql',
+              fix: [
+                '-- keep the old @map for one release, add the new column alongside:',
+                '-- 1) add the new column and backfill it, 2) switch the app, 3) drop the old one later.',
+                'ALTER TABLE "' + (model || 'Model') + '" ADD COLUMN "' + (mNewMap ? mNewMap[1] : field) + '" /* type */;',
+                'UPDATE "' + (model || 'Model') + '" SET "' + (mNewMap ? mNewMap[1] : field) + '" = "' + mRen[1] + '" WHERE "' + (mNewMap ? mNewMap[1] : field) + '" IS NULL;'
+              ].join('\n'),
+              line: line, file: f.path, snippet: snippet('- ' + t + ' / + ' + addedByName[field])
+            });
+          }
+        } else if (mNew && mNew[2] !== type) {
+          out.push({
+            id: 'MG004', severity: 'critical', doc: 'alter-type',
+            title: 'Prisma field type changed: ' + (model || 'model') + '.' + field + ' ' + type + ' → ' + mNew[2],
+            why: 'Prisma will generate a column type change (or a drop and add). On a live table that is either a full rewrite under an exclusive lock or data loss, and old code casting the old type breaks during the rollout.',
+            fixLang: 'sql',
+            fix: [
+              '-- new column with the new type, dual-write, backfill in batches, then swap:',
+              'ALTER TABLE "' + (model || 'Model') + '" ADD COLUMN "' + field + '_new" /* new type */;',
+              '-- deploy code writing both, then migrate and drop the old column in a later migration.'
+            ].join('\n'),
+            line: line, file: f.path, snippet: snippet('- ' + t + ' / + ' + addedByName[field])
+          });
+        }
+        continue;
+      }
+      out.push({
+        id: 'MG011', severity: 'critical', doc: 'prisma-drop-field',
+        title: 'Prisma field removed: ' + (model || 'model') + '.' + field + ' (' + type + ')',
+        why: 'Removing a field makes Prisma generate a DROP COLUMN (or a destructive re-create). The column disappears from the database while the deployed app still selects it, and the values are not recoverable without a backup.',
+        fixLang: 'sql',
+        fix: [
+          '-- 1) stop using the field in code and deploy (keep `' + field + ' String?` in the model)',
+          '-- 2) copy the values you may need:',
+          'CREATE TABLE "' + (model || 'model') + '_' + field + '_backup" AS SELECT id, "' + field + '" FROM "' + (model || 'Model') + '";',
+          '-- 3) next release: remove the field from the schema and generate the migration.',
+          '-- Never edit an already-applied prisma/migrations/*/migration.sql to do this.'
+        ].join('\n'),
+        line: line, file: f.path, snippet: snippet('- ' + t)
+      });
+    }
+    for (var j = 0; j < added.length; j++) {
+      if (/@unique\b/.test(added[j].text) && !/^\s*@@/.test(added[j].text)) {
+        out.push({
+          id: 'MG102', severity: 'warn', doc: 'add-constraint',
+          title: 'Prisma @unique added — unique index built inside the migration',
+          why: 'Prisma emits a unique index build in the migration, which blocks writes while it runs and fails if duplicate values exist.',
+          fixLang: 'sql',
+          fix: [
+            '-- check for duplicates first, then build concurrently:',
+            'CREATE UNIQUE INDEX CONCURRENTLY IF NOT EXISTS idx_uniq ON "Table" ("column");',
+            '-- and keep the schema in step with `@@unique`/`@unique` for later diffs.'
+          ].join('\n'),
+          line: added[j].line, file: f.path, snippet: snippet('+ ' + added[j].text)
+        });
+      }
+    }
+    return { findings: out };
+  }
+
+  function drizzleTextFindings(text, file) {
+    var out = [];
+    var lines = text.split('\n');
+    var patterns = [
+      { re: /dropColumn\s*\(\s*\{?[\s\S]{0,80}?column\s*:\s*['"]?([\w.]+)/, sev: 'critical', title: 'drizzle dropColumn' },
+      { re: /renameColumn\s*\(/, sev: 'critical', title: 'drizzle renameColumn' },
+      { re: /alterColumn\s*\(/, sev: 'warn', title: 'drizzle alterColumn' },
+      { re: /sql`([^`]*)`/, sev: 'warn', title: 'raw sql`` with a destructive statement', id: 'MG107' }
+    ];
+    for (var i = 0; i < lines.length; i++) {
+      for (var p = 0; p < patterns.length; p++) {
+        if (!patterns[p].re.test(lines[i])) continue;
+        if (patterns[p].id === 'MG107' && !/\b(DROP|ALTER|TRUNCATE|DELETE|RENAME)\b/i.test(lines[i])) continue;
+        var col = (patterns[p].re.exec(lines[i]) || [])[1];
+        if (col) col = collapse(col);
+        out.push({
+          id: patterns[p].id || 'MG012', severity: patterns[p].sev, doc: patterns[p].id === 'MG107' ? 'raw-sql' : 'drizzle-call',
+          title: patterns[p].title + (col ? ' ' + snippet(col, 60) : '') + ' in ' + file,
+          why: patterns[p].sev === 'critical'
+            ? 'This helper removes or renames a column in the generated migration. On a live table the old deploy still reads that name, and the values are gone unless you kept a copy.'
+            : 'alterColumn emits a type change for that column. Any change of type locks the table for a rewrite and can fail on rows that do not cast.',
+          fixLang: 'ts',
+          fix: patterns[p].sev === 'critical'
+            ? [
+              '// Expand first: add the new column, keep writing the old one',
+              "await db.execute(sql`ALTER TABLE users ADD COLUMN IF NOT EXISTS new_name text`);",
+              '// backfill in batches, switch reads, then drop the old column a release later.'
+            ].join('\n')
+            : [
+              '// add a new column with the new type, dual-write, backfill in batches, then swap:',
+              "await db.execute(sql`ALTER TABLE users ADD COLUMN IF NOT EXISTS value_new bigint`);"
+            ].join('\n'),
+          line: i + 1, file: file, snippet: snippet(lines[i])
+        });
+      }
+    }
+    return out;
+  }
+
+  /* ================================================================== *
+   * 6. Format detection and the public entry point
+   * ================================================================== */
+
+  function detectFormat(text, filename) {
+    var name = (filename || '').toLowerCase();
+    if (/^diff --git /m.test(text) || /^---\s+\S+.*\n\+\+\+\s+\S+/m.test(text)) return 'diff';
+    if (name.endsWith('.prisma') || /^\s*model\s+\w+\s*\{/m.test(text) && /\bdatasource\b/.test(text)) return 'prisma';
+    if (/^(npx|pnpm|yarn|npm|drizzle-kit|prisma|supabase|alembic|psql|mysql|node)\b/m.test(text) || /--force-reset|migrate\s+reset/.test(text)) return 'command';
+    if (/from\s+['"]drizzle-orm|drizzle-kit|\b(pgTable|sqliteTable|mysqlTable)\s*\(|\b(dropColumn|renameColumn|alterColumn)\s*\(/.test(text)) return 'drizzle';
+    if (/\b(CREATE|ALTER|DROP|INSERT|UPDATE|DELETE|TRUNCATE|GRANT|COMMENT)\b/i.test(text)) return 'sql';
+    if (/(^|\s)(npx|pnpm|yarn|npm|prisma|drizzle-kit|supabase|alembic)\s/.test(text) || /--force-reset|migrate\s+reset/.test(text)) return 'command';
+    return 'unknown';
+  }
+
+  function summarize(findings, statements) {
+    var counts = { critical: 0, warn: 0, safe: 0 };
+    for (var i = 0; i < findings.length; i++) {
+      var f = findings[i].severity;
+      if (counts[f] === undefined) counts[f] = 0;
+      counts[f]++;
+    }
+    var score = Math.min(100, counts.critical * 30 + counts.warn * 8);
+    var verdict = counts.critical > 0 ? 'blocked' : (counts.warn > 0 ? 'review' : 'safe');
+    return {
+      critical: counts.critical, warn: counts.warn, safe: counts.safe,
+      statements: statements, score: score, verdict: verdict,
+      risk: score >= 70 ? 'high' : score >= 25 ? 'medium' : score > 0 ? 'low' : 'none'
+    };
+  }
+
+  function orderFindings(findings) {
+    var rank = { critical: 0, warn: 1, safe: 2 };
+    return findings.slice().sort(function (a, b) {
+      var d = (rank[a.severity] === undefined ? 3 : rank[a.severity]) - (rank[b.severity] === undefined ? 3 : rank[b.severity]);
+      if (d) return d;
+      if ((a.line || 0) !== (b.line || 0)) return (a.line || 0) - (b.line || 0);
+      return String(a.file).localeCompare(String(b.file));
+    });
+  }
+
+  function analyze(input, filename) {
+    var text = typeof input === 'string' ? input : (input && input.text) || '';
+    var file = typeof input === 'string' ? filename : (input && input.filename);
+    var fmt = detectFormat(text, file);
+    var findings = [], statements = 0, files = null;
+
+    if (!collapse(text)) {
+      return {
+        version: VERSION, format: 'empty', findings: [], files: null,
+        summary: summarize([], 0), meta: { format: 'empty', bytes: 0 }
+      };
+    }
+
+    if (fmt === 'diff') {
+      var d = diffFindings(text);
+      findings = d.findings; statements = d.statements; files = d.files;
+    } else if (fmt === 'prisma') {
+      var pf = prismaDiffFindings({ removed: [], added: text.split('\n').map(function (t, i) { return { line: i + 1, text: t }; }), path: file || 'schema.prisma' });
+      findings = pf.findings;
+      findings.push({
+        id: 'MG950', severity: 'warn', doc: 'prisma-schema',
+        title: 'A whole schema.prisma was pasted, with nothing to compare it to',
+        why: 'Without the previous version there is no way to tell which field was removed or retyped. Paste the `git diff` of schema.prisma (or the generated migration.sql) for a real check.',
+        fixLang: 'bash', fix: 'git diff origin/main -- prisma/schema.prisma\n# or paste prisma/migrations/<timestamp>_<name>/migration.sql',
+        line: 0, file: file || 'schema.prisma', snippet: 'schema.prisma without a baseline'
+      });
+      statements = 1;
+    } else if (fmt === 'drizzle') {
+      findings = drizzleTextFindings(text, file || 'schema.ts');
+      statements = text.split('\n').length ? 1 : 0;
+    } else {
+      var r = analyzeSqlText(text, file || '', null);
+      findings = r.findings; statements = r.statements;
+    }
+
+    findings = orderFindings(findings);
+    return {
+      version: VERSION,
+      format: fmt,
+      findings: findings,
+      files: files,
+      summary: summarize(findings, statements),
+      meta: { format: fmt, bytes: text.length, lines: text.split('\n').length }
+    };
+  }
+
+  /* ================================================================== *
+   * 7. Report
+   * ================================================================== */
+
+  function pad2(n) { return n < 10 ? '0' + n : '' + n; }
+
+  function toMarkdown(result, opts) {
+    opts = opts || {};
+    var d = opts.date ? new Date(opts.date) : new Date();
+    var stamp = d.getUTCFullYear() + '-' + pad2(d.getUTCMonth() + 1) + '-' + pad2(d.getUTCDate());
+    var s = result.summary;
+    var verdictText = s.verdict === 'blocked'
+      ? 'BLOCKED — ' + s.critical + ' statement(s) can take production down'
+      : s.verdict === 'review'
+        ? 'REVIEW — no destructive statement, ' + s.warn + ' need a second look'
+        : 'SAFE — nothing destructive found';
+    var out = [];
+    out.push('# migration-guard report — ' + stamp);
+    out.push('');
+    out.push('**Verdict: ' + verdictText + '**');
+    out.push('');
+    out.push('| | |');
+    out.push('| --- | --- |');
+    out.push('| input | ' + (result.format === 'diff' ? 'git diff' : result.format) + ' (' + result.meta.bytes.toLocaleString() + ' bytes) |');
+    out.push('| statements checked | ' + s.statements + ' |');
+    out.push('| critical | ' + s.critical + ' |');
+    out.push('| warning | ' + s.warn + ' |');
+    out.push('| safe | ' + s.safe + ' |');
+    out.push('| risk score | ' + s.score + '/100 (' + s.risk + ') |');
+    out.push('| engine | migration-guard ' + VERSION + ' |');
+    out.push('');
+
+    var groups = [
+      { sev: 'critical', label: 'Critical — do not ship' },
+      { sev: 'warn', label: 'Warnings — check before shipping' },
+      { sev: 'safe', label: 'No change needed' }
+    ];
+    for (var g = 0; g < groups.length; g++) {
+      var items = result.findings.filter(function (f) { return f.severity === groups[g].sev; });
+      if (!items.length) continue;
+      out.push('## ' + groups[g].label + ' (' + items.length + ')');
+      out.push('');
+      for (var i = 0; i < items.length; i++) {
+        var f = items[i];
+        out.push('### ' + f.id + ' · ' + f.title);
+        out.push('');
+        var where = (f.file ? '`' + f.file + '`' : '') + (f.line ? (f.file ? ':' : 'line ') + f.line : '');
+        if (where) out.push('*' + where + '*');
+        if (f.snippet) {
+          out.push('');
+          out.push('```');
+          out.push(f.snippet);
+          out.push('```');
+        }
+        if (f.why) {
+          out.push('');
+          out.push(f.why);
+        }
+        if (f.fix) {
+          out.push('');
+          out.push('**Safe route:**');
+          out.push('');
+          out.push('```' + (f.fixLang || ''));
+          out.push(f.fix);
+          out.push('```');
+        }
+        out.push('');
+      }
+    }
+    out.push('---');
+    out.push('');
+    out.push('Generated in the browser by migration-guard — the migration was never uploaded. Rules: MG001 DROP TABLE · MG002 DROP COLUMN · MG003 RENAME · MG004 type change · MG005 NOT NULL without DEFAULT · MG006 TRUNCATE · MG007 RLS off · MG008 edited applied migration · MG009 DROP SCHEMA/TYPE · MG010 DELETE without WHERE · MG011 Prisma field change · MG012 Drizzle helper · MG013 reset command · MG101 SET NOT NULL · MG102 ADD CONSTRAINT · MG103 non-concurrent index · MG104 UPDATE without WHERE .');
+    return out.join('\n');
+  }
+
+  /* ================================================================== *
+   * 8. Samples
+   * ================================================================== */
+
+  var SAMPLES = {
+    safe: {
+      name: 'Safe: additive migration',
+      filename: 'migrations/20261215_add_email_verifications.sql',
+      text: [
+        '-- 20261215_add_email_verifications.sql',
+        'BEGIN;',
+        '',
+        'CREATE TABLE IF NOT EXISTS email_verifications (',
+        '  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),',
+        '  user_id uuid NOT NULL REFERENCES users(id) ON DELETE CASCADE,',
+        '  token text NOT NULL,',
+        '  created_at timestamptz NOT NULL DEFAULT now()',
+        ');',
+        '',
+        'ALTER TABLE users ADD COLUMN IF NOT EXISTS marketing_opt_in boolean;',
+        '',
+        'CREATE INDEX CONCURRENTLY IF NOT EXISTS idx_email_verifications_user',
+        '  ON email_verifications (user_id);',
+        '',
+        'COMMIT;'
+      ].join('\n')
+    },
+    warn: {
+      name: 'Warning: locks and long scans',
+      filename: 'migrations/20261210_orders_tighten.sql',
+      text: [
+        '-- tightens the orders table; nothing is dropped, but two steps lock it',
+        'ALTER TABLE orders ALTER COLUMN status SET NOT NULL;',
+        '',
+        'ALTER TABLE orders ADD CONSTRAINT orders_user_id_fkey',
+        '  FOREIGN KEY (user_id) REFERENCES users(id);',
+        '',
+        'CREATE INDEX idx_orders_created_at ON orders (created_at);',
+        '',
+        'UPDATE orders SET status = \'pending\' WHERE status IS NULL;',
+        '',
+        'ALTER TABLE users ADD COLUMN last_seen timestamptz DEFAULT now() NOT NULL;'
+      ].join('\n')
+    },
+    critical: {
+      name: 'Critical: the 02:00 incident',
+      filename: 'prisma/migrations/20261215093000_cleanup/migration.sql (git diff)',
+      text: [
+        'diff --git a/prisma/migrations/20260112090000_init/migration.sql b/prisma/migrations/20260112090000_init/migration.sql',
+        'index 1a2b3c4..5d6e7f8 100644',
+        '--- a/prisma/migrations/20260112090000_init/migration.sql',
+        '+++ b/prisma/migrations/20260112090000_init/migration.sql',
+        '@@ -1,12 +1,10 @@',
+        ' -- initial schema',
+        ' CREATE TABLE "User" (',
+        '   "id" TEXT NOT NULL,',
+        '   "email" TEXT NOT NULL,',
+        '-  "name" TEXT,',
+        '   "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,',
+        '   CONSTRAINT "User_pkey" PRIMARY KEY ("id")',
+        ' );',
+        'diff --git a/prisma/migrations/20261215093000_cleanup/migration.sql b/prisma/migrations/20261215093000_cleanup/migration.sql',
+        'new file mode 100644',
+        '--- /dev/null',
+        '+++ b/prisma/migrations/20261215093000_cleanup/migration.sql',
+        '@@ -0,0 +1,9 @@',
+        '+-- "make the dashboard faster"',
+        '+ALTER TABLE "User" DROP COLUMN "name";',
+        '+ALTER TABLE "Order" RENAME COLUMN "total" TO "amount_total";',
+        '+ALTER TABLE "Session" ADD COLUMN "revoked" boolean NOT NULL;',
+        '+ALTER TABLE "Event" ALTER COLUMN "payload" TYPE jsonb USING payload::jsonb;',
+        '+TRUNCATE TABLE "AuditLog";',
+        '+ALTER TABLE "Profile" DISABLE ROW LEVEL SECURITY;',
+        '+CREATE INDEX "Order_user_idx" ON "Order" ("userId");',
+        '+DELETE FROM "Invite";'
+      ].join('\n')
+    }
+  };
+
+  return {
+    VERSION: VERSION,
+    detectFormat: detectFormat,
+    analyze: analyze,
+    analyzeStatement: analyzeStatement,
+    analyzeSqlText: analyzeSqlText,
+    parseDiff: parseDiff,
+    prismaDiffFindings: prismaDiffFindings,
+    drizzleTextFindings: drizzleTextFindings,
+    summarize: summarize,
+    toMarkdown: toMarkdown,
+    stripComments: stripComments,
+    splitStatements: splitStatements,
+    isMigrationPath: isMigrationPath,
+    SAMPLES: SAMPLES,
+    RULE_COUNT: RULES.length
+  };
+});
+</script>
+<script>
+(function () {
+  'use strict';
+
+  // Set this to the Polar checkout link when the $9 pack is on sale.
+  var CHECKOUT_URL = '';
+
+  var $ = function (id) { return document.getElementById(id); };
+  var input = $('input'), results = $('results'), findingsEl = $('findings');
+  var fmtChip = $('fmtChip'), sizeChip = $('sizeChip'), statusEl = $('status');
+  var filter = 'all', lastResult = null, timer = null;
+
+  var FMT_LABEL = {
+    sql: 'SQL migration', diff: 'git diff', prisma: 'Prisma schema',
+    drizzle: 'Drizzle schema', command: 'shell command', unknown: 'unrecognised input', empty: 'empty'
+  };
+
+  function setStatus(text) { statusEl.textContent = text; }
+
+  function updateChips() {
+    var t = input.value;
+    sizeChip.textContent = t.length.toLocaleString() + ' chars';
+    if (!t.trim()) { fmtChip.textContent = 'waiting for input'; fmtChip.className = 'chip'; return; }
+    var f = MigrationGuard.detectFormat(t, '');
+    fmtChip.textContent = FMT_LABEL[f] || f;
+    fmtChip.className = 'chip on';
+  }
+
+  function esc(s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function copyButton(text) {
+    var id = 'c' + Math.random().toString(36).slice(2, 9);
+    return '<button class="copy" type="button" data-copy="' + id + '">copy</button>' +
+      '<span id="' + id + '" class="hidden">' + esc(text) + '</span>';
+  }
+
+  function findingCard(f) {
+    var where = (f.file ? f.file : '') + (f.line ? (f.file ? ':' : 'line ') + f.line : '');
+    var html = '<div class="finding ' + f.severity + '">';
+    html += '<div class="head"><span class="pill ' + f.severity + '">' + f.severity + '</span>' +
+      '<span class="rid">' + esc(f.id) + '</span><h3>' + esc(f.title) + '</h3></div>';
+    if (where) html += '<div class="where">' + esc(where) + '</div>';
+    if (f.snippet) {
+      html += '<div class="prewrap">' + copyButton(f.snippet) + '<pre>' + esc(f.snippet) + '</pre></div>';
+    }
+    if (f.why) html += '<div class="lbl">Why this is dangerous</div><p>' + esc(f.why) + '</p>';
+    if (f.fix) {
+      html += '<div class="lbl">' + (f.severity === 'safe' ? '' : 'The safe route (expand → migrate → contract)') + '</div>';
+      html += '<div class="prewrap">' + copyButton(f.fix) + '<pre>' + esc(f.fix) + '</pre></div>';
+    }
+    html += '</div>';
+    return html;
+  }
+
+  function render(result) {
+    lastResult = result;
+    var s = result.summary;
+    var verdictClass = s.verdict === 'blocked' ? 'blocked' : s.verdict === 'review' ? 'review' : 'safe';
+    var title = s.verdict === 'blocked'
+      ? 'Do not merge this migration'
+      : s.verdict === 'review'
+        ? 'Nothing destructive — but something will lock or scan'
+        : 'Nothing destructive in here';
+    var sub = s.verdict === 'blocked'
+      ? s.critical + ' statement(s) remove data or break the deploy that is running right now. Each card below has the expand-and-contract route that does the same job in steps.'
+      : s.verdict === 'review'
+        ? s.warn + ' statement(s) take a lock or scan a whole table. Fine on an empty table, a stall on a busy one — the cards show the cheaper version.'
+        : 'Every statement is additive or scoped. The lock-free versions are listed below so the next change keeps it that way.';
+
+    $('verdict').innerHTML = '<div class="verdict ' + verdictClass + '"><b>' + title + '</b><div class="sub">' + esc(sub) + '</div></div>';
+
+    $('tiles').innerHTML =
+      tile('critical', s.critical, 'critical statements', s.critical ? 'alert' : 'good') +
+      tile('warn', s.warn, 'warnings', s.warn ? 'warn' : '') +
+      tile('safe', s.safe, 'safe statements', '') +
+      tile('checked', s.statements, 'statements checked', '') +
+      tile('risk', s.score, 'risk score / 100', s.score >= 70 ? 'alert' : s.score ? 'warn' : 'good');
+
+    renderFindings();
+    results.classList.remove('hidden');
+    setStatus('Checked ' + s.statements + ' statement(s) in this tab. Nothing was sent anywhere.');
+  }
+
+  function tile(k, v, n, cls) {
+    return '<div class="tile ' + (cls || '') + '"><div class="k">' + k + '</div><div class="v">' + v + '</div><div class="n">' + n + '</div></div>';
+  }
+
+  function renderFindings() {
+    if (!lastResult) return;
+    var list = lastResult.findings.filter(function (f) {
+      return filter === 'all' || f.severity === filter;
+    });
+    if (!list.length) {
+      findingsEl.innerHTML = '<div class="empty">Nothing in this category.</div>';
+      return;
+    }
+    findingsEl.innerHTML = list.map(findingCard).join('');
+  }
+
+  function run() {
+    var text = input.value;
+    updateChips();
+    if (!text.trim()) {
+      results.classList.add('hidden');
+      setStatus('Nothing to check yet. Paste a migration or press a sample.');
+      lastResult = null;
+      return;
+    }
+    var result;
+    try {
+      result = MigrationGuard.analyze(text);
+    } catch (e) {
+      setStatus('Could not read that input: ' + e.message);
+      return;
+    }
+    render(result);
+  }
+
+  function debounced() {
+    clearTimeout(timer);
+    timer = setTimeout(function () {
+      if (input.value.trim().length > 12) run();
+      else updateChips();
+    }, 420);
+  }
+
+  input.addEventListener('input', debounced);
+  input.addEventListener('paste', debounced);
+  input.addEventListener('keydown', function (e) {
+    if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') { e.preventDefault(); run(); }
+  });
+
+  $('checkBtn').addEventListener('click', run);
+  $('resetBtn').addEventListener('click', function () {
+    input.value = '';
+    results.classList.add('hidden');
+    lastResult = null;
+    updateChips();
+    setStatus('Cleared. Nothing was stored.');
+    input.focus();
+  });
+
+  document.querySelectorAll('[data-sample]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var s = MigrationGuard.SAMPLES[b.getAttribute('data-sample')];
+      input.value = s.text;
+      run();
+      results.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  });
+
+  $('filters').addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-filter]');
+    if (!b) return;
+    filter = b.getAttribute('data-filter');
+    [].forEach.call(this.querySelectorAll('button'), function (x) { x.classList.toggle('on', x === b); });
+    renderFindings();
+  });
+
+  findingsEl.addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-copy]');
+    if (!b) return;
+    var span = document.getElementById(b.getAttribute('data-copy'));
+    var text = span ? span.textContent : '';
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () {
+        b.textContent = 'copied';
+        setTimeout(function () { b.textContent = 'copy'; }, 1200);
+      });
+    }
+  });
+
+  function download(name, text, type) {
+    var blob = new Blob([text], { type: type || 'text/plain;charset=utf-8' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url; a.download = name;
+    document.body.appendChild(a); a.click();
+    setTimeout(function () { URL.revokeObjectURL(url); a.remove(); }, 500);
+  }
+
+  $('mdBtn').addEventListener('click', function () {
+    if (!lastResult) return;
+    download('migration-guard-report.md', MigrationGuard.toMarkdown(lastResult), 'text/markdown;charset=utf-8');
+  });
+
+  $('jsonBtn').addEventListener('click', function () {
+    if (!lastResult) return;
+    download('migration-guard-findings.json', JSON.stringify(lastResult, null, 2), 'application/json');
+  });
+
+  // Pro checkout
+  var buy = $('buyBtn'), note = $('proNote');
+  if (CHECKOUT_URL) {
+    buy.href = CHECKOUT_URL;
+    note.textContent = 'Secure checkout by Polar · card or Link · instant download.';
+  } else {
+    buy.removeAttribute('href');
+    buy.setAttribute('disabled', 'disabled');
+    note.textContent = 'Checkout is being connected — the free checker above stays free.';
+  }
+
+  $('verChip').textContent = 'v' + MigrationGuard.VERSION;
+  updateChips();
+})();
+</script>
+</body>
+</html>
