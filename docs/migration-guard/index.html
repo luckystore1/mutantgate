@@ -1530,7 +1530,7 @@ Ctrl / ⌘ + Enter checks immediately. Nothing leaves this tab."></textarea>
     if (f.snippet) {
       html += '<div class="prewrap">' + copyButton(f.snippet) + '<pre>' + esc(f.snippet) + '</pre></div>';
     }
-    if (f.why) html += '<div class="lbl">Why this is dangerous</div><p>' + esc(f.why) + '</p>';
+    if (f.why) html += '<div class="lbl">' + (f.severity === 'safe' ? 'Why this is fine' : 'Why this is dangerous') + '</div><p>' + esc(f.why) + '</p>';
     if (f.fix) {
       html += '<div class="lbl">' + (f.severity === 'safe' ? '' : 'The safe route (expand → migrate → contract)') + '</div>';
       html += '<div class="prewrap">' + copyButton(f.fix) + '<pre>' + esc(f.fix) + '</pre></div>';
