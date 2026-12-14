@@ -527,8 +527,13 @@ Ctrl / ⌘ + Enter checks immediately. Nothing leaves this tab."></textarea>
   rule(function (s) {
     var m = cmp(new RegExp('ALTER\\s+TABLE\\s+(?:IF\\s+EXISTS\\s+)?(?:ONLY\\s+)?' + Q + '[\\s\\S]*?ALTER\\s+(?:COLUMN\\s+)?' + Q + '\\s+(?:SET\\s+DATA\\s+)?TYPE\\s+([\\s\\S]+)$', 'i'), s);
     if (!m) return null;
-    var t = m[1], c = m[2], ty = collapse(m[3]).replace(/^SET\s+DATA\s+TYPE\s+/i, '');
+    var t = m[1], c = m[2];
     var tn = unquote(t), cn = unquote(c);
+    var rawType = collapse(m[3]).replace(/^SET\s+DATA\s+TYPE\s+/i, '');
+    var usingM = /\s+USING\s+([\s\S]+)$/i.exec(rawType);
+    var usingExpr = usingM ? usingM[1].trim() : '';
+    var ty = rawType.replace(/\s+USING\s+[\s\S]*$/i, '').trim();
+    var cast = usingExpr || (cn + '::' + ty.split('(')[0].replace(/\s+/g, ''));
     return [{
       id: 'MG004', severity: 'critical', doc: 'alter-type',
       title: 'ALTER COLUMN ' + tn + '.' + cn + ' TYPE ' + snippet(ty, 40) + ' — full table rewrite under an exclusive lock',
@@ -537,7 +542,7 @@ Ctrl / ⌘ + Enter checks immediately. Nothing leaves this tab."></textarea>
       fix: [
         '-- Expand: add a new column with the new type, write both, backfill in batches',
         'ALTER TABLE ' + t + ' ADD COLUMN IF NOT EXISTS ' + cn + '_new ' + ty + ';',
-        'UPDATE ' + t + ' SET ' + cn + '_new = ' + cn + '::' + ty.replace(/\s+/g, '') + ' WHERE ' + cn + '_new IS NULL AND id IN (',
+        'UPDATE ' + t + ' SET ' + cn + '_new = ' + cast + ' WHERE ' + cn + '_new IS NULL AND id IN (',
         '  SELECT id FROM ' + t + ' WHERE ' + cn + '_new IS NULL LIMIT 5000);',
         '-- Deploy: code reads ' + cn + '_new, writes both columns',
         '-- Contract (later migration):',
@@ -1476,7 +1481,7 @@ Ctrl / ⌘ + Enter checks immediately. Nothing leaves this tab."></textarea>
   'use strict';
 
   // Set this to the Polar checkout link when the $9 pack is on sale.
-  var CHECKOUT_URL = '';
+  var CHECKOUT_URL = 'https://buy.polar.sh/polar_cl_R9MzwixZlxejkeb1ElkwLPsi9qojM6fOu67fZ1rKev8';
 
   var $ = function (id) { return document.getElementById(id); };
   var input = $('input'), results = $('results'), findingsEl = $('findings');
