@@ -17,7 +17,7 @@ from pathlib import Path
 from string import Template
 from typing import Iterable
 
-VERSION = "0.1.0"
+VERSION = "0.2.0"
 
 SKIP_DIRS = {
     "node_modules", ".git", ".next", "dist", "build", ".vercel", ".turbo",
@@ -52,6 +52,20 @@ DISABLE_RLS_RE = re.compile(
 )
 CREATE_POLICY_RE = re.compile(
     r"CREATE\s+POLICY\s+([a-zA-Z0-9_\"`]+)\s+ON\s+(?:([a-zA-Z0-9_\"`]+)\.)?([a-zA-Z0-9_\"`]+)(.*?);",
+    re.IGNORECASE | re.DOTALL,
+)
+FORCE_RLS_RE = re.compile(
+    r"ALTER\s+TABLE\s+(?:IF\s+EXISTS\s+)?(?:([a-zA-Z0-9_\"`]+)\.)?([a-zA-Z0-9_\"`]+)\s+FORCE\s+ROW\s+LEVEL\s+SECURITY",
+    re.IGNORECASE,
+)
+CREATE_VIEW_RE = re.compile(
+    r"CREATE\s+(?:OR\s+REPLACE\s+)?(?:MATERIALIZED\s+)?VIEW\s+(?:IF\s+NOT\s+EXISTS\s+)?"
+    r"(?:([a-zA-Z0-9_\"`]+)\.)?([a-zA-Z0-9_\"`]+)\s+AS\s+(.*?);",
+    re.IGNORECASE | re.DOTALL,
+)
+CREATE_FUNC_HEAD_RE = re.compile(
+    r"CREATE\s+(?:OR\s+REPLACE\s+)?FUNCTION\s+(?:([a-zA-Z0-9_\"`]+)\.)?([a-zA-Z0-9_\"`]+)\s*\(.*?\)"
+    r"(.*?)(?:\$\$|\$[A-Za-z_]*\$|\bAS\s*')",
     re.IGNORECASE | re.DOTALL,
 )
 
@@ -236,8 +250,10 @@ def scan_repo(root: Path) -> list[Finding]:
 
     # Analyze SQL across all files
     created_tables: dict[str, tuple[str, str]] = {}  # table -> (location, owner_col)
+    table_locations: dict[str, str] = {}
     rls_enabled: set[str] = set()
     rls_disabled: dict[str, str] = {}
+    rls_forced: set[str] = set()
 
     for rel, cleaned in sql_chunks:
         for m in CREATE_TABLE_RE.finditer(cleaned):
@@ -253,11 +269,17 @@ def scan_repo(root: Path) -> list[Finding]:
                     break
             line_no = cleaned[: m.start()].count("\n") + 1
             created_tables[tbl] = (f"{rel}:{line_no}", owner_col)
+            table_locations[tbl] = f"{rel}:{line_no}"
 
         for m in ENABLE_RLS_RE.finditer(cleaned):
             schema = clean_ident(m.group(1)) or "public"
             if schema == "public":
                 rls_enabled.add(clean_ident(m.group(2)))
+
+        for m in FORCE_RLS_RE.finditer(cleaned):
+            schema = clean_ident(m.group(1)) or "public"
+            if schema == "public":
+                rls_forced.add(clean_ident(m.group(2)))
 
         for m in DISABLE_RLS_RE.finditer(cleaned):
             schema = clean_ident(m.group(1)) or "public"
@@ -299,6 +321,73 @@ def scan_repo(root: Path) -> list[Finding]:
                 message=f"Table public.{tbl} has RLS disabled or missing ENABLE ROW LEVEL SECURITY",
                 table=tbl,
                 owner_col=owner_col,
+            ))
+
+    # SG007: RLS on, but the table owner still bypasses it without FORCE.
+    for tbl, (loc, owner_col) in created_tables.items():
+        if tbl in rls_enabled and tbl not in rls_disabled and tbl not in rls_forced:
+            findings.append(Finding(
+                rule="SG007",
+                severity="low",
+                location=loc,
+                evidence=f"public.{tbl}",
+                message=(
+                    f"Table public.{tbl} has RLS enabled but no FORCE ROW LEVEL SECURITY: "
+                    "any route connecting as the owning role reads every row"
+                ),
+                table=tbl,
+                owner_col=owner_col,
+            ))
+
+    # SG006: a view in an exposed schema runs as its owner unless security_invoker is set.
+    for rel, cleaned in sql_chunks:
+        for m in CREATE_VIEW_RE.finditer(cleaned):
+            schema = clean_ident(m.group(1)) or "public"
+            if schema != "public":
+                continue
+            view = clean_ident(m.group(2))
+            body = m.group(3)
+            if re.search(r"security_invoker\s*=?\s*(?:true|on)", body, re.IGNORECASE):
+                continue
+            referenced = [t for t in created_tables if re.search(rf"\b{re.escape(t)}\b", body, re.IGNORECASE)]
+            if not referenced:
+                continue
+            line_no = cleaned[: m.start()].count("\n") + 1
+            findings.append(Finding(
+                rule="SG006",
+                severity="medium",
+                location=f"{rel}:{line_no}",
+                evidence=f"public.{view} -> {', '.join(sorted(referenced))}",
+                message=(
+                    f"View public.{view} reads RLS-protected tables as its owner; "
+                    "view it with security_invoker=true (Postgres 15+) or it returns rows the caller may not see"
+                ),
+                table=view,
+            ))
+
+    # SG008: SECURITY DEFINER functions in an exposed schema run as the definer via the API rpc route.
+    for rel, cleaned in sql_chunks:
+        for m in CREATE_FUNC_HEAD_RE.finditer(cleaned):
+            schema = clean_ident(m.group(1)) or "public"
+            if schema != "public":
+                continue
+            fn = clean_ident(m.group(2))
+            header = m.group(3)
+            if not re.search(r"security\s+definer", header, re.IGNORECASE):
+                continue
+            if re.search(r"set\s+search_path", header, re.IGNORECASE):
+                continue
+            line_no = cleaned[: m.start()].count("\n") + 1
+            findings.append(Finding(
+                rule="SG008",
+                severity="medium",
+                location=f"{rel}:{line_no}",
+                evidence=f"public.{fn}",
+                message=(
+                    f"SECURITY DEFINER function public.{fn} has no pinned search_path: "
+                    "it runs as its owner through the API rpc route and can be redirected by a hostile schema"
+                ),
+                table=fn,
             ))
 
     return findings
@@ -354,7 +443,7 @@ def scan_url(target_url: str) -> list[Finding]:
 
 
 def render_free(target: str, findings: list[Finding]) -> str:
-    counts = {"critical": 0, "high": 0, "medium": 0, "info": 0}
+    counts = {"critical": 0, "high": 0, "medium": 0, "low": 0, "info": 0}
     by_rule: dict[str, int] = {}
     for f in findings:
         counts[f.severity] = counts.get(f.severity, 0) + 1
@@ -362,7 +451,7 @@ def render_free(target: str, findings: list[Finding]) -> str:
 
     lines = [
         f"supa-guard {VERSION} -- {target}",
-        f"CRITICAL {counts['critical']} | HIGH {counts['high']} | MEDIUM {counts['medium']} | INFO {counts['info']}",
+        f"CRITICAL {counts['critical']} | HIGH {counts['high']} | MEDIUM {counts['medium']} | LOW {counts['low']} | INFO {counts['info']}",
     ]
     labels = {
         "SG001": "service_role/secret key exposed",
@@ -370,6 +459,9 @@ def render_free(target: str, findings: list[Finding]) -> str:
         "SG003": "client-exposed server env/createClient",
         "SG004": "permissive write RLS policy (USING true / anon)",
         "SG005": "anon/publishable key or Supabase URL detected",
+        "SG006": "view over RLS table without security_invoker",
+        "SG007": "RLS table without FORCE ROW LEVEL SECURITY (owner bypass)",
+        "SG008": "SECURITY DEFINER function without pinned search_path",
     }
     has_combo = ("SG005" in by_rule) and ("SG002" in by_rule or "SG004" in by_rule)
     for rule in sorted(by_rule):
@@ -411,6 +503,15 @@ def write_full_outputs(target: str, findings: list[Finding], out_dir: Path) -> N
             sql_blocks.append(
                 f"drop policy if exists \"{f.policy_name}\" on public.{f.table};\n"
                 + fix_tmpl.safe_substitute(table=f.table, owner_col=f.owner_col or "/* TODO: owner column */")
+            )
+        elif f.rule == "SG006" and f.table:
+            sql_blocks.append(f"alter view public.{f.table} set (security_invoker = true);")
+        elif f.rule == "SG007" and f.table:
+            sql_blocks.append(f"alter table public.{f.table} force row level security;")
+        elif f.rule == "SG008" and f.table:
+            sql_blocks.append(
+                f"-- TODO: pin the search_path on public.{f.table}, e.g.\n"
+                f"-- alter function public.{f.table}(/* args */) set search_path = '';"
             )
     (out_dir / "fix_rls.sql").write_text("\n\n".join(sql_blocks) + ("\n" if sql_blocks else ""), encoding="utf-8")
 

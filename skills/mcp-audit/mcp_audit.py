@@ -118,7 +118,30 @@ def count_calls(home: Path, names: set[str], days: int) -> tuple[dict[str, int],
     return counts, {n: dict(tc) for n, tc in tool_counts.items() if tc}
 
 
-def audit(servers: list[dict], home: Path, days: int) -> tuple[list[dict], int, int, dict[str, dict[str, int]]]:
+def load_descriptions(path: Path | None) -> dict[str, dict[str, int]]:
+    """Optional tools/list dump: {"<server>": {"<tool>": "<description>"}} -> {server: {tool: est_tokens}}."""
+    if not path:
+        return {}
+    try:
+        data = json.loads(Path(path).read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+    out: dict[str, dict[str, int]] = {}
+    if not isinstance(data, dict):
+        return {}
+    for srv, tools in data.items():
+        if isinstance(tools, dict):
+            out[srv] = {str(t): max(1, round(len(str(d)) / 4)) for t, d in tools.items()}
+        elif isinstance(tools, list):
+            out[srv] = {
+                str(t.get("name")): max(1, round(len(str(t.get("description") or "")) / 4))
+                for t in tools
+                if isinstance(t, dict) and t.get("name")
+            }
+    return out
+
+
+def audit(servers: list[dict], home: Path, days: int, desc_tokens: dict[str, dict[str, int]] | None = None) -> tuple[list[dict], int, int, dict[str, dict[str, int]]]:
     findings: list[dict] = []
 
     def add(code: str, srv: str, src: str, detail: str) -> None:
@@ -155,6 +178,25 @@ def audit(servers: list[dict], home: Path, days: int) -> tuple[list[dict], int, 
                 srcs = ", ".join(sorted({s["src"] for s in by_name[n]}))
                 add("MA005", n, srcs, f"{top_tool} = {pct}% ({top_cnt}/{total} calls across {len(tc)} tools)")
 
+    # MA005 second column: what the never-called tools cost per turn, when a tools/list dump is supplied.
+    for n in sorted(set(desc_tokens or {}) & set(by_name)):
+        desc = desc_tokens[n]
+        if not desc:
+            continue
+        called = set(tool_usage.get(n) or {})
+        unused = {t: tok for t, tok in desc.items() if t not in called}
+        if not unused:
+            continue
+        srcs = ", ".join(sorted({s["src"] for s in by_name[n]}))
+        tail = sum(unused.values())
+        add(
+            "MA005",
+            n,
+            srcs,
+            f"unused tail: {len(unused)}/{len(desc)} tools, ~{tail} description tokens on every turn"
+            f" ({', '.join(sorted(unused)[:3])}{'...' if len(unused) > 3 else ''})",
+        )
+
     for n, items in sorted(by_name.items()):
         if len({i["sig"] for i in items}) > 1:
             srcs = ", ".join(sorted({i["src"] for i in items}))
@@ -181,6 +223,12 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--days", type=int, default=14)
     ap.add_argument("--tokens-per-server", type=int, default=508)
     ap.add_argument("--json", action="store_true", dest="as_json")
+    ap.add_argument(
+        "--descriptions",
+        type=Path,
+        default=None,
+        help="Optional tools/list dump {server: {tool: description}} to price unused tool descriptions.",
+    )
     ap.add_argument("--cwd", type=Path, default=Path("."))
     ap.add_argument("--home", type=Path, default=Path.home())
     args = ap.parse_args(argv)
@@ -188,7 +236,7 @@ def main(argv: list[str] | None = None) -> int:
     cwd = args.cwd.resolve()
     home = args.home.resolve()
     servers = load_servers(home, cwd)
-    findings, idle_cnt, total_cnt, tool_usage = audit(servers, home, args.days)
+    findings, idle_cnt, total_cnt, tool_usage = audit(servers, home, args.days, load_descriptions(args.descriptions))
     exit_code = max((f["exit"] for f in findings), default=0)
     waste = idle_cnt * args.tokens_per_server
 
