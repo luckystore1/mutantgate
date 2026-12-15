@@ -1,0 +1,1771 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>webhook-guard — check your Stripe webhook before a forged event pays for someone's order</title>
+<meta name="description" content="Paste your Stripe webhook handler, your /success route or your .env and see in one second whether the signature is verified on the raw body, whether a URL can mark an order paid, whether test keys are still in place and whether a retried event runs twice. 100% in your browser: nothing is uploaded." />
+<link rel="canonical" href="https://luckystore1.github.io/mutantgate/webhook-guard/" />
+<style>
+  :root{
+    --bg:#0b0e14; --card:#121722; --card2:#0e131c; --border:#232b3b; --text:#e6edf3;
+    --muted:#8b949e; --accent:#3fb950; --warn:#d29922; --crit:#f85149; --blue:#58a6ff;
+    --purple:#bc8cff; --btn:#238636; --btn2:#2ea043;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);line-height:1.55;
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    padding:22px 16px 70px}
+  .wrap{max-width:1000px;margin:0 auto}
+  a{color:var(--blue)}
+  .top{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:13px;color:var(--muted)}
+  .top a{color:var(--muted);text-decoration:none}
+  .top a:hover{color:var(--text)}
+  h1{font-size:clamp(26px,4.2vw,40px);line-height:1.15;margin:18px 0 10px;letter-spacing:-0.02em}
+  .lede{font-size:17px;color:#c9d1d9;max-width:800px;margin:0 0 14px}
+  .badges{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 22px}
+  .badge{display:inline-block;font-size:12px;font-weight:600;padding:4px 11px;border-radius:999px;
+    background:rgba(63,185,80,.12);color:var(--accent);border:1px solid rgba(63,185,80,.35)}
+  .badge.blue{background:rgba(88,166,255,.10);color:var(--blue);border-color:rgba(88,166,255,.3)}
+  .badge.grey{background:rgba(139,148,158,.1);color:var(--muted);border-color:var(--border)}
+  .panel{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:18px;margin:0 0 18px}
+  .panel h2{font-size:16px;margin:0 0 4px}
+  .panel .hint{color:var(--muted);font-size:13px;margin:0 0 14px}
+  .btn{display:inline-block;background:#1b2230;color:var(--text);border:1px solid var(--border);
+    padding:8px 13px;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;text-decoration:none}
+  .btn:hover{border-color:#3a465d;background:#222b3b}
+  .btn.primary{background:var(--btn);border-color:var(--btn);color:#fff}
+  .btn.primary:hover{background:var(--btn2)}
+  .btn.ghost{background:transparent;color:var(--blue);border-color:var(--border)}
+  .btn.sm{padding:5px 10px;font-size:12px;font-weight:500}
+  .btn[disabled]{opacity:.5;cursor:not-allowed}
+  .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+  .toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:12px}
+  textarea{width:100%;min-height:250px;background:#090c10;color:var(--text);
+    border:1px solid var(--border);border-radius:10px;padding:12px;font-size:12.5px;
+    font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;resize:vertical;line-height:1.5;
+    tab-size:2}
+  textarea:focus{outline:none;border-color:var(--blue)}
+  .chip{font-size:11px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;
+    padding:2px 9px;border-radius:999px;border:1px solid var(--border);color:var(--muted);background:#0b1018}
+  .chip.on{color:var(--blue);border-color:rgba(88,166,255,.4);background:rgba(88,166,255,.1)}
+  .chip.crit{color:var(--crit);border-color:rgba(248,81,73,.4);background:rgba(248,81,73,.1)}
+  .chip.warn{color:var(--warn);border-color:rgba(210,153,34,.4);background:rgba(210,153,34,.1)}
+  .chip.good{color:var(--accent);border-color:rgba(63,185,80,.4);background:rgba(63,185,80,.1)}
+  .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:4px 0 16px}
+  .tile{background:var(--card2);border:1px solid var(--border);border-radius:10px;padding:12px 13px}
+  .tile .k{font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+  .tile .v{font-size:22px;font-weight:700;margin-top:2px;font-variant-numeric:tabular-nums}
+  .tile .n{font-size:12px;color:var(--muted)}
+  .tile.alert .v{color:var(--crit)}
+  .tile.good .v{color:var(--accent)}
+  .tile.warn .v{color:var(--warn)}
+  .verdict{border-radius:12px;padding:14px 16px;margin:0 0 14px;border:1px solid;font-size:14px}
+  .verdict b{font-size:15px}
+  .verdict.blocked{border-color:rgba(248,81,73,.45);background:rgba(248,81,73,.09)}
+  .verdict.blocked b{color:#ff8b84}
+  .verdict.review{border-color:rgba(210,153,34,.45);background:rgba(210,153,34,.08)}
+  .verdict.review b{color:#e5b45a}
+  .verdict.safe{border-color:rgba(63,185,80,.45);background:rgba(63,185,80,.08)}
+  .verdict.safe b{color:var(--accent)}
+  .verdict .sub{color:var(--muted);font-size:13px;margin-top:4px}
+  .finding{border:1px solid var(--border);border-radius:12px;padding:14px 15px;margin:0 0 12px;background:var(--card2)}
+  .finding.critical{border-left:3px solid var(--crit)}
+  .finding.warn{border-left:3px solid var(--warn)}
+  .finding.safe{border-left:3px solid #2d3648}
+  .finding .head{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:6px}
+  .finding .rid{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:11px;
+    font-weight:700;color:var(--muted);border:1px solid var(--border);border-radius:5px;padding:0 5px}
+  .finding h3{font-size:14.5px;margin:0;font-weight:650;line-height:1.35;flex:1 1 320px}
+  .finding .where{font-size:12px;color:var(--muted);font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+    margin:0 0 8px;word-break:break-all}
+  .finding .what{font-size:12px;color:#c9d1d9;background:#0b1018;border:1px solid var(--border);
+    border-radius:6px;padding:3px 7px;display:inline-block;margin:0 0 6px;
+    font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;word-break:break-all}
+  .pill{display:inline-block;font-size:10.5px;font-weight:800;letter-spacing:.06em;
+    padding:2px 8px;border-radius:999px;text-transform:uppercase}
+  .pill.critical{background:rgba(248,81,73,.16);color:#ff8b84}
+  .pill.warn{background:rgba(210,153,34,.16);color:#e5b45a}
+  .pill.safe{background:rgba(139,148,158,.16);color:var(--muted)}
+  .finding p{margin:6px 0;font-size:13.5px;color:#c9d1d9}
+  .finding .lbl{font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin:10px 0 4px}
+  pre{margin:6px 0 0;background:#090c10;border:1px solid var(--border);border-radius:8px;padding:10px 11px;
+    overflow-x:auto;font-size:12px;line-height:1.5;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+    color:#c9d1d9;white-space:pre}
+  .prewrap{position:relative}
+  .copy{position:absolute;top:6px;right:6px;background:#1b2230;border:1px solid var(--border);color:var(--muted);
+    border-radius:6px;font-size:11px;padding:2px 7px;cursor:pointer}
+  .copy:hover{color:var(--text);border-color:#3a465d}
+  .exports{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 4px}
+  .empty{color:var(--muted);font-size:13px;padding:8px 0}
+  .hidden{display:none!important}
+  .files{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 0}
+  .filen{font-size:11px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+    border:1px solid var(--border);background:#0b1018;color:var(--muted);border-radius:6px;padding:2px 7px}
+  .pro{background:linear-gradient(135deg,rgba(248,81,73,.10),rgba(88,166,255,.08));
+    border:1px solid rgba(248,81,73,.34);border-radius:14px;padding:20px;margin:24px 0 18px}
+  .pro h2{margin:8px 0 6px;font-size:21px}
+  .pro ul{margin:10px 0 16px 20px;padding:0;color:#c9d1d9;font-size:14px}
+  .pro li{margin-bottom:7px}
+  .pro .price{font-size:15px;color:#c9d1d9;margin:0 0 12px}
+  .pro .price b{font-size:22px;color:#fff}
+  .pro .fine{font-size:12px;color:var(--muted);margin:10px 0 0;max-width:720px}
+  .colophon{border-top:1px solid var(--border);margin-top:26px;padding-top:16px;font-size:13px;color:var(--muted)}
+  .colophon h3{font-size:13px;color:var(--text);margin:16px 0 6px}
+  .colophon ol,.colophon ul{margin:6px 0 0 18px;padding:0}
+  .colophon li{margin-bottom:5px}
+  code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px;
+    background:#0b1018;border:1px solid var(--border);border-radius:4px;padding:1px 4px}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th,td{padding:7px 9px;text-align:left;border-bottom:1px solid #1b2230;vertical-align:top}
+  th{background:#0e131c;color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.04em}
+  tr:last-child td{border-bottom:none}
+  .tw{overflow-x:auto;border:1px solid var(--border);border-radius:10px}
+  .filters{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
+  .filters .btn.on{background:#222b3b;border-color:#3a465d;color:#fff}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <a href="../">&larr; MutantGate tools</a>
+    <span>webhook-guard <span class="chip" id="verChip">v1.0</span></span>
+  </div>
+
+  <h1>The money arrived. Your webhook never checked who sent the message.</h1>
+  <p class="lede">
+    Stripe proves a webhook with one signature over the exact bytes it sent. Everything that goes wrong in a
+    vibe-coded checkout goes wrong right here: the body is parsed before it is checked (so the check can never
+    pass), the check is skipped because it always threw, <code>/success?payment=success</code> marks the order
+    paid, a retried event credits twice, and the test key from last week is still in <code>.env.production</code>.
+    Paste the handler, the success route or the env file — webhook-guard reads it in your browser and tells you
+    which of those is true, with the line and the fix.
+  </p>
+  <div class="badges">
+    <span class="badge">100% in your browser — nothing uploaded</span>
+    <span class="badge blue">No sign-up, no install</span>
+    <span class="badge grey">MIT · works offline once loaded</span>
+  </div>
+
+  <div class="panel">
+    <div class="toolbar">
+      <div class="row">
+        <button class="btn primary" type="button" id="checkBtn">Check the handler</button>
+        <button class="btn" type="button" id="resetBtn">Clear</button>
+        <label class="btn ghost" for="files" style="cursor:pointer">Open files…</label>
+        <input id="files" type="file" multiple class="hidden" accept=".ts,.tsx,.js,.jsx,.mjs,.cjs,.py,.env,.env.*,.txt,.yml,.yaml,.json" />
+      </div>
+      <div class="row">
+        <span class="chip" id="fmtChip">waiting for input</span>
+        <span class="chip grey" id="sizeChip">0 chars</span>
+      </div>
+    </div>
+
+    <div class="row" style="margin-bottom:10px">
+      <span style="font-size:12px;color:var(--muted)">Try a real one:</span>
+      <button class="btn sm" type="button" data-sample="vulnerable">The Lovable checkout, as generated</button>
+      <button class="btn sm" type="button" data-sample="patched">Half-fixed: the check that can never pass</button>
+      <button class="btn sm" type="button" data-sample="mixed">Verified, but no idempotency</button>
+      <button class="btn sm" type="button" data-sample="safe">The same route, done right</button>
+    </div>
+
+    <textarea id="input" spellcheck="false" placeholder="Paste one of:
+  • app/api/stripe/webhook/route.ts        (Next.js App Router)
+  • pages/api/stripe/webhook.ts            (Next.js pages router)
+  • server.js / index.js                   (Express)
+  • main.py                                (FastAPI / Flask)
+  • supabase/functions/stripe-webhook/index.ts
+  • app/success/page.tsx  or  app/api/checkout/complete/route.ts
+  • .env.production                        (or any env file)
+  • several files at once: put a line '// file: path/to/file' above each one, or use Open files…
+
+Ctrl / ⌘ + Enter checks immediately. Nothing leaves this tab."></textarea>
+
+    <div class="files" id="fileList"></div>
+
+    <div class="row" style="margin-top:10px;justify-content:space-between">
+      <span class="empty" id="status">Not checked yet. Paste a handler — or press one of the samples above.</span>
+      <span class="empty">Ctrl / ⌘ + Enter</span>
+    </div>
+  </div>
+
+  <div id="results" class="hidden">
+    <div class="panel" style="padding:16px">
+      <div id="verdict"></div>
+      <div class="tiles" id="tiles"></div>
+      <div class="filters" id="filters">
+        <button class="btn sm on" type="button" data-filter="all">All</button>
+        <button class="btn sm" type="button" data-filter="critical">Critical</button>
+        <button class="btn sm" type="button" data-filter="warn">Warnings</button>
+        <button class="btn sm" type="button" data-filter="safe">Clean checks</button>
+      </div>
+      <div id="findings"></div>
+      <div class="exports">
+        <button class="btn" type="button" id="mdBtn">Download the report (.md)</button>
+        <button class="btn ghost" type="button" id="jsonBtn">Download findings (.json)</button>
+      </div>
+      <p class="empty" style="margin:8px 0 0">
+        The report is written for a pull request or a teammate: what is wrong, the line it is on, and the
+        replacement code.
+      </p>
+    </div>
+  </div>
+
+  <div class="pro">
+    <span class="badge grey">$9 one-time · Pro pack</span>
+    <h2>Put the same check in the commit, not in your memory</h2>
+    <p class="price"><b>$9</b> one-time · no subscription · ZIP download, your licence forever</p>
+    <ul>
+      <li><b><code>webhook-guard</code> CLI</b> — Python 3.8+, zero dependencies, no network. Scans a repo, the <code>git diff</code> against your base branch, or the staged files; JSON + Markdown report with the same rule ids as this page.</li>
+      <li><b><code>--ci</code> gate</b> — exit code 1 on any CRITICAL finding, so the unverified webhook cannot merge.</li>
+      <li><b>pre-commit hook installer</b> — one command; refuses the commit that adds <code>sk_test_</code>, <code>request.json()</code> before a signature check, or a <code>/success</code> route that writes <code>paid</code>.</li>
+      <li><b>GitHub Actions workflow</b> — drop it in <code>.github/workflows/</code> and every pull request gets the check, with the report as a step summary.</li>
+      <li><b>Five safe boilerplates</b> — Next.js App Router, Next.js pages/api, Express, FastAPI and a Supabase Edge Function: raw body, signature check, 400 on failure, event-id idempotency and refund/subscription events already wired.</li>
+      <li><b>Stripe CLI replay script</b> — <code>stripe-replay.sh</code> fires the six events that break real checkouts (completed, duplicate, refunded, disputed, failed renewal, cancelled) at your local endpoint, signed, so you see the double credit before a customer does.</li>
+      <li><b>Agent rules pack</b> — <code>CLAUDE.md</code>, <code>.cursorrules</code>, <code>AGENTS.md</code> snippets that stop Cursor, Claude Code and Copilot from writing the unverified version in the first place.</li>
+    </ul>
+    <div class="row">
+      <a class="btn primary" id="buyBtn" href="#" target="_blank" rel="noopener">Get the $9 pack</a>
+      <span class="empty" id="proNote">Loading checkout…</span>
+    </div>
+    <p class="fine">
+      The scanner on this page stays free and stays offline. The pack is the part that runs when you are not
+      looking: in the hook, in CI, and in the rules you hand to the agent.
+    </p>
+  </div>
+
+  <div class="colophon">
+    <h3>Why this one bug costs money four different ways</h3>
+    <p>
+      A webhook is the only message that proves money moved: Stripe signs it, and nobody else can. Remove that
+      signature and the endpoint becomes a form anyone can submit. Parse the body first and the signature stops
+      matching, which is how the check gets deleted. Trust <code>?payment=success</code> and the order id in a
+      support email becomes a free order. Skip the event-id record and Stripe's own retry credits the account
+      twice. Each of those is a line of code an AI writes by default, and each is cheap to catch before the first
+      real customer.
+    </p>
+    <h3>What it reads</h3>
+    <div class="tw">
+      <table>
+        <thead><tr><th>Input</th><th>What it looks for</th><th>Rule</th></tr></thead>
+        <tbody>
+          <tr><td>webhook handler (TS/JS/Python)</td><td>an event handled with no signature verification</td><td>WG001</td></tr>
+          <tr><td>webhook handler</td><td><code>request.json()</code>, <code>req.body</code> or a global <code>express.json()</code> before <code>constructEvent</code>; <code>pages/api</code> without <code>bodyParser:false</code></td><td>WG002</td></tr>
+          <tr><td>/success route or page</td><td>a query parameter flipping an order to paid, or a page claiming success with nothing behind it</td><td>WG003 / WG107</td></tr>
+          <tr><td>any file</td><td><code>sk_test_</code>, <code>sk_live_</code>, <code>whsec_</code> literals; a secret behind <code>NEXT_PUBLIC_</code>/<code>VITE_</code></td><td>WG004 / WG011</td></tr>
+          <tr><td>webhook handler</td><td>fulfilment with no record of <code>event.id</code></td><td>WG005</td></tr>
+          <tr><td>webhook handler</td><td>a <code>catch</code> that logs the failed signature and keeps going; a secret with a hardcoded fallback; the API key used as the signing secret; an env flag that skips the check</td><td>WG006 / WG007 / WG008 / WG010</td></tr>
+          <tr><td>checkout creation</td><td><code>unit_amount</code> taken from the request body</td><td>WG009</td></tr>
+          <tr><td>.env files</td><td>a live or test key and a signing secret in the file, a test key in a production env, placeholders only</td><td>WG004 / WG108 / WG109 / WG904</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <h3>What it deliberately does not do</h3>
+    <ul>
+      <li>It does not log into Stripe, so it cannot tell you whether the endpoint is in live or test mode. It can tell you the code would work in neither.</li>
+      <li>It does not read your git history or your <code>.gitignore</code>: a key in a pasted <code>.env</code> is reported as a key, and whether that file is committed is your side of the line.</li>
+      <li>It does not call anything out to the network. Open devtools with the page loaded and watch: no requests.</li>
+      <li>It is a static read, so it cannot prove a handler is correct — it can prove that the five things that break real checkouts are not in the code you pasted.</li>
+    </ul>
+    <p style="margin-top:14px">
+      Built by <a href="../">MutantGate</a>. Same family: <a href="../migration-guard/">migration-guard</a> (the migration that takes production down),
+      <a href="../reconcile-lite/">reconcile-lite</a> (invoices ↔ receipts), <a href="../supa-guard/">supa-guard</a> (RLS &amp; secret leaks).
+      MIT. No tracking, no cookies, no account.
+    </p>
+  </div>
+</div>
+
+<script>
+/*!
+ * webhook-guard — the ten seconds before a forged webhook pays for someone else's order
+ * Static analysis for Stripe webhook handlers, /success routes and .env files.
+ * Runs entirely in the browser: no network calls, no upload, no dependencies.
+ * MIT License.
+ *
+ * The module is dependency-free and side-effect-free so the same code can be
+ * (a) inlined into the static page and (b) unit tested from QuickJS against the
+ * fixtures in tests/fixtures.
+ */
+(function (root, factory) {
+  if (typeof module === 'object' && module.exports) module.exports = factory();
+  else root.WebhookGuard = factory();
+})(typeof globalThis !== 'undefined' ? globalThis : this, function () {
+  'use strict';
+
+  var VERSION = '1.0.0';
+
+  /* ================================================================== *
+   * 0. Rules
+   * ================================================================== */
+
+  var RULES = [
+    { id: 'WG001', severity: 'critical', title: 'Webhook handler trusts an unverified event' },
+    { id: 'WG002', severity: 'critical', title: 'Body parsed before signature verification (the signature can never match)' },
+    { id: 'WG003', severity: 'critical', title: '/success route marks the order paid from a URL parameter' },
+    { id: 'WG004', severity: 'critical', title: 'Stripe secret key or signing secret found in the code' },
+    { id: 'WG005', severity: 'critical', title: 'No idempotency: a retried event runs the fulfilment twice' },
+    { id: 'WG006', severity: 'critical', title: 'Verification error swallowed, handler carries on' },
+    { id: 'WG007', severity: 'critical', title: 'Webhook secret has a hardcoded fallback' },
+    { id: 'WG008', severity: 'critical', title: 'Webhook secret is the API key (or a publishable key)' },
+    { id: 'WG009', severity: 'critical', title: 'Checkout amount comes from the client' },
+    { id: 'WG010', severity: 'critical', title: 'Signature check can be switched off by an env flag' },
+    { id: 'WG011', severity: 'critical', title: 'Secret key exposed to the browser via a public env prefix' },
+    { id: 'WG012', severity: 'critical', title: 'Live key and test key in the same configuration' },
+
+    { id: 'WG101', severity: 'warn', title: 'Handler returns 200 when fulfilment fails (Stripe will not retry)' },
+    { id: 'WG102', severity: 'warn', title: 'Signature tolerance is zero or too wide' },
+    { id: 'WG103', severity: 'warn', title: 'Only checkout.session.completed is handled' },
+    { id: 'WG104', severity: 'warn', title: 'Session retrieved but payment_status never checked' },
+    { id: 'WG105', severity: 'warn', title: 'No try/catch around verification (forged requests answer 500)' },
+    { id: 'WG106', severity: 'warn', title: 'Unknown event types fall through silently' },
+    { id: 'WG107', severity: 'warn', title: 'Page claims "payment successful" from a URL parameter' },
+    { id: 'WG108', severity: 'warn', title: 'Test-mode key in a file that looks like production' },
+    { id: 'WG109', severity: 'warn', title: 'Secret-looking value left in an example env file' },
+    { id: 'WG110', severity: 'warn', title: 'Webhook route has no explicit method/route guard' },
+
+    { id: 'WG901', severity: 'safe', title: 'Signature verified against the raw body with a secret from the environment' },
+    { id: 'WG902', severity: 'safe', title: 'Event id is recorded, so a retry is a no-op' },
+    { id: 'WG903', severity: 'safe', title: '/success route asks Stripe, and grants nothing on its own' },
+    { id: 'WG904', severity: 'safe', title: 'Env file carries names and placeholders, no literal secret' }
+  ];
+
+  var RULE_MAP = {};
+  for (var ri = 0; ri < RULES.length; ri++) RULE_MAP[RULES[ri].id] = RULES[ri];
+
+  /* ================================================================== *
+   * 1. Small helpers
+   * ================================================================== */
+
+  function lineStarts(text) {
+    var starts = [0], i = 0;
+    while ((i = text.indexOf('\n', i)) !== -1) { i++; starts.push(i); }
+    return starts;
+  }
+
+  function lineAt(starts, pos) {
+    var lo = 0, hi = starts.length - 1;
+    while (lo < hi) {
+      var mid = (lo + hi + 1) >> 1;
+      if (starts[mid] <= pos) lo = mid; else hi = mid - 1;
+    }
+    return lo + 1;
+  }
+
+  function collapse(s) {
+    return String(s == null ? '' : s).replace(/\s+/g, ' ').trim();
+  }
+
+  function clip(s, n) {
+    var c = collapse(s);
+    n = n || 200;
+    return c.length > n ? c.slice(0, n - 1) + '\u2026' : c;
+  }
+
+  function lineText(text, starts, line) {
+    var from = starts[line - 1], to = line < starts.length ? starts[line] : text.length;
+    return text.slice(from, to).replace(/\r?\n$/, '');
+  }
+
+  function countOf(code, re) {
+    var m, n = 0;
+    var g = new RegExp(re.source, 'g');
+    while ((m = g.exec(code)) !== null) { n++; if (m.index === g.lastIndex) g.lastIndex++; }
+    return n;
+  }
+
+  /* ---- comment masking: same length, newlines kept, so line numbers survive ---- */
+
+  function maskComments(text, lang) {
+    var n = text.length, out = new Array(n), i;
+    for (i = 0; i < n; i++) out[i] = text.charAt(i);
+    function blank(from, to) {
+      for (var k = from; k < to && k < n; k++) {
+        if (out[k] !== '\n' && out[k] !== '\r') out[k] = ' ';
+      }
+    }
+    if (lang === 'env') {
+      var p = 0;
+      while (p <= n) {
+        var e = text.indexOf('\n', p);
+        if (e === -1) e = n;
+        var line = text.slice(p, e);
+        var hash = -1;
+        for (var h = 0; h < line.length; h++) {
+          var ch = line.charAt(h);
+          if (ch === '#' && (h === 0 || line.charAt(h - 1) === ' ' || line.charAt(h - 1) === '\t')) { hash = h; break; }
+        }
+        if (hash >= 0) blank(p + hash, e);
+        p = e + 1;
+      }
+      return out.join('');
+    }
+
+    var state = 'code';
+    var quote = null;
+    var docTag = null;
+    for (i = 0; i < n; i++) {
+      var c = text.charAt(i), d = text.charAt(i + 1);
+      if (state === 'code') {
+        if (c === '/' && d === '/') { state = 'line'; blank(i, i + 2); i++; continue; }
+        if (c === '/' && d === '*') { state = 'block'; blank(i, i + 2); i++; continue; }
+        if (c === '#' && lang === 'py') { state = 'hash'; continue; }
+        if (lang === 'py' && (text.substr(i, 3) === '\"\"\"' || text.substr(i, 3) === "'''")) {
+          docTag = text.substr(i, 3); state = 'doc'; blank(i, i + 3); i += 2; continue;
+        }
+        if (c === '"' || c === "'" || c === '`') { state = 'str'; quote = c; }
+      } else if (state === 'doc') {
+        if (text.substr(i, 3) === docTag) { blank(i, i + 3); i += 2; state = 'code'; continue; }
+        if (c !== '\n') out[i] = ' ';
+      } else if (state === 'line') {
+        if (c === '\n') state = 'code'; else out[i] = ' ';
+      } else if (state === 'hash') {
+        if (c === '\n') state = 'code'; else out[i] = ' ';
+      } else if (state === 'block') {
+        if (c === '*' && d === '/') { blank(i, i + 2); i++; state = 'code'; }
+        else if (c !== '\n') out[i] = ' ';
+      } else if (state === 'str') {
+        if (c === '\\') { i++; continue; }
+        if (c === quote) state = 'code';
+        else if (c === '\n' && quote !== '`') state = 'code';
+      }
+    }
+    return out.join('');
+  }
+
+  /* ---- brace / paren matching (comments already masked) ---- */
+
+  function matchBrace(code, openIndex) {
+    var n = code.length, depth = 0;
+    for (var i = openIndex; i < n; i++) {
+      var c = code.charAt(i);
+      if (c === '{') depth++;
+      else if (c === '}') { depth--; if (depth === 0) return i; }
+    }
+    return -1;
+  }
+
+  /* ================================================================== *
+   * 2. File splitting and classification
+   * ================================================================== */
+
+  var PATH_RE = /((?:[\w@.\-]+\/)*(?:\.env[\w.\-]*|[\w@.\-]+\.(?:tsx?|jsx?|mjs|cjs|py|rb|go|php|java|kt|rs|json|ya?ml|toml|env|example|local|sql|md|txt|sh)))/;
+
+  function looksLikePath(s) {
+    if (!s) return false;
+    s = collapse(s).replace(/^['"`<(\[]+|['"`>)\]]+$/g, '');
+    if (s.length > 160 || /\s/.test(s)) return false;
+    return PATH_RE.test(s);
+  }
+
+  function cleanPath(s) {
+    s = collapse(s).replace(/^['"`<(\[]+|['"`>)\]]+$/g, '');
+    var m = s.match(PATH_RE);
+    return m ? m[1] : s;
+  }
+
+  function splitFiles(text) {
+    var starts = lineStarts(text);
+    var lines = text.split('\n');
+    var marks = [];
+    for (var i = 0; i < lines.length; i++) {
+      var raw = lines[i], line = raw.trim();
+      var m;
+      if (!line) continue;
+      m = line.match(/^\/\/\s*(?:file|File|FILE|path|Path)?\s*:?\s*(\S+)$/) ||
+          line.match(/^#\s*(?:file|File|FILE|path|Path)\s*:?\s*(\S+)$/) ||
+          line.match(/^--\s*(?:file|File)\s*:?\s*(\S+)$/) ||
+          line.match(/^={2,}\s*(.+?)\s*={2,}$/) ||
+          line.match(/^---+\s*(\S+)\s*---+\s*$/);
+      if (m && looksLikePath(m[1])) {
+        marks.push({ line: i, name: cleanPath(m[1]) });
+        continue;
+      }
+      if (line.charAt(0) === '/' && line.indexOf(' ') === -1 && looksLikePath(line)) {
+        marks.push({ line: i, name: cleanPath(line) });
+      }
+    }
+    if (!marks.length) {
+      return [{ name: '', text: text, startLine: 1, guessed: true }];
+    }
+    if (marks[0].line > 0) marks.unshift({ line: 0, name: '', header: true });
+    var files = [];
+    for (var k = 0; k < marks.length; k++) {
+      var from = marks[k].line + (marks[k].header ? 0 : 1);
+      var to = k + 1 < marks.length ? marks[k + 1].line : lines.length;
+      var body = lines.slice(from, to).join('\n');
+      if (!body.trim() && k === 0) continue;
+      files.push({
+        name: marks[k].name || '',
+        text: body,
+        startLine: from + 1,
+        guessed: false
+      });
+    }
+    return files.length ? files : [{ name: '', text: text, startLine: 1, guessed: true }];
+  }
+
+  function langOf(name, text) {
+    var n = (name || '').toLowerCase();
+    if (/\.env(\.|$)|(^|\/)\.env|\.env$/.test(n) || /\.env\.(local|production|development|example|sample|test)/.test(n)) return 'env';
+    if (n.indexOf('.py') > -1) return 'py';
+    if (/\.(tsx?|jsx?|mjs|cjs)$/.test(n)) return 'js';
+    if (n.indexOf('.php') > -1) return 'php';
+    if (/\.(ya?ml|json|toml|md|txt|sql|sh)$/.test(n)) return 'other';
+    var envLines = 0, kvLines = 0, ls = text.split('\n');
+    for (var i = 0; i < ls.length; i++) {
+      var l = ls[i].trim();
+      if (!l || l.charAt(0) === '#') continue;
+      envLines++;
+      if (/^[A-Z][A-Z0-9_]*\s*=/.test(l)) kvLines++;
+    }
+    if (envLines >= 2 && kvLines / envLines > 0.7) return 'env';
+    if (/\b(?:const|let|var)\s+\w+\s*=|=>|\brequire\s*\(|\bfrom\s+['"]|\bexport\s+(?:async\s+)?(?:function|default|const|class)|\bexport\s+async\s+function|interface\s+\w+|<[A-Z]\w*[\s/>]/.test(text)) return 'js';
+    if (/^\s*(?:def|class)\s+\w+.*:\s*$|^\s*from\s+[\w.]+\s+import\s+|^\s*import\s+[\w.]+\s*(?:as\s+\w+)?\s*$|@app\.(?:post|get)\(/m.test(text)) return 'py';
+    if (/\b(?:const|let|var|function|export|import)\b/.test(text)) return 'js';
+    return 'other';
+  }
+
+  function guessName(text, lang) {
+    if (lang === 'env') return '.env';
+    if (lang === 'py') return /FastAPI|@app\.(?:post|get)/.test(text) ? 'main.py' : 'webhook_handler.py';
+    if (lang === 'js') {
+      if (/construct_?[Ee]vent|stripe-signature/.test(text)) return 'app/api/stripe/webhook/route.ts';
+      if (/next\/server|NextResponse/.test(text)) return 'app/api/checkout/route.ts';
+      if (/express|res\.send\(/.test(text)) return 'server.js';
+      return 'handler.ts';
+    }
+    return 'input.txt';
+  }
+
+  function detectFramework(text, filename) {
+    var n = (filename || '').toLowerCase(), code = text || '';
+    if (langOf(n, code) === 'env') return 'env';
+    if (/app\/api|app\/.*route\.(?:ts|js)$|next\/server|NextResponse|useSearchParams/.test(n + ' ' + code)) return 'nextjs';
+    if (/pages\/api/.test(n)) return 'nextjs-pages';
+    if (/Deno\.serve|supabase\/functions/.test(n + ' ' + code)) return 'supabase';
+    if (/FastAPI\(|@app\.(?:post|get)|fastapi/.test(code)) return 'fastapi';
+    if (/from flask|Flask\(__name__\)/.test(code)) return 'flask';
+    if (/Django|@csrf_exempt|HttpResponse/.test(code)) return 'django';
+    if (/express\(|require\(['"]express|from ['"]express/.test(code)) return 'express';
+    if (/\$stripe|Stripe::Webhook/.test(code)) return 'php';
+    if (langOf(n, code) === 'py') return 'python';
+    if (langOf(n, code) === 'js') return 'node';
+    return 'unknown';
+  }
+
+  /* ================================================================== *
+   * 3. Signal dictionaries
+   * ================================================================== */
+
+  var S = {
+    verify: /\bconstruct_?[Ee]vent(?:Async)?\s*\(|\.verifyHeader\s*\(|\bverify_header\s*\(|WebhookSignature\.verify|Stripe::Webhook::constructEvent/,
+    parseJson: /await\s+(?:request|req)\.json\s*\(\s*\)|\b(?:req|request)\.json\s*\(\s*\)|JSON\.parse\s*\(|\.get_json\s*\(\s*\)|\bjson\.loads\s*\(|await\s+request\.json\(/,
+    rawBody: /await\s+(?:request|req)\.(?:text|arrayBuffer)\s*\(\s*\)|express\.raw\s*\(|request\.get_data\s*\(\s*\)|await\s+request\.body\s*\(\s*\)|\$request->getContent\(\)/,
+    jsonParserMount: /express\.json\s*\(|bodyParser\.json\s*\(|app\.use\s*\(\s*express\.json/,
+    grant: /\.update\s*\(|\.insert\s*\(|\.upsert\s*\(|\bUPDATE\s+[A-Za-z_"]|status\s*[:=]\s*['"]paid|is_?paid\s*[:=]|mark_?paid|setPaid|entitle|provision|\bgrant\w*\s*\(|addCredits|increment\w*\s*\(/i,
+    dedupe: /processed_?events?|webhook_?events?|event_?log|processedEvent|seenEvents|already_?(?:processed|handled|seen)|onConflict|duplicate/i,
+    successRoute: /success|thank-?you|checkout-?return|payment-?complete|order-?complete/i,
+    clientParam: /searchParams\.get\s*\(\s*['"](?:session_id|payment|status|success|amount|price)['"]|req\.query\.(?:session_id|payment|success|amount|price)|request\.args\.get\s*\(\s*['"](?:session_id|payment|success|amount)|request\.GET\.get\s*\(\s*['"](?:session_id|payment|success)|useSearchParams\s*\(\s*\)/,
+    serverVerify: /sessions\.retrieve\s*\(|checkout\.sessions\.retrieve\s*\(|Session\.retrieve\s*\(|retrieve\s*\(\s*['"]?cs_/,
+    paymentStatus: /payment_status|status\s*===\s*['"]paid|status\s*==\s*['"]paid|paid\s*===\s*true/,
+    refunds: /charge\.refunded|customer\.subscription\.deleted|invoice\.payment_failed|charge\.dispute|payment_intent\.payment_failed|subscription\.deleted|refund/i,
+    eventSwitch: /event\.type|event\[['"]type['"]\]|switch\s*\(\s*event\.type|if\s*\(\s*event\.type/,
+    secretKeyAsSecret: /construct_?[Ee]vent\s*\([^)]*STRIPE_SECRET_KEY|verify_header\s*\([^)]*SECRET_KEY/,
+    publicSecret: /\b(?:NEXT_PUBLIC|VITE|REACT_APP|PUBLIC|EXPO_PUBLIC)_\w*(?:STRIPE\w*SECRET|SECRET\w*KEY|WEBHOOK\w*SECRET)\w*\b/,
+    modeGuard: /NODE_ENV\s*(?:!==|===)\s*['"]production['"]|if\s*\(\s*process\.env\.NODE_ENV|if\s+os\.environ\.get\(\s*['"]ENV|DISABLE_\w*WEBHOOK|SKIP_\w*SIGNATURE|BYPASS_\w*SIGNATURE/i
+  };
+
+  /* ================================================================== *
+   * 4. Analysis
+   * ================================================================== */
+
+  function mkFinding(id, file, line, snippet, extra) {
+    var meta = RULE_MAP[id];
+    var f = {
+      id: id,
+      severity: meta.severity,
+      title: (extra && extra.title) || meta.title,
+      file: file.name || '',
+      line: line || 0,
+      snippet: clip(snippet, 220)
+    };
+    if (extra) {
+      if (extra.why) f.why = extra.why;
+      if (extra.fix) f.fix = extra.fix;
+      if (extra.what) f.what = extra.what;
+    }
+    if (!f.why) f.why = WHY[id] || '';
+    if (!f.fix) f.fix = FIX[id] || '';
+    return f;
+  }
+
+  var WHY = {
+    WG001: 'The handler reads the event out of the request body and acts on it. Stripe did not sign your request body as far as this code knows, so anyone who learns the URL (it is in the browser bundle of every page that starts a checkout, and in every screenshot of your Stripe dashboard) can POST {type:"checkout.session.completed"} and be handed the order, the plan or the credits you would have charged for.',
+    WG002: 'The signature is an HMAC over the exact bytes Stripe sent. Once the framework has parsed the JSON and you hand it back as an object (or a re-serialized string), the bytes have changed, so verification fails for every real event. The usual next step is to delete the check because "it always throws" — which turns this into WG001. On Express the same thing happens when express.json() is mounted globally before the webhook route.',
+    WG003: 'A GET route that flips an order to paid proves only that someone opened a URL. Stripe sends the buyer to the browser, and from there anyone can open the same URL with the same query string: no payment, no signature, no session check. Every order id that leaks (support mail, screenshots, an id in a URL) becomes a free order.',
+    WG004: 'A secret key that is in the code is in git, in every clone, in every zip you send a contractor, and in the bundle of any build that failed to strip it. A signing secret in the code lets anyone forge events that pass verification on your live endpoint.',
+    WG005: 'Stripe delivers at least once and retries for up to three days when your endpoint is slow, times out or answers 5xx. Without a record of which event ids were handled, the second delivery credits, emails or provisions a second time. The same thing happens when two events for one order arrive close together.',
+    WG006: 'The catch block logs the failure and execution continues into the fulfilment path with an object that was never verified — or with an empty one. Either way the endpoint answers 200 and the code after the check runs on data anyone can send.',
+    WG007: 'A fallback secret means verification succeeds against a value that is in the repository. In production, if the env var is missing (a renamed variable, a preview deploy, a fresh Vercel project) the code silently verifies against the committed test secret instead of failing loudly.',
+    WG008: 'The webhook signing secret is not the API key and not the publishable key. Verification with the wrong value throws on every event, and the fix people reach for is to stop verifying.',
+    WG009: 'The amount, price or product comes from the request, so the buyer chooses what to pay. Stripe will happily charge $0.50 for a $50 plan if the client says so, and your fulfilment logic never sees the difference.',
+    WG010: 'An env flag that skips the check is the same endpoint with the check off; it only takes one preview deploy with the flag set, or a .env copied from a laptop, for the live route to accept unsigned events.',
+    WG011: 'Any variable with a public prefix is inlined into the JavaScript the browser downloads. A secret key there is a secret key published on your domain — Stripe scans public repositories and pages for this and revokes the key when it finds one.',
+    WG012: 'A live key and a test key in the same configuration means the app can charge a real card while its webhook secret belongs to test mode (or the reverse). Whichever half surprises you, the money moves in the other mode.',
+    WG101: 'Returning 200 tells Stripe the event is delivered. If the database write or the email failed, the event is gone: no retry, no alert, a customer who paid and got nothing.',
+    WG102: 'The timestamp tolerance is what stops a captured request from being replayed. Zero rejects real events when clocks drift by a second; hours-wide accepts a signature captured this morning.',
+    WG103: 'Only the happy path is handled, so a refund, a chargeback, a failed renewal or a cancelled subscription never reaches your code. The customer keeps the plan after the money comes back.',
+    WG104: 'Retrieving the session is the right instinct, but without reading payment_status the retrieved object is used as proof of payment — an unpaid or expired session grants the same access as a paid one.',
+    WG105: 'Without a try/catch the framework answers 500 on a forged or stale request. Stripe treats 500 as a failure and keeps retrying the same bad request, and your error budget fills with noise that hides the real problem.',
+    WG106: 'Event types you did not name fall out of the if/switch with no log. When Stripe adds the event you needed (or you enable a feature that emits it) nothing reaches you, and there is no trace that it arrived.',
+    WG107: 'The page decides what to show from the query string, so anyone can see the success screen. It is harmless until something downstream — a webhook, a support reply, a manual refund — reads that screen as evidence that the money arrived.',
+    WG108: 'A test-mode key in a production-looking file is how a launch ends with "payments work, but only with test cards". Live mode rejects the key, or worse, test webhooks are validated against test secrets while live events fail silently.',
+    WG109: 'Example files get copied into real ones. A literal key in .env.example is a key that ends up in a project that only ever had the example.',
+    WG110: 'A webhook route that accepts every method (or a GET) can be hit from a browser or a crawler. It does not break verification, but it turns your endpoint into a URL that answers to things Stripe never sends.',
+    WG901: 'The exact bytes of the request go into constructEvent, the secret comes from the environment with no fallback, and a bad signature leaves the handler before any side effect.',
+    WG902: 'The event id is written before the work runs (or the work is keyed by it), so Stripe\'s retry and the duplicate delivery both land on a row that already exists.',
+    WG903: 'The page asks Stripe what happened to this session and renders the answer. Nothing is granted from the URL, so the URL is worth nothing to whoever finds it.',
+    WG904: 'The file carries variable names and placeholders only. Nothing here can be spent.'
+  };
+
+  var FIX = {
+    WG001: [
+      '// the whole check: raw bytes in, verified event out',
+      'const body = await request.text();                       // NOT request.json()',
+      'const sig = request.headers.get(\'stripe-signature\');',
+      'if (!sig) return new Response(\'missing signature\', { status: 400 });',
+      'let event;',
+      'try {',
+      '  event = stripe.webhooks.constructEvent(body, sig, process.env.STRIPE_WEBHOOK_SECRET);',
+      '} catch (err) {',
+      '  return new Response(`bad signature: ${err.message}`, { status: 400 });',
+      '}'
+    ].join('\n'),
+    WG002: [
+      '// Next.js App Router — read the raw body, never the parsed one',
+      'const body = await request.text();',
+      'const event = stripe.webhooks.constructEvent(body, sig, secret);',
+      '',
+      '// Express — raw parser only on this route, and mount it BEFORE express.json()',
+      'app.post(\'/api/webhook\', express.raw({ type: \'application/json\' }), handler);',
+      '',
+      '// Next.js pages/api — opt the body parser out',
+      'export const config = { api: { bodyParser: false } };',
+      '',
+      '// FastAPI — the bytes, not the model',
+      'body = await request.body()',
+      'event = stripe.Webhook.construct_event(body, sig, secret)'
+    ].join('\n'),
+    WG003: [
+      '// the page grants nothing; it asks Stripe what happened',
+      'const session = await stripe.checkout.sessions.retrieve(sessionId);',
+      'if (session.payment_status !== \'paid\') return notYet();',
+      '// fulfilment already happened in the webhook, keyed by session.id',
+      'const order = await db.order.findUnique({ where: { stripeSessionId: session.id } });',
+      'return order?.status === \'paid\' ? success() : notYet();'
+    ].join('\n'),
+    WG004: [
+      '# nothing that starts with sk_live_, sk_test_, rk_live_ or whsec_ lives in code',
+      'STRIPE_SECRET_KEY=            # set in the host\'s env settings, not here',
+      'STRIPE_WEBHOOK_SECRET=        # from: stripe listen / dashboard > webhooks > signing secret',
+      '',
+      '# if a key was ever committed: roll it in the Stripe dashboard first, then clean history.',
+      '# rolling it is the fix; deleting the commit is not.'
+    ].join('\n'),
+    WG005: [
+      '// claim the event id before doing the work',
+      'try {',
+      '  await db.processedEvent.create({ data: { id: event.id } });',
+      '} catch (e) {',
+      '  if (isUniqueViolation(e)) return ok();   // already handled — 200, do nothing',
+      '  throw e;',
+      '}',
+      'await fulfil(event);',
+      '',
+      '-- or, if you would rather not add a table, at least make the write idempotent:',
+      'update orders set status = \'paid\' where stripe_session_id = $1 and status <> \'paid\';'
+    ].join('\n'),
+    WG006: [
+      'try {',
+      '  event = stripe.webhooks.constructEvent(body, sig, secret);',
+      '} catch (err) {',
+      '  console.error(\'webhook signature failed\', err.message);',
+      '  return new Response(\'invalid signature\', { status: 400 });   // stop here',
+      '}'
+    ].join('\n'),
+    WG007: [
+      'const secret = process.env.STRIPE_WEBHOOK_SECRET;',
+      'if (!secret) throw new Error(\'STRIPE_WEBHOOK_SECRET is not set\');   // fail loudly, at boot'
+    ].join('\n'),
+    WG008: [
+      '// the signing secret is its own value, from the endpoint, not from the API keys page',
+      'const secret = process.env.STRIPE_WEBHOOK_SECRET;      // whsec_…',
+      'const stripe = new Stripe(process.env.STRIPE_SECRET_KEY);  // sk_… — used to call the API, not to verify'
+    ].join('\n'),
+    WG009: [
+      '// the server decides the price',
+      'const session = await stripe.checkout.sessions.create({',
+      '  line_items: [{ price: PRICE_IDS[plan], quantity: 1 }],   // from your own config',
+      '  mode: \'payment\',',
+      '  success_url: `${origin}/success?session_id={CHECKOUT_SESSION_ID}`',
+      '});'
+    ].join('\n'),
+    WG010: [
+      '// there is no flag. the check runs in every environment.',
+      'const event = stripe.webhooks.constructEvent(body, sig, secret);'
+    ].join('\n'),
+    WG011: [
+      '# server only: no NEXT_PUBLIC_ / VITE_ / REACT_APP_ prefix',
+      'STRIPE_SECRET_KEY=sk_live_…        # only read by server code',
+      'NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY=pk_live_…   # this one may go to the browser'
+    ].join('\n'),
+    WG101: [
+      'try {',
+      '  await fulfil(event);',
+      '} catch (err) {',
+      '  console.error(\'fulfilment failed\', event.id, err);',
+      '  return new Response(\'retry\', { status: 500 });   // let Stripe retry',
+      '}',
+      'return ok();'
+    ].join('\n'),
+    WG102: [
+      'stripe.webhooks.constructEvent(body, sig, secret, 300);   // default 300s is right'
+    ].join('\n'),
+    WG103: [
+      'switch (event.type) {',
+      '  case \'checkout.session.completed\':  return onPaid(event);',
+      '  case \'charge.refunded\':            return onRefunded(event);',
+      '  case \'charge.dispute.created\':     return onDispute(event);',
+      '  case \'invoice.payment_failed\':     return onRenewalFailed(event);',
+      '  case \'customer.subscription.deleted\': return onCancelled(event);',
+      '  default: console.log(\'unhandled stripe event\', event.type); return ok();',
+      '}'
+    ].join('\n'),
+    WG104: [
+      'const session = await stripe.checkout.sessions.retrieve(sessionId);',
+      'if (session.payment_status !== \'paid\') return notYet();'
+    ].join('\n'),
+    WG105: [
+      'try {',
+      '  event = stripe.webhooks.constructEvent(body, sig, secret);',
+      '} catch (err) {',
+      '  return new Response(\'invalid signature\', { status: 400 });',
+      '}'
+    ].join('\n'),
+    WG106: [
+      'default:',
+      '  console.log(\'unhandled stripe event\', event.type, event.id);',
+      '  return ok();'
+    ].join('\n'),
+    WG107: [
+      '// show the truth, not the query string',
+      'const order = await getOrderBySession(sessionId);',
+      'if (order?.status !== \'paid\') return <p>We are still confirming the payment.</p>;'
+    ].join('\n')
+  };
+
+  /* ---- 4a. env files ---- */
+
+  function analyzeEnvFile(file, out) {
+    var lines = file.text.split('\n');
+    var starts = lineStarts(file.text);
+    var code = maskComments(file.text, 'env');
+    var isExample = /\.(example|sample|template|dist)$/i.test(file.name);
+    var isProd = /(?:^|[.\-_/])prod/i.test(file.name);
+    var secrets = 0;
+
+    for (var i = 0; i < lines.length; i++) {
+      var line = code.split('\n')[i] || '';
+      var m = line.match(/^\s*(?:export\s+)?([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(.*)$/);
+      if (!m) continue;
+      var key = m[1], value = m[2].trim().replace(/^['"]|['"]$/g, '');
+      if (!value) continue;
+      var ln = i + 1;
+      var src = lineText(file.text, starts, ln);
+
+      if (S.publicSecret.test(key + '=' + value) || (/KEY|SECRET|TOKEN/i.test(key) && /^(?:sk|rk)_/.test(value) && /^(?:NEXT_PUBLIC|VITE|REACT_APP|EXPO_PUBLIC|PUBLIC)_/.test(key))) {
+        out.push(mkFinding('WG011', file, ln, src, {
+          what: key + ' is readable by the browser'
+        }));
+        secrets++;
+        continue;
+      }
+      if (/^whsec_/.test(value)) {
+        if (isExample) {
+          out.push(mkFinding('WG109', file, ln, src, { what: 'signing secret in an example file' }));
+        } else {
+          out.push(mkFinding('WG004', file, ln, src, {
+            title: 'Webhook signing secret sitting in an env file',
+            what: key + ' (' + value.slice(0, 10) + '\u2026)',
+            why: 'A whsec_ value is the one secret that makes a webhook trustworthy: with it, anyone can produce an event your endpoint accepts. It belongs in the host\'s environment settings, never in a file that is copied, zipped or committed. Files named .env (without .local) are committed by default in most templates.'
+          }));
+          secrets++;
+        }
+        continue;
+      }
+      if (/^(?:sk|rk)_(?:test|live)_/.test(value)) {
+        var isTest = /_(?:test)_/.test(value);
+        if (isExample) {
+          out.push(mkFinding('WG109', file, ln, src, { what: key + ' has a literal ' + (isTest ? 'test' : 'live') + ' key' }));
+        } else if (isTest && isProd) {
+          out.push(mkFinding('WG108', file, ln, src, {
+            what: key + ' = ' + value.slice(0, 12) + '\u2026',
+            why: 'This file is named for production and carries a test key. In live mode every charge is refused, and the webhook endpoint\'s test secret will not verify live events — the exact combination that reads as "payments are broken in production only".'
+          }));
+          secrets++;
+        } else if (isTest) {
+          out.push(mkFinding('WG004', file, ln, src, {
+            title: 'Test secret key in an env file',
+            what: key + ' = ' + value.slice(0, 12) + '\u2026',
+            why: 'A test key is still a key: it can read your test customers, create test charges and be used to sign test events. If this file is committed (the default for .env in most templates) it is in git history, and the moment the project switches to live mode someone swaps only one of the two keys.'
+          }));
+          secrets++;
+        } else {
+          out.push(mkFinding('WG004', file, ln, src, {
+            title: 'Live secret key in an env file',
+            what: key + ' = ' + value.slice(0, 12) + '\u2026',
+            why: 'A live key in a file is a live key in git, in backups, in every zip and in every screen share. If this file was ever committed, the key is spent: roll it in the Stripe dashboard, then set the new one in the host\'s environment settings.'
+          }));
+          secrets++;
+        }
+        continue;
+      }
+      if (/^pk_(?:test|live)_/.test(value) && isProd && /_test_/.test(value)) {
+        out.push(mkFinding('WG108', file, ln, src, { what: key + ' is a test publishable key' }));
+      }
+    }
+
+    if (!secrets) {
+      out.push(mkFinding('WG904', file, 0, firstMeaningfulLine(file.text), {
+        title: 'Env file carries names and placeholders, no literal secret'
+      }));
+    }
+  }
+
+  function firstMeaningfulLine(text) {
+    var ls = text.split('\n');
+    for (var i = 0; i < ls.length; i++) {
+      if (ls[i].trim() && ls[i].trim().charAt(0) !== '#') return ls[i];
+    }
+    return ls[0] || '';
+  }
+
+  /* ---- 4b. code files ---- */
+
+  function analyzeCodeFile(file, out) {
+    var raw = file.text;
+    var starts = lineStarts(raw);
+    var lang = langOf(file.name, raw);
+    var code = maskComments(raw, lang);
+    var name = file.name || '';
+    var lower = name.toLowerCase();
+    var base = lower.split('/').slice(-2).join('/');   // file + its folder, not the repo path
+
+    function ln(idx) { return lineAt(starts, Math.max(0, idx)); }
+    function srcAt(idx) { return lineText(raw, starts, ln(idx)); }
+
+    var verifyM = code.match(S.verify);
+    var verifyIdx = verifyM ? code.search(S.verify) : -1;
+    var parseM = code.match(S.parseJson);
+    var parseIdx = parseM ? code.search(S.parseJson) : -1;
+    var rawIdx = code.search(S.rawBody);
+    var grantIdx = code.search(S.grant);
+    var hasGrant = grantIdx >= 0;
+    var hasDedupe = S.dedupe.test(code);
+    var isEnvLike = false;
+
+    var hasEventShape = /event\.type|event\[['"]type['"]\]|event\.data\.object|event\[['"]data['"]\]|event\.id/.test(code) || /(?:const|let|var)\s+event\s*=/.test(code);
+    var stripeClient = /from\s+['"]stripe['"]|require\(\s*['"]stripe['"]\s*\)|new Stripe\(|import stripe/.test(code);
+    var webhookish = (/webhook/i.test(base) || /stripe-signature/i.test(code) ||
+      /construct_?[Ee]vent/.test(code) || /stripe\.webhooks/.test(code) || stripeClient) && hasEventShape;
+    var eventsHandled = S.eventSwitch.test(code);
+    var isRoute = webhookish;
+    var successish = S.successRoute.test(base) && !webhookish;
+    var successRouteString = /['"`]\/(?:api\/)?(?:[a-z\-]+\/)*(?:success|thank-you|checkout-success|payment-success)/.test(code);
+    if (!successish && successRouteString) successish = true;
+    if (!successish && !webhookish && S.clientParam.test(code) && (grantIdx >= 0 || /success|paid|confirm|thank/i.test(code))) successish = true;
+
+    /* ---------- WG011 / WG004: secrets in code ---------- */
+
+    /* ---------- WG007: fallback secrets (computed early: WG004 skips a fallback literal) ---------- */
+
+    var fb = code.match(/(?:process\.env\.[A-Z0-9_]*WEBHOOK[A-Z0-9_]*|os\.environ(?:\.get)?(?:\[|\(\s*)[^)\]]*WEBHOOK[^)\]]*)(?:\s*\|\|\s*|\s*\?\?\s*|,\s*)(['"])(whsec_[A-Za-z0-9_]*|)\1/);
+    var fbStart = fb ? code.indexOf(fb[0]) : -1;
+    var fbEnd = fb ? fbStart + fb[0].length : -1;
+
+    var skRe = /\b(?:sk|rk)_(?:test|live)_[A-Za-z0-9_]{6,}/g, m;
+    while ((m = skRe.exec(code)) !== null) {
+      var isTestKey = /_test_/.test(m[0]);
+      out.push(mkFinding('WG004', file, ln(m.index), srcAt(m.index), {
+        title: (isTestKey ? 'Test' : 'Live') + ' secret key hardcoded in the source',
+        what: name + ':' + ln(m.index) + ' \u00b7 ' + m[0].slice(0, 12) + '\u2026',
+        why: isTestKey
+          ? 'A key in the source is in git history, in the client bundle of any build that imports this file, and in every clone. Stripe scans public repositories for sk_test_ and sk_live_ prefixes and revokes keys it finds; before that happens, anyone with the repo can read your customers.'
+          : 'This is a live key in the source. Roll it in the Stripe dashboard now, then read it from process.env / os.environ. Deleting the line is not enough — git keeps it, and so does anyone who cloned.'
+      }));
+      break;
+    }
+    var whRe = /\bwhsec_[A-Za-z0-9_]{6,}/g;
+    while ((m = whRe.exec(code)) !== null) {
+      if (m.index >= fbStart && m.index < fbEnd) continue;
+      out.push(mkFinding('WG004', file, ln(m.index), srcAt(m.index), {
+        title: 'Webhook signing secret hardcoded in the source',
+        what: name + ':' + ln(m.index) + ' \u00b7 ' + m[0].slice(0, 10) + '\u2026',
+        why: 'With this value anyone can compute a valid stripe-signature for any body, so your verification stops being a check. The signing secret is per endpoint and can be rolled in the dashboard without touching the API keys.'
+      }));
+      break;
+    }
+    var pubRe = new RegExp(S.publicSecret.source, 'g');
+    while ((m = pubRe.exec(code)) !== null) {
+      out.push(mkFinding('WG011', file, ln(m.index), srcAt(m.index), {
+        what: m[0] + ' is inlined into the browser bundle'
+      }));
+      break;
+    }
+
+    /* ---------- WG007: fallback secrets ---------- */
+
+    if (fb) {
+      var gotLiteral = fb[2];
+      var idxF = code.indexOf(fb[0]);
+      out.push(mkFinding('WG007', file, ln(idxF), srcAt(idxF), {
+        title: gotLiteral ? 'Webhook secret falls back to a committed value' : 'Webhook secret falls back to an empty string',
+        why: gotLiteral
+          ? WHY.WG007
+          : 'The fallback is an empty string, so a missing variable does not stop the app: every real event fails verification with a confusing "no signature" error while the app looks healthy at boot. The day someone "fixes" it by skipping the check, the route accepts anything.'
+      }));
+    }
+
+    /* ---------- WG008: secret key used as webhook secret ---------- */
+
+    var wrongSecret = code.match(/construct_?[Ee]vent\s*\([^)]{0,200}(?:STRIPE_SECRET_KEY|SECRET_KEY['"]?\s*\))/);
+    if (wrongSecret && !/WEBHOOK_SECRET/.test(wrongSecret[0])) {
+      out.push(mkFinding('WG008', file, ln(code.indexOf(wrongSecret[0])), srcAt(code.indexOf(wrongSecret[0])), {
+        why: 'The third argument is the endpoint\'s signing secret (whsec_), not the account API key. With the API key here, verification throws on every event; the endpoint then answers 400 to all real traffic, which is how "the webhook just stopped working" starts.'
+      }));
+    }
+
+    /* ---------- webhook route rules ---------- */
+
+    if (isRoute) {
+      /* WG001 — no verification at all */
+      if (verifyIdx < 0 && (parseM || /event\s*=\s*(?:body|payload|req\.body|await)/.test(code))) {
+        var anchor = parseIdx >= 0 ? parseIdx : (code.search(/event\s*=/) >= 0 ? code.search(/event\s*=/) : 0);
+        out.push(mkFinding('WG001', file, ln(anchor), srcAt(anchor), {
+          why: WHY.WG001,
+          fix: FIX.WG001
+        }));
+      }
+
+      /* WG002 — parsed before verification */
+      if (verifyIdx >= 0 && lang !== 'py' && parseIdx >= 0 && parseIdx < verifyIdx) {
+        out.push(mkFinding('WG002', file, ln(parseIdx), srcAt(parseIdx), {
+          what: 'body is parsed at line ' + ln(parseIdx) + ', verified at line ' + ln(verifyIdx)
+        }));
+      }
+      if (verifyIdx >= 0 && S.jsonParserMount.test(code) && !/express\.raw/.test(code)) {
+        var mountIdx = code.search(S.jsonParserMount);
+        out.push(mkFinding('WG002', file, ln(mountIdx), srcAt(mountIdx), {
+          title: 'Global JSON body parser mounted before the webhook route',
+          why: 'express.json() (or bodyParser.json()) replaces the request stream with a parsed object before the webhook handler runs, so the bytes Stripe signed are gone. Either mount express.raw() on the webhook route before the global parser, or mount the parser after the route.'
+        }));
+      }
+      if (verifyIdx >= 0 && /pages\/api|NextApiRequest|NextApiResponse/.test(lower + ' ' + code) && !/bodyParser\s*:\s*false/.test(code)) {
+        out.push(mkFinding('WG002', file, ln(verifyIdx), srcAt(verifyIdx), {
+          title: 'pages/api route verifies without opting out of the body parser',
+          why: 'Next.js parses the body before your handler in pages/api, so req.body is an object and the raw bytes are gone. Without `export const config = { api: { bodyParser: false } }`, constructEvent throws on every real event.'
+        }));
+      }
+      if (verifyIdx >= 0 && lang === 'py' && /await\s+request\.json\s*\(|request\.get_json\s*\(/.test(code)) {
+        var pIdx = code.search(/await\s+request\.json\s*\(|request\.get_json\s*\(/);
+        if (pIdx < verifyIdx) {
+          out.push(mkFinding('WG002', file, ln(pIdx), srcAt(pIdx), {
+            title: 'FastAPI/Flask handler parses JSON before verifying',
+            why: 'await request.json() (FastAPI) and request.get_json() (Flask) both convert the body to an object; construct_event needs the bytes. Use await request.body() / request.get_data().'
+          }));
+        }
+      }
+
+      /* WG005 — idempotency */
+      var fulfils = hasGrant || /sendMail|sendEmail|resend|emails\.send|stripe\.subscriptions\.create|stripe\.customers\.create|customers\.create|addCredits/i.test(code);
+      if (verifyIdx >= 0 && fulfils && !hasDedupe) {
+        out.push(mkFinding('WG005', file, ln(grantIdx >= 0 ? grantIdx : verifyIdx), srcAt(grantIdx >= 0 ? grantIdx : verifyIdx), {
+          why: WHY.WG005,
+          fix: FIX.WG005
+        }));
+      }
+
+      /* WG006 — verification error swallowed */
+      if (verifyIdx >= 0) {
+        var after = code.slice(verifyIdx, Math.min(code.length, verifyIdx + 900));
+        var catchM = after.match(/\bcatch\s*(?:\([^)]*\))?\s*\{/);
+        if (catchM) {
+          var openIdx = verifyIdx + catchM.index + catchM[0].length - 1;
+          var closeIdx = matchBrace(code, openIdx);
+          if (closeIdx > openIdx) {
+            var body = code.slice(openIdx + 1, closeIdx);
+            var stops = /\breturn\b|\bthrow\b|\braise\b|\babort\b|\b400\b|status\(400\)|HTTPException|BadRequest/.test(body);
+            if (!stops) {
+              out.push(mkFinding('WG006', file, ln(openIdx), srcAt(openIdx), {
+                what: 'catch block: ' + clip(body, 110)
+              }));
+            }
+          }
+        } else if (!/\}\s*catch/.test(code)) {
+          var pyTry = /try\s*:/.test(code);
+          if (!pyTry) {
+            out.push(mkFinding('WG105', file, ln(verifyIdx), srcAt(verifyIdx)));
+          }
+        }
+      }
+
+      /* WG010 — env flag can disable verification */
+      if (/DISABLE_\w*(?:WEBHOOK|SIGNATURE|VERIFY)|SKIP_\w*(?:SIGNATURE|VERIFY)|BYPASS_\w*(?:SIGNATURE|VERIFY)/i.test(code) ||
+          /if\s*\(\s*process\.env\.NODE_ENV\s*!==\s*['"]production['"]\s*\)\s*(?:return|\{)/.test(code) ||
+          /if\s*\(\s*process\.env\.NODE_ENV\s*===?\s*['"]development['"]\s*\)/.test(code)) {
+        var flagIdx = code.search(/DISABLE_\w*(?:WEBHOOK|SIGNATURE|VERIFY)|SKIP_\w*(?:SIGNATURE|VERIFY)|BYPASS_\w*(?:SIGNATURE|VERIFY)|process\.env\.NODE_ENV/);
+        out.push(mkFinding('WG010', file, ln(flagIdx), srcAt(flagIdx)));
+      }
+
+      /* WG102 — tolerance */
+      var tol = code.match(/tolerance\s*:\s*(\d+)|construct_?[Ee]vent(?:Async)?\s*\([^)]*,\s*(\d+)\s*\)/);
+      if (tol) {
+        var tval = parseInt(tol[1] || tol[2], 10);
+        if (tval === 0 || tval > 900) {
+          out.push(mkFinding('WG102', file, ln(code.indexOf(tol[0])), srcAt(code.indexOf(tol[0])), {
+            what: 'tolerance = ' + tval + 's'
+          }));
+        }
+      }
+
+      /* WG103 — event coverage */
+      if (/checkout\.session\.completed/.test(code) && !S.refunds.test(code)) {
+        out.push(mkFinding('WG103', file, ln(code.search(/checkout\.session\.completed/)), srcAt(code.search(/checkout\.session\.completed/))));
+      }
+
+      /* WG106 — silent fallthrough */
+      if (/switch\s*\(\s*event\.type\s*\)/.test(code) && !/default\s*:/.test(code) && !/unknown|unhandled/i.test(code)) {
+        out.push(mkFinding('WG106', file, ln(code.search(/switch\s*\(/)), srcAt(code.search(/switch\s*\(/))));
+      }
+
+      /* WG101 — 200 from the fulfilment catch */
+      var cRe = /\bcatch\s*(?:\([^)]*\))?\s*\{/g, cm;
+      while ((cm = cRe.exec(code)) !== null) {
+        var o = cm.index + cm[0].length - 1;
+        var cl = matchBrace(code, o);
+        if (cl < 0) break;
+        var cbody = code.slice(o + 1, cl);
+        var isDedupeCatch = /processed_?event|processedEvent|duplicate|already|webhook_?events|onConflict|event\.id/i.test(cbody);
+        var saysOk = /(?:received|ok|success|true)/i.test(cbody) && /(?:return|res\.|Response\.|json)/i.test(cbody);
+        var retries = /5\d\d|throw/.test(cbody);
+        if (saysOk && !retries && !isDedupeCatch && o > verifyIdx) {
+          out.push(mkFinding('WG101', file, ln(cm.index), srcAt(cm.index), { what: clip(cbody, 120) }));
+          break;
+        }
+      }
+
+      /* WG110 — route has no method guard (pages/api without req.method, or app.get on the webhook) */
+      if (/app\.(?:get|all)\s*\(\s*['"][^'"]*webhook/i.test(code)) {
+        out.push(mkFinding('WG110', file, ln(code.search(/app\.(?:get|all)\s*\(\s*['"][^'"]*webhook/i)), srcAt(code.search(/app\.(?:get|all)\s*\(\s*['"][^'"]*webhook/i))));
+      }
+
+      /* safe: verification done right */
+      var rawOk = rawIdx >= 0 || /constructEvent\s*\(\s*body[,)]/.test(code) || /construct_event\s*\(\s*(?:body|payload_bytes)/.test(code) || /request\.text\(\)/.test(code);
+      var envSecret = /WEBHOOK_SECRET/.test(code) && !fb;
+      var swallowed = out.some(function (f) { return f.id === 'WG006' || f.id === 'WG002' || f.id === 'WG001'; });
+      if (verifyIdx >= 0 && rawOk && envSecret && !swallowed && !/DISABLE_\w*(?:WEBHOOK|SIGNATURE|VERIFY)|SKIP_\w*(?:SIGNATURE|VERIFY)|BYPASS_\w*(?:SIGNATURE|VERIFY)/i.test(code)) {
+        out.push(mkFinding('WG901', file, ln(verifyIdx), srcAt(verifyIdx)));
+      }
+      if (hasDedupe && verifyIdx >= 0) {
+        out.push(mkFinding('WG902', file, ln(code.search(S.dedupe)), srcAt(code.search(S.dedupe))));
+      }
+    }
+
+    /* ---------- success route rules ---------- */
+
+    if (successish && !webhookish) {
+      var clientIdx = code.search(S.clientParam);
+      var serverIdx = code.search(S.serverVerify);
+      var grantHere = S.grant.test(code);
+      var claims = /success|paid|thank|confirm/i.test(code);
+
+      if (clientIdx >= 0 && grantHere && serverIdx < 0) {
+        out.push(mkFinding('WG003', file, ln(clientIdx), srcAt(clientIdx), {
+          why: WHY.WG003,
+          fix: FIX.WG003
+        }));
+      } else if (clientIdx >= 0 && grantHere && serverIdx >= 0 && !S.paymentStatus.test(code)) {
+        out.push(mkFinding('WG104', file, ln(serverIdx), srcAt(serverIdx)));
+      } else if (clientIdx >= 0 && !grantHere && claims && serverIdx < 0) {
+        out.push(mkFinding('WG107', file, ln(clientIdx), srcAt(clientIdx)));
+      } else if (serverIdx >= 0 && S.paymentStatus.test(code)) {
+        out.push(mkFinding('WG903', file, ln(serverIdx), srcAt(serverIdx)));
+      }
+    }
+
+    /* ---------- WG009: client amount ---------- */
+
+    var amt = code.match(/unit_amount(?:_total)?\s*:\s*([^,\n}]{0,120})/);
+    var amtFromClient = false;
+    if (amt) {
+      var expr = collapse(amt[1]);
+      if (/(?:body|req\.|request\.|searchParams|params\.|input\.|query\.)/.test(expr)) amtFromClient = true;
+      else {
+        var bare = expr.replace(/^(?:Number|parseInt|parseFloat)\s*\(\s*/, '').replace(/\s*\)$/, '').replace(/[;$]/g, '').trim();
+        if (/^[A-Za-z_$][\w$]*$/.test(bare)) {
+          var destructured = new RegExp('(?:const|let|var)\\s*(?:\\{[^}]*\\b' + bare + '\\b[^}]*\\}|\\b' + bare + '\\b)\\s*=\\s*(?:await\\s+)?(?:req|request)\\.(?:json|body|query|formData)');
+          if (destructured.test(code)) amtFromClient = true;
+          var fromReq = new RegExp('\\b' + bare + '\\b\\s*=\\s*[^;\\n]{0,60}(?:req|request)\\.(?:body|query|json|params)');
+          if (fromReq.test(code)) amtFromClient = true;
+        }
+      }
+    }
+    if (amt && amtFromClient) {
+      out.push(mkFinding('WG009', file, ln(code.indexOf(amt[0])), srcAt(code.indexOf(amt[0])), {
+        what: clip(amt[0], 120)
+      }));
+    }
+    var priceFromBody = code.match(/\b(?:amount|price|unit_amount)\s*[:=]\s*(?:req|request)\.(?:body|query|json)/);
+    if (priceFromBody) {
+      out.push(mkFinding('WG009', file, ln(code.indexOf(priceFromBody[0])), srcAt(code.indexOf(priceFromBody[0])), {
+        what: clip(priceFromBody[0], 120)
+      }));
+    }
+
+    /* ---------- WG012: live and test in the same file ---------- */
+
+    var hasLive = /\b(?:sk|rk)_live_[A-Za-z0-9_]{6,}/.test(code) || /STRIPE_SECRET_KEY\s*=\s*['"]?sk_live/.test(code);
+    var hasTest = /\b(?:sk|rk)_test_[A-Za-z0-9_]{6,}/.test(code) || /STRIPE_SECRET_KEY\s*=\s*['"]?sk_test/.test(code);
+    if (hasLive && hasTest) {
+      out.push(mkFinding('WG012', file, ln(code.search(/\b(?:sk|rk)_live_/)), srcAt(code.search(/\b(?:sk|rk)_live_/))));
+    }
+  }
+
+  function analyzeFile(file) {
+    var out = [];
+    var lang = langOf(file.name, file.text);
+    if (!file.name) file.name = guessName(file.text, lang);
+    if (!file.text || !file.text.trim()) return out;
+    if (lang === 'env') analyzeEnvFile(file, out);
+    else if (lang === 'js' || lang === 'py' || lang === 'php') analyzeCodeFile(file, out);
+    else {
+      /* yaml/json/md: still worth one pass for a key sitting in a config file */
+      analyzeCodeFile(file, out);
+    }
+    return out;
+  }
+
+  /* ================================================================== *
+   * 5. Result assembly
+   * ================================================================== */
+
+  var SEV_ORDER = { critical: 0, warn: 1, safe: 2 };
+
+  function summarize(findings, files) {
+    var s = { critical: 0, warn: 0, safe: 0, score: 0, verdict: 'safe', files: files.length,
+      webhookRoutes: 0, successRoutes: 0, secrets: 0 };
+    for (var i = 0; i < findings.length; i++) {
+      var f = findings[i];
+      if (f.severity === 'critical') s.critical++;
+      else if (f.severity === 'warn') s.warn++;
+      else s.safe++;
+      if (f.id === 'WG001' || f.id === 'WG002' || f.id === 'WG005' || f.id === 'WG901' || f.id === 'WG902') s.webhookRoutes = Math.max(s.webhookRoutes, 1);
+      if (f.id === 'WG003' || f.id === 'WG903' || f.id === 'WG104' || f.id === 'WG107') s.successRoutes = Math.max(s.successRoutes, 1);
+      if (f.id === 'WG004' || f.id === 'WG007' || f.id === 'WG008' || f.id === 'WG011' || f.id === 'WG108' || f.id === 'WG109') s.secrets = Math.max(s.secrets, 1);
+    }
+    s.score = Math.min(100, s.critical * 34 + s.warn * 9);
+    s.verdict = s.critical ? 'blocked' : s.warn ? 'review' : 'safe';
+    return s;
+  }
+
+  function analyze(text, filename) {
+    filename = filename || '';
+    var files;
+    if (filename) {
+      files = [{ name: filename, text: text, startLine: 1, guessed: false }];
+    } else {
+      files = splitFiles(text);
+      if (files.length === 1 && files[0].guessed) {
+        var lang = langOf('', text);
+        files[0].name = guessName(text, lang);
+      }
+    }
+    var findings = [], frameworks = [];
+    for (var i = 0; i < files.length; i++) {
+      var fw = detectFramework(files[i].text, files[i].name);
+      if (frameworks.indexOf(fw) === -1) frameworks.push(fw);
+      var got = analyzeFile(files[i]);
+      for (var k = 0; k < got.length; k++) findings.push(got[k]);
+    }
+    findings.sort(function (a, b) {
+      if (SEV_ORDER[a.severity] !== SEV_ORDER[b.severity]) return SEV_ORDER[a.severity] - SEV_ORDER[b.severity];
+      if (a.file !== b.file) return a.file < b.file ? -1 : 1;
+      return a.line - b.line;
+    });
+    var result = {
+      version: VERSION,
+      files: files.map(function (f) { return { name: f.name, bytes: f.text.length }; }),
+      frameworks: frameworks,
+      findings: findings,
+      summary: summarize(findings, files)
+    };
+    return result;
+  }
+
+  /* ================================================================== *
+   * 6. Markdown report
+   * ================================================================== */
+
+  function toMarkdown(result, opts) {
+    opts = opts || {};
+    var s = result.summary;
+    var date = opts.date || '';
+    var out = [];
+    out.push('# webhook-guard report');
+    out.push('');
+    out.push('**' + (s.verdict === 'blocked' ? 'Do not ship this yet' : s.verdict === 'review' ? 'Fixable before launch' : 'No webhook bypass found') + '** \u2014 ' +
+      s.critical + ' critical, ' + s.warn + ' warning, ' + s.safe + ' clean check(s) across ' +
+      result.files.length + ' file(s).');
+    out.push('');
+    out.push('_' + (date ? date + ' \u00b7 ' : '') + 'webhook-guard ' + VERSION + ' \u00b7 scanned locally, nothing uploaded._');
+    out.push('');
+
+    if (!result.findings.length) {
+      out.push('Nothing matched. If this is a Stripe integration, check that you pasted the webhook handler itself \u2014 the route that receives event.type.');
+      out.push('');
+    }
+
+    if (s.critical) {
+      out.push('## Fix first');
+      out.push('');
+      var n = 1;
+      for (var i = 0; i < result.findings.length; i++) {
+        var f = result.findings[i];
+        if (f.severity !== 'critical') continue;
+        out.push(n++ + '. **' + f.id + '** ' + f.title + ' \u2014 `' + (f.file || '(pasted)') + (f.line ? ':' + f.line : '') + '`');
+      }
+      out.push('');
+    }
+
+    var groups = [['critical', 'Critical'], ['warn', 'Warnings'], ['safe', 'Clean checks']];
+    for (var g = 0; g < groups.length; g++) {
+      var sev = groups[g][0];
+      var list = result.findings.filter(function (x) { return x.severity === sev; });
+      if (!list.length) continue;
+      out.push('## ' + groups[g][1] + ' (' + list.length + ')');
+      out.push('');
+      for (var k = 0; k < list.length; k++) {
+        var it = list[k];
+        out.push('### ' + it.id + ' \u2014 ' + it.title);
+        out.push('');
+        out.push('- where: `' + (it.file || '(pasted)') + (it.line ? ':' + it.line : '') + '`');
+        if (it.what) out.push('- found: ' + it.what);
+        if (it.snippet) out.push('- line: `' + it.snippet.replace(/`/g, '\\`') + '`');
+        if (it.why) out.push('');
+        if (it.why) out.push(it.why);
+        if (it.fix) {
+          out.push('');
+          out.push('```');
+          out.push(it.fix);
+          out.push('```');
+        }
+        out.push('');
+      }
+    }
+
+    out.push('## What this report cannot see');
+    out.push('');
+    out.push('- It reads the code you pasted. A route you did not paste \u2014 a second webhook, an edge function, a cron \u2014 is not analysed.');
+    out.push('- It does not log into Stripe, so it cannot tell you whether the endpoint is in live or test mode, or whether the signing secret matches.');
+    out.push('- It does not know which files are committed. A `.env` with a key in it is reported; whether git has it depends on your `.gitignore`.');
+    out.push('- A finding is a pattern, not a proof. Read the line: the fix is short, and the reason is in the card.');
+    out.push('');
+    return out.join('\n');
+  }
+
+  /* ================================================================== *
+   * 7. Samples
+   * ================================================================== */
+
+  var SAMPLES = {
+    vulnerable: {
+      name: 'The Lovable checkout, as generated',
+      filename: 'app/api/stripe/webhook/route.ts (+ 2 more files)',
+      text: [
+        '// file: app/api/stripe/webhook/route.ts',
+        "import { NextResponse } from 'next/server';",
+        "import Stripe from 'stripe';",
+        "import { createClient } from '@supabase/supabase-js';",
+        '',
+        "const stripe = new Stripe('sk_test_51QxAbCdEfGhIjKlMnOpQrStUvWxYz0123456789');",
+        'const supabase = createClient(',
+        '  process.env.NEXT_PUBLIC_SUPABASE_URL!,',
+        '  process.env.SUPABASE_SERVICE_ROLE_KEY!',
+        ');',
+        '',
+        'export async function POST(request: Request) {',
+        '  const body = await request.json();',
+        '  const event = body;',
+        '',
+        '  // TODO: verify stripe signature before launch',
+        '  if (event.type === "checkout.session.completed") {',
+        '    const session = event.data.object;',
+        "    await supabase.from('orders').update({ status: 'paid' }).eq('id', session.client_reference_id);",
+        "    await fetch('https://api.resend.com/emails', {",
+        "      method: 'POST',",
+        '      headers: { Authorization: `Bearer ${process.env.RESEND_API_KEY}` },',
+        '      body: JSON.stringify({ to: session.customer_email, subject: \'Your order is on the way\' })',
+        '    });',
+        '  }',
+        '',
+        '  return NextResponse.json({ received: true });',
+        '}',
+        '',
+        '// file: app/api/checkout/complete/route.ts',
+        "import { NextResponse } from 'next/server';",
+        "import { createClient } from '@supabase/supabase-js';",
+        '',
+        "const supabase = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!);",
+        '',
+        'export async function GET(request: Request) {',
+        '  const { searchParams } = new URL(request.url);',
+        "  const orderId = searchParams.get('order_id');",
+        "  const paid = searchParams.get('payment');",
+        '',
+        '  if (paid === \'success\' && orderId) {',
+        "    await supabase.from('orders').update({ status: 'paid' }).eq('id', orderId);",
+        '  }',
+        '',
+        "  return NextResponse.json({ ok: true });",
+        '}',
+        '',
+        '// file: app/success/page.tsx',
+        "'use client';",
+        "import { useSearchParams } from 'next/navigation';",
+        '',
+        'export default function Success() {',
+        '  const params = useSearchParams();',
+        "  const ok = params.get('payment') === 'success';",
+        '  return (',
+        '    <main>',
+        '      <h1>{ok ? \'Payment successful\' : \'Thanks!\'}</h1>',
+        '      <p>{ok ? \'Your order is confirmed.\' : \'We are confirming your payment.\'}</p>',
+        '    </main>',
+        '  );',
+        '}',
+        '',
+        '// file: .env.production',
+        'NEXT_PUBLIC_SUPABASE_URL=https://abcdefgh.supabase.co',
+        'SUPABASE_SERVICE_ROLE_KEY=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.service_role_example',
+        'STRIPE_SECRET_KEY=sk_test_51QxAbCdEfGhIjKlMnOpQrStUvWxYz0123456789',
+        'STRIPE_WEBHOOK_SECRET=whsec_9f8e7d6c5b4a39281706f5e4d3c2b1a0'
+      ].join('\n')
+    },
+    patched: {
+      name: 'Half-fixed: the check that can never pass',
+      filename: 'app/api/webhook/route.ts',
+      text: [
+        "import { NextResponse } from 'next/server';",
+        "import Stripe from 'stripe';",
+        "import { db } from '@/lib/db';",
+        '',
+        'const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!);',
+        '',
+        'export async function POST(request: Request) {',
+        '  const body = await request.json();                 // parsed first',
+        '  const sig = request.headers.get("stripe-signature")!;',
+        '',
+        '  let event;',
+        '  try {',
+        '    event = stripe.webhooks.constructEvent(JSON.stringify(body), sig, process.env.STRIPE_WEBHOOK_SECRET);',
+        '  } catch (err) {',
+        '    return new Response("invalid signature", { status: 400 });',
+        '  }',
+        '',
+        '  if (event.type === "checkout.session.completed") {',
+        '    await db.order.update({ where: { stripeSessionId: event.data.object.id }, data: { status: "paid" } });',
+        '  }',
+        '',
+        '  return NextResponse.json({ received: true });',
+        '}'
+      ].join('\n')
+    },
+    mixed: {
+      name: 'Verified \u2014 but no idempotency',
+      filename: 'app/api/webhook/route.ts',
+      text: [
+        "import { NextResponse } from 'next/server';",
+        "import Stripe from 'stripe';",
+        "import { db } from '@/lib/db';",
+        '',
+        'const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!);',
+        '',
+        'export async function POST(request: Request) {',
+        '  const sig = request.headers.get("stripe-signature")!;',
+        '  const body = await request.text();',
+        '',
+        '  let event;',
+        '  try {',
+        '    event = stripe.webhooks.constructEvent(body, sig, process.env.STRIPE_WEBHOOK_SECRET);',
+        '  } catch (err) {',
+        '    console.log("verification failed", err);',
+        '  }',
+        '',
+        '  if (event.type === "checkout.session.completed") {',
+        '    const session = event.data.object;',
+        "    await db.order.update({ where: { id: session.client_reference_id }, data: { status: 'paid' } });",
+        '    await sendReceipt(session.customer_email);',
+        '  }',
+        '',
+        '  return NextResponse.json({ received: true });',
+        '}'
+      ].join('\n')
+    },
+    safe: {
+      name: 'The same route, done right',
+      filename: 'app/api/stripe/webhook/route.ts (+ success page)',
+      text: [
+        '// file: app/api/stripe/webhook/route.ts',
+        "import { NextResponse } from 'next/server';",
+        "import Stripe from 'stripe';",
+        "import { db } from '@/lib/db';",
+        '',
+        'const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!);',
+        'const secret = process.env.STRIPE_WEBHOOK_SECRET;',
+        'if (!secret) throw new Error("STRIPE_WEBHOOK_SECRET is not set");',
+        '',
+        'export async function POST(request: Request) {',
+        '  const sig = request.headers.get("stripe-signature");',
+        '  if (!sig) return new NextResponse("missing signature", { status: 400 });',
+        '  const body = await request.text();',
+        '',
+        '  let event;',
+        '  try {',
+        '    event = stripe.webhooks.constructEvent(body, sig, secret);',
+        '  } catch (err) {',
+        '    return new NextResponse("invalid signature", { status: 400 });',
+        '  }',
+        '',
+        '  // claim the event id first: a retry becomes a no-op',
+        '  try {',
+        '    await db.processedEvent.create({ data: { id: event.id } });',
+        '  } catch (e) {',
+        '    return NextResponse.json({ received: true, duplicate: true });',
+        '  }',
+        '',
+        '  switch (event.type) {',
+        '    case "checkout.session.completed":',
+        '      await db.order.update({ where: { stripeSessionId: event.data.object.id }, data: { status: "paid" } });',
+        '      break;',
+        '    case "charge.refunded":',
+        '      await db.order.update({ where: { stripeSessionId: event.data.object.id }, data: { status: "refunded" } });',
+        '      break;',
+        '    case "customer.subscription.deleted":',
+        '      await db.subscription.update({ where: { stripeId: event.data.object.id }, data: { active: false } });',
+        '      break;',
+        '    case "invoice.payment_failed":',
+        '      await db.subscription.update({ where: { stripeId: event.data.object.subscription }, data: { pastDue: true } });',
+        '      break;',
+        '    default:',
+        '      console.log("unhandled stripe event", event.type, event.id);',
+        '  }',
+        '',
+        '  return NextResponse.json({ received: true });',
+        '}',
+        '',
+        '// file: app/success/page.tsx',
+        "import Stripe from 'stripe';",
+        "import { db } from '@/lib/db';",
+        '',
+        'const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!);',
+        '',
+        'export default async function Success({ searchParams }: { searchParams: { session_id?: string } }) {',
+        '  const sessionId = searchParams.session_id;',
+        '  if (!sessionId) return <p>No session.</p>;',
+        '',
+        '  const session = await stripe.checkout.sessions.retrieve(sessionId);',
+        '  if (session.payment_status !== "paid") return <p>We are still confirming the payment.</p>;',
+        '',
+        '  // the webhook did the granting; the page only reads',
+        '  const order = await db.order.findUnique({ where: { stripeSessionId: session.id } });',
+        '  return <p>{order?.status === "paid" ? "Your order is confirmed." : "Payment received — provisioning…"}</p>;',
+        '}'
+      ].join('\n')
+    }
+  };
+
+  return {
+    VERSION: VERSION,
+    RULES: RULES,
+    RULE_COUNT: RULES.length,
+    analyze: analyze,
+    analyzeFile: analyzeFile,
+    splitFiles: splitFiles,
+    detectFramework: detectFramework,
+    langOf: langOf,
+    maskComments: maskComments,
+    summarize: summarize,
+    toMarkdown: toMarkdown,
+    lineStarts: lineStarts,
+    SAMPLES: SAMPLES
+  };
+});
+</script>
+<script>
+(function () {
+  'use strict';
+
+  // Set this to the Polar checkout link when the $9 pack is on sale.
+  var CHECKOUT_URL = 'https://buy.polar.sh/polar_cl_F8R3zAWPukqsd6ZVeodc3o8JNpuCDPeuDmYH40FZFlY';
+
+  var $ = function (id) { return document.getElementById(id); };
+  var input = $('input'), results = $('results'), findingsEl = $('findings');
+  var fmtChip = $('fmtChip'), sizeChip = $('sizeChip'), statusEl = $('status');
+  var filter = 'all', lastResult = null, timer = null, loadedFiles = [];
+
+  var LANG_LABEL = {
+    nextjs: 'Next.js App Router', 'nextjs-pages': 'Next.js pages/api', express: 'Express',
+    fastapi: 'FastAPI', flask: 'Flask', django: 'Django', supabase: 'Supabase Edge Function',
+    php: 'PHP', python: 'Python', node: 'Node', env: 'env file', unknown: 'unrecognised input'
+  };
+
+  function setStatus(text) { statusEl.textContent = text; }
+
+  function updateChips() {
+    var t = input.value;
+    sizeChip.textContent = t.length.toLocaleString() + ' chars';
+    if (!t.trim()) { fmtChip.textContent = 'waiting for input'; fmtChip.className = 'chip'; return; }
+    var files = WebhookGuard.splitFiles(t);
+    var first = files[0] || { text: t, name: '' };
+    var fw = WebhookGuard.detectFramework(first.text, first.name);
+    var label = files.length > 1 ? files.length + ' files · ' + (LANG_LABEL[fw] || fw) : (LANG_LABEL[fw] || fw);
+    fmtChip.textContent = label;
+    fmtChip.className = 'chip on';
+  }
+
+  function esc(s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function copyButton(text) {
+    var id = 'c' + Math.random().toString(36).slice(2, 9);
+    return '<button class="copy" type="button" data-copy="' + id + '">copy</button>' +
+      '<span id="' + id + '" class="hidden">' + esc(text) + '</span>';
+  }
+
+  function findingCard(f) {
+    var where = (f.file || 'pasted code') + (f.line ? ':' + f.line : '');
+    var html = '<div class="finding ' + f.severity + '">';
+    html += '<div class="head"><span class="pill ' + f.severity + '">' + f.severity + '</span>' +
+      '<span class="rid">' + esc(f.id) + '</span><h3>' + esc(f.title) + '</h3></div>';
+    html += '<div class="where">' + esc(where) + '</div>';
+    if (f.what) html += '<div class="what">' + esc(f.what) + '</div>';
+    if (f.snippet) {
+      html += '<div class="prewrap">' + copyButton(f.snippet) + '<pre>' + esc(f.snippet) + '</pre></div>';
+    }
+    if (f.why) {
+      html += '<div class="lbl">' + (f.severity === 'safe' ? 'Why this is fine' : 'Why this costs money') + '</div>' +
+        '<p>' + esc(f.why) + '</p>';
+    }
+    if (f.fix) {
+      html += '<div class="lbl">' + (f.severity === 'safe' ? '' : 'The version that holds') + '</div>';
+      html += '<div class="prewrap">' + copyButton(f.fix) + '<pre>' + esc(f.fix) + '</pre></div>';
+    }
+    html += '</div>';
+    return html;
+  }
+
+  function tile(k, v, n, cls) {
+    return '<div class="tile ' + (cls || '') + '"><div class="k">' + k + '</div><div class="v">' + v +
+      '</div><div class="n">' + n + '</div></div>';
+  }
+
+  function render(result) {
+    lastResult = result;
+    var s = result.summary;
+    var verdictClass = s.verdict === 'blocked' ? 'blocked' : s.verdict === 'review' ? 'review' : 'safe';
+    var title = s.verdict === 'blocked'
+      ? 'Do not take a real payment through this'
+      : s.verdict === 'review'
+        ? 'Nothing that takes money from a stranger — but something will bite'
+        : 'The five that break checkouts are not in here';
+    var sub = s.verdict === 'blocked'
+      ? s.critical + ' finding(s) let an order, a plan or a credit move without Stripe proving it moved. Each card has the line and the replacement.'
+      : s.verdict === 'review'
+        ? s.warn + ' finding(s) do not open a hole by themselves; they are how the hole gets opened later (a retry that double-credits, a refund that keeps the plan, a fallback secret).'
+        : 'Signature verified on the raw body, no URL that grants access, no test key in the code, and event ids recorded. The checks below are listed so the next change keeps it that way.';
+
+    $('verdict').innerHTML = '<div class="verdict ' + verdictClass + '"><b>' + title +
+      '</b><div class="sub">' + esc(sub) + '</div></div>';
+
+    $('tiles').innerHTML =
+      tile('critical', s.critical, 'money at risk', s.critical ? 'alert' : 'good') +
+      tile('warn', s.warn, 'warnings', s.warn ? 'warn' : '') +
+      tile('clean', s.safe, 'clean checks', '') +
+      tile('files', s.files, 'files read', '') +
+      tile('risk', s.score, 'risk score / 100', s.score >= 70 ? 'alert' : s.score ? 'warn' : 'good');
+
+    renderFindings();
+    results.classList.remove('hidden');
+    setStatus('Checked ' + s.files + ' file(s) in this tab. Nothing was sent anywhere.');
+  }
+
+  function renderFindings() {
+    if (!lastResult) return;
+    var list = lastResult.findings.filter(function (f) {
+      return filter === 'all' || f.severity === filter;
+    });
+    if (!list.length) {
+      findingsEl.innerHTML = '<div class="empty">Nothing in this category.</div>';
+      return;
+    }
+    findingsEl.innerHTML = list.map(findingCard).join('');
+  }
+
+  function run() {
+    var text = input.value;
+    updateChips();
+    if (!text.trim()) {
+      results.classList.add('hidden');
+      setStatus('Nothing to check yet. Paste a handler or press a sample.');
+      lastResult = null;
+      return;
+    }
+    var result;
+    try {
+      result = WebhookGuard.analyze(text, '');
+    } catch (e) {
+      setStatus('Could not read that input: ' + e.message);
+      return;
+    }
+    render(result);
+  }
+
+  function debounced() {
+    clearTimeout(timer);
+    timer = setTimeout(function () {
+      if (input.value.trim().length > 12) run();
+      else updateChips();
+    }, 420);
+  }
+
+  input.addEventListener('input', debounced);
+  input.addEventListener('paste', debounced);
+  input.addEventListener('keydown', function (e) {
+    if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') { e.preventDefault(); run(); }
+  });
+
+  $('checkBtn').addEventListener('click', run);
+  $('resetBtn').addEventListener('click', function () {
+    input.value = '';
+    loadedFiles = [];
+    $('fileList').innerHTML = '';
+    results.classList.add('hidden');
+    lastResult = null;
+    updateChips();
+    setStatus('Cleared. Nothing was stored.');
+    input.focus();
+  });
+
+  document.querySelectorAll('[data-sample]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var s = WebhookGuard.SAMPLES[b.getAttribute('data-sample')];
+      input.value = s.text;
+      loadedFiles = [];
+      $('fileList').innerHTML = '';
+      run();
+      results.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  });
+
+  // local file reading: the FileReader never leaves the tab
+  var fileInput = $('files');
+  var MAX = 1024 * 1024;
+  fileInput.addEventListener('change', function () {
+    var picked = [].slice.call(fileInput.files || []);
+    if (!picked.length) return;
+    var remaining = picked.length, chunks = [];
+    picked.forEach(function (f) {
+      var reader = new FileReader();
+      reader.onload = function () {
+        var text = String(reader.result || '');
+        if (text.length > MAX) text = text.slice(0, MAX);
+        chunks.push('// file: ' + f.name + '\n' + text);
+        done();
+      };
+      reader.onerror = done;
+      function done() {
+        remaining--;
+        if (remaining > 0) return;
+        var joined = chunks.join('\n\n');
+        input.value = (input.value.trim() ? input.value.replace(/\s+$/, '') + '\n\n' : '') + joined;
+        loadedFiles = picked.map(function (x) { return x.name; });
+        $('fileList').innerHTML = loadedFiles.map(function (n) {
+          return '<span class="filen">' + esc(n) + '</span>';
+        }).join('');
+        fileInput.value = '';
+        run();
+      }
+      reader.readAsText(f);
+    });
+  });
+
+  $('filters').addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-filter]');
+    if (!b) return;
+    filter = b.getAttribute('data-filter');
+    [].forEach.call(this.querySelectorAll('button'), function (x) { x.classList.toggle('on', x === b); });
+    renderFindings();
+  });
+
+  findingsEl.addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-copy]');
+    if (!b) return;
+    var span = document.getElementById(b.getAttribute('data-copy'));
+    var text = span ? span.textContent : '';
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () {
+        b.textContent = 'copied';
+        setTimeout(function () { b.textContent = 'copy'; }, 1200);
+      });
+    }
+  });
+
+  function download(name, text, type) {
+    var blob = new Blob([text], { type: type || 'text/plain;charset=utf-8' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url; a.download = name;
+    document.body.appendChild(a); a.click();
+    setTimeout(function () { URL.revokeObjectURL(url); a.remove(); }, 500);
+  }
+
+  $('mdBtn').addEventListener('click', function () {
+    if (!lastResult) return;
+    download('webhook-guard-report.md', WebhookGuard.toMarkdown(lastResult), 'text/markdown;charset=utf-8');
+  });
+
+  $('jsonBtn').addEventListener('click', function () {
+    if (!lastResult) return;
+    download('webhook-guard-findings.json', JSON.stringify(lastResult, null, 2), 'application/json');
+  });
+
+  // Pro checkout
+  var buy = $('buyBtn'), note = $('proNote');
+  if (CHECKOUT_URL) {
+    buy.href = CHECKOUT_URL;
+    note.textContent = 'Secure checkout by Polar · card or Link · instant download.';
+  } else {
+    buy.removeAttribute('href');
+    buy.setAttribute('disabled', 'disabled');
+    note.textContent = 'Checkout is being connected — the scanner above stays free.';
+  }
+
+  $('verChip').textContent = 'v' + WebhookGuard.VERSION;
+  updateChips();
+})();
+</script>
+</body>
+</html>
