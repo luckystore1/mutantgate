@@ -11,3 +11,7 @@ reports/
 # tracked are the throwaway test fixture pair in tests/fixtures/license/.
 *.pem
 !tests/fixtures/license/*.pem
+
+# Python bytecode from the stdlib-only skills
+__pycache__/
+*.pyc

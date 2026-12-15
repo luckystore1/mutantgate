@@ -10,7 +10,7 @@ import shutil
 import sys
 import time
 from collections import defaultdict
-from datetime import datetime
+from datetime import datetime, timezone
 from pathlib import Path
 
 RULES = {
@@ -218,6 +218,25 @@ def audit(servers: list[dict], home: Path, days: int, desc_tokens: dict[str, dic
     return findings, len(idle), len(by_name), tool_usage
 
 
+def utc_stamp() -> str:
+    """ISO-8601 UTC with a Z suffix and second precision: 2026-12-15T04:20:11Z."""
+    return datetime.now(timezone.utc).replace(microsecond=0).isoformat().replace("+00:00", "Z")
+
+
+def context_delta(before: int, after: int, session_mode: str) -> dict:
+    """Real measurement from /context: tokens before removing a server minus tokens after."""
+    delta = before - after
+    pct = round(delta * 100 / before, 1) if before else None
+    return {
+        "before": before,
+        "after": after,
+        "delta_tokens": delta,
+        "delta_pct": pct,
+        "measured": True,
+        "session_mode": session_mode,
+    }
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description="Audit idle, conflicting, double-loaded, and broken MCP servers.")
     ap.add_argument("--days", type=int, default=14)
@@ -229,12 +248,45 @@ def main(argv: list[str] | None = None) -> int:
         default=None,
         help="Optional tools/list dump {server: {tool: description}} to price unused tool descriptions.",
     )
+    ap.add_argument(
+        "--context-before",
+        type=int,
+        default=None,
+        metavar="TOKENS",
+        help="MCP token count from /context in a fresh session before removing the server (real measurement).",
+    )
+    ap.add_argument(
+        "--context-after",
+        type=int,
+        default=None,
+        metavar="TOKENS",
+        help="MCP token count from /context in a fresh session after removing the server; prints delta_tokens.",
+    )
+    ap.add_argument(
+        "--session-mode",
+        choices=["new", "current", "unspecified"],
+        default="unspecified",
+        help="Whether the /context readings came from a fresh session (default: unspecified).",
+    )
     ap.add_argument("--cwd", type=Path, default=Path("."))
     ap.add_argument("--home", type=Path, default=Path.home())
     args = ap.parse_args(argv)
 
+    if (args.context_before is None) != (args.context_after is None):
+        ap.error("--context-before and --context-after must be given together")
+    for flag, value in (("--context-before", args.context_before), ("--context-after", args.context_after)):
+        if value is not None and value < 0:
+            ap.error(f"{flag} must be a non-negative token count")
+
+    measured_at = utc_stamp()
     cwd = args.cwd.resolve()
     home = args.home.resolve()
+    context = (
+        context_delta(args.context_before, args.context_after, args.session_mode)
+        if args.context_before is not None
+        else None
+    )
+    env = {"cwd": str(cwd), "session_mode": args.session_mode}
     servers = load_servers(home, cwd)
     findings, idle_cnt, total_cnt, tool_usage = audit(servers, home, args.days, load_descriptions(args.descriptions))
     exit_code = max((f["exit"] for f in findings), default=0)
@@ -244,6 +296,10 @@ def main(argv: list[str] | None = None) -> int:
         print(
             json.dumps(
                 {
+                    "measured_at": measured_at,
+                    "days": args.days,
+                    "env": env,
+                    "context": context,
                     "total_servers": total_cnt,
                     "idle_servers": idle_cnt,
                     "est_waste_tokens_per_req": waste,
@@ -259,6 +315,15 @@ def main(argv: list[str] | None = None) -> int:
     for f in findings:
         print(f"{f['code']} {f['rule']:<13} | {f['server']:<20} | {f['source']} ({f['detail']})")
     print(f"Idle: {idle_cnt}/{total_cnt}  Est. waste: ~{waste} tokens/req  Exit: {exit_code}")
+    print(f"Measured at {measured_at} (cwd {env['cwd']}, session {env['session_mode']})")
+    if context:
+        pct = f" ({context['delta_pct']:+.1f}%)" if context["delta_pct"] is not None else ""
+        print(
+            f"Measured: {context['before']} -> {context['after']} tokens,"
+            f" delta {context['delta_tokens']:+d}{pct} [/context, session {env['session_mode']}]"
+        )
+    else:
+        print("Measured: not supplied (estimate only; pass --context-before and --context-after for a /context delta)")
     return exit_code
 
 
