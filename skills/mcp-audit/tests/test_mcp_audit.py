@@ -229,5 +229,123 @@ class AuditRegressionTests(unittest.TestCase):
         self.assertEqual(code, 1)  # MA001 is severity 1, no MA002/MA004 here
 
 
+class SkillAuditTests(unittest.TestCase):
+    """--skills: SKILL.md frontmatter tokens cross-referenced with invocation logs."""
+
+    def setUp(self) -> None:
+        self._tmp = tempfile.TemporaryDirectory()
+        root = Path(self._tmp.name)
+        self.fx = Fixture(root)
+        skills = self.fx.app / ".claude" / "skills"
+        for folder in ("pdf", "xlsx", "unused-long"):
+            (skills / folder).mkdir(parents=True)
+        (skills / "pdf" / "SKILL.md").write_text(
+            "---\nname: pdf\ndescription: Read and write PDF files. Use when the user shares a PDF.\n---\n# pdf\n",
+            encoding="utf-8",
+        )
+        (skills / "xlsx" / "SKILL.md").write_text(
+            "---\nname: xlsx\ndescription: >-\n  Work with spreadsheets.\n  Use when a .xlsx file appears.\n---\n",
+            encoding="utf-8",
+        )
+        (skills / "unused-long" / "SKILL.md").write_text(
+            f"---\nname: unused-long\ndescription: {'A' * 400}\n---\n", encoding="utf-8"
+        )
+        lines = [
+            json.dumps(
+                {
+                    "type": "assistant",
+                    "message": {"content": [{"type": "tool_use", "name": "Skill", "input": {"skill": "pdf"}}]},
+                }
+            ),
+            json.dumps({"type": "user", "message": {"content": "<command-name>/pdf</command-name>"}}),
+            json.dumps(
+                {
+                    "type": "assistant",
+                    "message": {"content": [{"type": "tool_use", "name": "Skill", "input": {"command": "xlsx"}}]},
+                }
+            ),
+        ]
+        (self.fx.home / ".claude" / "projects" / "-app" / "skills.jsonl").write_text(
+            "\n".join(lines) + "\n", encoding="utf-8"
+        )
+
+    def tearDown(self) -> None:
+        self._tmp.cleanup()
+
+    def test_skills_block_is_null_without_flag(self) -> None:
+        _, data = self.fx.run_json()
+        self.assertIsNone(data["skills"])
+        self.assertFalse([f for f in data["findings"] if f["code"] == "MA006"])
+
+    def test_inventory_counts_frontmatter_tokens(self) -> None:
+        _, data = self.fx.run_json("--skills")
+        items = {i["name"]: i for i in data["skills"]["items"]}
+        self.assertEqual(set(items), {"pdf", "xlsx", "unused-long"})
+        self.assertEqual(items["unused-long"]["tokens"], 103)
+        self.assertEqual(items["pdf"]["tokens"], 15)
+
+    def test_tool_calls_and_slash_commands_both_count(self) -> None:
+        _, data = self.fx.run_json("--skills")
+        items = {i["name"]: i for i in data["skills"]["items"]}
+        self.assertEqual(items["pdf"]["calls"], 2)  # Skill tool + /pdf
+        self.assertEqual(items["xlsx"]["calls"], 1)  # Skill tool with input.command
+        self.assertEqual(items["unused-long"]["calls"], 0)
+
+    def test_folded_description_is_joined_not_dropped(self) -> None:
+        name, desc = mcp_audit.read_skill(self.fx.app / ".claude" / "skills" / "xlsx" / "SKILL.md")
+        self.assertEqual(name, "xlsx")
+        self.assertIn("Use when a .xlsx file appears", desc)
+
+    def test_idle_tail_priced_as_ma006(self) -> None:
+        _, data = self.fx.run_json("--skills")
+        self.assertEqual(data["skills"]["idle"], 1)
+        self.assertEqual(data["skills"]["idle_tokens_per_turn"], 103)
+        tails = [f for f in data["findings"] if f["code"] == "MA006"]
+        self.assertEqual(len(tails), 1)
+        self.assertEqual(tails[0]["exit"], 0)
+        self.assertIn("~103 description tokens on every turn", tails[0]["detail"])
+        self.assertIn("unused-long ~103", tails[0]["detail"])
+
+    def test_no_transcript_window_leaves_usage_unknown(self) -> None:
+        empty_home = self.fx.home / "empty"
+        (empty_home / ".claude").mkdir(parents=True)
+        code, data = self.fx.run_json("--skills", "--home", str(empty_home))
+        self.assertFalse(data["skills"]["call_log"])
+        self.assertEqual(data["skills"]["total"], 3)
+        self.assertFalse([f for f in data["findings"] if f["code"] == "MA006"])  # unknown is not zero
+        self.assertEqual(code, data["exit_code"])
+
+    def test_skills_do_not_change_exit_code(self) -> None:
+        code_plain, plain = self.fx.run_json()
+        code_skills, with_skills = self.fx.run_json("--skills")
+        self.assertEqual(code_plain, code_skills)
+        self.assertEqual(code_skills, 1)  # still only MA001 from the fixture
+        self.assertEqual(with_skills["idle_servers"], plain["idle_servers"])
+
+    def test_extra_skills_dir_is_scanned(self) -> None:
+        extra = Path(self._tmp.name) / "elsewhere" / "extra-skill"
+        extra.mkdir(parents=True)
+        (extra / "SKILL.md").write_text("---\nname: extra-skill\ndescription: From a plugin dir.\n---\n", encoding="utf-8")
+        _, data = self.fx.run_json("--skills", "--skills-dir", str(extra.parent))
+        names = {i["name"] for i in data["skills"]["items"]}
+        self.assertIn("extra-skill", names)
+
+    def test_text_output_prints_skill_summary(self) -> None:
+        _, out = self.fx.run("--skills")
+        self.assertIn("Skills: 2/3 invoked in 14d", out)
+        self.assertIn("idle tail ~103 description tokens/turn", out)
+        self.assertIn("MA006 SKILL_TAIL", out)
+
+    def test_missing_skill_dirs_report_none(self) -> None:
+        empty = tempfile.TemporaryDirectory()
+        self.addCleanup(empty.cleanup)
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf), contextlib.redirect_stderr(buf):
+            mcp_audit.main(
+                ["--home", str(Path(empty.name) / "home"), "--cwd", str(Path(empty.name) / "app"), "--skills"]
+            )
+        self.assertIn("Skills: none found", buf.getvalue())
+
+
 if __name__ == "__main__":
     unittest.main()

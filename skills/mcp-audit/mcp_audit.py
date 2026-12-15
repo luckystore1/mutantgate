@@ -19,9 +19,14 @@ RULES = {
     "MA003": ("DOUBLE_LOAD", 1),
     "MA004": ("MISSING_BIN", 2),
     "MA005": ("TOOL_SKEW", 0),
+    "MA006": ("SKILL_TAIL", 0),
 }
 NAME_RE = re.compile(r'"name"\s*:\s*"(mcp__[^"]+)"')
 TS_RE = re.compile(r'"timestamp"\s*:\s*"([^"]+)"')
+FRONTMATTER_RE = re.compile(r"\A---[ \t]*\r?\n(.*?)\r?\n---[ \t]*$", re.S | re.M)
+FRONTMATTER_KEY_RE = re.compile(r"^([A-Za-z0-9_-]+):[ \t]*(.*)$")
+FRONTMATTER_BLOCK_KEYS = (">", ">-", ">+", "|", "|-", "|+")
+COMMAND_NAME_RE = re.compile(r"<command-name>\s*/?([^<\s]+)\s*</command-name>")
 
 
 def config_paths(home: Path, cwd: Path) -> list[tuple[str, Path]]:
@@ -139,6 +144,178 @@ def load_descriptions(path: Path | None) -> dict[str, dict[str, int]]:
                 if isinstance(t, dict) and t.get("name")
             }
     return out
+
+
+def parse_frontmatter(block: str) -> tuple[str, str]:
+    """Minimal SKILL.md frontmatter reader: top-level scalars, folded/literal blocks joined by spaces."""
+    fields: dict[str, list[str]] = {}
+    key: str | None = None
+    for raw in block.splitlines():
+        if not raw.strip():
+            continue
+        if raw[0] in " \t":
+            if key:
+                fields[key].append(raw.strip())
+            continue
+        m = FRONTMATTER_KEY_RE.match(raw)
+        if not m:
+            key = None
+            continue
+        key = m.group(1)
+        value = m.group(2).strip()
+        fields[key] = [] if value in FRONTMATTER_BLOCK_KEYS else [value.strip("\"'")]
+    name = " ".join(v for v in fields.get("name", []) if v).strip()
+    desc = " ".join(v for v in fields.get("description", []) if v).strip()
+    return name, desc
+
+
+def read_skill(path: Path) -> tuple[str, str]:
+    try:
+        text = path.read_text(encoding="utf-8", errors="replace")
+    except OSError:
+        return "", ""
+    m = FRONTMATTER_RE.match(text.lstrip("\ufeff"))
+    if not m:
+        return "", ""
+    return parse_frontmatter(m.group(1))
+
+
+def skill_dirs(home: Path, cwd: Path, extra: list[Path] | None = None) -> list[Path]:
+    dirs = [cwd / ".claude" / "skills", home / ".claude" / "skills"]
+    plugins = home / ".claude" / "plugins"
+    if plugins.is_dir():
+        dirs += sorted(plugins.glob("*/skills")) + sorted(plugins.glob("*/*/skills"))
+    dirs += [Path(p) for p in (extra or [])]
+    seen: set[Path] = set()
+    out: list[Path] = []
+    for d in dirs:
+        if d in seen or not d.is_dir():
+            continue
+        seen.add(d)
+        out.append(d)
+    return out
+
+
+def load_skills(dirs: list[Path]) -> dict[str, dict]:
+    """name -> {name, tokens, source, aliases}. Earlier dirs win (project overrides personal)."""
+    skills: dict[str, dict] = {}
+    for d in dirs:
+        for md in sorted(d.glob("*/SKILL.md")):
+            name, desc = read_skill(md)
+            folder = md.parent.name
+            key = name or folder
+            if key in skills:
+                continue
+            skills[key] = {
+                "name": key,
+                "tokens": max(1, round((len(key) + len(desc)) / 4)),
+                "source": str(md).replace(str(Path.home()), "~"),
+                "aliases": sorted({key, folder}),
+            }
+    return skills
+
+
+def _collect_skill_names(node: object, out: list[str]) -> None:
+    if isinstance(node, dict):
+        if node.get("name") == "Skill" and isinstance(node.get("input"), dict):
+            for k in ("skill", "command"):
+                v = node["input"].get(k)
+                if isinstance(v, str) and v.strip():
+                    out.append(v.strip().lstrip("/"))
+        for v in node.values():
+            _collect_skill_names(v, out)
+    elif isinstance(node, list):
+        for v in node:
+            _collect_skill_names(v, out)
+
+
+def count_skill_calls(home: Path, days: int) -> dict[str, int]:
+    """Skill invocations in the transcript window: Skill tool calls and /slash commands typed by the user."""
+    cutoff = time.time() - days * 86400
+    counts: dict[str, int] = defaultdict(int)
+    root = home / ".claude" / "projects"
+    if not root.is_dir():
+        return {}
+    for f in root.rglob("*.jsonl"):
+        try:
+            if f.stat().st_mtime < cutoff:
+                continue
+            with f.open(encoding="utf-8", errors="replace") as fh:
+                for line in fh:
+                    if '"Skill"' not in line and "<command-name>" not in line:
+                        continue
+                    m = TS_RE.search(line)
+                    if m:
+                        try:
+                            if datetime.fromisoformat(m.group(1).replace("Z", "+00:00")).timestamp() < cutoff:
+                                continue
+                        except ValueError:
+                            pass
+                    names: list[str] = [mm.group(1).lstrip("/") for mm in COMMAND_NAME_RE.finditer(line)]
+                    if '"Skill"' in line:
+                        try:
+                            _collect_skill_names(json.loads(line), names)
+                        except ValueError:
+                            pass
+                    for n in names:
+                        if n:
+                            counts[n] += 1
+        except OSError:
+            continue
+    return dict(counts)
+
+
+def transcript_files(home: Path, days: int) -> list[Path]:
+    """Transcript files inside the lookback window, so '0 calls' is told apart from 'no log at all'."""
+    cutoff = time.time() - days * 86400
+    root = home / ".claude" / "projects"
+    if not root.is_dir():
+        return []
+    out: list[Path] = []
+    for f in root.rglob("*.jsonl"):
+        try:
+            if f.stat().st_mtime >= cutoff:
+                out.append(f)
+        except OSError:
+            continue
+    return out
+
+
+def audit_skills(
+    skills: dict[str, dict], counts: dict[str, int], days: int, log_available: bool = True
+) -> tuple[list[dict], dict]:
+    """Price the skill descriptions that are exposed every turn but never invoked in the window."""
+    items: list[dict] = []
+    for name in sorted(skills):
+        s = skills[name]
+        calls = sum(counts.get(a, 0) for a in s["aliases"])
+        items.append({"name": name, "tokens": s["tokens"], "calls": calls, "source": s["source"]})
+    idle = [i for i in items if i["calls"] == 0]
+    idle_tokens = sum(i["tokens"] for i in idle)
+    summary = {
+        "total": len(items),
+        "used": len(items) - len(idle),
+        "idle": len(idle),
+        "idle_tokens_per_turn": idle_tokens,
+        "call_log": log_available,
+        "items": items,
+    }
+    findings: list[dict] = []
+    if not items or not idle or not log_available:
+        return findings, summary
+    top = sorted(idle, key=lambda i: (-i["tokens"], i["name"]))[:3]
+    shown = ", ".join(f"{i['name']} ~{i['tokens']}" for i in top)
+    findings.append(
+        {
+            "code": "MA006",
+            "rule": RULES["MA006"][0],
+            "exit": RULES["MA006"][1],
+            "server": "skills",
+            "source": f"{len(idle)}/{len(items)} never invoked in {days}d",
+            "detail": f"~{idle_tokens} description tokens on every turn, top: {shown}",
+        }
+    )
+    return findings, summary
 
 
 def audit(servers: list[dict], home: Path, days: int, desc_tokens: dict[str, dict[str, int]] | None = None) -> tuple[list[dict], int, int, dict[str, dict[str, int]]]:
@@ -268,6 +445,19 @@ def main(argv: list[str] | None = None) -> int:
         default="unspecified",
         help="Whether the /context readings came from a fresh session (default: unspecified).",
     )
+    ap.add_argument(
+        "--skills",
+        action="store_true",
+        help="Also audit the SKILL.md inventory: frontmatter name+description tokens vs. how often each skill was invoked.",
+    )
+    ap.add_argument(
+        "--skills-dir",
+        type=Path,
+        action="append",
+        default=None,
+        metavar="DIR",
+        help="Extra directory of skill folders to scan (repeatable). Default: <cwd>/.claude/skills and ~/.claude/skills, plus plugin skill dirs.",
+    )
     ap.add_argument("--cwd", type=Path, default=Path("."))
     ap.add_argument("--home", type=Path, default=Path.home())
     args = ap.parse_args(argv)
@@ -289,6 +479,17 @@ def main(argv: list[str] | None = None) -> int:
     env = {"cwd": str(cwd), "session_mode": args.session_mode}
     servers = load_servers(home, cwd)
     findings, idle_cnt, total_cnt, tool_usage = audit(servers, home, args.days, load_descriptions(args.descriptions))
+    skill_summary = None
+    skill_findings: list[dict] = []
+    if args.skills:
+        dirs = skill_dirs(home, cwd, args.skills_dir)
+        skill_findings, skill_summary = audit_skills(
+            load_skills(dirs),
+            count_skill_calls(home, args.days),
+            args.days,
+            log_available=bool(transcript_files(home, args.days)),
+        )
+        findings = findings + skill_findings
     exit_code = max((f["exit"] for f in findings), default=0)
     waste = idle_cnt * args.tokens_per_server
 
@@ -306,6 +507,7 @@ def main(argv: list[str] | None = None) -> int:
                     "exit_code": exit_code,
                     "findings": findings,
                     "tool_usage": tool_usage,
+                    "skills": skill_summary,
                 },
                 indent=2,
             )
@@ -315,6 +517,19 @@ def main(argv: list[str] | None = None) -> int:
     for f in findings:
         print(f"{f['code']} {f['rule']:<13} | {f['server']:<20} | {f['source']} ({f['detail']})")
     print(f"Idle: {idle_cnt}/{total_cnt}  Est. waste: ~{waste} tokens/req  Exit: {exit_code}")
+    if skill_summary is not None:
+        if not skill_summary["total"]:
+            print("Skills: none found (looked in .claude/skills, ~/.claude/skills and --skills-dir)")
+        elif not skill_summary["call_log"]:
+            print(
+                f"Skills: {skill_summary['total']} found, ~{skill_summary['idle_tokens_per_turn']} description tokens"
+                f" in total; no transcript window in {args.days}d, so usage is unknown"
+            )
+        else:
+            print(
+                f"Skills: {skill_summary['used']}/{skill_summary['total']} invoked in {args.days}d,"
+                f" idle tail ~{skill_summary['idle_tokens_per_turn']} description tokens/turn"
+            )
     print(f"Measured at {measured_at} (cwd {env['cwd']}, session {env['session_mode']})")
     if context:
         pct = f" ({context['delta_pct']:+.1f}%)" if context["delta_pct"] is not None else ""
