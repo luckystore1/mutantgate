@@ -208,6 +208,13 @@ Ctrl / ⌘ + Enter checks immediately. Nothing leaves this tab."></textarea>
         The report is written for a pull request or a teammate: what is wrong, the line it is on, and the
         replacement code.
       </p>
+      <div class="row" style="margin-top:14px;padding-top:14px;border-top:1px solid var(--border);justify-content:space-between;gap:10px">
+        <span style="font-size:13px;color:#c9d1d9;flex:1 1 380px">
+          <b>This check, on every commit.</b> The same 26 rules in the CLI, the pre-commit hook and the CI gate,
+          plus five verified handlers you can paste instead.
+        </span>
+        <a class="btn primary" id="buyBtn2" href="#" target="_blank" rel="noopener">Get the $9 Pro pack</a>
+      </div>
     </div>
   </div>
 
@@ -1753,13 +1760,15 @@ Ctrl / ⌘ + Enter checks immediately. Nothing leaves this tab."></textarea>
   });
 
   // Pro checkout
-  var buy = $('buyBtn'), note = $('proNote');
+  var buy = $('buyBtn'), buy2 = $('buyBtn2'), note = $('proNote');
   if (CHECKOUT_URL) {
     buy.href = CHECKOUT_URL;
+    if (buy2) buy2.href = CHECKOUT_URL;
     note.textContent = 'Secure checkout by Polar · card or Link · instant download.';
   } else {
     buy.removeAttribute('href');
     buy.setAttribute('disabled', 'disabled');
+    if (buy2) { buy2.removeAttribute('href'); buy2.setAttribute('disabled', 'disabled'); }
     note.textContent = 'Checkout is being connected — the scanner above stays free.';
   }
 
