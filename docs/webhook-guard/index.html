@@ -123,6 +123,11 @@
   .tw{overflow-x:auto;border:1px solid var(--border);border-radius:10px}
   .filters{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
   .filters .btn.on{background:#222b3b;border-color:#3a465d;color:#fff}
+  .split{font-size:13px;color:#c9d1d9;margin:0 0 18px;padding:10px 13px;border:1px solid var(--border);
+    border-radius:10px;background:var(--card2);max-width:900px}
+  .split b{color:#fff}
+  .split .f{color:var(--accent)}
+  .split a{color:var(--blue);text-decoration:none;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -146,6 +151,14 @@
     <span class="badge blue">No sign-up, no install</span>
     <span class="badge grey">MIT · works offline once loaded</span>
   </div>
+
+  <p class="split">
+    <b class="f">Free, in this tab:</b> paste one handler, a success route or an env file and read every finding,
+    as often as you like, nothing uploaded. &nbsp;·&nbsp; <b>$9 once:</b> the same 26 rules as a CLI, a pre-commit
+    hook and a CI gate, plus five verified handlers to paste instead — so the unverified webhook is refused at the
+    commit, not found here by you.
+    <a href="#pro">What the pack adds ↓</a>
+  </p>
 
   <div class="panel">
     <div class="toolbar">
@@ -209,16 +222,17 @@ Ctrl / ⌘ + Enter checks immediately. Nothing leaves this tab."></textarea>
         replacement code.
       </p>
       <div class="row" style="margin-top:14px;padding-top:14px;border-top:1px solid var(--border);justify-content:space-between;gap:10px">
-        <span style="font-size:13px;color:#c9d1d9;flex:1 1 380px">
-          <b>This check, on every commit.</b> The same 26 rules in the CLI, the pre-commit hook and the CI gate,
-          plus five verified handlers you can paste instead.
+        <span style="font-size:13px;color:#c9d1d9;flex:1 1 380px" id="resCtaText">
+          <b>Checked once, in this tab.</b> The next handler, and the next PR, means pasting it here again. The
+          $9 pack runs the same 26 rules where the code lands — a <b>CLI</b>, a <b>pre-commit hook</b> and a
+          <b>CI gate</b> that exit non-zero on a critical finding — plus five verified handlers to paste instead.
         </span>
-        <a class="btn primary" id="buyBtn2" href="#" target="_blank" rel="noopener">Get the $9 Pro pack</a>
+        <a class="btn primary" id="buyBtn2" href="https://buy.polar.sh/polar_cl_F8R3zAWPukqsd6ZVeodc3o8JNpuCDPeuDmYH40FZFlY" target="_blank" rel="noopener">Block it on every PR — $9</a>
       </div>
     </div>
   </div>
 
-  <div class="pro">
+  <div class="pro" id="pro">
     <span class="badge grey">$9 one-time · Pro pack</span>
     <h2>Put the same check in the commit, not in your memory</h2>
     <p class="price"><b>$9</b> one-time · no subscription · ZIP download, your licence forever</p>
@@ -232,8 +246,8 @@ Ctrl / ⌘ + Enter checks immediately. Nothing leaves this tab."></textarea>
       <li><b>Agent rules pack</b> — <code>CLAUDE.md</code>, <code>.cursorrules</code>, <code>AGENTS.md</code> snippets that stop Cursor, Claude Code and Copilot from writing the unverified version in the first place.</li>
     </ul>
     <div class="row">
-      <a class="btn primary" id="buyBtn" href="#" target="_blank" rel="noopener">Get the $9 pack</a>
-      <span class="empty" id="proNote">Loading checkout…</span>
+      <a class="btn primary" id="buyBtn" href="https://buy.polar.sh/polar_cl_F8R3zAWPukqsd6ZVeodc3o8JNpuCDPeuDmYH40FZFlY" target="_blank" rel="noopener">Get the $9 pack</a>
+      <span class="empty" id="proNote">Secure checkout by Polar · card or Link · instant download.</span>
     </div>
     <p class="fine">
       The scanner on this page stays free and stays offline. The pack is the part that runs when you are not
@@ -1617,6 +1631,24 @@ Ctrl / ⌘ + Enter checks immediately. Nothing leaves this tab."></textarea>
     renderFindings();
     results.classList.remove('hidden');
     setStatus('Checked ' + s.files + ' file(s) in this tab. Nothing was sent anywhere.');
+
+    // The measured line under the findings, in place of a generic pitch.
+    var ctaText = $('resCtaText');
+    if (ctaText) {
+      var measured = s.critical
+        ? s.critical + ' critical and ' + s.warn + ' warning finding(s) in ' + s.files + ' file(s)'
+        : s.warn
+          ? s.warn + ' warning(s) and nothing critical in ' + s.files + ' file(s)'
+          : 'none of the five checkout-breaking bugs in ' + s.files + ' file(s)';
+      ctaText.innerHTML = '<b>This code: ' + measured + '. Checked once, in this tab.</b> The next handler, ' +
+        'and the next PR, means pasting it here again. The $9 pack runs the same 26 rules where the code lands — ' +
+        'a <b>CLI</b>, a <b>pre-commit hook</b> and a <b>CI gate</b> that exit non-zero on a critical finding — ' +
+        'plus five verified handlers to paste instead.';
+    }
+    var resBuy = $('buyBtn2');
+    if (resBuy && CHECKOUT_URL) resBuy.href = CHECKOUT_URL;
+    if (resBuy && !CHECKOUT_URL) resBuy.removeAttribute('href');
+
   }
 
   function renderFindings() {

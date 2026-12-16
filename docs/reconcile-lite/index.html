@@ -111,6 +111,17 @@
   .skipped{margin-top:8px;font-size:12px;color:var(--muted)}
   .skipped summary{cursor:pointer;color:var(--blue)}
   .kbd{font-size:11px;color:var(--muted)}
+  .split{font-size:13px;color:#c9d1d9;margin:0 0 18px;padding:10px 13px;border:1px solid var(--border);
+    border-radius:10px;background:var(--card2);max-width:900px}
+  .split b{color:#fff}
+  .split .f{color:var(--accent)}
+  .split a{color:var(--blue);text-decoration:none;white-space:nowrap}
+  .result-cta{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;justify-content:space-between;
+    border:1px solid rgba(63,185,80,.38);border-radius:12px;padding:14px 16px;margin:16px 0 0;
+    background:linear-gradient(135deg,rgba(63,185,80,.10),rgba(88,166,255,.09))}
+  .result-cta p{margin:0;font-size:13px;color:#c9d1d9;flex:1 1 460px;max-width:720px}
+  .result-cta b{color:#fff}
+  .result-cta .btn{flex:0 0 auto}
 </style>
 </head>
 <body>
@@ -131,6 +142,13 @@
     <span class="badge blue">No sign-up, no install</span>
     <span class="badge grey">MIT · works offline once loaded</span>
   </div>
+
+  <p class="split">
+    <b class="f">Free, in this tab:</b> one month of invoices against one bank or Stripe export, as often as you
+    like, nothing uploaded. &nbsp;·&nbsp; <b>$9 once:</b> the same engine as a local CLI — a whole folder of
+    months in one headless run, your own FX and withholding rules, the report written next to your books.
+    <a href="#pro">What the pack adds ↓</a>
+  </p>
 
   <div class="toolbar">
     <div style="display:flex;gap:8px;flex-wrap:wrap">
@@ -1723,6 +1741,24 @@
     ex.appendChild(bMd); ex.appendChild(bCsv); ex.appendChild(bCopy);
     panel.appendChild(ex);
     panel.appendChild(el('p', 'note', 'The .md is what you hand over; the .csv opens in a spreadsheet. Both are generated on your machine from the data above.'));
+
+    // Where the rows that need a human end up, say what this run actually found and
+    // what the free page cannot do — one line of measured fact, then the pack.
+    var measure = open.length
+      ? '<b>' + open.length + ' invoice(s) in this run still need a human check</b> — ' +
+        s.counts.unpaid + ' unpaid, ' + s.counts.partial + ' partly paid, ' +
+        res.unapplied.length + ' receipt(s) matched nothing.'
+      : '<b>This run left nothing for a human to check.</b> ' + res.invoices.length +
+        ' invoices against ' + res.payments.length + ' receipts, every one accounted for.';
+    var cta = el('div', 'result-cta');
+    cta.innerHTML =
+      '<p>' + measure +
+      ' Reload this page and all of it is gone, and next month means pasting the two files again. The $9 pack is ' +
+      'the same engine without the tab: an <b>automated reconciliation CLI</b> (a folder of exports, headless), ' +
+      'a <b>month-end batch</b> (one command, CSV + markdown written next to your books) and a ' +
+      '<b>report export</b> you can commit. One-time $9, no subscription.</p>' +
+      '<a class="btn primary" target="_blank" rel="noopener" href="' + (CHECKOUT_URL || '#pro') + '">Get the Pro pack — $9 one-time</a>';
+    panel.appendChild(cta);
 
     host.appendChild(panel);
     if (scroll) host.scrollIntoView({ behavior: 'smooth', block: 'start' });

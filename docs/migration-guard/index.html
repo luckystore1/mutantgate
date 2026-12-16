@@ -120,6 +120,16 @@
   .spin{display:inline-block;width:12px;height:12px;border:2px solid rgba(255,255,255,.3);
     border-top-color:#fff;border-radius:50%;animation:sp .7s linear infinite;vertical-align:-2px;margin-right:6px}
   @keyframes sp{to{transform:rotate(360deg)}}
+  .split{font-size:13px;color:#c9d1d9;margin:0 0 18px;padding:10px 13px;border:1px solid var(--border);
+    border-radius:10px;background:var(--card2);max-width:900px}
+  .split b{color:#fff}
+  .split .f{color:var(--accent)}
+  .split a{color:var(--blue);text-decoration:none;white-space:nowrap}
+  .result-cta{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;justify-content:space-between;
+    margin:14px 0 0;padding:14px 0 0;border-top:1px solid var(--border)}
+  .result-cta p{margin:0;font-size:13px;color:#c9d1d9;flex:1 1 460px;max-width:720px}
+  .result-cta b{color:#fff}
+  .result-cta .btn{flex:0 0 auto}
 </style>
 </head>
 <body>
@@ -141,6 +151,13 @@
     <span class="badge blue">No sign-up, no install</span>
     <span class="badge grey">MIT · works offline once loaded</span>
   </div>
+
+  <p class="split">
+    <b class="f">Free, in this tab:</b> paste one migration, diff or schema and read every finding, as often as you
+    like, nothing uploaded. &nbsp;·&nbsp; <b>$9 once:</b> the same rules as a local CLI, a pre-commit hook and a
+    GitHub Actions gate, so the CRITICAL migration is refused before it merges instead of being pasted in again.
+    <a href="#pro">What the pack adds ↓</a>
+  </p>
 
   <div class="panel">
     <div class="toolbar">
@@ -194,10 +211,18 @@ Ctrl / ⌘ + Enter checks immediately. Nothing leaves this tab."></textarea>
       <p class="empty" style="margin:8px 0 0">
         The report is written for a PR description or a teammate: what is dangerous, why, and the SQL that does the same job safely.
       </p>
+      <div class="result-cta">
+        <p id="resCtaText">
+          <b>Checked once, in this tab.</b> The next migration, and the next PR, means pasting it here again.
+          The $9 pack runs these rules where the change lands: a <b>CLI</b>, a <b>pre-commit hook</b> and a
+          <b>GitHub Actions gate</b> that exit non-zero on any CRITICAL statement, so it cannot merge.
+        </p>
+        <a class="btn primary" id="resBuy" href="https://buy.polar.sh/polar_cl_R9MzwixZlxejkeb1ElkwLPsi9qojM6fOu67fZ1rKev8" target="_blank" rel="noopener">Block it on every PR — $9</a>
+      </div>
     </div>
   </div>
 
-  <div class="pro">
+  <div class="pro" id="pro">
     <span class="badge grey">$9 one-time · Pro pack</span>
     <h2>Block it before the commit, not after the outage</h2>
     <p class="price"><b>$9</b> one-time · no subscription · ZIP download, your licence forever</p>
@@ -210,8 +235,8 @@ Ctrl / ⌘ + Enter checks immediately. Nothing leaves this tab."></textarea>
       <li><b>AI agent rules pack</b> — <code>CLAUDE.md</code>, <code>.cursorrules</code>, <code>AGENTS.md</code> snippets that stop the agent from touching applied migrations in the first place.</li>
     </ul>
     <div class="row">
-      <a class="btn primary" id="buyBtn" href="#" target="_blank" rel="noopener">Get the $9 pack</a>
-      <span class="empty" id="proNote">Loading checkout…</span>
+      <a class="btn primary" id="buyBtn" href="https://buy.polar.sh/polar_cl_R9MzwixZlxejkeb1ElkwLPsi9qojM6fOu67fZ1rKev8" target="_blank" rel="noopener">Get the $9 pack</a>
+      <span class="empty" id="proNote">Secure checkout by Polar · card or Link · instant download.</span>
     </div>
     <p class="fine">
       The free checker on this page stays free and stays offline. The pack is the part you run without thinking:
@@ -1566,6 +1591,24 @@ Ctrl / ⌘ + Enter checks immediately. Nothing leaves this tab."></textarea>
     renderFindings();
     results.classList.remove('hidden');
     setStatus('Checked ' + s.statements + ' statement(s) in this tab. Nothing was sent anywhere.');
+
+    // The measured line under the findings, in place of a generic pitch.
+    var ctaText = $('resCtaText');
+    if (ctaText) {
+      var measured = s.critical
+        ? s.critical + ' critical and ' + s.warn + ' warning finding(s) in ' + s.statements + ' statement(s)'
+        : s.warn
+          ? s.warn + ' warning(s) and nothing critical in ' + s.statements + ' statement(s)'
+          : 'nothing destructive in ' + s.statements + ' statement(s)';
+      ctaText.innerHTML = '<b>This migration: ' + measured + '. Checked once, in this tab.</b> The next migration, ' +
+        'and the next PR, means pasting it here again. The $9 pack runs these rules where the change lands: a ' +
+        '<b>CLI</b>, a <b>pre-commit hook</b> and a <b>GitHub Actions gate</b> that exit non-zero on any CRITICAL ' +
+        'statement, so it cannot merge.';
+    }
+    var resBuy = $('resBuy');
+    if (resBuy && CHECKOUT_URL) resBuy.href = CHECKOUT_URL;
+    if (resBuy && !CHECKOUT_URL) resBuy.removeAttribute('href');
+
   }
 
   function tile(k, v, n, cls) {
