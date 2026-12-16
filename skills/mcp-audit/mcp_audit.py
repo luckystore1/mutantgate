@@ -27,6 +27,51 @@ FRONTMATTER_RE = re.compile(r"\A---[ \t]*\r?\n(.*?)\r?\n---[ \t]*$", re.S | re.M
 FRONTMATTER_KEY_RE = re.compile(r"^([A-Za-z0-9_-]+):[ \t]*(.*)$")
 FRONTMATTER_BLOCK_KEYS = (">", ">-", ">+", "|", "|-", "|+")
 COMMAND_NAME_RE = re.compile(r"<command-name>\s*/?([^<\s]+)\s*</command-name>")
+# Prices are the caller's assumptions in USD per 1M tokens (nothing is fetched), so a
+# cached-prefix read can be priced next to the sticker price of the same tokens.
+DEFAULT_INPUT_PRICE = 3.0
+DEFAULT_CACHE_READ_PRICE = 0.3
+
+
+def price_tokens(tokens: int, input_price: float, cache_read_price: float) -> dict:
+    """The same token count in two columns: sticker price vs cached-prefix read price."""
+    def per_1k(price: float) -> float:
+        return round(tokens * price / 1_000_000 * 1000, 4)
+
+    uncached = per_1k(input_price)
+    cached = per_1k(cache_read_price)
+    return {
+        "tokens_per_turn": tokens,
+        "usd_per_1k_turns_uncached": uncached,
+        "usd_per_1k_turns_cached": cached,
+        "usd_saved_per_1k_turns": round(uncached - cached, 4),
+    }
+
+
+def cost_note(tokens: int, prices: dict | None) -> str:
+    """Empty string unless prices were supplied; otherwise ' ($a/1k turns uncached, $b cached)'."""
+    if not prices or not tokens:
+        return ""
+    p = price_tokens(tokens, prices["input_usd_per_mtok"], prices["cache_read_usd_per_mtok"])
+    return (
+        f" (${p['usd_per_1k_turns_uncached']:.4f}/1k turns uncached,"
+        f" ${p['usd_per_1k_turns_cached']:.4f} cached)"
+    )
+
+
+def unused_tails(
+    desc_tokens: dict[str, dict[str, int]] | None, tool_usage: dict[str, dict[str, int]]
+) -> dict[str, dict[str, int]]:
+    """Per server, the never-called tools and their description tokens."""
+    out: dict[str, dict[str, int]] = {}
+    for srv, desc in (desc_tokens or {}).items():
+        if not desc:
+            continue
+        called = set(tool_usage.get(srv) or {})
+        unused = {t: tok for t, tok in desc.items() if t not in called}
+        if unused:
+            out[srv] = unused
+    return out
 
 
 def config_paths(home: Path, cwd: Path) -> list[tuple[str, Path]]:
@@ -282,7 +327,11 @@ def transcript_files(home: Path, days: int) -> list[Path]:
 
 
 def audit_skills(
-    skills: dict[str, dict], counts: dict[str, int], days: int, log_available: bool = True
+    skills: dict[str, dict],
+    counts: dict[str, int],
+    days: int,
+    log_available: bool = True,
+    prices: dict | None = None,
 ) -> tuple[list[dict], dict]:
     """Price the skill descriptions that are exposed every turn but never invoked in the window."""
     items: list[dict] = []
@@ -312,13 +361,22 @@ def audit_skills(
             "exit": RULES["MA006"][1],
             "server": "skills",
             "source": f"{len(idle)}/{len(items)} never invoked in {days}d",
-            "detail": f"~{idle_tokens} description tokens on every turn, top: {shown}",
+            "detail": (
+                f"~{idle_tokens} description tokens on every turn"
+                f"{cost_note(idle_tokens, prices)}, top: {shown}"
+            ),
         }
     )
     return findings, summary
 
 
-def audit(servers: list[dict], home: Path, days: int, desc_tokens: dict[str, dict[str, int]] | None = None) -> tuple[list[dict], int, int, dict[str, dict[str, int]]]:
+def audit(
+    servers: list[dict],
+    home: Path,
+    days: int,
+    desc_tokens: dict[str, dict[str, int]] | None = None,
+    prices: dict | None = None,
+) -> tuple[list[dict], int, int, dict[str, dict[str, int]]]:
     findings: list[dict] = []
 
     def add(code: str, srv: str, src: str, detail: str) -> None:
@@ -356,14 +414,10 @@ def audit(servers: list[dict], home: Path, days: int, desc_tokens: dict[str, dic
                 add("MA005", n, srcs, f"{top_tool} = {pct}% ({top_cnt}/{total} calls across {len(tc)} tools)")
 
     # MA005 second column: what the never-called tools cost per turn, when a tools/list dump is supplied.
-    for n in sorted(set(desc_tokens or {}) & set(by_name)):
+    tails = unused_tails(desc_tokens, tool_usage)
+    for n in sorted(set(tails) & set(by_name)):
         desc = desc_tokens[n]
-        if not desc:
-            continue
-        called = set(tool_usage.get(n) or {})
-        unused = {t: tok for t, tok in desc.items() if t not in called}
-        if not unused:
-            continue
+        unused = tails[n]
         srcs = ", ".join(sorted({s["src"] for s in by_name[n]}))
         tail = sum(unused.values())
         add(
@@ -371,6 +425,7 @@ def audit(servers: list[dict], home: Path, days: int, desc_tokens: dict[str, dic
             n,
             srcs,
             f"unused tail: {len(unused)}/{len(desc)} tools, ~{tail} description tokens on every turn"
+            f"{cost_note(tail, prices)}"
             f" ({', '.join(sorted(unused)[:3])}{'...' if len(unused) > 3 else ''})",
         )
 
@@ -458,6 +513,23 @@ def main(argv: list[str] | None = None) -> int:
         metavar="DIR",
         help="Extra directory of skill folders to scan (repeatable). Default: <cwd>/.claude/skills and ~/.claude/skills, plus plugin skill dirs.",
     )
+    ap.add_argument(
+        "--input-price",
+        type=float,
+        default=DEFAULT_INPUT_PRICE,
+        metavar="USD_PER_MTOK",
+        help=f"Sticker price of input tokens per 1M, printed next to the cache-read price (default {DEFAULT_INPUT_PRICE}).",
+    )
+    ap.add_argument(
+        "--cache-read-price",
+        type=float,
+        default=DEFAULT_CACHE_READ_PRICE,
+        metavar="USD_PER_MTOK",
+        help=(
+            "Price of a cached-prefix input token per 1M, so an unused tail is priced twice:"
+            f" uncached and cache-read (default {DEFAULT_CACHE_READ_PRICE}). Both rates are your assumptions, never fetched."
+        ),
+    )
     ap.add_argument("--cwd", type=Path, default=Path("."))
     ap.add_argument("--home", type=Path, default=Path.home())
     args = ap.parse_args(argv)
@@ -467,6 +539,11 @@ def main(argv: list[str] | None = None) -> int:
     for flag, value in (("--context-before", args.context_before), ("--context-after", args.context_after)):
         if value is not None and value < 0:
             ap.error(f"{flag} must be a non-negative token count")
+    if args.input_price < 0 or args.cache_read_price < 0:
+        ap.error("--input-price and --cache-read-price must be non-negative (USD per 1M tokens)")
+    if args.cache_read_price > args.input_price:
+        ap.error("--cache-read-price cannot exceed --input-price: a cached read is not priced above an uncached token")
+    prices = {"input_usd_per_mtok": args.input_price, "cache_read_usd_per_mtok": args.cache_read_price}
 
     measured_at = utc_stamp()
     cwd = args.cwd.resolve()
@@ -478,7 +555,10 @@ def main(argv: list[str] | None = None) -> int:
     )
     env = {"cwd": str(cwd), "session_mode": args.session_mode}
     servers = load_servers(home, cwd)
-    findings, idle_cnt, total_cnt, tool_usage = audit(servers, home, args.days, load_descriptions(args.descriptions))
+    desc_tokens = load_descriptions(args.descriptions)
+    findings, idle_cnt, total_cnt, tool_usage = audit(servers, home, args.days, desc_tokens, prices)
+    tails = unused_tails(desc_tokens, tool_usage)
+    tool_tail_tokens = sum(sum(t.values()) for t in tails.values())
     skill_summary = None
     skill_findings: list[dict] = []
     if args.skills:
@@ -488,10 +568,26 @@ def main(argv: list[str] | None = None) -> int:
             count_skill_calls(home, args.days),
             args.days,
             log_available=bool(transcript_files(home, args.days)),
+            prices=prices,
         )
         findings = findings + skill_findings
     exit_code = max((f["exit"] for f in findings), default=0)
     waste = idle_cnt * args.tokens_per_server
+    skill_tail_tokens = (skill_summary or {}).get("idle_tokens_per_turn") or 0
+    if skill_summary is not None and not skill_summary["call_log"]:
+        skill_tail_tokens = 0  # unknown is not zero, so there is nothing to price either
+    costs = {
+        "unused_tool_schemas": (
+            price_tokens(tool_tail_tokens, args.input_price, args.cache_read_price)
+            if tool_tail_tokens
+            else None
+        ),
+        "idle_skills": (
+            price_tokens(skill_tail_tokens, args.input_price, args.cache_read_price)
+            if skill_tail_tokens
+            else None
+        ),
+    }
 
     if args.as_json:
         print(
@@ -508,6 +604,14 @@ def main(argv: list[str] | None = None) -> int:
                     "findings": findings,
                     "tool_usage": tool_usage,
                     "skills": skill_summary,
+                    "pricing": {
+                        "assumed": True,
+                        "input_usd_per_mtok": args.input_price,
+                        "cache_read_usd_per_mtok": args.cache_read_price,
+                        "token_estimate": "chars/4",
+                        "note": "rates are assumptions passed on the command line; nothing is fetched",
+                    },
+                    "costs": costs,
                 },
                 indent=2,
             )
@@ -531,6 +635,19 @@ def main(argv: list[str] | None = None) -> int:
                 f" idle tail ~{skill_summary['idle_tokens_per_turn']} description tokens/turn"
             )
     print(f"Measured at {measured_at} (cwd {env['cwd']}, session {env['session_mode']})")
+    if costs["unused_tool_schemas"] or costs["idle_skills"]:
+        parts = []
+        for label, key in (("unused tool schemas", "unused_tool_schemas"), ("idle skills", "idle_skills")):
+            c = costs[key]
+            if c:
+                parts.append(
+                    f"{label} ~{c['tokens_per_turn']} tok/turn = ${c['usd_per_1k_turns_uncached']:.4f}/1k turns"
+                    f" uncached, ${c['usd_per_1k_turns_cached']:.4f} cache-read"
+                )
+        print(
+            f"Cost (assumed ${args.input_price:.2f}/1M in, ${args.cache_read_price:.2f}/1M cache read;",
+            f"tokens are chars/4): {' | '.join(parts)}",
+        )
     if context:
         pct = f" ({context['delta_pct']:+.1f}%)" if context["delta_pct"] is not None else ""
         print(

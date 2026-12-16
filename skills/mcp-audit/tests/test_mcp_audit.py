@@ -347,5 +347,124 @@ class SkillAuditTests(unittest.TestCase):
         self.assertIn("Skills: none found", buf.getvalue())
 
 
+class PriceTests(unittest.TestCase):
+    """--cache-read-price: the same unused tail priced as sticker tokens and as cached-prefix reads."""
+
+    def setUp(self) -> None:
+        self._tmp = tempfile.TemporaryDirectory()
+        root = Path(self._tmp.name)
+        self.fx = Fixture(root)
+        skills = self.fx.app / ".claude" / "skills"
+        (skills / "unused-long").mkdir(parents=True)
+        (skills / "unused-long" / "SKILL.md").write_text(
+            f"---\nname: unused-long\ndescription: {'A' * 400}\n---\n", encoding="utf-8"
+        )
+        lines = [
+            json.dumps(
+                {
+                    "type": "assistant",
+                    "message": {"content": [{"type": "tool_use", "name": "Skill", "input": {"skill": "pdf"}}]},
+                }
+            )
+        ]
+        (self.fx.home / ".claude" / "projects" / "-app" / "skills.jsonl").write_text(
+            "\n".join(lines) + "\n", encoding="utf-8"
+        )
+
+    def tearDown(self) -> None:
+        self._tmp.cleanup()
+
+    def test_helper_prices_one_count_in_two_columns(self) -> None:
+        p = mcp_audit.price_tokens(1000, 3.0, 0.3)
+        self.assertEqual(p["tokens_per_turn"], 1000)
+        self.assertAlmostEqual(p["usd_per_1k_turns_uncached"], 3.0)
+        self.assertAlmostEqual(p["usd_per_1k_turns_cached"], 0.3)
+        self.assertAlmostEqual(p["usd_saved_per_1k_turns"], 2.7)
+
+    def test_default_prices_price_the_unused_tool_tail(self) -> None:
+        _, data = self.fx.run_json("--descriptions", str(self.fx.descriptions))
+        self.assertEqual(data["pricing"]["input_usd_per_mtok"], 3.0)
+        self.assertEqual(data["pricing"]["cache_read_usd_per_mtok"], 0.3)
+        self.assertTrue(data["pricing"]["assumed"])
+        cost = data["costs"]["unused_tool_schemas"]
+        self.assertEqual(cost["tokens_per_turn"], 30)  # 10 + 20 token tail
+        self.assertAlmostEqual(cost["usd_per_1k_turns_uncached"], 0.09)
+        self.assertAlmostEqual(cost["usd_per_1k_turns_cached"], 0.009)
+        tail = [f for f in data["findings"] if f["code"] == "MA005" and "unused tail" in f["detail"]][0]
+        self.assertIn("$0.0900/1k turns uncached", tail["detail"])
+        self.assertIn("$0.0090 cached", tail["detail"])
+
+    def test_cache_read_price_flag_moves_only_the_cached_column(self) -> None:
+        _, base = self.fx.run_json("--descriptions", str(self.fx.descriptions))
+        _, cheap = self.fx.run_json("--descriptions", str(self.fx.descriptions), "--cache-read-price", "0.1")
+        self.assertAlmostEqual(cheap["costs"]["unused_tool_schemas"]["usd_per_1k_turns_cached"], 0.003)
+        self.assertEqual(
+            base["costs"]["unused_tool_schemas"]["usd_per_1k_turns_uncached"],
+            cheap["costs"]["unused_tool_schemas"]["usd_per_1k_turns_uncached"],
+        )
+
+    def test_input_price_flag_moves_the_sticker_column(self) -> None:
+        _, data = self.fx.run_json(
+            "--descriptions", str(self.fx.descriptions), "--input-price", "15", "--cache-read-price", "1.5"
+        )
+        cost = data["costs"]["unused_tool_schemas"]
+        self.assertAlmostEqual(cost["usd_per_1k_turns_uncached"], 0.45)
+        self.assertAlmostEqual(cost["usd_per_1k_turns_cached"], 0.045)
+
+    def test_zero_cache_read_price_is_allowed(self) -> None:
+        _, data = self.fx.run_json("--descriptions", str(self.fx.descriptions), "--cache-read-price", "0")
+        self.assertEqual(data["costs"]["unused_tool_schemas"]["usd_per_1k_turns_cached"], 0.0)
+
+    def test_cache_read_above_sticker_is_rejected(self) -> None:
+        with self.assertRaises(SystemExit) as ctx:
+            self.fx.run("--descriptions", str(self.fx.descriptions), "--cache-read-price", "4")
+        self.assertEqual(ctx.exception.code, 2)
+
+    def test_negative_price_is_rejected(self) -> None:
+        with self.assertRaises(SystemExit) as ctx:
+            self.fx.run("--input-price", "-1")
+        self.assertEqual(ctx.exception.code, 2)
+
+    def test_idle_skills_are_priced_too(self) -> None:
+        _, data = self.fx.run_json("--skills")
+        cost = data["costs"]["idle_skills"]
+        self.assertEqual(cost["tokens_per_turn"], 103)
+        self.assertAlmostEqual(cost["usd_per_1k_turns_uncached"], 0.309)
+        self.assertAlmostEqual(cost["usd_per_1k_turns_cached"], 0.0309)
+        tail = [f for f in data["findings"] if f["code"] == "MA006"][0]
+        self.assertIn("$0.3090/1k turns uncached", tail["detail"])
+
+    def test_unknown_skill_usage_is_not_priced_as_zero(self) -> None:
+        empty_home = self.fx.home / "empty"
+        (empty_home / ".claude").mkdir(parents=True)
+        _, data = self.fx.run_json("--skills", "--home", str(empty_home))
+        self.assertFalse(data["skills"]["call_log"])
+        self.assertIsNone(data["costs"]["idle_skills"])
+
+    def test_no_token_counts_means_no_cost_block(self) -> None:
+        _, data = self.fx.run_json()
+        self.assertIsNone(data["costs"]["unused_tool_schemas"])
+        self.assertIsNone(data["costs"]["idle_skills"])
+        _, out = self.fx.run()
+        self.assertNotIn("Cost (assumed", out)
+
+    def test_text_prints_both_columns_with_the_assumptions(self) -> None:
+        _, out = self.fx.run("--descriptions", str(self.fx.descriptions), "--skills")
+        self.assertIn("Cost (assumed $3.00/1M in, $0.30/1M cache read", out)
+        self.assertIn("unused tool schemas ~30 tok/turn", out)
+        self.assertIn("idle skills ~103 tok/turn", out)
+
+    def test_prices_do_not_change_findings_or_exit_code(self) -> None:
+        code_a, a = self.fx.run_json("--descriptions", str(self.fx.descriptions))
+        code_b, b = self.fx.run_json(
+            "--descriptions", str(self.fx.descriptions), "--input-price", "15", "--cache-read-price", "1.5"
+        )
+        self.assertEqual(code_a, code_b)
+        self.assertEqual(a["exit_code"], b["exit_code"])
+        self.assertEqual(
+            [f["code"] for f in a["findings"]], [f["code"] for f in b["findings"]]
+        )
+
+
 if __name__ == "__main__":
     unittest.main()

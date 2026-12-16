@@ -1,6 +1,6 @@
 ---
 name: mcp-audit
-description: Audit Claude Code, Cursor, and Claude Desktop MCP server configs for idle token-wasting servers (0 calls in 14d), name conflicts, duplicate loads, and missing binaries; with --skills, the unused SKILL.md descriptions exposed every turn. Offline Python 3.10+ stdlib only, zero network calls.
+description: Audit Claude Code, Cursor, and Claude Desktop MCP server configs for idle token-wasting servers (0 calls in 14d), name conflicts, duplicate loads, and missing binaries; with --skills, the unused SKILL.md descriptions exposed every turn. Unused tails are priced in two columns: sticker input price and cache-read price (--cache-read-price). Offline Python 3.10+ stdlib only, zero network calls.
 ---
 
 # mcp-audit
@@ -21,7 +21,8 @@ Options:
 - `--descriptions FILE` — optional `tools/list` dump as `{"<server>": {"<tool>": "<description>"}}` (a list of `{"name","description"}` objects also works). Adds a second `MA005` line per server: the never-called tools and the description tokens they cost on every turn (est. `chars/4`).
 - `--context-before N` / `--context-after N` — the MCP token counts from `/context` before and after removing a server. Prints the real delta (`delta_tokens`, `delta_pct`) next to the estimate. Give both or neither.
 - `--session-mode {new,current,unspecified}` — whether those `/context` readings came from a fresh session (default `unspecified`).
-- `--skills` — also audit the skill inventory: read `name` + `description` from each `SKILL.md` frontmatter (est. `chars/4`, same as tool descriptions), then check how often each skill was actually invoked in the same `--days` window. Quick run: `python3 mcp_audit.py --skills`
+- `--cache-read-price USD_PER_MTOK` — price of a cached-prefix input token per 1M (default `0.3`, i.e. 10% of input). With `--descriptions` and/or `--skills`, every unused tail is printed twice: the sticker cost and the cache-read cost of the same tokens. Your rate, not a fetched one; cannot exceed `--input-price`.
+- `--input-price USD_PER_MTOK` — sticker price of input tokens per 1M used for the uncached column (default `3.0`).
 - `--skills-dir DIR` — extra folder of skill directories to scan (repeatable). Default scan: `<cwd>/.claude/skills`, `~/.claude/skills`, and plugin skill dirs (`~/.claude/plugins/*/skills`).
 
 ## Estimate vs. measurement
@@ -50,6 +51,24 @@ Honesty rules baked in:
 - "Never called" is only claimed when a transcript window exists. If `~/.claude/projects` has no `.jsonl` files in `--days`, `skills.call_log` is `false` and no `MA006` is emitted — unknown is not zero.
 - `MA006` never changes the exit code. A skill you rarely call on purpose (incident runbook, quarterly export) is insurance, not debt; the report prices it, you decide.
 
+## Pricing an unused tail in two columns (`--cache-read-price`)
+
+A tool-schema or skill-description tail is not always paid at the sticker price: a client that reuses a cached prompt prefix reads that prefix at a lower rate. Both answers are legitimate, so the report prints both instead of picking one:
+
+```bash
+python3 mcp_audit.py --descriptions tools.json --skills --input-price 3 --cache-read-price 0.3
+# Cost (assumed $3.00/1M in, $0.30/1M cache read; tokens are chars/4):
+#   unused tool schemas ~55 tok/turn = $0.1650/1k turns uncached, $0.0165 cache-read | idle skills ~300 tok/turn = ...
+```
+
+Honesty rules baked in:
+
+- Prices are **your assumptions**, never fetched: no billing API, no network call, so the same dump always prices the same way. Change the rate, get a different number, and the label says so.
+- Tokens stay `chars/4` estimates, the same basis as `--descriptions` and `--skills`.
+- `--cache-read-price` above `--input-price` is rejected (`exit 2`): a cached read priced above an uncached token is a mistake, not a scenario.
+- Cost columns never change findings or the exit code. `MA005` / `MA006` stay informative (`exit 0`).
+- When skill usage is unknown (no transcript window), there is no idle tail and therefore **no cost** either — `costs.idle_skills` is `null`, not `$0.00`.
+
 ## JSON shape
 
 ```json
@@ -64,6 +83,11 @@ Honesty rules baked in:
   "exit_code": 2,
   "findings": [],
   "tool_usage": {},
+  "pricing": { "assumed": true, "input_usd_per_mtok": 3.0, "cache_read_usd_per_mtok": 0.3, "token_estimate": "chars/4", "note": "rates are assumptions passed on the command line; nothing is fetched" },
+  "costs": {
+    "unused_tool_schemas": { "tokens_per_turn": 55, "usd_per_1k_turns_uncached": 0.165, "usd_per_1k_turns_cached": 0.0165, "usd_saved_per_1k_turns": 0.1485 },
+    "idle_skills": { "tokens_per_turn": 610, "usd_per_1k_turns_uncached": 1.83, "usd_per_1k_turns_cached": 0.183, "usd_saved_per_1k_turns": 1.647 }
+  },
   "skills": {
     "total": 12,
     "used": 3,
@@ -77,7 +101,7 @@ Honesty rules baked in:
 }
 ```
 
-`skills` is `null` unless `--skills` is passed. `skills.items[].calls` counts both `Skill` tool calls and typed slash commands in the window.
+`skills` is `null` unless `--skills` is passed. `skills.items[].calls` counts both `Skill` tool calls and typed slash commands in the window. `costs.unused_tool_schemas` is `null` without `--descriptions`; `costs.idle_skills` is `null` without `--skills` or when skill usage is unknown.
 
 `measured_at` is ISO-8601 UTC at second precision. `env.cwd` is the resolved project folder, because the same server can be in or out of scope depending on it. `context` is `null` when no `/context` pair was supplied.
 
