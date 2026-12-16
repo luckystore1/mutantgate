@@ -63,15 +63,18 @@ for manual Stryker runs.
 
 ## Install
 
+The commands below are pinned to an exact version (`mutantgate@1.0.0`) so a run never
+picks up an unreviewed publish from npm. Bump the pin with each release.
+
 ```bash
 # run the CLI without installing it (Node 20.11+)
-npx -y mutantgate --help
+npx -y mutantgate@1.0.0 --help
 
 # or pin it in the repository
-npm i -D mutantgate
+npm i -D mutantgate@1.0.0
 
 # and add the MCP server so this agent can call the tools directly
-claude mcp add mutantgate -- npx -y mutantgate mcp
+claude mcp add mutantgate -- npx -y mutantgate@1.0.0 mcp
 ```
 
 Installing this skill through the skills CLI (`npx skills add luckystore1/mutantgate`) needs
@@ -98,7 +101,7 @@ task done.
 ### 1. Confirm the diff scope (fast, free)
 
 ```bash
-npx -y mutantgate --base origin/main --mutate-args
+npx -y mutantgate@1.0.0 --base origin/main --mutate-args
 # → src/pricing.ts:5-6,src/cart.ts:41
 ```
 
@@ -108,7 +111,7 @@ mutatable files. Fix that before paying for a test run.
 ### 2. Scan
 
 ```bash
-npx -y mutantgate --base origin/main --threshold 70
+npx -y mutantgate@1.0.0 --base origin/main --threshold 70
 ```
 
 or over MCP:
