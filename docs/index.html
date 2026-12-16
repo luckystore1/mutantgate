@@ -79,6 +79,7 @@
 
   /* tool cards */
   .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+  .grid3>*,.grid-cli>*,.steps>*{min-width:0}
   .tool{display:flex;flex-direction:column;background:linear-gradient(180deg,#141b27,#10151e);border:1px solid var(--border);border-radius:18px;padding:22px;transition:border-color .15s}
   .tool:hover{border-color:#33425a}
   .tool-top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:0 0 14px}
@@ -108,7 +109,7 @@
   .dev ul.plain{list-style:none;padding:0;margin:0 0 12px;display:grid;gap:5px;font-size:13px;color:var(--soft)}
   .dev ul.plain li{padding-left:14px;position:relative}
   .dev ul.plain li::before{content:"›";position:absolute;left:0;color:var(--blue);font-weight:700}
-  .code{background:#090c10;border:1px solid var(--border);border-radius:10px;padding:12px 14px;margin:8px 0 0;font-size:12.5px;line-height:1.65;overflow-x:auto;color:var(--soft);white-space:pre}
+  .code{background:#090c10;border:1px solid var(--border);border-radius:10px;padding:12px 14px;margin:8px 0 0;font-size:12.5px;line-height:1.65;overflow-x:auto;color:var(--soft);white-space:pre;max-width:100%}
   .code .c{color:var(--dim)}
   .code .g{color:var(--green)}
   .code .r{color:var(--red)}
