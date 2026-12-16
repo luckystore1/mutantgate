@@ -14,6 +14,18 @@
 
 **Start here** — [landing page](https://luckystore1.github.io/mutantgate/) · [npm](https://www.npmjs.com/package/mutantgate) · [measured benchmark](docs/benchmark-real.md)
 
+### Three free tools you can run right now, in the browser
+
+No install, no sign-up, no upload — each is one page that reads the file you paste, works offline once loaded, and says which finding would have blocked a deploy. The paid column is the same rule set as a CLI and a CI gate, so nothing here is a teaser:
+
+| Tool | Answers | Free in the page | $9 once |
+|---|---|---|---|
+| [**webhook-guard**](https://luckystore1.github.io/mutantgate/webhook-guard/) | Is this Stripe webhook trusting an event an attacker could forge? **26 rules**: signature verification, idempotency, amount/item reconciliation | paste one handler, success route or env file, read every finding, as often as you like | the same 26 rules as a CLI, a pre-commit hook and a CI gate, plus five verified handlers |
+| [**reconcile-lite**](https://luckystore1.github.io/mutantgate/reconcile-lite/) | Which invoices never matched a bank or Stripe receipt, and which receipts matched nothing? | one month of invoices against one export, as often as you like | a whole folder of months in one headless run, your own FX and withholding rules, the report written next to your books |
+| [**migration-guard**](https://luckystore1.github.io/mutantgate/migration-guard/) | Will this migration take production down? Destructive DDL, missing locks, unbatched backfills | paste one migration, diff or schema and read every finding | the same rules as a CLI, a pre-commit hook and a GitHub Actions gate |
+
+If one of them found nothing, that is the answer too — the page says which rules ran, so a clean result is checkable rather than a compliment.
+
 ```bash
 npm i -D @stryker-mutator/core @stryker-mutator/vitest-runner && npx stryker init   # once per repo
 npx mutantgate --base origin/main --threshold 70                                    # score this PR's lines
