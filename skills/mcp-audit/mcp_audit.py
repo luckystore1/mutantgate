@@ -31,6 +31,17 @@ COMMAND_NAME_RE = re.compile(r"<command-name>\s*/?([^<\s]+)\s*</command-name>")
 # cached-prefix read can be priced next to the sticker price of the same tokens.
 DEFAULT_INPUT_PRICE = 3.0
 DEFAULT_CACHE_READ_PRICE = 0.3
+# chars/4 is an English-text rule of thumb. Korean/Japanese/Chinese run close to one
+# token per character, so the divisor is an argument and every estimate is printed next
+# to the raw character count it came from: nobody has to trust the divisor.
+DEFAULT_CHARS_PER_TOKEN = 4.0
+
+
+def est_tokens(chars: int, chars_per_token: float = DEFAULT_CHARS_PER_TOKEN) -> int:
+    """Character count -> token estimate with a caller-chosen divisor (never below 1)."""
+    if chars <= 0:
+        return 0
+    return max(1, round(chars / chars_per_token))
 
 
 def price_tokens(tokens: int, input_price: float, cache_read_price: float) -> dict:
@@ -60,10 +71,11 @@ def cost_note(tokens: int, prices: dict | None) -> str:
 
 
 def unused_tails(
-    desc_tokens: dict[str, dict[str, int]] | None, tool_usage: dict[str, dict[str, int]]
-) -> dict[str, dict[str, int]]:
-    """Per server, the never-called tools and their description tokens."""
-    out: dict[str, dict[str, int]] = {}
+    desc_tokens: dict[str, dict[str, dict[str, int]]] | None,
+    tool_usage: dict[str, dict[str, int]],
+) -> dict[str, dict[str, dict[str, int]]]:
+    """Per server, the never-called tools and their measured description size."""
+    out: dict[str, dict[str, dict[str, int]]] = {}
     for srv, desc in (desc_tokens or {}).items():
         if not desc:
             continue
@@ -168,27 +180,37 @@ def count_calls(home: Path, names: set[str], days: int) -> tuple[dict[str, int],
     return counts, {n: dict(tc) for n, tc in tool_counts.items() if tc}
 
 
-def load_descriptions(path: Path | None) -> dict[str, dict[str, int]]:
-    """Optional tools/list dump: {"<server>": {"<tool>": "<description>"}} -> {server: {tool: est_tokens}}."""
+def load_descriptions(
+    path: Path | None, chars_per_token: float = DEFAULT_CHARS_PER_TOKEN
+) -> dict[str, dict[str, dict[str, int]]]:
+    """Optional tools/list dump: {"<server>": {"<tool>": "<description>"}} -> {server: {tool: {tokens, chars}}}."""
     if not path:
         return {}
     try:
         data = json.loads(Path(path).read_text(encoding="utf-8"))
     except (OSError, ValueError):
         return {}
-    out: dict[str, dict[str, int]] = {}
+    out: dict[str, dict[str, dict[str, int]]] = {}
     if not isinstance(data, dict):
         return {}
     for srv, tools in data.items():
         if isinstance(tools, dict):
-            out[srv] = {str(t): max(1, round(len(str(d)) / 4)) for t, d in tools.items()}
+            out[srv] = {
+                str(t): _measure(str(d), chars_per_token) for t, d in tools.items()
+            }
         elif isinstance(tools, list):
             out[srv] = {
-                str(t.get("name")): max(1, round(len(str(t.get("description") or "")) / 4))
+                str(t.get("name")): _measure(str(t.get("description") or ""), chars_per_token)
                 for t in tools
                 if isinstance(t, dict) and t.get("name")
             }
     return out
+
+
+def _measure(text: str, chars_per_token: float) -> dict[str, int]:
+    """One description: the raw size it was measured on and the estimate derived from it."""
+    chars = len(text)
+    return {"tokens": est_tokens(chars, chars_per_token), "chars": chars}
 
 
 def parse_frontmatter(block: str) -> tuple[str, str]:
@@ -241,8 +263,8 @@ def skill_dirs(home: Path, cwd: Path, extra: list[Path] | None = None) -> list[P
     return out
 
 
-def load_skills(dirs: list[Path]) -> dict[str, dict]:
-    """name -> {name, tokens, source, aliases}. Earlier dirs win (project overrides personal)."""
+def load_skills(dirs: list[Path], chars_per_token: float = DEFAULT_CHARS_PER_TOKEN) -> dict[str, dict]:
+    """name -> {name, tokens, chars, source, aliases}. Earlier dirs win (project overrides personal)."""
     skills: dict[str, dict] = {}
     for d in dirs:
         for md in sorted(d.glob("*/SKILL.md")):
@@ -251,9 +273,11 @@ def load_skills(dirs: list[Path]) -> dict[str, dict]:
             key = name or folder
             if key in skills:
                 continue
+            chars = len(key) + len(desc)
             skills[key] = {
                 "name": key,
-                "tokens": max(1, round((len(key) + len(desc)) / 4)),
+                "tokens": est_tokens(chars, chars_per_token),
+                "chars": chars,
                 "source": str(md).replace(str(Path.home()), "~"),
                 "aliases": sorted({key, folder}),
             }
@@ -338,14 +362,24 @@ def audit_skills(
     for name in sorted(skills):
         s = skills[name]
         calls = sum(counts.get(a, 0) for a in s["aliases"])
-        items.append({"name": name, "tokens": s["tokens"], "calls": calls, "source": s["source"]})
+        items.append(
+            {
+                "name": name,
+                "tokens": s["tokens"],
+                "chars": s.get("chars"),
+                "calls": calls,
+                "source": s["source"],
+            }
+        )
     idle = [i for i in items if i["calls"] == 0]
     idle_tokens = sum(i["tokens"] for i in idle)
+    idle_chars = sum(i["chars"] or 0 for i in idle)
     summary = {
         "total": len(items),
         "used": len(items) - len(idle),
         "idle": len(idle),
         "idle_tokens_per_turn": idle_tokens,
+        "idle_chars_per_turn": idle_chars,
         "call_log": log_available,
         "items": items,
     }
@@ -362,7 +396,7 @@ def audit_skills(
             "server": "skills",
             "source": f"{len(idle)}/{len(items)} never invoked in {days}d",
             "detail": (
-                f"~{idle_tokens} description tokens on every turn"
+                f"~{idle_tokens} description tokens ({idle_chars} chars) on every turn"
                 f"{cost_note(idle_tokens, prices)}, top: {shown}"
             ),
         }
@@ -419,12 +453,13 @@ def audit(
         desc = desc_tokens[n]
         unused = tails[n]
         srcs = ", ".join(sorted({s["src"] for s in by_name[n]}))
-        tail = sum(unused.values())
+        tail = sum(v["tokens"] for v in unused.values())
+        tail_chars = sum(v["chars"] for v in unused.values())
         add(
             "MA005",
             n,
             srcs,
-            f"unused tail: {len(unused)}/{len(desc)} tools, ~{tail} description tokens on every turn"
+            f"unused tail: {len(unused)}/{len(desc)} tools, ~{tail} description tokens ({tail_chars} chars) on every turn"
             f"{cost_note(tail, prices)}"
             f" ({', '.join(sorted(unused)[:3])}{'...' if len(unused) > 3 else ''})",
         )
@@ -530,6 +565,17 @@ def main(argv: list[str] | None = None) -> int:
             f" uncached and cache-read (default {DEFAULT_CACHE_READ_PRICE}). Both rates are your assumptions, never fetched."
         ),
     )
+    ap.add_argument(
+        "--chars-per-token",
+        type=float,
+        default=DEFAULT_CHARS_PER_TOKEN,
+        metavar="N",
+        help=(
+            "Divisor used to turn characters into a token estimate (default 4.0, an English rule of thumb)."
+            " Korean/Japanese/Chinese text runs close to 1 char per token: pass 1.0 there."
+            " The raw character count is always printed next to the estimate."
+        ),
+    )
     ap.add_argument("--cwd", type=Path, default=Path("."))
     ap.add_argument("--home", type=Path, default=Path.home())
     args = ap.parse_args(argv)
@@ -541,6 +587,8 @@ def main(argv: list[str] | None = None) -> int:
             ap.error(f"{flag} must be a non-negative token count")
     if args.input_price < 0 or args.cache_read_price < 0:
         ap.error("--input-price and --cache-read-price must be non-negative (USD per 1M tokens)")
+    if args.chars_per_token <= 0:
+        ap.error("--chars-per-token must be greater than 0 (characters per token)")
     if args.cache_read_price > args.input_price:
         ap.error("--cache-read-price cannot exceed --input-price: a cached read is not priced above an uncached token")
     prices = {"input_usd_per_mtok": args.input_price, "cache_read_usd_per_mtok": args.cache_read_price}
@@ -555,16 +603,17 @@ def main(argv: list[str] | None = None) -> int:
     )
     env = {"cwd": str(cwd), "session_mode": args.session_mode}
     servers = load_servers(home, cwd)
-    desc_tokens = load_descriptions(args.descriptions)
+    cpt = args.chars_per_token
+    desc_tokens = load_descriptions(args.descriptions, cpt)
     findings, idle_cnt, total_cnt, tool_usage = audit(servers, home, args.days, desc_tokens, prices)
     tails = unused_tails(desc_tokens, tool_usage)
-    tool_tail_tokens = sum(sum(t.values()) for t in tails.values())
+    tool_tail_tokens = sum(v["tokens"] for t in tails.values() for v in t.values())
     skill_summary = None
     skill_findings: list[dict] = []
     if args.skills:
         dirs = skill_dirs(home, cwd, args.skills_dir)
         skill_findings, skill_summary = audit_skills(
-            load_skills(dirs),
+            load_skills(dirs, cpt),
             count_skill_calls(home, args.days),
             args.days,
             log_available=bool(transcript_files(home, args.days)),
@@ -608,7 +657,9 @@ def main(argv: list[str] | None = None) -> int:
                         "assumed": True,
                         "input_usd_per_mtok": args.input_price,
                         "cache_read_usd_per_mtok": args.cache_read_price,
-                        "token_estimate": "chars/4",
+                        "token_estimate": f"chars/{cpt:g}",
+                        "chars_per_token": cpt,
+                        "raw_chars_reported": True,
                         "note": "rates are assumptions passed on the command line; nothing is fetched",
                     },
                     "costs": costs,
@@ -633,6 +684,7 @@ def main(argv: list[str] | None = None) -> int:
             print(
                 f"Skills: {skill_summary['used']}/{skill_summary['total']} invoked in {args.days}d,"
                 f" idle tail ~{skill_summary['idle_tokens_per_turn']} description tokens/turn"
+                f" ({skill_summary['idle_chars_per_turn']} chars)"
             )
     print(f"Measured at {measured_at} (cwd {env['cwd']}, session {env['session_mode']})")
     if costs["unused_tool_schemas"] or costs["idle_skills"]:
@@ -646,7 +698,7 @@ def main(argv: list[str] | None = None) -> int:
                 )
         print(
             f"Cost (assumed ${args.input_price:.2f}/1M in, ${args.cache_read_price:.2f}/1M cache read;",
-            f"tokens are chars/4): {' | '.join(parts)}",
+            f"tokens are chars/{cpt:g}, raw chars in the findings): {' | '.join(parts)}",
         )
     if context:
         pct = f" ({context['delta_pct']:+.1f}%)" if context["delta_pct"] is not None else ""

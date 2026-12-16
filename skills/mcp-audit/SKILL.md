@@ -1,6 +1,6 @@
 ---
 name: mcp-audit
-description: Audit Claude Code, Cursor, and Claude Desktop MCP server configs for idle token-wasting servers (0 calls in 14d), name conflicts, duplicate loads, and missing binaries; with --skills, the unused SKILL.md descriptions exposed every turn. Unused tails are priced in two columns: sticker input price and cache-read price (--cache-read-price). Offline Python 3.10+ stdlib only, zero network calls.
+description: Audit Claude Code, Cursor, and Claude Desktop MCP server configs for idle token-wasting servers (0 calls in 14d), name conflicts, duplicate loads, and missing binaries; with --skills, the unused SKILL.md descriptions exposed every turn. Unused tails are priced in two columns: sticker input price and cache-read price (--cache-read-price). Every estimate prints the raw character count it came from, and the chars-per-token divisor is a flag (--chars-per-token, so Korean/Japanese text is not priced at the English divisor). Offline Python 3.10+ stdlib only, zero network calls.
 ---
 
 # mcp-audit
@@ -23,6 +23,7 @@ Options:
 - `--session-mode {new,current,unspecified}` — whether those `/context` readings came from a fresh session (default `unspecified`).
 - `--cache-read-price USD_PER_MTOK` — price of a cached-prefix input token per 1M (default `0.3`, i.e. 10% of input). With `--descriptions` and/or `--skills`, every unused tail is printed twice: the sticker cost and the cache-read cost of the same tokens. Your rate, not a fetched one; cannot exceed `--input-price`.
 - `--input-price USD_PER_MTOK` — sticker price of input tokens per 1M used for the uncached column (default `3.0`).
+- `--chars-per-token N` — divisor used to turn characters into a token estimate (default `4.0`, an English rule of thumb). Korean/Japanese/Chinese text runs close to one token per character: pass `1.0` there. Every line prints the raw character count next to the estimate, so the divisor is checkable rather than trusted. Must be greater than `0` (`exit 2` otherwise).
 - `--skills-dir DIR` — extra folder of skill directories to scan (repeatable). Default scan: `<cwd>/.claude/skills`, `~/.claude/skills`, and plugin skill dirs (`~/.claude/plugins/*/skills`).
 
 ## Estimate vs. measurement
@@ -43,11 +44,12 @@ MCP schemas are not the only per-turn rent. With many skills installed, the name
 
 1. Every `*/SKILL.md` under the scan dirs is read; `name` and `description` come from the frontmatter (`description: >-` / `|` blocks are joined, not dropped).
 2. Each skill is matched against the transcript window: `Skill` tool calls (`input.skill` or `input.command`) **and** slash commands the human typed, which appear as `<command-name>/name</command-name>`. Count both, or a human-driven skill looks unused.
-3. Skills with 0 matches are priced at their frontmatter `chars/4` and reported as one `MA006` line plus a `skills` block in `--json`.
+3. Skills with 0 matches are priced at their frontmatter `chars/<divisor>` and reported as one `MA006` line plus a `skills` block in `--json` (`idle_tokens_per_turn` next to `idle_chars_per_turn`).
 
 Honesty rules baked in:
 
-- The token number is an **estimate** (no tokenizer), the same basis as `--descriptions`.
+- The token number is an **estimate** (no tokenizer, just characters / divisor), the same basis as `--descriptions`, and the raw character count is always printed beside it.
+- The divisor is **not universal**: `chars/4` is right for English prose and roughly 4× too small for Korean, Japanese and Chinese, where a character is close to a token. Measured on this repo's five public skills: **342 tokens at `chars/4`, 1368 at `--chars-per-token 1`** — same text, same conclusion, 4× different cost. Pass the divisor your text needs instead of accepting ours.
 - "Never called" is only claimed when a transcript window exists. If `~/.claude/projects` has no `.jsonl` files in `--days`, `skills.call_log` is `false` and no `MA006` is emitted — unknown is not zero.
 - `MA006` never changes the exit code. A skill you rarely call on purpose (incident runbook, quarterly export) is insurance, not debt; the report prices it, you decide.
 
@@ -57,14 +59,14 @@ A tool-schema or skill-description tail is not always paid at the sticker price:
 
 ```bash
 python3 mcp_audit.py --descriptions tools.json --skills --input-price 3 --cache-read-price 0.3
-# Cost (assumed $3.00/1M in, $0.30/1M cache read; tokens are chars/4):
+# Cost (assumed $3.00/1M in, $0.30/1M cache read; tokens are chars/4, raw chars in the findings):
 #   unused tool schemas ~55 tok/turn = $0.1650/1k turns uncached, $0.0165 cache-read | idle skills ~300 tok/turn = ...
 ```
 
 Honesty rules baked in:
 
 - Prices are **your assumptions**, never fetched: no billing API, no network call, so the same dump always prices the same way. Change the rate, get a different number, and the label says so.
-- Tokens stay `chars/4` estimates, the same basis as `--descriptions` and `--skills`.
+- Tokens stay character-based estimates on the divisor you set (`--chars-per-token`, default `4`), the same basis as `--descriptions` and `--skills`; changing the divisor moves the tokens and therefore both cost columns, and the cost line names the divisor it used.
 - `--cache-read-price` above `--input-price` is rejected (`exit 2`): a cached read priced above an uncached token is a mistake, not a scenario.
 - Cost columns never change findings or the exit code. `MA005` / `MA006` stay informative (`exit 0`).
 - When skill usage is unknown (no transcript window), there is no idle tail and therefore **no cost** either — `costs.idle_skills` is `null`, not `$0.00`.
@@ -83,7 +85,7 @@ Honesty rules baked in:
   "exit_code": 2,
   "findings": [],
   "tool_usage": {},
-  "pricing": { "assumed": true, "input_usd_per_mtok": 3.0, "cache_read_usd_per_mtok": 0.3, "token_estimate": "chars/4", "note": "rates are assumptions passed on the command line; nothing is fetched" },
+  "pricing": { "assumed": true, "input_usd_per_mtok": 3.0, "cache_read_usd_per_mtok": 0.3, "token_estimate": "chars/4", "chars_per_token": 4.0, "raw_chars_reported": true, "note": "rates are assumptions passed on the command line; nothing is fetched" },
   "costs": {
     "unused_tool_schemas": { "tokens_per_turn": 55, "usd_per_1k_turns_uncached": 0.165, "usd_per_1k_turns_cached": 0.0165, "usd_saved_per_1k_turns": 0.1485 },
     "idle_skills": { "tokens_per_turn": 610, "usd_per_1k_turns_uncached": 1.83, "usd_per_1k_turns_cached": 0.183, "usd_saved_per_1k_turns": 1.647 }
@@ -93,6 +95,7 @@ Honesty rules baked in:
     "used": 3,
     "idle": 9,
     "idle_tokens_per_turn": 610,
+    "idle_chars_per_turn": 2440,
     "call_log": true,
     "items": [
       { "name": "mcp-audit", "tokens": 58, "calls": 4, "source": "~/.claude/skills/mcp-audit/SKILL.md" }

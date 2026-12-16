@@ -303,8 +303,37 @@ class SkillAuditTests(unittest.TestCase):
         tails = [f for f in data["findings"] if f["code"] == "MA006"]
         self.assertEqual(len(tails), 1)
         self.assertEqual(tails[0]["exit"], 0)
-        self.assertIn("~103 description tokens on every turn", tails[0]["detail"])
+        self.assertIn("~103 description tokens (411 chars) on every turn", tails[0]["detail"])
         self.assertIn("unused-long ~103", tails[0]["detail"])
+
+    def test_chars_per_token_divisor_is_honoured(self) -> None:
+        # Korean/Japanese text runs near one token per character; the estimate must follow the
+        # divisor the caller passes and the raw character count must stay visible next to it.
+        _, data = self.fx.run_json("--skills", "--chars-per-token", "1")
+        self.assertEqual(data["skills"]["idle_tokens_per_turn"], 411)
+        self.assertEqual(data["skills"]["idle_chars_per_turn"], 411)
+        self.assertEqual(data["pricing"]["chars_per_token"], 1.0)
+        self.assertEqual(data["pricing"]["token_estimate"], "chars/1")
+        tails = [f for f in data["findings"] if f["code"] == "MA006"]
+        self.assertIn("(411 chars)", tails[0]["detail"])
+
+    def test_skill_items_carry_raw_chars(self) -> None:
+        _, data = self.fx.run_json("--skills")
+        items = {i["name"]: i for i in data["skills"]["items"]}
+        self.assertEqual(items["unused-long"]["chars"], 411)
+        self.assertEqual(items["unused-long"]["tokens"], 103)
+
+    def test_zero_chars_per_token_is_rejected(self) -> None:
+        with self.assertRaises(SystemExit) as ctx:
+            self.fx.run("--chars-per-token", "0")
+        self.assertEqual(ctx.exception.code, 2)
+
+    def test_descriptions_carry_raw_chars(self) -> None:
+        _, data = self.fx.run_json("--descriptions", str(self.fx.descriptions), "--chars-per-token", "2")
+        tail = [f for f in data["findings"] if f["code"] == "MA005" and "unused tail" in f["detail"]]
+        self.assertTrue(tail)
+        self.assertIn("(120 chars)", tail[0]["detail"])  # 40 + 80 characters, divisor only moved the tokens
+        self.assertIn("~60 description tokens", tail[0]["detail"])
 
     def test_no_transcript_window_leaves_usage_unknown(self) -> None:
         empty_home = self.fx.home / "empty"
