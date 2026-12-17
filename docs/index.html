@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>MutantGate — 3 local security tools in your browser · 0 uploads, no sign-up</title>
-<meta name="description" content="webhook-guard, migration-guard and reconcile-lite run 100% locally in your browser — 0 server uploads, no sign-up, works offline once loaded. Free in the tab; $9 once turns the same rules into a CLI, pre-commit hook and CI gate. Plus the open-source MutantGate PR mutation gate and mcp-audit CLI.">
-<meta property="og:title" content="MutantGate — 3 local security tools in your browser">
-<meta property="og:description" content="100% local in your browser · 0 server uploads · no sign-up. Scan webhooks, database migrations and invoice reconciliation in one tab. Free, with a $9 once Pro pack for CLI and CI.">
+<title>MutantGate — 5 local tools in your browser · 0 uploads, no sign-up</title>
+<meta name="description" content="webhook-guard, migration-guard, reconcile-lite, session-burn-audit and local-outreach-queue run 100% locally in your browser — 0 server uploads, no sign-up, works offline once loaded. Free in the tab; $9 once turns the same engine into a CLI, pre-commit hook and CI gate. Plus the open-source MutantGate PR mutation gate and mcp-audit CLI.">
+<meta property="og:title" content="MutantGate — 5 local tools in your browser">
+<meta property="og:description" content="100% local in your browser · 0 server uploads · no sign-up. Check webhooks, migrations, invoices, your agent's session logs and your customer list in one tab. Free, with a $9 once Pro pack for CLI and CI.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://luckystore1.github.io/mutantgate/">
 <meta name="theme-color" content="#0b0e14">
@@ -206,14 +206,15 @@
       <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
       100% Local in Your Browser · 0 Server Uploads · No Sign-up
     </p>
-    <h1>Security tools that run <em>entirely in your browser.</em></h1>
-    <p class="lede">Paste a webhook handler, a database migration, or a month of invoices — get every finding in one second, with the line and the replacement. <strong>Your file never leaves this tab</strong>: no account, no install, no upload, and it keeps working with the network off.</p>
+    <h1>Five tools that run <em>entirely in your browser.</em></h1>
+    <p class="lede">Paste a webhook handler, a database migration, a month of invoices, your agent's session log, or your customer list — get every finding in one second, with the line and the replacement. <strong>Your file never leaves this tab</strong>: no account, no install, no upload, and it keeps working with the network off.</p>
 
     <div class="cta">
       <a class="btn primary" href="./webhook-guard/">Open webhook-guard <span class="arr">→</span></a>
       <a class="btn" href="./migration-guard/">Open migration-guard <span class="arr">→</span></a>
       <a class="btn" href="./reconcile-lite/">Open reconcile-lite <span class="arr">→</span></a>
-      <a class="btn" href="#tools">See all tools <span class="arr">↓</span></a>
+      <a class="btn" href="./session-burn-audit/">Open session-burn-audit <span class="arr">→</span></a>
+      <a class="btn" href="./local-outreach-queue/">Open local-outreach-queue <span class="arr">→</span></a>
     </div>
 
     <ul class="trust" aria-label="Trust badges">
@@ -236,10 +237,10 @@
     </ul>
 
     <div class="stats">
-      <div class="stat green"><div class="v">3</div><div class="k">free browser tools, unlimited use</div></div>
+      <div class="stat green"><div class="v">5</div><div class="k">free browser tools, unlimited use</div></div>
       <div class="stat blue"><div class="v">0 bytes</div><div class="k">uploaded to a server — ever</div></div>
       <div class="stat amber"><div class="v">$9</div><div class="k">once for Pro, not a subscription</div></div>
-      <div class="stat"><div class="v">26</div><div class="k">webhook rules in webhook-guard</div></div>
+      <div class="stat"><div class="v">6</div><div class="k">token-waste patterns priced in dollars</div></div>
     </div>
   </div>
 </div>
@@ -249,7 +250,7 @@
     <div class="sec-head">
       <div>
         <h2 id="tools-h">Pick a tool and run it right now</h2>
-        <p class="sec-sub">Three money-and-production guards for vibe-coded apps. Each opens as one self-contained HTML page: free in the tab, forever. The $9 Pro pack is the same rule set as a CLI, a pre-commit hook and a CI gate.</p>
+        <p class="sec-sub">Five tools for the money, the database, the books, the agent bill and the customer list. Each opens as one self-contained HTML page: free in the tab, forever. The $9 Pro pack is the same engine as a CLI, a pre-commit hook and a CI gate.</p>
       </div>
     </div>
 
@@ -328,6 +329,56 @@
           <a class="btn pro" href="https://buy.polar.sh/polar_cl_frWXiH34lJSpMFysX11I9IX3Nay9HvxFoe0032jPBi9" rel="noopener">$9 Pro · CLI &amp; CI <span class="arr">→</span></a>
         </div>
         <p class="fine"><b>Free:</b> one month of invoices against one export — as often as you like. <b>$9 once:</b> a whole folder of months in one headless run, your own FX table, tax / withholding split and the report written next to your books.</p>
+      </article>
+
+      <article class="tool" id="session-burn-audit">
+        <div class="tool-top">
+          <span class="cat">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22c4.4 0 7-2.9 7-6.5 0-4.6-3.6-6.4-4.7-11.5-2.6 1.8-4.1 4-3.7 6.6C9.3 9.6 8 8.6 7.3 7.1 5.9 8.7 5 11.1 5 14.1 5 19.1 7.6 22 12 22z"/><path d="M12 22c-1.7 0-3-1.3-3-3s1.3-3.4 3-5c1.7 1.6 3 3.4 3 5s-1.3 3-3 3z"/></svg>
+            AI agent cost
+          </span>
+          <span class="pill free">Free in browser</span>
+        </div>
+        <h3>session-burn-audit</h3>
+        <p class="tag">Your agent's session log is a receipt nobody reads.</p>
+        <p class="desc">Drop a <b>Claude Code or Codex CLI</b> session <code>.jsonl</code> log and see the six token-waste patterns it holds — retry loops, duplicate reads, context bloat, huge tool output, a premium model on trivial turns, duplicate response IDs — each priced in dollars at <b>2026-12-16 list prices</b>.</p>
+        <ul class="checks">
+          <li>Log read in the tab — nothing uploaded, no account</li>
+          <li>Every pattern shown with the dollars it already cost</li>
+          <li>The retry loop and the line that stops it, before the third call</li>
+          <li>Same engine and sample logs as the $9 CLI</li>
+        </ul>
+        <div class="chips"><span>Claude Code</span><span>Codex CLI</span><span>.jsonl</span><span>6 patterns</span></div>
+        <div class="actions">
+          <a class="btn primary" href="./session-burn-audit/">Open free tool <span class="arr">→</span></a>
+          <a class="btn pro" href="https://buy.polar.sh/polar_cl_Wgx2jzZggsQcgvwrWtdcEumH9pTfdQkP2nkZm32yJak" rel="noopener">$9 Pro · CLI &amp; hook <span class="arr">→</span></a>
+        </div>
+        <p class="fine"><b>Free:</b> drop any number of session logs and read every pattern with its cost — as often as you like. <b>$9 once:</b> <code>session_burn_audit.py</code> CLI over your whole log history, a <code>--ci</code> gate on wasted dollars, and a <code>PreToolUse</code> hook that denies the third identical failing call.</p>
+      </article>
+
+      <article class="tool" id="local-outreach-queue">
+        <div class="tool-top">
+          <span class="cat">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5H8l-4 3v-5.2A8.5 8.5 0 0 1 3.5 11.5 8.5 8.5 0 0 1 12 3h.5A8.5 8.5 0 0 1 21 11.5z"/><path d="M8.5 10.5h7"/><path d="M8.5 14h4.5"/></svg>
+            Customer list &amp; follow-up
+          </span>
+          <span class="pill free">Free in browser</span>
+        </div>
+        <h3>local-outreach-queue</h3>
+        <p class="tag">2,000 customers, no CRM seat, one WhatsApp at a time.</p>
+        <p class="desc">Paste or drop your customer <b>CSV / JSON</b>: every phone number is rewritten to <b>E.164</b>, the <code>{FirstName}</code> template is written once, and you work the queue one confirmed WhatsApp or email at a time — who replied, who is due a follow-up, and a queue that survives a reload.</p>
+        <ul class="checks">
+          <li>CSV / JSON in, E.164 out — the leading 0 of 010 survives</li>
+          <li>Each chat opens pre-filled from the template; the send stays yours</li>
+          <li>Sent / replied / skipped and the follow-up date, kept in this browser</li>
+          <li>Export the queue as CSV when the day is done</li>
+        </ul>
+        <div class="chips"><span>CSV / JSON</span><span>WhatsApp</span><span>Email</span><span>25 rows free</span></div>
+        <div class="actions">
+          <a class="btn primary" href="./local-outreach-queue/">Open free tool <span class="arr">→</span></a>
+          <a class="btn pro" href="https://buy.polar.sh/polar_cl_CM89LpBuIXXNmSNyRZECDeW568l6xmq66P4oj3TEW5x" rel="noopener">$9 Pro · CLI <span class="arr">→</span></a>
+        </div>
+        <p class="fine"><b>Free:</b> one campaign of up to 25 contacts — import, fix the numbers, send one at a time, export the queue. <b>$9 once:</b> <code>local-outreach-cli</code> on the whole file — E.164 clean, dedupe, <code>.xlsx</code> read directly, a 5,000-row list split into campaigns, and the follow-up report. Polar lists it as <b>follow-up-queue Pro</b> — same pack.</p>
       </article>
 
     </div>
@@ -426,7 +477,7 @@ npx skills add luckystore1/mutantgate --skill mcp-audit</pre>
     <div class="sec-head">
       <div>
         <h2 id="compare-h">Free in the browser. $9 once for the gate.</h2>
-        <p class="sec-sub">The free page is complete and unlimited — not a teaser. The Pro pack is the same rules wired into the places work actually runs: a CLI, a pre-commit hook and CI.</p>
+        <p class="sec-sub">The free page is complete — not a teaser. The Pro pack is the same engine wired into the places work actually runs: a CLI, a pre-commit hook and CI.</p>
       </div>
     </div>
 
@@ -435,7 +486,7 @@ npx skills add luckystore1/mutantgate --skill mcp-audit</pre>
         <thead>
           <tr>
             <th scope="col">Tool</th>
-            <th scope="col">Free — in this tab, unlimited</th>
+            <th scope="col">Free — in this tab</th>
             <th scope="col">$9 once — Pro pack</th>
             <th scope="col">Run</th>
           </tr>
@@ -459,6 +510,18 @@ npx skills add luckystore1/mutantgate --skill mcp-audit</pre>
             <td>Whole folder of months in one headless run, your own FX table, tax / withholding split, report written next to your books.</td>
             <td><a href="./reconcile-lite/">Open free</a> · <a href="https://buy.polar.sh/polar_cl_frWXiH34lJSpMFysX11I9IX3Nay9HvxFoe0032jPBi9" rel="noopener">$9 Pro</a></td>
           </tr>
+          <tr>
+            <td>session-burn-audit</td>
+            <td>Any number of Claude Code / Codex CLI session logs — the <b>six waste patterns</b>, each with the dollars it cost at 2026-12-16 list prices, plus the Markdown and JSON report.</td>
+            <td><code>session_burn_audit.py</code> CLI over a whole log directory with <code>--ci</code> on wasted dollars, the <code>PreToolUse</code> loop-blocking hook, and the CLAUDE.md / AGENTS.md retry rule pack.</td>
+            <td><a href="./session-burn-audit/">Open free</a> · <a href="https://buy.polar.sh/polar_cl_Wgx2jzZggsQcgvwrWtdcEumH9pTfdQkP2nkZm32yJak" rel="noopener">$9 Pro</a></td>
+          </tr>
+          <tr>
+            <td>local-outreach-queue</td>
+            <td>One campaign of up to <b>25 contacts</b> — CSV / JSON import, E.164 clean-up, the template, the WhatsApp / email queue and the CSV export.</td>
+            <td><code>local-outreach-cli</code> on the whole file — E.164 clean and dedupe, <code>.xlsx</code> read directly, a 5,000-row list split into campaigns, and the follow-up report.</td>
+            <td><a href="./local-outreach-queue/">Open free</a> · <a href="https://buy.polar.sh/polar_cl_CM89LpBuIXXNmSNyRZECDeW568l6xmq66P4oj3TEW5x" rel="noopener">$9 Pro</a></td>
+          </tr>
         </tbody>
       </table>
     </div>
@@ -478,7 +541,7 @@ npx skills add luckystore1/mutantgate --skill mcp-audit</pre>
       <div class="step">
         <span class="num">1</span>
         <h3>Paste a file</h3>
-        <p>A webhook handler, a migration, an invoice CSV — or drop the file in. It stays in this tab; the page has no upload endpoint.</p>
+        <p>A webhook handler, a migration, an invoice CSV, a session log or a customer list — or drop the file in. It stays in this tab; the page has no upload endpoint.</p>
       </div>
       <div class="step">
         <span class="num">2</span>
