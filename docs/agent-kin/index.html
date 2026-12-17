@@ -316,7 +316,7 @@
       <li><b><code>subagent_guard_hook.py</code></b> — a Claude Code <code>PreToolUse</code> hook. It reads <code>PAIR_CONTRACT.json</code> and refuses, on the child's behalf: writes outside the sandbox, writes to the memory files, <code>WebFetch</code>/<code>WebSearch</code> while network is off, <code>Bash</code> that fetches, pushes or publishes, and reads of the private paths. The rules stop being a paragraph the child may ignore.</li>
       <li><b><code>PAIR_CONTRACT.md</code></b> — the human version your team reviews: both parents, every guardrail with its <code>PA-xx</code> id, the ceiling table, the cost owner.</li>
       <li><b><code>CHILD_ONBOARDING.md</code></b> — the prompt you paste when you spawn the child: what it may touch, what it must report, and how to cite a rule id when a rule blocks the task.</li>
-      <li><b>Offline unit tests</b> — 100+ assertions over the sync, the drift check and the hook's deny list, so you can see it refuse before you trust it.</li>
+      <li><b>45 offline tests</b> — unittest, standard library only: sync, drift, conflict, idempotency, and every entry on the hook's deny list, so you can see it refuse before you trust it.</li>
       <li><b>MIT licence, no telemetry.</b> Python 3.8+, standard library only. Nothing leaves your machine.</li>
     </ul>
     <div class="row">
