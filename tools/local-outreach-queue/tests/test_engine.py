@@ -488,6 +488,8 @@ check("sample phone fixed count", sum(1 for c in sc if c["phoneFixed"]), 5)
 check("sample first phone", sc[0]["phone"], "+821023456789")
 check("sample US phone", sc[1]["phone"], "+14155552671")
 check("sample GB phone", sc[3]["phone"], "+447911123456")
+check("sample keeps a quoted comma in the memo", sc[6]["memo"], "trial ended, no signup")
+check("sample notes the last order", sc[0]["lastContact"], "2026-11-02")
 
 # ------------------------------------------------------------ performance
 

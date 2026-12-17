@@ -796,7 +796,7 @@
     'Aisha Rahman,Rahman Tailoring,+44 7911 123456,aisha@rahman-tailoring.co.uk,2026-10-22,wants a pickup service',
     '이하늘,하늘 플라워,82-10-4567-8901,,2026-11-29,wedding season regular',
     'Marco Rossi,Trattoria Rossi,+39 320 555 0199,marco@trattoriarossi.it,2026-09-14,asked for a wine list',
-    '최유진,유진 필라테스,010.5678.9012,yujin@yujinpilates.kr,2026-12-08,trial ended, no signup',
+    '최유진,유진 필라테스,010.5678.9012,yujin@yujinpilates.kr,2026-12-08,"trial ended, no signup"',
     'Daniel Kim,Kim Dental,010-6789-0123,daniel@kimdental.com,2026-08-30,recall due in January',
     'Sophie Martin,Atelier Martin,+33 6 12 34 56 78,sophie@ateliermartin.fr,2026-12-05,asked about gift cards',
     '정도윤,도윤 베이커리,010-7890-1234,010-9999-8888,2026-11-11,email column has a phone number in it'
