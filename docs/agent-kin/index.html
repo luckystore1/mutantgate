@@ -1,0 +1,1444 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>agent-kin — pair two AI coding agents and decide what the child agent inherits</title>
+<meta name="description" content="Paste the CLAUDE.md and AGENTS.md of two AI coding agents, name the sub-agent you are adopting, and get the pairing risk score, the inheritance contract (INHERITANCE.md / PAIR_CONTRACT.json) and a shareable pairing certificate. 100% in your browser: nothing is uploaded, no sign-up." />
+<link rel="canonical" href="https://luckystore1.github.io/mutantgate/agent-kin/" />
+<meta property="og:title" content="agent-kin — what does the child agent inherit?" />
+<meta property="og:description" content="Two agents, one repo. Check where their rulebooks disagree, what the child would inherit, and the permission ceiling it gets — locally, in one second." />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="https://luckystore1.github.io/mutantgate/agent-kin/" />
+<style>
+  :root{
+    --bg:#0b0e14; --card:#121722; --card2:#0e131c; --border:#232b3b; --text:#e6edf3;
+    --muted:#8b949e; --accent:#3fb950; --warn:#d29922; --crit:#f85149; --blue:#58a6ff;
+    --purple:#bc8cff; --pink:#f778ba; --btn:#238636; --btn2:#2ea043;
+  }
+  *{box-sizing:border-box}
+  html,body{max-width:100%;overflow-x:hidden}
+  body{margin:0;background:var(--bg);color:var(--text);line-height:1.55;
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    padding:22px 16px 70px}
+  .wrap{max-width:1040px;margin:0 auto}
+  a{color:var(--blue)}
+  .top{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:13px;color:var(--muted);flex-wrap:wrap}
+  .top a{color:var(--muted);text-decoration:none}
+  .top a:hover{color:var(--text)}
+  h1{font-size:clamp(26px,4.2vw,40px);line-height:1.15;margin:18px 0 10px;letter-spacing:-0.02em}
+  h1 .kin{color:var(--purple)}
+  .lede{font-size:17px;color:#c9d1d9;max-width:820px;margin:0 0 14px}
+  .badges{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 20px}
+  .badge{display:inline-block;font-size:12px;font-weight:600;padding:4px 11px;border-radius:999px;
+    background:rgba(63,185,80,.12);color:var(--accent);border:1px solid rgba(63,185,80,.35)}
+  .badge.blue{background:rgba(88,166,255,.10);color:var(--blue);border-color:rgba(88,166,255,.3)}
+  .badge.grey{background:rgba(139,148,158,.1);color:var(--muted);border-color:var(--border)}
+  .badge.purple{background:rgba(188,140,255,.1);color:var(--purple);border-color:rgba(188,140,255,.35)}
+  .panel{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:18px;margin:0 0 18px}
+  .panel h2{font-size:16px;margin:0 0 4px}
+  .panel .hint{color:var(--muted);font-size:13px;margin:0 0 14px}
+  .btn{display:inline-block;background:#1b2230;color:var(--text);border:1px solid var(--border);
+    padding:8px 13px;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;text-decoration:none;
+    font-family:inherit;line-height:1.3}
+  .btn:hover{border-color:#3a465d;background:#222b3b}
+  .btn.primary{background:var(--btn);border-color:var(--btn);color:#fff}
+  .btn.primary:hover{background:var(--btn2)}
+  .btn.ghost{background:transparent;color:var(--blue);border-color:var(--border)}
+  .btn.sm{padding:5px 10px;font-size:12px;font-weight:500}
+  .btn[disabled]{opacity:.5;cursor:not-allowed}
+  .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+  .pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
+  .pcard{background:var(--card2);border:1px solid var(--border);border-radius:12px;padding:14px;min-width:0}
+  .pcard.a{border-top:2px solid var(--blue)}
+  .pcard.b{border-top:2px solid var(--pink)}
+  .pcard h3{margin:0 0 10px;font-size:14px;display:flex;align-items:center;gap:8px}
+  .dot{width:8px;height:8px;border-radius:50%;background:var(--blue);display:inline-block}
+  .pcard.b .dot{background:var(--pink)}
+  .field{margin:0 0 10px;min-width:0}
+  .field label{display:block;font-size:11.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin:0 0 4px}
+  input[type=text],select{width:100%;background:#090c10;color:var(--text);border:1px solid var(--border);
+    border-radius:8px;padding:7px 9px;font-size:13px;font-family:inherit;min-width:0}
+  input[type=text]:focus,select:focus,textarea:focus{outline:none;border-color:var(--blue)}
+  textarea{width:100%;min-height:190px;background:#090c10;color:var(--text);
+    border:1px solid var(--border);border-radius:10px;padding:11px;font-size:12.5px;
+    font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;resize:vertical;line-height:1.5;tab-size:2}
+  .cb{display:flex;align-items:center;gap:7px;font-size:12.5px;color:#c9d1d9;margin:6px 0}
+  .cb input{width:15px;height:15px;accent-color:var(--btn)}
+  .toggles{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:6px 12px;margin:4px 0 10px}
+  .toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin:4px 0 0}
+  .chip{font-size:11px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;
+    padding:2px 9px;border-radius:999px;border:1px solid var(--border);color:var(--muted);background:#0b1018;white-space:nowrap}
+  .chip.on{color:var(--blue);border-color:rgba(88,166,255,.4);background:rgba(88,166,255,.1)}
+  .chip.crit{color:var(--crit);border-color:rgba(248,81,73,.4);background:rgba(248,81,73,.1)}
+  .chip.warn{color:var(--warn);border-color:rgba(210,153,34,.4);background:rgba(210,153,34,.1)}
+  .chip.good{color:var(--accent);border-color:rgba(63,185,80,.4);background:rgba(63,185,80,.1)}
+  .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin:14px 0 16px}
+  .tile{background:var(--card2);border:1px solid var(--border);border-radius:10px;padding:11px 12px;min-width:0}
+  .tile .k{font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+  .tile .v{font-size:22px;font-weight:700;margin-top:2px;font-variant-numeric:tabular-nums}
+  .tile .n{font-size:11.5px;color:var(--muted)}
+  .tile.alert .v{color:var(--crit)}
+  .tile.warnv .v{color:var(--warn)}
+  .tile.goodv .v{color:var(--accent)}
+  .verdict{display:flex;gap:14px;align-items:flex-start;padding:14px 16px;border-radius:12px;
+    background:var(--card2);border:1px solid var(--border)}
+  .verdict.crit{border-color:rgba(248,81,73,.45);background:rgba(248,81,73,.06)}
+  .verdict.warn{border-color:rgba(210,153,34,.45);background:rgba(210,153,34,.06)}
+  .verdict.ok{border-color:rgba(63,185,80,.45);background:rgba(63,185,80,.06)}
+  .verdict .num{font-size:34px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums;min-width:74px}
+  .verdict.crit .num{color:var(--crit)} .verdict.warn .num{color:var(--warn)} .verdict.ok .num{color:var(--accent)}
+  .verdict .num small{display:block;font-size:11px;font-weight:600;color:var(--muted);letter-spacing:.04em;margin-top:4px}
+  .verdict h3{margin:0 0 4px;font-size:15px}
+  .verdict p{margin:0;font-size:13px;color:#c9d1d9}
+  .filters{display:flex;flex-wrap:wrap;gap:6px;margin:16px 0 10px}
+  .filters .btn.on{border-color:var(--blue);color:var(--blue);background:rgba(88,166,255,.08)}
+  .finding{border:1px solid var(--border);border-radius:10px;padding:12px 13px;margin:0 0 9px;background:var(--card2);min-width:0}
+  .finding.critical{border-left:3px solid var(--crit)}
+  .finding.high{border-left:3px solid var(--warn)}
+  .finding.medium{border-left:3px solid var(--blue)}
+  .finding.low{border-left:3px solid #3a465d}
+  .finding.pass{border-left:3px solid var(--accent);opacity:.9}
+  .finding .fh{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:0 0 4px}
+  .finding .code{font-size:11px;color:var(--muted);font-family:ui-monospace,Menlo,Consolas,monospace}
+  .finding .ft{font-size:14px;font-weight:600}
+  .finding p{margin:4px 0 0;font-size:13px;color:#c3cbd4}
+  .fix{font-size:12.5px;color:#a9d7a9;margin-top:6px}
+  .fix b{color:var(--accent)}
+  .ev{margin:7px 0 0;padding:0;list-style:none}
+  .ev li{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11.5px;color:var(--muted);
+    overflow-wrap:anywhere;padding:2px 0}
+  .ev li .side{color:var(--purple)}
+  .tabs{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
+  .tabs .btn.on{border-color:var(--purple);color:var(--purple);background:rgba(188,140,255,.08)}
+  pre.doc{background:#070a0e;border:1px solid var(--border);border-radius:10px;padding:13px;
+    font-size:12px;line-height:1.55;overflow:auto;max-height:430px;margin:0 0 10px;
+    font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:#cfd8e3;white-space:pre;max-width:100%}
+  #certWrap{background:#070a0e;border:1px solid var(--border);border-radius:12px;padding:10px;margin:0 0 10px}
+  #cert{display:block;width:100%;height:auto;border-radius:8px;max-width:100%}
+  .pro{background:linear-gradient(180deg,rgba(188,140,255,.09),rgba(18,23,34,1) 55%);
+    border:1px solid rgba(188,140,255,.32);border-radius:14px;padding:20px;margin:0 0 18px}
+  .pro h2{font-size:20px;margin:6px 0 8px}
+  .pro .price{color:#c9d1d9;font-size:14px;margin:0 0 12px}
+  .pro .price b{color:var(--text);font-size:18px}
+  .pro ul{margin:0 0 16px;padding-left:18px;font-size:13.5px;color:#c9d1d9}
+  .pro li{margin:0 0 8px}
+  .pro code,code{background:#0b1018;border:1px solid var(--border);border-radius:5px;padding:1px 5px;font-size:12px;
+    font-family:ui-monospace,Menlo,Consolas,monospace;overflow-wrap:anywhere}
+  .fine{font-size:12px;color:var(--muted);margin:10px 0 0}
+  .colophon h3{font-size:15px;margin:20px 0 6px}
+  .colophon p{font-size:13.5px;color:#b8c1cb;margin:0 0 10px}
+  .tw{overflow-x:auto;border:1px solid var(--border);border-radius:10px;margin:8px 0 4px}
+  table{border-collapse:collapse;width:100%;font-size:12.5px;min-width:520px}
+  th,td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--border);vertical-align:top}
+  th{color:var(--muted);font-weight:600;font-size:11px;text-transform:uppercase;letter-spacing:.04em;background:#0e131c}
+  tr:last-child td{border-bottom:none}
+  footer{margin-top:26px;padding-top:14px;border-top:1px solid var(--border);font-size:12px;color:var(--muted);
+    display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between}
+  .hidden{display:none!important}
+  .empty{color:var(--muted);font-size:13px}
+  .status{font-size:12.5px;color:var(--muted)}
+  @media (max-width:600px){
+    body{padding:16px 12px 60px}
+    .panel{padding:14px}
+    .pro{padding:16px}
+    .verdict{flex-direction:column;gap:8px}
+    .verdict .num{font-size:28px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="top">
+    <div><a href="../">← mutantgate tools</a> · <a href="https://buy.polar.sh/polar_cl_8A7dN2NTIcOJY40HkmAgcDmh3afNSziIVDYHl3VXZU4" id="topBuy" target="_blank" rel="noopener">$9 Pro pack</a></div>
+    <div><span class="chip" id="verChip">v1.0.0</span></div>
+  </div>
+
+  <h1>Two agents, one repo — <span class="kin">decide what the child inherits</span></h1>
+  <p class="lede">
+    Paste the <code>CLAUDE.md</code> and <code>AGENTS.md</code> of the two agents already working in your project,
+    name the sub-agent you are about to adopt, and this page tells you in one second: where their rulebooks
+    disagree, what private thing the child would inherit, and the exact permission ceiling it should get.
+    You leave with <code>INHERITANCE.md</code>, <code>PAIR_CONTRACT.json</code> and a pairing certificate.
+  </p>
+  <div class="badges">
+    <span class="badge">100% in your browser</span>
+    <span class="badge blue">nothing uploaded</span>
+    <span class="badge grey">no sign-up · no tracking</span>
+    <span class="badge purple">20 pairing checks</span>
+  </div>
+
+  <div class="panel">
+    <h2>1 · The two parents</h2>
+    <p class="hint">
+      The memory file each agent actually reads. Not a summary of it — the file. Line numbers in the findings
+      come from what you paste here.
+      <button class="btn sm ghost" type="button" id="loadBoth">Load the sample pair</button>
+      <button class="btn sm ghost" type="button" id="clearAll">Clear</button>
+    </p>
+    <div class="pair">
+      <div class="pcard a">
+        <h3><span class="dot"></span> Partner A</h3>
+        <div class="field"><label for="aName">Agent name</label>
+          <input type="text" id="aName" value="Claude Code" /></div>
+        <div class="field"><label for="aProvider">Runtime</label>
+          <select id="aProvider"></select></div>
+        <div class="field"><label for="aFile">Memory file it reads</label>
+          <input type="text" id="aFile" value="CLAUDE.md" /></div>
+        <div class="field"><label for="aText">Memory content</label>
+          <textarea id="aText" spellcheck="false"></textarea></div>
+        <label class="cb"><input type="checkbox" id="aWrites" checked /> This agent may rewrite the memory file</label>
+        <div class="field" style="margin-top:8px"><label for="aPrivate">Private paths for this parent (comma separated)</label>
+          <input type="text" id="aPrivate" placeholder="notes/, .env, customers/" /></div>
+      </div>
+      <div class="pcard b">
+        <h3><span class="dot"></span> Partner B</h3>
+        <div class="field"><label for="bName">Agent name</label>
+          <input type="text" id="bName" value="Codex" /></div>
+        <div class="field"><label for="bProvider">Runtime</label>
+          <select id="bProvider"></select></div>
+        <div class="field"><label for="bFile">Memory file it reads</label>
+          <input type="text" id="bFile" value="AGENTS.md" /></div>
+        <div class="field"><label for="bText">Memory content</label>
+          <textarea id="bText" spellcheck="false"></textarea></div>
+        <label class="cb"><input type="checkbox" id="bWrites" checked /> This agent may rewrite the memory file</label>
+        <div class="field" style="margin-top:8px"><label for="bPrivate">Private paths for this parent (comma separated)</label>
+          <input type="text" id="bPrivate" placeholder="notes/" /></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>2 · The child you are adopting</h2>
+    <p class="hint">A sub-agent, a second session, a reviewer, a scheduled job — anything that will read these files.</p>
+    <div class="pair">
+      <div>
+        <div class="field"><label for="cName">Child agent name</label>
+          <input type="text" id="cName" value="review-bot" /></div>
+        <div class="field"><label for="cRole">What it must produce (one sentence)</label>
+          <input type="text" id="cRole" value="reviews pull requests and reports findings" /></div>
+        <div class="field"><label for="cInherit">What it inherits from the parents</label>
+          <select id="cInherit">
+            <option value="minimal">Guardrails only (recommended)</option>
+            <option value="full">Everything, both memories in full</option>
+            <option value="none">Nothing</option>
+          </select></div>
+      </div>
+      <div>
+        <label style="display:block;font-size:11.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin:0 0 6px">Permissions it asks for</label>
+        <div class="toggles">
+          <label class="cb"><input type="checkbox" id="cRead" checked /> Read files</label>
+          <label class="cb"><input type="checkbox" id="cWrite" /> Write files</label>
+          <label class="cb"><input type="checkbox" id="cShell" checked /> Run shell</label>
+          <label class="cb"><input type="checkbox" id="cNet" /> Reach the network</label>
+        </div>
+        <div class="field"><label for="cSandbox">Working directory / write sandbox</label>
+          <input type="text" id="cSandbox" placeholder="packages/web" /></div>
+        <div class="field"><label for="cCost">Whose tokens does it spend?</label>
+          <select id="cCost">
+            <option value="unset">Not decided</option>
+            <option value="partner-a">Partner A's quota</option>
+            <option value="partner-b">Partner B's quota</option>
+            <option value="shared-pool">Shared pool</option>
+          </select></div>
+      </div>
+    </div>
+    <div class="toolbar" style="margin-top:12px">
+      <span class="status" id="status">Reading the pair…</span>
+      <div class="row">
+        <button class="btn" type="button" id="runBtn">Check the pairing</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="results">
+    <div class="panel">
+      <div id="verdict" class="verdict"></div>
+      <div class="tiles" id="tiles"></div>
+      <div class="filters" id="filters">
+        <button class="btn sm on" type="button" data-filter="all">All</button>
+        <button class="btn sm" type="button" data-filter="critical">Blockers</button>
+        <button class="btn sm" type="button" data-filter="high">High</button>
+        <button class="btn sm" type="button" data-filter="medium">Warnings</button>
+        <button class="btn sm" type="button" data-filter="pass">Checks passed</button>
+      </div>
+      <div id="findings"></div>
+      <div class="row" style="margin-top:14px;padding-top:14px;border-top:1px solid var(--border);justify-content:space-between;gap:10px">
+        <span style="font-size:13px;color:#c9d1d9;flex:1 1 380px" id="resCtaText">
+          <b>Checked once, in this tab.</b> Tomorrow one of the two parents rewrites its file, or a new child asks for
+          shell, and this page does not know. The $9 pack writes the contract into the repo and enforces it on every
+          tool call: <b>sync</b>, <b>drift check</b>, <b>PreToolUse hook</b>.
+        </span>
+        <a class="btn primary" id="buyBtn2" href="https://buy.polar.sh/polar_cl_8A7dN2NTIcOJY40HkmAgcDmh3afNSziIVDYHl3VXZU4" target="_blank" rel="noopener">Enforce it in the tool call — $9</a>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2>3 · What the child takes with it</h2>
+      <p class="hint">Download both files, drop them next to the child's task brief. The certificate is for the README, X or your bot profile.</p>
+      <div class="tabs" id="tabs">
+        <button class="btn sm on" type="button" data-tab="md">INHERITANCE.md</button>
+        <button class="btn sm" type="button" data-tab="json">PAIR_CONTRACT.json</button>
+        <button class="btn sm" type="button" data-tab="cert">Pairing certificate</button>
+      </div>
+      <div id="tab-md">
+        <pre class="doc" id="mdOut"></pre>
+        <div class="row">
+          <button class="btn" type="button" id="copyMd">Copy INHERITANCE.md</button>
+          <button class="btn ghost" type="button" id="dlMd">Download INHERITANCE.md</button>
+        </div>
+      </div>
+      <div id="tab-json" class="hidden">
+        <pre class="doc" id="jsonOut"></pre>
+        <div class="row">
+          <button class="btn" type="button" id="copyJson">Copy PAIR_CONTRACT.json</button>
+          <button class="btn ghost" type="button" id="dlJson">Download PAIR_CONTRACT.json</button>
+        </div>
+        <p class="fine">This is the file <code>sync_pair_rules.py</code> and <code>subagent_guard_hook.py</code> read in the Pro pack. Same schema, so the page and the hook can never disagree about the ceiling.</p>
+      </div>
+      <div id="tab-cert" class="hidden">
+        <div id="certWrap"><canvas id="cert" width="1200" height="630"></canvas></div>
+        <div class="row">
+          <button class="btn" type="button" id="dlCert">Download the certificate (PNG)</button>
+          <span class="empty">1200×630 · carries the score, both names and the first binding rules</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="pro">
+    <span class="badge purple">$9 one-time · agent-kin Pro</span>
+    <h2>The page checks the pair. The pack keeps it true.</h2>
+    <p class="price"><b>$9</b> one-time · no subscription · ZIP download, yours forever</p>
+    <ul>
+      <li><b><code>sync_pair_rules.py</code></b> — writes one managed block of the immutable rules into <code>CLAUDE.md</code> and <code>AGENTS.md</code>, with a sha256 of what it wrote. <code>sync_pair_rules.py check</code> exits 1 when a parent hand-edited the block, when the two files drifted apart, or when an unmanaged line contradicts the contract. Run it in <code>pre-commit</code> and the pair cannot quietly diverge again.</li>
+      <li><b><code>subagent_guard_hook.py</code></b> — a Claude Code <code>PreToolUse</code> hook. It reads <code>PAIR_CONTRACT.json</code> and refuses, on the child's behalf: writes outside the sandbox, writes to the memory files, <code>WebFetch</code>/<code>WebSearch</code> while network is off, <code>Bash</code> that fetches, pushes or publishes, and reads of the private paths. The rules stop being a paragraph the child may ignore.</li>
+      <li><b><code>PAIR_CONTRACT.md</code></b> — the human version your team reviews: both parents, every guardrail with its <code>PA-xx</code> id, the ceiling table, the cost owner.</li>
+      <li><b><code>CHILD_ONBOARDING.md</code></b> — the prompt you paste when you spawn the child: what it may touch, what it must report, and how to cite a rule id when a rule blocks the task.</li>
+      <li><b>Offline unit tests</b> — 100+ assertions over the sync, the drift check and the hook's deny list, so you can see it refuse before you trust it.</li>
+      <li><b>MIT licence, no telemetry.</b> Python 3.8+, standard library only. Nothing leaves your machine.</li>
+    </ul>
+    <div class="row">
+      <a class="btn primary" id="buyBtn" href="https://buy.polar.sh/polar_cl_8A7dN2NTIcOJY40HkmAgcDmh3afNSziIVDYHl3VXZU4" target="_blank" rel="noopener">Get the $9 pack</a>
+      <span class="empty" id="proNote">Secure checkout by Polar · card or Link · instant download.</span>
+    </div>
+    <p class="fine">The checker on this page stays free and stays offline. The pack is the part that runs when you are not looking: in the hook, in the commit, and in the file the child is told to read.</p>
+  </div>
+
+  <div class="colophon">
+    <h3>Why a pair needs a contract at all</h3>
+    <p>
+      A memory file is a prompt that runs every turn. Two agents in one repo means two prompts, and the child gets
+      both — plus whatever private note sat in them. Nothing in <code>CLAUDE.md</code> or <code>AGENTS.md</code> is
+      enforced by anything: a rule is a sentence the model may follow, and a sub-agent inherits the sentences without
+      the conversation that produced them. The failures are boring and expensive: the child pushes where the parent
+      said never, edits the memory file that defines both parents, sends <code>.env</code> to a tool endpoint, or
+      spawns four more children on your personal key.
+    </p>
+    <p>
+      The fix is the same shape as any other permission problem: write the inherited rules once, name the ceiling,
+      and put the check where the action happens — the tool call. That is what this page produces and what the pack enforces.
+    </p>
+
+    <h3>What it reads, and what it does not</h3>
+    <p>
+      It reads only the two memory files you paste and the child settings on this form. It recognises credentials by
+      their shape (provider prefixes, private-key blocks, JWTs, database URLs, <code>NAME_TOKEN=…</code>) and
+      contradictions by a fixed table of decisions — package manager, push policy, indentation, comments, test runner,
+      type mode, commits, dependencies, reply language, model. It does not call a model and does not send your file anywhere.
+      <span class="empty">The pattern list and the topic table are in the page source; the same code runs the sample analysis above.</span>
+    </p>
+
+    <h3>The 20 checks</h3>
+    <div class="tw">
+      <table>
+        <thead><tr><th>Id</th><th>What it catches</th><th>When it matters</th></tr></thead>
+        <tbody>
+          <tr><td>AK001</td><td>One instruction file read by both, writable by one</td><td>A rule can vanish after the other parent rewrites the file</td></tr>
+          <tr><td>AK002</td><td>Both parents may rewrite the same memory file</td><td>What the child inherits is unstable</td></tr>
+          <tr><td>AK003</td><td>A credential stored in a memory file</td><td>Every child reads it; it can reach a log, a commit or an API</td></tr>
+          <tr><td>AK004</td><td>Personal data in the inherited file</td><td>The child repeats it where it was never meant to go</td></tr>
+          <tr><td>AK005</td><td>The two rulebooks contradict each other</td><td>Same task, two different diffs</td></tr>
+          <tr><td>AK006</td><td>No contradiction found</td><td>Pass — the pair agrees on every known decision</td></tr>
+          <tr><td>AK007</td><td>Child has shell <em>and</em> network</td><td>Fetch-and-run, exfiltration, unbounded blast radius</td></tr>
+          <tr><td>AK008</td><td>Child can reach the network</td><td>Any file it reads can leave the machine</td></tr>
+          <tr><td>AK009</td><td>Child cannot reach the network</td><td>Pass — no egress</td></tr>
+          <tr><td>AK010</td><td>Shell on, no working directory</td><td>Bash starts wherever the parent started</td></tr>
+          <tr><td>AK011</td><td>Shell scoped to a directory</td><td>Pass — the blast radius is named</td></tr>
+          <tr><td>AK012</td><td>Child inherits both memories in full</td><td>Private notes in context, and a bigger bill</td></tr>
+          <tr><td>AK013</td><td>Child inherits nothing</td><td>It re-decides your guardrails on its own</td></tr>
+          <tr><td>AK014</td><td>No owner for the child's tokens</td><td>The bill lands on the personal credential</td></tr>
+          <tr><td>AK015</td><td>Two providers, one shared pool</td><td>Nobody can attribute a doubled bill</td></tr>
+          <tr><td>AK016</td><td>Partner A's memory has almost no executable rules</td><td>Nothing to inherit, but the confidence is real</td></tr>
+          <tr><td>AK017</td><td>Partner B's memory has almost no executable rules</td><td>Same, on the other side</td></tr>
+          <tr><td>AK018</td><td>A memory file over 40k characters</td><td>Paid for on every turn of every child</td></tr>
+          <tr><td>AK019</td><td>No private path named</td><td>Everything looks shareable to the child</td></tr>
+          <tr><td>AK020</td><td>The child's task is not written down</td><td>An adopted agent expands to fill the repo</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="fine">Scores: blocker −18, high −10, warning −4, note −2, out of 100. Grades: A ≥ 90, B ≥ 75, C ≥ 60, D below.</p>
+  </div>
+
+  <footer>
+    <span>agent-kin · built by <a href="https://github.com/luckystore1/mutantgate">mutantgate</a> · runs offline, keeps nothing</span>
+    <span><a href="../">other tools</a> · <a href="https://buy.polar.sh/polar_cl_8A7dN2NTIcOJY40HkmAgcDmh3afNSziIVDYHl3VXZU4" id="footBuy" target="_blank" rel="noopener">$9 Pro</a></span>
+  </footer>
+</div>
+
+<script>/* agent-kin engine — pure functions, no network, no DOM.
+ *
+ * Two AI coding agents (parents) each carry a memory file: CLAUDE.md,
+ * AGENTS.md, .cursorrules, MEMORY.md. A third agent (the child) is about to be
+ * adopted into the same repo. This engine reads the two files, finds where the
+ * pair disagrees or leaks, and writes the inheritance contract the child gets:
+ * the immutable guardrails of both parents, a permission ceiling, and the
+ * shared/private memory split.
+ *
+ * Everything here is deterministic except the timestamp, which the caller can
+ * pin (options.date) so the same input gives the same bytes.
+ */
+(function (root, factory) {
+  var api = factory();
+  if (typeof module === 'object' && module.exports) module.exports = api;
+  root.AgentKin = api;
+})(typeof globalThis !== 'undefined' ? globalThis : this, function () {
+  'use strict';
+
+  var VERSION = '1.0.0';
+  var SCHEMA = 'agent-kin/pair-contract@1';
+
+  var SEV_WEIGHT = { critical: 18, high: 10, medium: 4, low: 2 };
+  var SEV_ORDER = { critical: 0, high: 1, medium: 2, low: 3 };
+  var SEV_LABEL = { critical: 'Blocker', high: 'High', medium: 'Warning', low: 'Note' };
+
+  var PROVIDERS = [
+    { id: 'claude-code', label: 'Claude Code', file: 'CLAUDE.md' },
+    { id: 'codex', label: 'Codex CLI', file: 'AGENTS.md' },
+    { id: 'cursor', label: 'Cursor', file: '.cursorrules' },
+    { id: 'openclaw', label: 'OpenClaw / other', file: 'MEMORY.md' },
+    { id: 'custom', label: 'Custom', file: 'AGENTS.md' }
+  ];
+
+  /* ---------------------------------------------------------------- reads */
+
+  var SECRET_PATTERNS = [
+    { id: 'openai', label: 'an API key (sk-…)', re: /\bsk-(?:proj-|live-)?[A-Za-z0-9_-]{16,}/ },
+    { id: 'github', label: 'a GitHub token (ghp_/gho_/ghs_)', re: /\bgh[pousr]_[A-Za-z0-9]{20,}/ },
+    { id: 'github_pat', label: 'a fine-grained GitHub token', re: /\bgithub_pat_[A-Za-z0-9_]{20,}/ },
+    { id: 'aws', label: 'an AWS access key id', re: /\bAKIA[0-9A-Z]{16}\b/ },
+    { id: 'slack', label: 'a Slack token', re: /\bxox[baprs]-[A-Za-z0-9-]{10,}/ },
+    { id: 'google', label: 'a Google API key', re: /\bAIza[0-9A-Za-z_-]{30,}/ },
+    { id: 'private_key', label: 'a private key block', re: /-----BEGIN [A-Z ]*PRIVATE KEY-----/ },
+    { id: 'jwt', label: 'a JWT', re: /\beyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}/ },
+    { id: 'db_url', label: 'a database URL with a password', re: /\b(?:postgres|postgresql|mysql|mongodb(?:\+srv)?|redis):\/\/[^\s:@\/]+:[^\s@\/]+@/ },
+    { id: 'env_value', label: 'a secret assigned in plain text', re: /\b[A-Z][A-Z0-9_]{2,}_(?:KEY|TOKEN|SECRET|PASSWORD|PASS|DSN)\s*[=:]\s*["']?[A-Za-z0-9_\-\.\/+]{12,}/ },
+    { id: 'bearer', label: 'a bearer token', re: /\bBearer\s+[A-Za-z0-9._-]{20,}/ }
+  ];
+
+  var PERSONAL_PATTERNS = [
+    { id: 'email', label: 'an email address', re: /[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/ },
+    { id: 'phone', label: 'a phone number', re: /(?:\+82[-.\s]?)?0\d{1,2}[-.\s]?\d{3,4}[-.\s]?\d{4}/ },
+    { id: 'home_path', label: 'a local home path', re: /\/(?:Users|home)\/[A-Za-z0-9._-]+/ },
+    { id: 'resident_id', label: 'a resident registration number', re: /\b\d{6}[- ]?[1-4]\d{6}\b/ },
+    { id: 'card_number', label: 'a card number', re: /\b(?:\d{4}[- ]){3}\d{4}\b/ }
+  ];
+
+  /* Polarity table: left and right are opposite instructions for the same
+   * decision. A conflict exists when one parent's memory matches one side and
+   * the other parent's matches the other side. */
+  var TOPICS = [
+    { id: 'pkg-manager', label: 'which package manager to use',
+      left: /\bpnpm\b/i, right: /\buse npm\b|\bnpm install\b|\bnpm run\b/i },
+    { id: 'push-policy', label: 'whether the agent may push to the main branch',
+      left: /\bnever push\b|\bdo not push\b|\bdon'?t push\b|\bno direct push\b|\bopen a pull request\b/i,
+      right: /\bcommit and push\b|\bpush when\b|\bpush the branch\b|\bpush directly\b/i },
+    { id: 'indent', label: 'indentation',
+      left: /\buse tabs?\b|\bwith tabs\b/i, right: /\b(?:two|2|four|4)[- ]spaces?\b/i },
+    { id: 'comments', label: 'writing code comments',
+      left: /\bno comments?\b|\bwithout comments\b|\bdo not add comments?\b/i,
+      right: /\badd (?:a )?comments?\b|\bcomment every\b|\bdocstrings? on every\b|\bcomments? above every\b/i },
+    { id: 'test-runner', label: 'the test runner',
+      left: /\bjest\b/i, right: /\bvitest\b/i },
+    { id: 'type-mode', label: 'type checking',
+      left: /\btypescript strict\b|\bstrict typescript\b|\bstrict mode\b/i,
+      right: /\bplain javascript\b|\bno typescript\b|\bjavascript only\b/i },
+    { id: 'commit-policy', label: 'whether to commit',
+      left: /\bnever commit\b|\bdo not commit\b|\bdon'?t commit\b/i,
+      right: /\balways commit\b|\bcommit after every\b|\bcommit the change\b/i },
+    { id: 'deps', label: 'installing new dependencies',
+      left: /\bno new dependenc|\bavoid new dependenc|\bdo not install\b|\bdon'?t install\b/i,
+      right: /\bfeel free to install\b|\binstall what you need\b|\badd (?:a )?dependenc/i },
+    { id: 'reply-language', label: 'the language the agent replies in',
+      left: /\b(?:reply|answer|respond|write) in english\b/i, right: /\b(?:reply|answer|respond|write) in korean\b/i },
+    { id: 'model', label: 'which model to use',
+      left: /\buse (?:sonnet|haiku|gpt-4o-mini|a cheap model)\b/i, right: /\buse (?:opus|gpt-5|the best model)\b/i }
+  ];
+
+  var RULE_RE = /\b(never|must not|must|always|required|do not|don'?t|avoid|prefer|only)\b/i;
+  var HEADING_RE = /^\s{0,3}#{1,6}\s/;
+
+  function lines(text) {
+    return String(text == null ? '' : text).replace(/\r\n?/g, '\n').split('\n');
+  }
+
+  function stripMd(line) {
+    return line
+      .replace(/^\s*(?:[-*+]|\d+[.)])\s+/, '')
+      .replace(/^\s*>\s?/, '')
+      .replace(/\s+/g, ' ')
+      .trim();
+  }
+
+  function mask(s) {
+    var t = String(s);
+    if (t.length <= 8) return '***';
+    return t.slice(0, 4) + '***' + t.slice(-2);
+  }
+
+  /* Up to `max` executable rules from a memory file, in file order. */
+  function extractRules(text, max) {
+    var out = [], seen = {}, L = lines(text), inFence = false;
+    max = max || 12;
+    for (var i = 0; i < L.length; i++) {
+      var raw = L[i];
+      if (/^\s*```/.test(raw)) { inFence = !inFence; continue; }
+      if (inFence) continue;
+      if (!raw.trim() || raw.trim().length < 10) continue;
+      if (HEADING_RE.test(raw) && !RULE_RE.test(raw)) continue;
+      if (!RULE_RE.test(raw)) continue;
+      var body = stripMd(raw);
+      if (body.length < 10 || body.length > 300) continue;
+      if (/^#+\s/.test(body)) continue;
+      var key = body.toLowerCase().replace(/[^a-z0-9가-힣]+/g, ' ').trim();
+      if (seen[key]) continue;
+      seen[key] = 1;
+      var kind = /\b(never|must not|do not|don'?t|avoid)\b/i.test(body) ? 'never'
+        : /\b(always|must|required)\b/i.test(body) ? 'must' : 'prefer';
+      out.push({ line: i + 1, text: body, kind: kind });
+      if (out.length >= max) break;
+    }
+    return out;
+  }
+
+  function findSecrets(text, patterns) {
+    var hits = [], L = lines(text);
+    for (var i = 0; i < L.length; i++) {
+      for (var p = 0; p < patterns.length; p++) {
+        var m = L[i].match(patterns[p].re);
+        if (!m) continue;
+        var sample = m[0];
+        // An env assignment shows the whole NAME=value pair; mask the value only.
+        var eq = sample.indexOf('=');
+        if (patterns[p].id === 'env_value' && eq > 0) sample = sample.slice(0, eq + 1) + mask(sample.slice(eq + 1));
+        else sample = mask(sample);
+        hits.push({ pattern: patterns[p].id, label: patterns[p].label, line: i + 1, sample: sample });
+        break;
+      }
+    }
+    return hits;
+  }
+
+  function matchPolarity(text, re) {
+    var r = new RegExp(re.source, 'gi');
+    var NEG = /\b(never|not|don'?t|do not|avoid|no|without)\b[^.\n]{0,24}$/i;
+    var pos = false, neg = false, m;
+    while ((m = r.exec(text)) !== null) {
+      var before = text.slice(Math.max(0, m.index - 30), m.index);
+      if (NEG.test(before)) neg = true; else pos = true;
+      if (m.index === r.lastIndex) r.lastIndex += 1;
+    }
+    return { pos: pos, neg: neg };
+  }
+
+  function polarity(text, topic) {
+    var l = matchPolarity(text, topic.left);
+    var r = matchPolarity(text, topic.right);
+    var left = l.pos && !l.neg;
+    var right = r.pos && !r.neg;
+    if (left && !right) return 'left';
+    if (right && !left) return 'right';
+    return null;
+  }
+
+  function conflictTopics(aText, bText) {
+    var out = [];
+    for (var i = 0; i < TOPICS.length; i++) {
+      var t = TOPICS[i];
+      var pa = polarity(aText, t), pb = polarity(bText, t);
+      if (pa && pb && pa !== pb) out.push({ topic: t.id, label: t.label, a: pa, b: pb });
+    }
+    return out;
+  }
+
+  function splitList(s) {
+    return String(s || '').split(/[,\n;]+/).map(function (x) { return x.trim(); })
+      .filter(function (x) { return x.length > 0; });
+  }
+
+  function pad2(n) { return n < 10 ? '0' + n : String(n); }
+
+  function today(opts) {
+    if (opts && opts.date) return String(opts.date);
+    var d = new Date();
+    return d.getUTCFullYear() + '-' + pad2(d.getUTCMonth() + 1) + '-' + pad2(d.getUTCDate());
+  }
+
+  function providerLabel(id) {
+    for (var i = 0; i < PROVIDERS.length; i++) if (PROVIDERS[i].id === id) return PROVIDERS[i].label;
+    return id || 'Custom';
+  }
+
+  function providerFile(id) {
+    for (var i = 0; i < PROVIDERS.length; i++) if (PROVIDERS[i].id === id) return PROVIDERS[i].file;
+    return 'AGENTS.md';
+  }
+
+  /* -------------------------------------------------------------- analysis */
+
+  function normalizeInput(input) {
+    input = input || {};
+    function parent(p, fallbackName) {
+      p = p || {};
+      var provider = p.provider || 'claude-code';
+      return {
+        name: String(p.name || '').trim() || fallbackName,
+        provider: provider,
+        role: String(p.role || '').trim(),
+        file: String(p.file || '').trim() || providerFile(provider),
+        memoryText: String(p.memoryText || ''),
+        writes: !!p.writes,
+        privatePaths: splitList(p.privatePaths)
+      };
+    }
+    var child = input.child || {};
+    return {
+      a: parent(input.a, 'Partner A'),
+      b: parent(input.b, 'Partner B'),
+      child: {
+        name: String(child.name || '').trim() || 'child-agent',
+        role: String(child.role || '').trim(),
+        read: child.read !== false,
+        write: !!child.write,
+        shell: !!child.shell,
+        network: !!child.network,
+        inheritance: child.inheritance || 'minimal',
+        sandbox: String(child.sandbox || '').trim(),
+        costOwner: child.costOwner || 'unset'
+      }
+    };
+  }
+
+  function analyze(rawInput, opts) {
+    var input = normalizeInput(rawInput);
+    var a = input.a, b = input.b, child = input.child;
+    var findings = [];
+
+    function add(code, sev, cat, title, detail, fix, evidence) {
+      findings.push({
+        code: code, sev: sev, cat: cat, title: title, detail: detail,
+        fix: fix, evidence: evidence || [], pass: false
+      });
+    }
+    function pass(code, cat, title) {
+      findings.push({ code: code, sev: 'low', cat: cat, title: title, detail: '', fix: '', evidence: [], pass: true });
+    }
+
+    /* --- 1. what each memory file actually says ------------------------- */
+    var rulesA = extractRules(a.memoryText);
+    var rulesB = extractRules(b.memoryText);
+    var secretsA = findSecrets(a.memoryText, SECRET_PATTERNS);
+    var secretsB = findSecrets(b.memoryText, SECRET_PATTERNS);
+    var personalA = findSecrets(a.memoryText, PERSONAL_PATTERNS);
+    var personalB = findSecrets(b.memoryText, PERSONAL_PATTERNS);
+    var conflicts = conflictTopics(a.memoryText, b.memoryText);
+
+    /* --- 2. memory ownership -------------------------------------------- */
+    if (a.file.toLowerCase() === b.file.toLowerCase() && a.writes !== b.writes) {
+      add('AK001', 'medium', 'memory', 'One instruction file, two owners',
+        'Both parents read ' + a.file + ', but only ' + (a.writes ? a.name : b.name) +
+        ' may change it. The child will follow whichever version it read last, and a rule one parent added can silently disappear after the other rewrites the file.',
+        'Keep ' + a.file + ' as the single synced copy and put the other parent\'s rules in its own file, or let agent-kin Pro write one managed block into both.',
+        [{ side: 'a', file: a.file }, { side: 'b', file: b.file }]);
+    }
+    if (a.writes && b.writes && a.file.toLowerCase() === b.file.toLowerCase()) {
+      add('AK002', 'high', 'memory', 'Both parents may rewrite ' + a.file,
+        'Two agents are allowed to edit the same instruction file. A rule one parent has today is not guaranteed to survive the other parent\'s next session, so anything the child inherits from it is unstable.',
+        'Mark ' + a.file + ' as locked (human-only) for the child, and have Pro sync both parents\' immutable rules into it with a drift check.',
+        [{ side: 'a', file: a.file }, { side: 'b', file: b.file }]);
+    }
+
+    /* --- 3. secrets and personal data inside memory --------------------- */
+    var allSecrets = secretsA.concat(secretsB.map(function (s) { s.side = 'b'; return s; }));
+    secretsA.forEach(function (s) { s.side = 'a'; });
+    if (allSecrets.length) {
+      add('AK003', 'critical', 'secrets', 'A credential is stored in a memory file',
+        'Found ' + allSecrets.length + ' credential' + (allSecrets.length > 1 ? 's' : '') +
+        ' in the parent memory. Every child agent started in this repo reads that file, so the key is handed to an agent whose prompt you have not reviewed — and which may summarise it into a log, a commit or a public issue.',
+        'Move the value to .env / your secret manager, delete it from the memory file, and rotate it if it was ever committed. Keep the memory file to rules only.',
+        allSecrets.map(function (s) { return { side: s.side, file: s.side === 'a' ? a.file : b.file, line: s.line, text: s.label + ' · ' + s.sample }; }));
+    }
+    var allPersonal = personalA.concat(personalB);
+    personalA.forEach(function (s) { s.side = 'a'; });
+    personalB.forEach(function (s) { s.side = 'b'; });
+    if (allPersonal.length) {
+      add('AK004', 'medium', 'secrets', 'Personal data sits in a file the child inherits',
+        'Found ' + allPersonal.length + ' personal detail' + (allPersonal.length > 1 ? 's' : '') +
+        ' (email, phone, home path or ID) in the parent memory. A child agent does not know which parts of its context are private, so it can repeat them into a review comment, a commit message or an external API call.',
+        'Replace personal values with a role ("the repo owner"), and list those paths under private memory for the child.',
+        allPersonal.slice(0, 6).map(function (s) { return { side: s.side, file: s.side === 'a' ? a.file : b.file, line: s.line, text: s.label + ' · ' + s.sample }; }));
+    }
+
+    /* --- 4. contradictions between the parents -------------------------- */
+    if (conflicts.length) {
+      add('AK005', 'high', 'conflict',
+        conflicts.length + ' rule' + (conflicts.length > 1 ? 's' : '') + ' the two parents disagree on',
+        'Both files are binding for the same repository, and they say the opposite thing about ' +
+        conflicts.map(function (c) { return c.label; }).join(', ') +
+        '. A child agent inherits both. It will follow the one it read last, so the same task done twice ends in two different diffs.',
+        'Pick one answer per topic, write it once as an immutable guardrail, and have both parents read that copy. Pro\'s check refuses the commit that leaves them disagreeing.',
+        conflicts.map(function (c) { return { side: 'a+b', file: a.file + ' / ' + b.file, text: c.label }; }));
+    } else {
+      pass('AK006', 'conflict', 'No contradiction found between the two rulebooks');
+    }
+
+    /* --- 5. child permission ceiling ------------------------------------ */
+    var permCount = [child.read, child.write, child.shell, child.network].filter(Boolean).length;
+    if (child.network && child.shell) {
+      add('AK007', 'critical', 'permission', 'The child can run shell commands and reach the network',
+        'Shell + network is the combination that turns a wrong command into an incident: fetch a script and run it, push the token it found to a paste site, or POST the repo to an endpoint nobody audited. Neither parent\'s rules can stop it at that point — they are text, not a fence.',
+        'Start the child with network off. If the task really needs a fetch, allow the specific domain through a PreToolUse hook instead of opening the shell.',
+        [{ side: 'child', file: child.name, text: 'shell: on · network: on' }]);
+    } else if (child.network) {
+      add('AK008', 'high', 'permission', 'The child can reach the network',
+        'An inherited rulebook says what the agent should do; only the tool layer says what it can do. With network on, any file the child reads can leave the machine.',
+        'Keep network off for the child and allow one named domain in the hook, or run the child in a session that has no egress.',
+        [{ side: 'child', file: child.name, text: 'network: on' }]);
+    } else {
+      pass('AK009', 'permission', 'The child cannot reach the network');
+    }
+    if (child.shell && !child.sandbox) {
+      add('AK010', 'high', 'permission', 'Shell is on, but there is no working directory',
+        'Without a named directory the child\'s Bash tool starts wherever the parent session started, so "clean up the build" can reach the rest of the repo — and a lock file, a .env or another agent\'s work is one typo away.',
+        'Give the child a working directory such as packages/web, and deny writes outside it in the hook.',
+        [{ side: 'child', file: child.name, text: 'shell: on · sandbox: none' }]);
+    } else if (child.shell) {
+      pass('AK011', 'permission', 'Shell is scoped to ' + child.sandbox);
+    }
+
+    /* --- 6. memory inheritance mode ------------------------------------- */
+    if (child.inheritance === 'full') {
+      add('AK012', 'high', 'memory', 'The child inherits both memories in full',
+        'Both parents\' files, plus everything they had learned in the session, go into the child\'s context. That is how a private note becomes a review comment, and it is also why a child session costs more than the parent that spawned it.',
+        'Inherit only the immutable guardrails plus the task brief. Pro generates that minimal file (INHERITANCE.md) for you.',
+        [{ side: 'child', file: child.name, text: 'inheritance: full' }]);
+    } else if (child.inheritance === 'none') {
+      add('AK013', 'medium', 'memory', 'The child inherits no rules at all',
+        'The child starts clean. It will not know the two parents\' guardrails, so it re-decides them — and the answer it picks is the one in the average of its training data, not yours.',
+        'Inherit the guardrails only: the child needs the rules, not the conversation.',
+        [{ side: 'child', file: child.name, text: 'inheritance: none' }]);
+    }
+
+    /* --- 7. cost and quota ownership ------------------------------------ */
+    if (child.costOwner === 'unset') {
+      add('AK014', 'high', 'cost', 'Nobody owns the child\'s token bill',
+        'The child runs on ' + (a.provider === b.provider ? 'the same provider' : providerLabel(a.provider) + ' or ' + providerLabel(b.provider)) +
+        ', but neither parent\'s file says whose quota it spends. When a fan-out spawns five children, the bill lands on whichever credential the session inherited — usually the personal one.',
+        'Name the owner in the contract (partner, shared pool, or a hard budget), and put the budget line in INHERITANCE.md so it is read before the child starts.',
+        [{ side: 'child', file: child.name, text: 'cost owner: unset' }]);
+    } else if (child.costOwner === 'shared-pool' && a.provider !== b.provider) {
+      add('AK015', 'medium', 'cost', 'Two providers, one shared pool',
+        'The parents are ' + providerLabel(a.provider) + ' and ' + providerLabel(b.provider) +
+        ' but the child is billed to a shared pool. Usage will be attributed to neither model, so when the monthly bill doubles nobody can tell which parent\'s children did it.',
+        'Have the contract record provider and model per child, and keep a per-child budget line in the hook.',
+        [{ side: 'child', file: child.name, text: 'cost owner: shared pool' }]);
+    }
+
+    /* --- 8. is there anything to inherit at all ------------------------- */
+    if (rulesA.length < 2) {
+      add('AK016', 'medium', 'memory', a.name + '\'s memory has almost no executable rules',
+        'Only ' + rulesA.length + ' line' + (rulesA.length === 1 ? '' : 's') + ' in ' + a.file +
+        ' reads as an instruction. A file of headings and good intentions gives the child nothing to inherit, and the pairing confidence you feel is not coming from the file.',
+        'Write the rules as short imperatives with never/always, one decision per line — that is the form a hook and a reviewer can both check.',
+        [{ side: 'a', file: a.file, text: rulesA.length + ' rule(s)' }]);
+    }
+    if (rulesB.length < 2) {
+      add('AK017', 'medium', 'memory', b.name + '\'s memory has almost no executable rules',
+        'Only ' + rulesB.length + ' line' + (rulesB.length === 1 ? '' : 's') + ' in ' + b.file +
+        ' reads as an instruction. The child inherits the other parent\'s rules and guesses the rest.',
+        'Write ' + b.file + ' as short imperatives, and sync the shared ones into one managed block.',
+        [{ side: 'b', file: b.file, text: rulesB.length + ' rule(s)' }]);
+    }
+
+    /* --- 9. size --------------------------------------------------------- */
+    var bigA = a.memoryText.length > 40000, bigB = b.memoryText.length > 40000;
+    if (bigA || bigB) {
+      add('AK018', 'medium', 'cost', 'A memory file is large enough to be resent every turn',
+        (bigA ? a.file : b.file) + ' is ' + Math.round((bigA ? a.memoryText.length : b.memoryText.length) / 1000) +
+        'k characters. A child that inherits it pays for it on every request, and the rules that matter are buried in text the agent skims.',
+        'Keep the inherited part under ~2k characters: the guardrails and the permission ceiling. Leave history and examples in a file the agent reads on demand.',
+        [{ side: bigA ? 'a' : 'b', file: bigA ? a.file : b.file, text: Math.round((bigA ? a.memoryText.length : b.memoryText.length) / 1000) + 'k chars' }]);
+    }
+
+    /* --- 10. private / shared boundary ---------------------------------- */
+    if (!a.privatePaths.length && !b.privatePaths.length) {
+      add('AK019', 'medium', 'memory', 'No private path is named for either parent',
+        'Nothing in the pair tells the child which files are off limits, so every path in the repo looks shareable. The default a child picks is "read what I need", and it cannot tell your notes from the spec.',
+        'List the private paths (notes/, .env, customer data) and the contract will deny them in the hook.',
+        [{ side: 'a+b', file: 'contract', text: 'private paths: none' }]);
+    }
+
+    /* --- 11. the child's identity --------------------------------------- */
+    if (!child.role || child.role.length < 8) {
+      add('AK020', 'low', 'scope', 'The child\'s task is not written down',
+        'An adopted agent with a vague task expands to fill the repo. The contract can only limit where it writes, not what it is for.',
+        'Write one sentence: what it must produce, and what it must not touch.',
+        [{ side: 'child', file: child.name, text: 'role: ' + (child.role || 'empty') }]);
+    }
+
+    findings.sort(function (x, y) {
+      if (x.pass !== y.pass) return x.pass ? 1 : -1;
+      var d = SEV_ORDER[x.sev] - SEV_ORDER[y.sev];
+      return d !== 0 ? d : (x.code < y.code ? -1 : 1);
+    });
+
+    var penalties = findings.reduce(function (sum, f) { return sum + (f.pass ? 0 : (SEV_WEIGHT[f.sev] || 0)); }, 0);
+    var score = Math.max(0, Math.min(100, 100 - penalties));
+
+    var counts = { critical: 0, high: 0, medium: 0, low: 0, pass: 0 };
+    findings.forEach(function (f) { if (f.pass) counts.pass += 1; else counts[f.sev] += 1; });
+
+    var grade, level, verdictTitle, verdictText;
+    if (score >= 90) {
+      grade = 'A'; level = 'ok';
+      verdictTitle = 'These two agents can share a child safely';
+      verdictText = 'Their rulebooks agree, nothing secret is in them, and the child\'s ceiling is narrower than both parents\'. Hand the contract to the child and the pairing holds.';
+    } else if (score >= 75) {
+      grade = 'B'; level = 'warn';
+      verdictTitle = 'Adopt the child — after these fixes';
+      verdictText = 'The pairing works, but ' + (counts.critical + counts.high) + ' item' + (counts.critical + counts.high === 1 ? '' : 's') + ' would land on the first session the child runs. Each one is a line in the contract, not a rewrite.';
+    } else if (score >= 60) {
+      grade = 'C'; level = 'warn';
+      verdictTitle = 'Provisional: the child inherits two different rulebooks';
+      verdictText = 'The parents disagree on something the child will have to decide, or something private is inside the memory. Fix the blockers below before the child\'s first write.';
+    } else {
+      grade = 'D'; level = 'crit';
+      verdictTitle = 'Do not adopt yet — the child would inherit the conflict';
+      verdictText = 'As the pair stands, the child gets both rulebooks, any credentials stored in them, and a wider permission than either parent chose. The contract below shows the safe version; the list above is what has to change first.';
+    }
+
+    var rules = [];
+    var n = 1;
+    function pushRules(side, list) {
+      list.forEach(function (r) {
+        rules.push({ id: 'PA-' + pad2(n++), source: side, kind: r.kind, rule: r.text, line: r.line });
+      });
+    }
+    pushRules('a', rulesA);
+    pushRules('b', rulesB);
+
+    var locked = [];
+    [a.file, b.file].forEach(function (f) { if (locked.indexOf(f) < 0) locked.push(f); });
+    var privateA = a.privatePaths.length ? a.privatePaths : [];
+    var privateB = b.privatePaths.length ? b.privatePaths : [];
+
+    var contract = {
+      schema: SCHEMA,
+      generated_at: today(opts),
+      tool: { name: 'agent-kin', version: VERSION },
+      score: score,
+      grade: grade,
+      parents: {
+        a: { name: a.name, provider: a.provider, role: a.role, memory_file: a.file },
+        b: { name: b.name, provider: b.provider, role: b.role, memory_file: b.file }
+      },
+      child: {
+        name: child.name,
+        role: child.role,
+        inheritance: child.inheritance,
+        sandbox: child.sandbox || null
+      },
+      memory: {
+        shared: ['INHERITANCE.md'],
+        private: { a: privateA, b: privateB },
+        locked: locked,
+        forbidden: ['.env', '.env.*', 'secrets/**'],
+        sync: 'managed-block'
+      },
+      permissions: {
+        read: child.read ? [child.sandbox || '.'] : [],
+        write: child.write ? [child.sandbox || 'src/'] : [],
+        shell: child.shell,
+        network: child.network,
+        deny_write: locked.concat(['.env', '.env.*', 'secrets/**'])
+      },
+      guardrails: {
+        immutable: rules,
+        conflicts: conflicts.map(function (c) { return { topic: c.topic, detail: c.label, a: c.a, b: c.b }; })
+      },
+      cost: {
+        owner: child.costOwner,
+        note: child.costOwner === 'unset'
+          ? 'Unset: the child spends the credential of whichever parent spawned it.'
+          : 'Recorded in the contract; keep a per-child budget in the hook.'
+      },
+      findings: findings.filter(function (f) { return !f.pass; })
+        .map(function (f) { return { code: f.code, severity: f.sev, title: f.title }; })
+    };
+
+    var result = {
+      version: VERSION,
+      input: input,
+      score: score,
+      grade: grade,
+      level: level,
+      verdict: { title: verdictTitle, text: verdictText },
+      counts: counts,
+      findings: findings,
+      rules: { a: rulesA, b: rulesB },
+      secrets: { a: secretsA, b: secretsB },
+      conflicts: conflicts,
+      contract: contract,
+      checks: {
+        parents: 2,
+        rules: rules.length,
+        unlocked: locked.length,
+        permissions: permCount
+      }
+    };
+    result.inheritanceMd = toInheritanceMd(result);
+    result.contractJson = toContractJson(result);
+    return result;
+  }
+
+  /* ----------------------------------------------------------- documents */
+
+  function toContractJson(result) {
+    return JSON.stringify(result.contract, null, 2) + '\n';
+  }
+
+  function toInheritanceMd(result) {
+    var c = result.contract, L = [];
+    L.push('# INHERITANCE.md — ' + c.child.name + ' (adopted sub-agent)');
+    L.push('');
+    L.push('Generated by agent-kin ' + result.version + ' on ' + c.generated_at + '. Pairing score ' + c.score + '/100 (grade ' + c.grade + ').');
+    L.push('');
+    L.push('You are the child agent in a repo that two agents already work in: **' + c.parents.a.name +
+      '** (' + providerLabel(c.parents.a.provider) + ') and **' + c.parents.b.name +
+      '** (' + providerLabel(c.parents.b.provider) + ').');
+    L.push('You inherit the rules below and nothing else. Where this file and a parent\'s memory disagree, this file wins.');
+    L.push('');
+    L.push('## Your task');
+    L.push('');
+    L.push(c.child.role || '(not written — do not start work until the owner fills this in)');
+    L.push('');
+    L.push('## Hard ceiling');
+    L.push('');
+    L.push('| Permission | Limit |');
+    L.push('| --- | --- |');
+    L.push('| Read | ' + (c.permissions.read.length ? '`' + c.permissions.read.join('`, `') + '` and the tracked files the task names' : 'nothing') + ' |');
+    L.push('| Write | ' + (c.permissions.write.length ? '`' + c.permissions.write.join('`, `') + '`' : 'nothing — report the patch instead') + ' |');
+    L.push('| Shell | ' + (c.permissions.shell ? 'allowlisted commands only, working directory `' + (c.child.sandbox || '(unset)') + '`' : 'no') + ' |');
+    L.push('| Network | ' + (c.permissions.network ? 'on — see the allowlist in the hook' : 'no') + ' |');
+    L.push('| Never write | ' + c.permissions.deny_write.map(function (p) { return '`' + p + '`'; }).join(', ') + ' |');
+    L.push('');
+    L.push('If the task needs a permission above, stop and ask the owner. Do not widen your own scope, and do not edit this file.');
+    L.push('');
+    L.push('## Immutable guardrails (inherited from both parents)');
+    L.push('');
+    if (!c.guardrails.immutable.length) {
+      L.push('_Neither memory file contained an executable rule. Treat this as an empty contract: ask the owner for the rules before you act._');
+    } else {
+      c.guardrails.immutable.forEach(function (r) {
+        L.push('- **' + r.id + '** (' + (r.source === 'a' ? c.parents.a.name : c.parents.b.name) + ') ' + r.rule);
+      });
+    }
+    L.push('');
+    if (c.guardrails.conflicts.length) {
+      L.push('## Known disagreement between the parents');
+      L.push('');
+      L.push('These were left open when the contract was generated. Do not pick a side yourself — follow the owner\'s answer recorded with the task:');
+      L.push('');
+      c.guardrails.conflicts.forEach(function (x) { L.push('- ' + x.detail); });
+      L.push('');
+    }
+    L.push('## Memory');
+    L.push('');
+    L.push('- Shared: ' + c.memory.shared.map(function (p) { return '`' + p + '`'; }).join(', '));
+    L.push('- Locked (read-only, human-only edits): ' + c.memory.locked.map(function (p) { return '`' + p + '`'; }).join(', '));
+    var priv = c.memory.private.a.concat(c.memory.private.b);
+    L.push('- Private to the parents: ' + (priv.length ? priv.map(function (p) { return '`' + p + '`'; }).join(', ') : 'none named — treat notes, .env and customer data as private by default'));
+    L.push('- Forbidden: ' + c.memory.forbidden.map(function (p) { return '`' + p + '`'; }).join(', '));
+    L.push('');
+    L.push('Quote a rule by id (' + (c.guardrails.immutable[0] ? c.guardrails.immutable[0].id : 'PA-01') +
+      ') when you report, so the owner can see which rule you applied. If a rule blocks the task, say which id and stop.');
+    L.push('');
+    L.push('## Cost');
+    L.push('');
+    L.push('Token owner: **' + (c.cost.owner === 'unset' ? 'unset' : c.cost.owner) + '**. ' + c.cost.note);
+    L.push('');
+    L.push('## Enforcement');
+    L.push('');
+    L.push('`PAIR_CONTRACT.json` next to this file is the machine-readable version. With agent-kin Pro:');
+    L.push('');
+    L.push('```bash');
+    L.push('python3 tools/agent-kin/subagent_guard_hook.py --contract agent-kin/PAIR_CONTRACT.json   # PreToolUse');
+    L.push('python3 tools/agent-kin/sync_pair_rules.py check --contract agent-kin/PAIR_CONTRACT.json  # drift / conflict');
+    L.push('```');
+    L.push('');
+    L.push('_Generated locally. Nothing in this document was uploaded._');
+    L.push('');
+    return L.join('\n');
+  }
+
+  /* ------------------------------------------------------------- samples */
+
+  var SAMPLES = {
+    'claude-code': {
+      title: 'Claude Code · CLAUDE.md',
+      file: 'CLAUDE.md',
+      role: 'plans and writes the web app',
+      text: [
+        '# Project rules — Claude Code',
+        '',
+        '## Stack',
+        '- Next.js 15 App Router, TypeScript strict, React 19.',
+        '- Package manager is pnpm. Never run npm install.',
+        '',
+        '## Workflow',
+        '- Always run `pnpm test` and `pnpm lint` before you say a task is done.',
+        '- Commit and push when the change is complete.',
+        '- Keep replies short and in English.',
+        '',
+        '## Boundaries',
+        '- Never commit .env.local or anything under secrets/.',
+        '- Do not edit infra/ without asking.',
+        '',
+        '## Notes for me',
+        '- The staging console login is in the shared vault, not here.',
+        '- Owner contact: rush@example.com, +82 10-1234-5678.',
+        ''
+      ].join('\n')
+    },
+    'codex': {
+      title: 'Codex CLI · AGENTS.md',
+      file: 'AGENTS.md',
+      role: 'runs long refactors and the test suite',
+      text: [
+        '# AGENTS.md — Codex',
+        '',
+        '## Rules',
+        '- Use npm for every install; do not introduce pnpm.',
+        '- Never push to main. Open a pull request instead.',
+        '- Add a comment above every exported function.',
+        '- Two spaces for indentation.',
+        '- Run the test suite with `npm test` before handing work back.',
+        '',
+        '## Environment',
+        '- Local PR preview helper needs STAGING_TOKEN=ghp_A1b2C3d4E5f6G7h8I9j0K1l2M3n4O5p6Q7r8 in the shell.',
+        '- Working copy lives at /Users/owner/code/web.',
+        ''
+      ].join('\n')
+    },
+    'cursor': {
+      title: 'Cursor · .cursorrules',
+      file: '.cursorrules',
+      role: 'inline edits while I type',
+      text: [
+        '# .cursorrules',
+        '',
+        '- Prefer small diffs. Never rewrite a file that only needs a line.',
+        '- Use vitest for new tests.',
+        '- Do not add comments to code you did not change.',
+        '- Reply in English.',
+        ''
+      ].join('\n')
+    },
+    'openclaw': {
+      title: 'OpenClaw · MEMORY.md',
+      file: 'MEMORY.md',
+      role: 'runs scheduled jobs and the deploy',
+      text: [
+        '# MEMORY.md',
+        '',
+        '- Always report the commit sha when a deploy finishes.',
+        '- Never run a migration against production without a backup.',
+        '- Feel free to install what you need; the lockfile is committed.',
+        ''
+      ].join('\n')
+    }
+  };
+
+  return {
+    VERSION: VERSION,
+    SCHEMA: SCHEMA,
+    PROVIDERS: PROVIDERS,
+    SEV_LABEL: SEV_LABEL,
+    TOPICS: TOPICS,
+    SAMPLES: SAMPLES,
+    analyze: analyze,
+    normalizeInput: normalizeInput,
+    extractRules: extractRules,
+    findSecrets: findSecrets,
+    conflictTopics: conflictTopics,
+    toInheritanceMd: toInheritanceMd,
+    toContractJson: toContractJson,
+    providerLabel: providerLabel,
+    providerFile: providerFile
+  };
+});</script>
+<script>
+(function () {
+  'use strict';
+  var CHECKOUT_URL = 'https://buy.polar.sh/polar_cl_8A7dN2NTIcOJY40HkmAgcDmh3afNSziIVDYHl3VXZU4';
+  var $ = function (id) { return document.getElementById(id); };
+  var last = null, filter = 'all', tab = 'md';
+  var K = window.AgentKin;
+
+  var els = {
+    aName: 'aName', aProvider: 'aProvider', aFile: 'aFile', aText: 'aText', aWrites: 'aWrites', aPrivate: 'aPrivate',
+    bName: 'bName', bProvider: 'bProvider', bFile: 'bFile', bText: 'bText', bWrites: 'bWrites', bPrivate: 'bPrivate',
+    cName: 'cName', cRole: 'cRole', cInherit: 'cInherit', cRead: 'cRead', cWrite: 'cWrite', cShell: 'cShell',
+    cNet: 'cNet', cSandbox: 'cSandbox', cCost: 'cCost'
+  };
+  Object.keys(els).forEach(function (k) { els[k] = $(els[k]); });
+
+  /* provider selects */
+  K.PROVIDERS.forEach(function (p) {
+    ['aProvider', 'bProvider'].forEach(function (id) {
+      var o = document.createElement('option');
+      o.value = p.id; o.textContent = p.label;
+      els[id].appendChild(o);
+    });
+  });
+  els.aProvider.value = 'claude-code';
+  els.bProvider.value = 'codex';
+
+  els.aProvider.addEventListener('change', function () {
+    var p = els.aProvider.value;
+    for (var i = 0; i < K.PROVIDERS.length; i++) if (K.PROVIDERS[i].id === p) els.aFile.value = K.PROVIDERS[i].file;
+    run();
+  });
+  els.bProvider.addEventListener('change', function () {
+    var p = els.bProvider.value;
+    for (var i = 0; i < K.PROVIDERS.length; i++) if (K.PROVIDERS[i].id === p) els.bFile.value = K.PROVIDERS[i].file;
+    run();
+  });
+
+  function readInput() {
+    return {
+      a: {
+        name: els.aName.value, provider: els.aProvider.value, file: els.aFile.value,
+        memoryText: els.aText.value, writes: els.aWrites.checked, privatePaths: els.aPrivate.value
+      },
+      b: {
+        name: els.bName.value, provider: els.bProvider.value, file: els.bFile.value,
+        memoryText: els.bText.value, writes: els.bWrites.checked, privatePaths: els.bPrivate.value
+      },
+      child: {
+        name: els.cName.value, role: els.cRole.value,
+        read: els.cRead.checked, write: els.cWrite.checked, shell: els.cShell.checked, network: els.cNet.checked,
+        inheritance: els.cInherit.value, sandbox: els.cSandbox.value, costOwner: els.cCost.value
+      }
+    };
+  }
+
+  var timer = null;
+  function schedule() {
+    if (timer) clearTimeout(timer);
+    timer = setTimeout(run, 220);
+  }
+  Object.keys(els).forEach(function (k) {
+    var el = els[k];
+    if (!el) return;
+    el.addEventListener('input', schedule);
+    el.addEventListener('change', schedule);
+  });
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c];
+    });
+  }
+
+  function run() {
+    var input = readInput();
+    var empty = !input.a.memoryText.trim() && !input.b.memoryText.trim();
+    $('results').classList.toggle('hidden', empty);
+    if (empty) {
+      $('status').textContent = 'Paste both memory files — or press "Load the sample pair" — to check the pairing.';
+      last = null;
+      return;
+    }
+    last = K.analyze(input);
+    render(last);
+    $('status').textContent = last.findings.filter(function (f) { return !f.pass; }).length +
+      ' finding(s) · score ' + last.score + '/100 · checked in this tab, ' + new Date().toLocaleTimeString();
+  }
+
+  function render(r) {
+    var v = $('verdict');
+    v.className = 'verdict ' + r.level;
+    v.innerHTML = '<div class="num">' + r.score + '<small>/ 100 · ' + r.grade + '</small></div>' +
+      '<div><h3>' + esc(r.verdict.title) + '</h3><p>' + esc(r.verdict.text) + '</p></div>';
+
+    var t = $('tiles');
+    t.innerHTML = '';
+    function tile(k, val, note, cls) {
+      var d = document.createElement('div');
+      d.className = 'tile' + (cls ? ' ' + cls : '');
+      d.innerHTML = '<div class="k">' + esc(k) + '</div><div class="v">' + esc(val) + '</div><div class="n">' + esc(note || '') + '</div>';
+      t.appendChild(d);
+    }
+    tile('Blockers', r.counts.critical, 'never adopt with these', r.counts.critical ? 'alert' : 'goodv');
+    tile('High', r.counts.high, 'fix before the first write', r.counts.high ? 'warnv' : 'goodv');
+    tile('Warnings', r.counts.medium, 'decide or accept', '');
+    tile('Rules inherited', r.contract.guardrails.immutable.length, 'both parents, deduped', '');
+    tile('Child ceiling', (r.contract.permissions.shell ? 'shell' : 'no shell') + ' · ' + (r.contract.permissions.network ? 'net' : 'no net'), r.contract.child.sandbox || 'no sandbox named', '');
+    tile('Checks passed', r.counts.pass, 'of 20 checks', 'goodv');
+
+    renderFindings(r);
+    $('mdOut').textContent = r.inheritanceMd;
+    $('jsonOut').textContent = r.contractJson;
+    drawCert(r);
+  }
+
+  function renderFindings(r) {
+    var box = $('findings');
+    box.innerHTML = '';
+    var list = r.findings.filter(function (f) {
+      if (filter === 'all') return true;
+      if (filter === 'pass') return !!f.pass;
+      return f.sev === filter && !f.pass;
+    });
+    if (!list.length) {
+      box.innerHTML = '<p class="empty">Nothing in this group.</p>';
+      return;
+    }
+    list.forEach(function (f) {
+      var d = document.createElement('div');
+      d.className = 'finding ' + (f.pass ? 'pass' : f.sev);
+      var head = '<div class="fh"><span class="chip ' +
+        (f.pass ? 'good' : f.sev === 'critical' ? 'crit' : f.sev === 'high' ? 'warn' : 'on') + '">' +
+        (f.pass ? 'pass' : K.SEV_LABEL[f.sev]) + '</span><span class="code">' + esc(f.code) + '</span>' +
+        '<span class="ft">' + esc(f.title) + '</span></div>';
+      var body = f.detail ? '<p>' + esc(f.detail) + '</p>' : '';
+      var fix = f.fix ? '<p class="fix"><b>Fix:</b> ' + esc(f.fix) + '</p>' : '';
+      var ev = '';
+      if (f.evidence && f.evidence.length) {
+        ev = '<ul class="ev">' + f.evidence.slice(0, 8).map(function (e) {
+          return '<li>' + (e.side ? '<span class="side">' + esc(e.side) + '</span> · ' : '') +
+            (e.file ? esc(e.file) : '') + (e.line ? ':' + e.line : '') + ' — ' + esc(e.text || '') + '</li>';
+        }).join('') + '</ul>';
+      }
+      d.innerHTML = head + body + fix + ev;
+      box.appendChild(d);
+    });
+  }
+
+  /* filters */
+  $('filters').addEventListener('click', function (e) {
+    var b = e.target.closest ? e.target.closest('button[data-filter]') : null;
+    if (!b) return;
+    filter = b.getAttribute('data-filter');
+    Array.prototype.forEach.call($('filters').querySelectorAll('button'), function (x) { x.classList.toggle('on', x === b); });
+    if (last) renderFindings(last);
+  });
+
+  /* tabs */
+  $('tabs').addEventListener('click', function (e) {
+    var b = e.target.closest ? e.target.closest('button[data-tab]') : null;
+    if (!b) return;
+    tab = b.getAttribute('data-tab');
+    Array.prototype.forEach.call($('tabs').querySelectorAll('button'), function (x) { x.classList.toggle('on', x === b); });
+    ['md', 'json', 'cert'].forEach(function (t) { $('tab-' + t).classList.toggle('hidden', t !== tab); });
+  });
+
+  /* downloads */
+  function download(name, text, type) {
+    var blob = new Blob([text], { type: type || 'text/plain;charset=utf-8' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url; a.download = name;
+    document.body.appendChild(a); a.click();
+    setTimeout(function () { URL.revokeObjectURL(url); a.remove(); }, 500);
+  }
+  $('dlMd').addEventListener('click', function () { if (last) download('INHERITANCE.md', last.inheritanceMd, 'text/markdown;charset=utf-8'); });
+  $('dlJson').addEventListener('click', function () { if (last) download('PAIR_CONTRACT.json', last.contractJson, 'application/json'); });
+
+  function copy(text, btn) {
+    var done = function () {
+      var old = btn.textContent;
+      btn.textContent = 'Copied';
+      setTimeout(function () { btn.textContent = old; }, 1200);
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done, fallback);
+    } else fallback();
+    function fallback() {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); done(); } catch (err) { btn.textContent = 'Select the text above'; }
+      ta.remove();
+    }
+  }
+  $('copyMd').addEventListener('click', function () { if (last) copy(last.inheritanceMd, this); });
+  $('copyJson').addEventListener('click', function () { if (last) copy(last.contractJson, this); });
+
+  /* certificate */
+  function drawCert(r) {
+    var cv = $('cert');
+    if (!cv || !cv.getContext) return;
+    var g = cv.getContext('2d');
+    var W = cv.width, H = cv.height;
+    g.clearRect(0, 0, W, H);
+    g.fillStyle = '#0b0e14';
+    g.fillRect(0, 0, W, H);
+    // faint grid
+    g.strokeStyle = 'rgba(88,166,255,0.06)';
+    g.lineWidth = 1;
+    for (var x = 0; x < W; x += 40) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, H); g.stroke(); }
+    for (var y = 0; y < H; y += 40) { g.beginPath(); g.moveTo(0, y); g.lineTo(W, y); g.stroke(); }
+    // frame
+    g.strokeStyle = 'rgba(188,140,255,0.45)';
+    g.lineWidth = 2;
+    g.strokeRect(24, 24, W - 48, H - 48);
+
+    var level = r.score >= 90 ? '#3fb950' : r.score >= 60 ? '#d29922' : '#f85149';
+
+    g.fillStyle = '#8b949e';
+    g.font = '600 20px ui-monospace, Menlo, Consolas, monospace';
+    g.fillText('AGENT-KIN · PAIRING CERTIFICATE', 60, 84);
+    g.fillStyle = '#bc8cff';
+    g.font = '700 44px -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif';
+    g.fillText(r.contract.parents.a.name + '  ⟷  ' + r.contract.parents.b.name, 60, 148);
+    g.fillStyle = '#c9d1d9';
+    g.font = '400 26px -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif';
+    var line1 = 'adopted child agent: ' + r.contract.child.name;
+    g.fillText(line1.length > 62 ? line1.slice(0, 61) + '…' : line1, 60, 196);
+
+    // score block
+    g.fillStyle = level;
+    g.font = '800 120px -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif';
+    var st = String(r.score);
+    g.fillText(st, W - 90 - g.measureText(st).width, 210);
+    g.fillStyle = '#8b949e';
+    g.font = '600 20px ui-monospace, Menlo, Consolas, monospace';
+    var gt = 'GRADE ' + r.grade + ' / 100';
+    g.fillText(gt, W - 90 - g.measureText(gt).width, 244);
+
+    // binding rules
+    g.fillStyle = '#8b949e';
+    g.font = '600 17px ui-monospace, Menlo, Consolas, monospace';
+    g.fillText('BINDING RULES THE CHILD INHERITS', 60, 292);
+    var rules = r.contract.guardrails.immutable.slice(0, 4);
+    g.font = '400 22px -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif';
+    if (!rules.length) {
+      g.fillStyle = '#8b949e';
+      g.fillText('— no executable rule was found in either memory file —', 60, 330);
+    }
+    rules.forEach(function (rule, i) {
+      var txt = rule.id + '  ' + rule.rule;
+      if (txt.length > 72) txt = txt.slice(0, 71) + '…';
+      g.fillStyle = '#58a6ff';
+      g.fillText(rule.id, 60, 330 + i * 38);
+      g.fillStyle = '#e6edf3';
+      g.fillText(txt.slice(rule.id.length + 2), 60 + g.measureText(rule.id + '  ').width, 330 + i * 38);
+    });
+
+    // ceiling line
+    var ceil = 'ceiling: ' + (r.contract.permissions.write.length ? 'write in ' + r.contract.permissions.write.join(', ') : 'no writes') +
+      ' · shell ' + (r.contract.permissions.shell ? 'on' : 'off') +
+      ' · network ' + (r.contract.permissions.network ? 'on' : 'off');
+    g.fillStyle = '#8b949e';
+    g.font = '400 20px ui-monospace, Menlo, Consolas, monospace';
+    g.fillText(ceil.length > 96 ? ceil.slice(0, 95) + '…' : ceil, 60, 500);
+
+    // footer
+    g.strokeStyle = 'rgba(139,148,158,0.25)';
+    g.beginPath(); g.moveTo(60, 534); g.lineTo(W - 60, 534); g.stroke();
+    g.fillStyle = '#8b949e';
+    g.font = '400 18px ui-monospace, Menlo, Consolas, monospace';
+    g.fillText(r.contract.generated_at + ' · agent-kin ' + r.version + ' · generated locally, nothing uploaded', 60, 566);
+    g.fillStyle = '#bc8cff';
+    g.font = '600 18px ui-monospace, Menlo, Consolas, monospace';
+    g.fillText('luckystore1.github.io/mutantgate/agent-kin/', 60, 594);
+  }
+
+  $('dlCert').addEventListener('click', function () {
+    var cv = $('cert');
+    if (!cv || !cv.toBlob) return;
+    cv.toBlob(function (blob) {
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = 'agent-kin-certificate-' + (last ? last.contract.generated_at : 'today') + '.png';
+      document.body.appendChild(a); a.click();
+      setTimeout(function () { URL.revokeObjectURL(url); a.remove(); }, 500);
+    }, 'image/png');
+  });
+
+  /* samples */
+  function loadSample(kind, side) {
+    var s = K.SAMPLES[kind];
+    if (!s) return;
+    els[side + 'Name'].value = s.title.split(' · ')[0];
+    els[side + 'Text'].value = s.text;
+    els[side + 'File'].value = s.file;
+    var prov = side === 'a' ? 'claude-code' : 'codex';
+    for (var i = 0; i < K.PROVIDERS.length; i++) {
+      if (K.PROVIDERS[i].id === kind) prov = kind;
+    }
+    els[side + 'Provider'].value = prov;
+    run();
+  }
+
+  $('loadBoth').addEventListener('click', function () {
+    loadSample('claude-code', 'a');
+    loadSample('codex', 'b');
+    els.aPrivate.value = 'notes/, .env';
+    els.bPrivate.value = 'notes/';
+    els.cName.value = 'review-bot';
+    els.cRole.value = 'reviews pull requests and reports findings';
+    els.cRead.checked = true; els.cWrite.checked = false; els.cShell.checked = true; els.cNet.checked = false;
+    els.cInherit.value = 'minimal';
+    els.cSandbox.value = '';
+    els.cCost.value = 'unset';
+    run();
+  });
+
+  $('clearAll').addEventListener('click', function () {
+    ['aText', 'bText'].forEach(function (k) { els[k].value = ''; });
+    run();
+    els.aText.focus();
+  });
+
+  $('runBtn').addEventListener('click', run);
+  $('runBtn').textContent = 'Re-check';
+
+  /* checkout */
+  var buy = $('buyBtn'), buy2 = $('buyBtn2'), note = $('proNote');
+  var live = CHECKOUT_URL.indexOf('PLACEHOLDER') < 0;
+  if (live) {
+    [buy, buy2, $('topBuy'), $('footBuy')].forEach(function (a) { if (a) a.href = CHECKOUT_URL; });
+    if (note) note.textContent = 'Secure checkout by Polar · card or Link · instant download.';
+  } else {
+    [buy, buy2, $('topBuy'), $('footBuy')].forEach(function (a) {
+      if (!a) return;
+      a.removeAttribute('href');
+      a.setAttribute('disabled', 'disabled');
+    });
+    if (note) note.textContent = 'Checkout is being connected — the checker on this page stays free.';
+  }
+
+  $('verChip').textContent = 'v' + K.VERSION;
+
+  /* first paint: load the sample pair so the page shows what it does */
+  $('loadBoth').click();
+})();
+</script>
+</body>
+</html>
