@@ -1500,13 +1500,15 @@
     }
 
     // footer right: flowers
+    var counted = flowers || 0;
     ctx.textAlign = 'right';
     ctx.fillStyle = goldSoft;
     ctx.font = '400 20px Georgia, "Times New Roman", serif';
-    ctx.fillText('❀ ' + (flowers || 0) + ' flowers laid', CARD_W - 70, 566);
+    ctx.fillText('❀ ' + counted + (counted === 1 ? ' flower laid' : ' flowers laid'), CARD_W - 70, 566);
+    ctx.textAlign = 'right';
     ctx.fillStyle = 'rgba(243,236,224,0.42)';
-    ctx.font = '400 15px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
-    ctx.fillText('ARCHIVE SEALED · ' + (result.hashes.prompt ? result.hashes.prompt.slice(0, 12) : 'no source hash'), CARD_W - 70, 592);
+    ctx.font = '400 14px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
+    ctx.fillText('SEALED · ' + (result.hashes.prompt ? result.hashes.prompt.slice(0, 10) : 'no source hash'), CARD_W - 70, 592);
 
     // stamp
     ctx.save();
@@ -1762,7 +1764,7 @@
     $('#slab-model').textContent = s.model || s.runtime || 'runtime unknown';
     $('#slab-epitaph').textContent = '“' + r.epitaph + '”';
     $('#slab-last').textContent = r.lastWords ? 'Last words: ' + r.lastWords : 'No last words on record.';
-    $('#slab-flowers').textContent = '❀ ' + (flowers.mine || 0) + ' flowers laid';
+    $('#slab-flowers').textContent = '❀ ' + (flowers.mine || 0) + ((flowers.mine === 1) ? ' flower laid' : ' flowers laid');
 
     // rules + voice
     $('#rule-list').innerHTML = r.persona.invariants.length
@@ -1913,7 +1915,7 @@
     else { flowers[id] = (flowers[id] != null ? flowers[id] : (NICHES.filter(function (n) { return n.id === id; })[0] || {}).flowers || 0) + 1; }
     renderNiches();
     if (id === 'mine') {
-      $('#slab-flowers').textContent = '❀ ' + flowers.mine + ' flowers laid';
+      $('#slab-flowers').textContent = '❀ ' + flowers.mine + ((flowers.mine === 1) ? ' flower laid' : ' flowers laid');
       if (state.result) M.drawCard($('#card'), state.result, flowers.mine);
     }
   });
@@ -1921,7 +1923,7 @@
   $('#lay-flower').addEventListener('click', function () {
     flowers.mine = (flowers.mine || 0) + 1;
     renderNiches();
-    $('#slab-flowers').textContent = '❀ ' + flowers.mine + ' flowers laid';
+    $('#slab-flowers').textContent = '❀ ' + flowers.mine + ((flowers.mine === 1) ? ' flower laid' : ' flowers laid');
     if (state.result) M.drawCard($('#card'), state.result, flowers.mine);
   });
 
