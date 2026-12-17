@@ -430,7 +430,7 @@
         <h3>The tombstone</h3>
         <p class="sub">Compressed memory: what it was, in the few lines that survive.</p>
         <div class="slab" id="slab">
-          <div class="niche-no" id="slab-no">A-07 · YOUR NICHE</div>
+          <div class="niche-no" id="slab-no">A-08 · YOUR NICHE</div>
           <div class="nm" id="slab-name">—</div>
           <div class="dt" id="slab-dates">—</div>
           <div class="md" id="slab-model">—</div>
@@ -1778,7 +1778,7 @@
     var stats = 'voice: ' + r.voice.stats.words + ' words · ' + r.voice.stats.sentences + ' sentences · '
       + (r.voice.stats.avgSentence || 0) + ' words per sentence'
       + (r.voice.signaturePunct.length ? ' · ' + r.voice.signaturePunct.join(', ') : '');
-    $('#gap-text').textContent = (r.gaps.length ? 'Still missing: ' + r.gaps.join(' ') + ' ' : 'Nothing critical missing. ') + stats;
+    $('#gap-text').textContent = (r.gaps.length ? 'Open items: ' + r.gaps.join(' ') + ' ' : 'Nothing missing. ') + stats;
 
     // findings
     var f = r.redaction.findings;
