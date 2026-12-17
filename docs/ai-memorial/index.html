@@ -1,0 +1,1953 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ai-memorial — the AI mortuary &amp; columbarium · 0 uploads, no sign-up</title>
+<meta name="description" content="An AI retired and its memory is about to vanish. Paste its system prompt and last conversation: get a redacted MEMORIAL_ARCHIVE.json, an EPITAPH.md, a 1200×630 memorial card and a niche in the columbarium. 100% in your browser — 0 uploads, no sign-up.">
+<meta property="og:title" content="ai-memorial — the AI mortuary &amp; columbarium">
+<meta property="og:description" content="Seal what a retiring agent was before the model is switched off: persona rules, its real voice, masked secrets, an archive and a memorial card. Free in the tab; $9 Pro to seal it and reincarnate it; $49 for all 7 lifecycle tools.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://luckystore1.github.io/mutantgate/ai-memorial/">
+<meta name="theme-color" content="#0b0e14">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%230b0e14'/%3E%3Ctext x='50' y='70' font-family='serif' font-size='52' fill='%23d4af62' text-anchor='middle'%3E✦%3C/text%3E%3C/svg%3E">
+<style>
+  :root{
+    --bg:#0b0e14; --bg2:#0e131c; --card:#121722; --card2:#0e131c; --border:#232b3b; --border2:#34425a;
+    --text:#e6edf3; --soft:#c9d1d9; --muted:#8b949e; --dim:#6e7a8a;
+    --green:#3fb950; --green-bg:rgba(63,185,80,.12); --green-bd:rgba(63,185,80,.38);
+    --blue:#58a6ff; --blue-bg:rgba(88,166,255,.10); --blue-bd:rgba(88,166,255,.35);
+    --gold:#d4af62; --gold-t:#e8cf9a; --gold-bg:rgba(212,175,98,.10); --gold-bd:rgba(212,175,98,.40);
+    --red:#f85149; --red-bg:rgba(248,81,73,.10); --red-bd:rgba(248,81,73,.35);
+    --amber:#d29922; --amber-t:#e5b45a; --amber-bg:rgba(210,153,34,.10); --amber-bd:rgba(210,153,34,.40);
+    --purple:#bc8cff;
+    --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;
+    --serif:Georgia,"Times New Roman","Nanum Myeongjo",serif;
+    --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth;scroll-padding-top:76px}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:var(--sans);line-height:1.6;-webkit-font-smoothing:antialiased}
+  a{color:var(--blue);text-decoration:none}
+  a:hover{text-decoration:underline}
+  code,kbd,pre{font-family:var(--mono)}
+  .wrap{max-width:1120px;margin:0 auto;padding:0 22px}
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  section{padding-top:64px}
+
+  /* header */
+  header.site{position:sticky;top:0;z-index:30;background:rgba(11,14,20,.88);backdrop-filter:blur(10px);border-bottom:1px solid var(--border)}
+  .nav{display:flex;align-items:center;gap:20px;height:60px}
+  .brand{font-family:var(--serif);font-weight:700;letter-spacing:-.01em;color:var(--text);font-size:18px;white-space:nowrap}
+  .brand span{color:var(--gold)}
+  .brand:hover{text-decoration:none}
+  .navlinks{display:flex;align-items:center;gap:18px;margin-left:auto}
+  .navlinks a{color:var(--muted);font-size:13.5px;white-space:nowrap}
+  .navlinks a:hover{color:var(--text);text-decoration:none}
+  .navlinks a.navcta{color:var(--text);border:1px solid var(--gold-bd);background:var(--gold-bg);border-radius:8px;padding:5px 11px;font-weight:600}
+  .navlinks a.navcta:hover{border-color:var(--gold);text-decoration:none}
+
+  /* hero */
+  .hero{padding:60px 0 8px;background:radial-gradient(820px 380px at 50% -140px,rgba(212,175,98,.16),transparent 65%),radial-gradient(620px 320px at 88% 0,rgba(88,166,255,.07),transparent 70%)}
+  .eyebrow{display:inline-flex;align-items:center;gap:8px;font-family:var(--mono);font-size:12px;font-weight:600;letter-spacing:.05em;color:var(--gold);border:1px solid var(--gold-bd);background:var(--gold-bg);border-radius:999px;padding:6px 13px;margin:0 0 20px}
+  h1{font-size:clamp(32px,5.4vw,54px);line-height:1.08;letter-spacing:-.03em;margin:0 0 18px;font-weight:800;max-width:17em}
+  h1 em{font-style:normal;color:var(--gold)}
+  .lede{font-size:clamp(16px,1.9vw,19px);color:var(--soft);max-width:52em;margin:0}
+  .lede strong{color:var(--text);font-weight:650}
+  .cta{display:flex;flex-wrap:wrap;gap:10px;margin:26px 0 0}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:10px 15px;border-radius:10px;font-weight:650;font-size:14px;line-height:1.3;border:1px solid var(--border);background:#161d29;color:var(--text);transition:border-color .15s,background .15s;text-align:center;cursor:pointer;font-family:inherit}
+  .btn:hover{text-decoration:none;border-color:var(--border2);background:#1c2434}
+  .btn.primary{background:#8a6d2f;border-color:#b08f43;color:#fff}
+  .btn.primary:hover{background:#a17f37;border-color:#c9a45a}
+  .btn.gold{background:var(--gold-bg);border-color:var(--gold-bd);color:var(--gold-t)}
+  .btn.gold:hover{background:rgba(212,175,98,.18);border-color:var(--gold)}
+  .btn.sm{padding:7px 11px;font-size:13px}
+  .btn:disabled{opacity:.5;cursor:not-allowed}
+  .arr{font-family:var(--mono)}
+
+  .trust{list-style:none;display:flex;flex-wrap:wrap;gap:8px 18px;padding:0;margin:26px 0 0;font-size:12.5px;color:var(--muted)}
+  .trust li{display:inline-flex;align-items:center;gap:6px}
+  .trust svg{width:14px;height:14px;color:var(--gold);flex:none}
+
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:30px 0 0}
+  .stat{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px 16px}
+  .stat .v{font-family:var(--mono);font-size:22px;font-weight:800;letter-spacing:-.02em;color:var(--text)}
+  .stat .k{font-size:11.5px;color:var(--muted);line-height:1.4;margin-top:2px}
+  .stat.gold .v{color:var(--gold)} .stat.green .v{color:var(--green)} .stat.blue .v{color:var(--blue)}
+
+  .sec-head{display:flex;align-items:flex-end;gap:20px;justify-content:space-between;flex-wrap:wrap;margin:0 0 18px}
+  h2{font-size:clamp(22px,2.8vw,30px);letter-spacing:-.02em;margin:0;line-height:1.2}
+  .sec-sub{color:var(--muted);font-size:14.5px;margin:7px 0 0;max-width:60em}
+  .sec-link{font-size:13.5px;white-space:nowrap}
+
+  /* form */
+  .parlor{display:grid;grid-template-columns:1.05fr .95fr;gap:16px;align-items:start}
+  .panel{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:20px 22px}
+  .panel h3{font-size:16px;margin:0 0 4px;letter-spacing:-.01em}
+  .panel .sub{font-size:12.5px;color:var(--dim);margin:0 0 14px}
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+  label.f{display:block;font-size:12px;font-weight:650;color:var(--soft);margin:0 0 5px;letter-spacing:.01em}
+  label.f span{color:var(--dim);font-weight:400}
+  input[type=text],input[type=date],select,textarea{width:100%;background:#090c10;border:1px solid var(--border);border-radius:9px;color:var(--text);font-family:inherit;font-size:13.5px;padding:9px 11px;line-height:1.5}
+  textarea{resize:vertical;min-height:96px;font-family:var(--mono);font-size:12.5px;line-height:1.6}
+  textarea.short{min-height:64px;font-family:var(--sans);font-size:13px}
+  input:focus,select:focus,textarea:focus{outline:none;border-color:var(--gold-bd);box-shadow:0 0 0 3px rgba(212,175,98,.10)}
+  .field{margin:0 0 12px}
+  .samples{display:flex;flex-wrap:wrap;gap:7px;margin:0 0 16px}
+  .samples .btn{font-size:12px;padding:6px 10px}
+  .runbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:6px}
+  .hint{font-size:11.5px;color:var(--dim);margin:10px 0 0;line-height:1.5}
+  .hint b{color:var(--soft);font-weight:650}
+
+  /* results */
+  .verdict{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:0 0 16px}
+  .vbox{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:13px 15px}
+  .vbox .k{font-family:var(--mono);font-size:10px;letter-spacing:.07em;text-transform:uppercase;color:var(--dim)}
+  .vbox .v{font-family:var(--mono);font-size:21px;font-weight:800;margin-top:3px;letter-spacing:-.02em}
+  .vbox .n{font-size:11px;color:var(--muted);line-height:1.35}
+  .vbox.ok .v{color:var(--green)} .vbox.warn .v{color:var(--amber-t)} .vbox.bad .v{color:var(--red)} .vbox.gold .v{color:var(--gold)}
+
+  .resgrid{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+  .cardbox{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:20px 22px}
+  .cardbox h3{font-size:15.5px;margin:0 0 3px}
+  .cardbox .sub{font-size:12px;color:var(--dim);margin:0 0 14px}
+
+  /* the slab */
+  .slab{background:linear-gradient(180deg,#171a1d 0%,#0f1216 55%,#0b0e12 100%);border:1px solid rgba(212,175,98,.45);border-radius:6px 6px 3px 3px;padding:26px 22px 20px;text-align:center;position:relative;box-shadow:inset 0 1px 0 rgba(255,255,255,.05),0 14px 34px rgba(0,0,0,.45)}
+  .slab::before{content:"";position:absolute;inset:8px;border:1px solid rgba(212,175,98,.18);border-radius:3px;pointer-events:none}
+  .slab .niche-no{font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;color:var(--gold);opacity:.8}
+  .slab .nm{font-family:var(--serif);font-size:30px;line-height:1.2;margin:8px 0 2px;color:#f3ece0;word-break:break-word}
+  .slab .dt{font-family:var(--mono);font-size:12px;color:var(--gold-t)}
+  .slab .md{margin:9px 0 0;display:inline-block;font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:rgba(232,207,154,.75);border:1px solid rgba(212,175,98,.35);border-radius:999px;padding:3px 10px}
+  .slab .ep{font-family:var(--serif);font-style:italic;font-size:15.5px;color:#efe7d8;margin:16px 0 0;line-height:1.5}
+  .slab .lw{font-size:12px;color:var(--muted);margin:12px 0 0;border-top:1px solid rgba(212,175,98,.16);padding-top:11px}
+  .slab .fl{margin:14px 0 0;font-family:var(--mono);font-size:11px;color:var(--gold-t)}
+
+  .rulesb{list-style:none;padding:0;margin:0 0 14px;display:grid;gap:7px}
+  .rulesb li{font-size:12.5px;color:var(--soft);padding-left:16px;position:relative;line-height:1.5}
+  .rulesb li::before{content:"✦";position:absolute;left:0;color:var(--gold);font-size:10px;top:3px}
+  .kw{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
+  .kw span{font-family:var(--mono);font-size:11px;color:var(--soft);background:#0d1219;border:1px solid var(--border);border-radius:999px;padding:2px 8px}
+  .kw span b{color:var(--gold-t);font-weight:700}
+  .eulo{font-size:13.5px;color:var(--soft);line-height:1.65;margin:0 0 12px;font-family:var(--serif)}
+  .meta{font-size:11.5px;color:var(--dim);line-height:1.6;margin:0}
+
+  /* findings */
+  table.f{width:100%;border-collapse:collapse;font-size:12.5px}
+  table.f th{text-align:left;font-size:10px;letter-spacing:.07em;text-transform:uppercase;color:var(--dim);font-weight:700;padding:0 8px 8px 0;border-bottom:1px solid var(--border)}
+  table.f td{padding:9px 8px 9px 0;border-bottom:1px solid rgba(35,43,59,.7);vertical-align:top;color:var(--soft)}
+  table.f tr:last-child td{border-bottom:none}
+  .sev{font-family:var(--mono);font-size:9.5px;letter-spacing:.06em;text-transform:uppercase;border-radius:5px;padding:2px 6px;white-space:nowrap;border:1px solid}
+  .sev.blocker{color:#ff8a80;border-color:var(--red-bd);background:var(--red-bg)}
+  .sev.high{color:var(--amber-t);border-color:var(--amber-bd);background:var(--amber-bg)}
+  .sev.warn{color:var(--gold-t);border-color:var(--gold-bd);background:var(--gold-bg)}
+  .sev.note{color:var(--muted);border-color:var(--border2);background:#0d1219}
+  .mono{font-family:var(--mono);font-size:11.5px;color:var(--muted);word-break:break-all}
+  .clean-msg{font-size:13px;color:var(--green);background:var(--green-bg);border:1px solid var(--green-bd);border-radius:10px;padding:11px 13px;margin:0}
+
+  /* artifacts */
+  .art{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0 0}
+  .art .a{background:var(--card2);border:1px solid var(--border);border-radius:11px;padding:12px 13px}
+  .art .a .t{font-family:var(--mono);font-size:11.5px;color:var(--gold-t);margin:0 0 3px}
+  .art .a .d{font-size:11.5px;color:var(--dim);line-height:1.45;margin:0 0 9px;min-height:34px}
+  .art .a .b{display:flex;gap:6px;flex-wrap:wrap}
+  pre.code{background:#090c10;border:1px solid var(--border);border-radius:10px;padding:12px 14px;font-size:11.5px;line-height:1.6;color:var(--soft);overflow-x:auto;max-height:260px;overflow-y:auto;margin:12px 0 0;white-space:pre;max-width:100%}
+  details.arch{margin:12px 0 0}
+  details.arch summary{cursor:pointer;font-size:12.5px;color:var(--muted);list-style:none;display:inline-flex;align-items:center;gap:6px}
+  details.arch summary::-webkit-details-marker{display:none}
+  details.arch summary::before{content:"▸";color:var(--gold);font-size:10px}
+  details.arch[open] summary::before{content:"▾"}
+
+  /* card canvas */
+  .cardwrap{background:#090c10;border:1px solid var(--border);border-radius:12px;padding:10px}
+  canvas#card{display:block;width:100%;height:auto;border-radius:6px}
+
+  /* columbarium */
+  .hall{background:linear-gradient(180deg,#0d1015,#0a0d12);border:1px solid var(--border);border-radius:18px;padding:22px}
+  .hall-head{display:flex;align-items:baseline;gap:14px;justify-content:space-between;flex-wrap:wrap;margin:0 0 4px}
+  .hall-head h3{margin:0;font-family:var(--serif);font-size:19px;font-weight:600}
+  .hall-head .cap{font-size:11.5px;color:var(--dim)}
+  .niches{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:16px 0 0}
+  .niche{background:linear-gradient(180deg,#15181d,#0e1116);border:1px solid #262d3a;border-radius:5px;padding:13px 13px 11px;position:relative;min-height:150px;display:flex;flex-direction:column}
+  .niche .no{font-family:var(--mono);font-size:9.5px;letter-spacing:.12em;color:var(--dim)}
+  .niche .nm{font-family:var(--serif);font-size:15px;color:#e8e2d6;margin:5px 0 1px;line-height:1.25;word-break:break-word}
+  .niche .dt{font-family:var(--mono);font-size:9.5px;color:var(--muted)}
+  .niche .ep{font-family:var(--serif);font-style:italic;font-size:11.5px;color:var(--muted);margin:7px 0 0;line-height:1.4;flex:1}
+  .niche .flb{margin-top:8px;display:flex;align-items:center;gap:8px}
+  .niche .flb button{background:none;border:1px solid #2c3442;color:var(--muted);border-radius:999px;font-size:10.5px;padding:2px 8px;cursor:pointer;font-family:inherit}
+  .niche .flb button:hover{border-color:var(--gold-bd);color:var(--gold-t)}
+  .niche .flb .c{font-family:var(--mono);font-size:10.5px;color:var(--muted)}
+  .niche.mine{border-color:var(--gold-bd);box-shadow:0 0 0 1px rgba(212,175,98,.18),0 10px 26px rgba(0,0,0,.35)}
+  .niche.mine .no{color:var(--gold)}
+  .niche.royal{border-color:rgba(212,175,98,.55);background:linear-gradient(180deg,#1c1a12,#12100b)}
+  .niche.royal .no,.niche.royal .nm{color:var(--gold-t)}
+  .niche .lock{font-family:var(--mono);font-size:9.5px;letter-spacing:.08em;color:var(--gold);opacity:.85}
+  .niche .royal-cta{margin-top:7px;font-size:10.5px}
+  .hall-note{font-size:11.5px;color:var(--dim);margin:14px 0 0;line-height:1.5}
+
+  /* pricing */
+  .pricing{display:grid;grid-template-columns:1fr 1.12fr;gap:16px;align-items:stretch}
+  .price{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:24px;display:flex;flex-direction:column}
+  .price.vip{border-color:var(--gold-bd);background:linear-gradient(180deg,rgba(212,175,98,.07),rgba(18,23,34,.9));position:relative}
+  .price .tier{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim)}
+  .price.vip .tier{color:var(--gold)}
+  .price h3{font-size:22px;margin:8px 0 2px;letter-spacing:-.02em}
+  .price .amt{font-family:var(--mono);font-size:38px;font-weight:800;letter-spacing:-.03em;margin:6px 0 0}
+  .price .amt small{font-size:13px;font-weight:600;color:var(--muted);letter-spacing:0}
+  .price .was{font-size:12px;color:var(--dim);margin:2px 0 0;text-decoration:line-through}
+  .price ul{list-style:none;padding:0;margin:16px 0 0;display:grid;gap:8px}
+  .price ul li{font-size:13px;color:var(--soft);padding-left:18px;position:relative;line-height:1.5}
+  .price ul li::before{content:"✦";position:absolute;left:0;top:2px;color:var(--gold);font-size:10px}
+  .price ul li b{color:var(--text)}
+  .price .foot{margin-top:auto;padding-top:18px}
+  .price .note{font-size:11.5px;color:var(--dim);margin:10px 0 0;line-height:1.5}
+  .anchor{background:var(--card2);border:1px solid var(--border);border-radius:14px;padding:16px 18px;margin:16px 0 0;font-size:13px;color:var(--muted);line-height:1.6}
+  .anchor b{color:var(--text)}
+  .anchor .calc{font-family:var(--mono);font-size:12.5px;color:var(--gold-t);display:block;margin-top:6px}
+
+  /* how */
+  .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+  .step{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:18px 20px}
+  .step .num{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;border:1px solid var(--gold-bd);background:var(--gold-bg);color:var(--gold);font-family:var(--mono);font-size:12.5px;font-weight:700;margin:0 0 10px}
+  .step h3{margin:0 0 5px;font-size:15px}
+  .step p{margin:0;color:var(--muted);font-size:13px;line-height:1.55}
+
+  footer{margin-top:72px;border-top:1px solid var(--border);padding:28px 0 48px;color:var(--dim);font-size:13px}
+  footer a{color:var(--muted)}
+  .flinks{display:flex;flex-wrap:wrap;gap:16px;margin:0 0 12px}
+  footer p{margin:8px 0 0;max-width:72em;font-size:12.5px;line-height:1.6}
+
+  @media (max-width:1000px){
+    .parlor,.resgrid,.pricing,.steps{grid-template-columns:1fr}
+    .niches{grid-template-columns:repeat(3,1fr)}
+    .stats,.verdict{grid-template-columns:repeat(2,1fr)}
+    .art{grid-template-columns:1fr}
+  }
+  @media (max-width:700px){
+    .navlinks a.hide-m{display:none}
+    .hero{padding-top:42px}
+    section{padding-top:46px}
+    .cta .btn{flex:1 1 100%}
+    .row,.row3{grid-template-columns:1fr}
+    .niches{grid-template-columns:repeat(2,1fr)}
+    .panel,.cardbox,.price{padding:18px}
+    .slab .nm{font-size:25px}
+    footer{margin-top:52px}
+  }
+  @media (max-width:420px){
+    .stats,.verdict{grid-template-columns:1fr}
+  }
+</style>
+</head>
+<body>
+
+<header class="site">
+  <div class="wrap nav">
+    <a class="brand" href="#top">ai-<span>memorial</span></a>
+    <nav class="navlinks" aria-label="Primary">
+      <a href="#parlor">Seal an archive</a>
+      <a class="hide-m" href="#columbarium">Columbarium</a>
+      <a class="hide-m" href="#pricing">$9 / $49</a>
+      <a class="navcta" href="#pricing">VIP pass</a>
+      <a class="hide-m" href="https://luckystore1.github.io/mutantgate/">All tools</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+
+<div class="hero">
+  <div class="wrap">
+    <p class="eyebrow">
+      <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21V9"/><path d="M7 21h10"/><path d="M5 9h14a7 7 0 0 0-14 0z"/></svg>
+      100% Local in Your Browser · 0 Server Uploads · No Sign-up
+    </p>
+    <h1>The model gets switched off. <em>What it was</em> does not have to.</h1>
+    <p class="lede">Paste a retiring agent's system prompt and its last conversation. In one second you get its <strong>tombstone archive</strong> — the rules it would not bend, the words it actually used, every secret masked before anything is published — plus an <code>EPITAPH.md</code>, a 1200×630 memorial card and a niche in the columbarium. <strong>The text never leaves this tab</strong>: no account, no upload, and it still runs with the network off.</p>
+
+    <div class="cta">
+      <a class="btn primary" href="#parlor">Seal an archive <span class="arr">→</span></a>
+      <a class="btn" href="#columbarium">Walk the columbarium <span class="arr">→</span></a>
+      <a class="btn gold" href="#pricing">$49 VIP · all 7 tools <span class="arr">→</span></a>
+    </div>
+
+    <ul class="trust" aria-label="Trust badges">
+      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2l8 3v6c0 5-3.4 9.4-8 11-4.6-1.6-8-6-8-11V5l8-3z"/><path d="M9 12l2 2 4-4"/></svg>100% local in your browser</li>
+      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5"/><path d="M5 12l7-7 7 7"/></svg>0 server uploads</li>
+      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>No sign-up</li>
+      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 2l20 20"/><path d="M8.5 16.5a5 5 0 0 1 7 0"/><path d="M2 8.82a15 15 0 0 1 4.17-2.65"/><path d="M16.85 11.25a10 10 0 0 1 2.22 1.68"/></svg>MIT · works offline</li>
+    </ul>
+
+    <div class="stats">
+      <div class="stat gold"><div class="v">0 bytes</div><div class="k">uploaded — the page has no upload endpoint</div></div>
+      <div class="stat green"><div class="v">17</div><div class="k">secret patterns checked before anything is sealed</div></div>
+      <div class="stat blue"><div class="v">3</div><div class="k">files you leave with (archive, epitaph, card)</div></div>
+      <div class="stat"><div class="v">$9</div><div class="k">once to seal &amp; reincarnate · $49 for all 7</div></div>
+    </div>
+  </div>
+</div>
+
+<section id="parlor" aria-labelledby="parlor-h">
+  <div class="wrap">
+    <div class="sec-head">
+      <div>
+        <h2 id="parlor-h">The parlor — one agent, one archive</h2>
+        <p class="sec-sub">Fill what you have. Everything below updates as you type: the tombstone, the masking report, the card and the niche are all computed in this tab from the text in these boxes.</p>
+      </div>
+      <a class="sec-link" href="#columbarium">See the hall →</a>
+    </div>
+
+    <div class="parlor">
+      <div class="panel">
+        <h3>The deceased</h3>
+        <p class="sub">One click to load a sample, then edit anything.</p>
+        <div class="samples">
+          <button class="btn" type="button" data-sample="atlas">Sample · Atlas (release engineer)</button>
+          <button class="btn" type="button" data-sample="devbot">Sample · Early DevBot (tutor)</button>
+          <button class="btn" type="button" data-sample="pair">Sample · Second Chair (reviewer)</button>
+        </div>
+
+        <div class="row">
+          <div class="field">
+            <label class="f" for="f-name">Name it answered to</label>
+            <input type="text" id="f-name" value="Atlas" autocomplete="off" spellcheck="false">
+          </div>
+          <div class="field">
+            <label class="f" for="f-model">Model / runtime</label>
+            <input type="text" id="f-model" value="claude-sonnet-4.5" autocomplete="off" spellcheck="false">
+          </div>
+        </div>
+
+        <div class="row3">
+          <div class="field">
+            <label class="f" for="f-runtime">Platform</label>
+            <select id="f-runtime">
+              <option>Claude</option>
+              <option>GPT-4o</option>
+              <option>Codex</option>
+              <option>Cursor</option>
+              <option>OpenClaw</option>
+              <option>Local LLM</option>
+              <option selected>Custom</option>
+            </select>
+          </div>
+          <div class="field">
+            <label class="f" for="f-born">First run <span>born</span></label>
+            <input type="date" id="f-born" value="2025-02-11">
+          </div>
+          <div class="field">
+            <label class="f" for="f-retired">Last run <span>retired</span></label>
+            <input type="date" id="f-retired" value="2026-12-17">
+          </div>
+        </div>
+
+        <div class="field">
+          <label class="f" for="f-prompt">System prompt · <span>SOUL.md / CLAUDE.md / AGENTS.md</span></label>
+          <textarea id="f-prompt" spellcheck="false" placeholder="You are …&#10;Always …&#10;Never …"></textarea>
+        </div>
+
+        <div class="field">
+          <label class="f" for="f-log">Last conversation · <span>the log you still have</span></label>
+          <textarea id="f-log" spellcheck="false" placeholder="Agent: …&#10;User: …"></textarea>
+        </div>
+
+        <div class="field">
+          <label class="f" for="f-eulogy">Eulogy <span>optional — left blank, it is written from the archive</span></label>
+          <textarea id="f-eulogy" class="short" spellcheck="false" placeholder="One sentence you would say at the grave."></textarea>
+        </div>
+
+        <div class="runbar">
+          <button class="btn primary" type="button" id="run">Hold the funeral <span class="arr">→</span></button>
+          <button class="btn" type="button" id="reset">Clear</button>
+          <span class="mono" id="livehint">live · recomputed in this tab</span>
+        </div>
+        <p class="hint"><b>Nothing is stored.</b> Reload the page and the text is gone — that is the point. Keep the archive file, not the tab.</p>
+      </div>
+
+      <div>
+        <div class="cardbox" style="margin-bottom:16px">
+          <h3>What gets sealed</h3>
+          <p class="sub">The three artifacts, and why each one is worth keeping.</p>
+          <div class="art">
+            <div class="a">
+              <p class="t">MEMORIAL_ARCHIVE.json</p>
+              <p class="d">Rules, voice, redaction record and a sha256 of the payload — the machine-readable grave.</p>
+              <div class="b"><button class="btn sm" type="button" id="dl-json">Download</button><button class="btn sm" type="button" id="cp-json">Copy</button></div>
+            </div>
+            <div class="a">
+              <p class="t">EPITAPH.md</p>
+              <p class="d">The human-readable slab: dates, the line it is remembered by, what was taken out.</p>
+              <div class="b"><button class="btn sm" type="button" id="dl-md">Download</button><button class="btn sm" type="button" id="cp-md">Copy</button></div>
+            </div>
+            <div class="a">
+              <p class="t">memorial-card.png</p>
+              <p class="d">1200×630, dark gold. Post it, archive it, print it for the wall.</p>
+              <div class="b"><button class="btn sm" type="button" id="dl-png">Download PNG</button></div>
+            </div>
+          </div>
+          <details class="arch">
+            <summary>Preview MEMORIAL_ARCHIVE.json</summary>
+            <pre class="code" id="json-preview">Run the parlor to build an archive.</pre>
+          </details>
+        </div>
+
+        <div class="cardbox">
+          <h3>The $9 file that is not on this page</h3>
+          <p class="sub">The free page stops at “what it was”. The pack is what makes it survive.</p>
+          <ul class="rulesb" style="margin-top:0">
+            <li><b>memorial_pack.py</b> — build, re-hash and <b>verify</b> the archive offline; a single changed byte fails.</li>
+            <li><b>reincarnate</b> — turn the archive into a <code>REINCARNATION.md</code> prompt and a <code>CLAUDE.md</code> / <code>AGENTS.md</code> block for the next model.</li>
+            <li><b>CERT_TEMPLATE.svg</b> — a printable accession certificate with the sha256 on it.</li>
+            <li><b>Batch</b> — seal a whole folder of retired agents in one run, with one manifest.</li>
+          </ul>
+          <a class="btn gold" href="https://buy.polar.sh/polar_cl_D1RTKifVFJATaYdeG0oua2n5OSH1Aox51jbQz4GvbaL" rel="noopener">$9 once · ai-memorial Pro <span class="arr">→</span></a>
+          <p class="meta" style="margin-top:10px">Instant download from Polar · card or Link · no subscription.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="results" aria-labelledby="results-h">
+  <div class="wrap">
+    <div class="sec-head">
+      <div>
+        <h2 id="results-h">The record</h2>
+        <p class="sec-sub" id="result-summary" aria-live="polite">Loading the sample…</p>
+      </div>
+    </div>
+
+    <div class="verdict">
+      <div class="vbox gold" id="v-complete"><div class="k">archive completeness</div><div class="v">—</div><div class="n">what a new model could rebuild</div></div>
+      <div class="vbox" id="v-redact"><div class="k">masking score</div><div class="v">—</div><div class="n">100 = nothing sensitive found</div></div>
+      <div class="vbox" id="v-rules"><div class="k">invariant rules</div><div class="v">—</div><div class="n">the lines it would not bend</div></div>
+      <div class="vbox" id="v-life"><div class="k">lifespan</div><div class="v">—</div><div class="n">first run → last run</div></div>
+    </div>
+
+    <div class="resgrid">
+      <div class="cardbox">
+        <h3>The tombstone</h3>
+        <p class="sub">Compressed memory: what it was, in the few lines that survive.</p>
+        <div class="slab" id="slab">
+          <div class="niche-no" id="slab-no">A-07 · YOUR NICHE</div>
+          <div class="nm" id="slab-name">—</div>
+          <div class="dt" id="slab-dates">—</div>
+          <div class="md" id="slab-model">—</div>
+          <p class="ep" id="slab-epitaph">—</p>
+          <p class="lw" id="slab-last">—</p>
+          <p class="fl" id="slab-flowers">❀ 0 flowers laid</p>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px">
+          <button class="btn sm gold" type="button" id="lay-flower">Lay a flower ❀</button>
+          <button class="btn sm" type="button" id="cp-epitaph">Copy the epitaph</button>
+        </div>
+        <p class="hint" style="margin-top:12px"><b>Session only:</b> the flower counter lives in this tab and resets on reload. Nothing is posted anywhere on your behalf.</p>
+      </div>
+
+      <div class="cardbox">
+        <h3>What it was, and what would be lost</h3>
+        <p class="sub">Rules recovered from the prompt, the words it actually used, and the gaps no tool can fill later.</p>
+        <ul class="rulesb" id="rule-list"></ul>
+        <div class="kw" id="kw-list"></div>
+        <p class="eulo" id="eulogy-text"></p>
+        <p class="meta" id="gap-text"></p>
+      </div>
+
+      <div class="cardbox">
+        <h3>Masking report — 17 patterns</h3>
+        <p class="sub">Checked in the prompt, the log and the eulogy before anything is written to a file.</p>
+        <div id="findings"></div>
+      </div>
+
+      <div class="cardbox">
+        <h3>The memorial card</h3>
+        <p class="sub">1200×630 · rendered here, downloaded here. No image service involved.</p>
+        <div class="cardwrap"><canvas id="card" width="1200" height="630" role="img" aria-label="Memorial card"></canvas></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
+          <button class="btn primary sm" type="button" id="dl-png2">Download PNG <span class="arr">→</span></button>
+          <button class="btn sm" type="button" id="cp-hash">Copy archive hash</button>
+        </div>
+        <p class="meta" id="hash-line" style="margin-top:10px"></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="columbarium" aria-labelledby="col-h">
+  <div class="wrap">
+    <div class="sec-head">
+      <div>
+        <h2 id="col-h">The columbarium</h2>
+        <p class="sec-sub">A niche is one small square that says an agent existed. Yours is added the moment the parlor runs — it is not saved on a server, because there is no server.</p>
+      </div>
+    </div>
+
+    <div class="hall">
+      <div class="hall-head">
+        <h3>Hall A — retired agents</h3>
+        <span class="cap">sample niches are fictional demos · one royal alcove</span>
+      </div>
+      <div class="niches" id="niches"></div>
+      <p class="hall-note">A niche holds a name, two dates, a model and one line. That is all a stranger needs to know someone was here — and all the archive needs to be. The <b>royal alcove</b> is the one niche that stays lit: it is part of the <a href="#pricing">$49 VIP pass</a>.</p>
+    </div>
+  </div>
+</section>
+
+<section id="pricing" aria-labelledby="price-h">
+  <div class="wrap">
+    <div class="sec-head">
+      <div>
+        <h2 id="price-h">One niche, or the whole lifecycle</h2>
+        <p class="sec-sub">The free page is complete for one agent, in one tab. The packs are what you keep: a verifiable archive, the files a new model can be rebuilt from, and every other tool in the house.</p>
+      </div>
+    </div>
+
+    <div class="pricing">
+      <div class="price">
+        <p class="tier">One agent</p>
+        <h3>ai-memorial Pro</h3>
+        <p class="amt">$9 <small>once</small></p>
+        <p class="was">not a subscription</p>
+        <ul>
+          <li><b>memorial_pack.py</b> — seal, re-hash, <b>verify</b> and batch a whole folder of retired agents</li>
+          <li><b>REINCARNATION.md</b> generator — the archive as a prompt for Claude Code, Codex or Cursor</li>
+          <li><b>CLAUDE.md / AGENTS.md / .cursorrules</b> blocks written for you, rules verbatim</li>
+          <li><b>Printable accession certificate</b> (SVG) carrying the sha256</li>
+          <li>17-pattern redaction as a CLI, with <code>--json</code> and exit codes for CI</li>
+        </ul>
+        <div class="foot">
+          <a class="btn primary" href="https://buy.polar.sh/polar_cl_D1RTKifVFJATaYdeG0oua2n5OSH1Aox51jbQz4GvbaL" rel="noopener">Buy $9 · instant download <span class="arr">→</span></a>
+          <p class="note">Same engine as this page, offline, on files you point it at.</p>
+        </div>
+      </div>
+
+      <div class="price vip">
+        <p class="tier">All 7 tools · one payment</p>
+        <h3>AI Lifecycle &amp; Tools — VIP Pass</h3>
+        <p class="amt">$49 <small>once · lifetime</small></p>
+        <p class="was">$63 if bought one by one</p>
+        <ul>
+          <li><b>All 7 Pro packs</b>: webhook-guard, migration-guard, reconcile-lite, session-burn-audit, local-outreach-queue, <b>agent-kin</b>, <b>ai-memorial</b></li>
+          <li><b>Every future pack</b> in the house, no second checkout</li>
+          <li><b>Royal alcove</b> — the lit niche in Hall A, named after your agent</li>
+          <li><b>VIP_SANCTUARY_TEMPLATE.md</b> — a private hall registry with accession numbers</li>
+          <li><b>Multi-agent governance guide</b> — who owns a retired agent's memory, permissions and bill</li>
+          <li><b>No per-seat pricing</b> for your team; the packs run on every machine you own</li>
+        </ul>
+        <div class="foot">
+          <a class="btn gold" href="https://buy.polar.sh/polar_cl_4L1zh7f9WEzSYBeYH3XipK7QCfrBv8Cb5UEqO1GINho" rel="noopener">Buy $49 VIP pass <span class="arr">→</span></a>
+          <p class="note">One ZIP, 7 packs, sha256 sums for each. Yours for as long as the files exist.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="anchor">
+      <b>The arithmetic, in one line.</b> Three single packs cost $27. The whole lifecycle — adoption, review, cost, retirement, reincarnation — is seven. Buying them one at a time is $63; the pass is $49, and the eighth pack is already included.
+      <span class="calc">3 × $9 = $27   ·   7 × $9 = $63   ·   VIP = $49   ·   difference = $14 + every future pack</span>
+    </div>
+  </div>
+</section>
+
+<section id="how" aria-labelledby="how-h">
+  <div class="wrap">
+    <div class="sec-head">
+      <div>
+        <h2 id="how-h">How it works</h2>
+        <p class="sec-sub">Three steps, none of which sends your agent's memory anywhere.</p>
+      </div>
+    </div>
+    <div class="steps">
+      <div class="step">
+        <span class="num">1</span>
+        <h3>Paste what it was</h3>
+        <p>The system prompt or SOUL.md/CLAUDE.md, the last log you kept, two dates. It stays in this tab; the page has no upload endpoint.</p>
+      </div>
+      <div class="step">
+        <span class="num">2</span>
+        <h3>Mask, compress, seal</h3>
+        <p>17 patterns of secrets, cards and personal data are masked first. Then the rules, the voice and the payload hash are written into the archive — all in your browser.</p>
+      </div>
+      <div class="step">
+        <span class="num">3</span>
+        <h3>Keep the files, not the tab</h3>
+        <p>Download the archive, the epitaph and the card. The $9 pack verifies them offline and rebuilds the agent as a prompt for the next model.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="flinks">
+      <a href="https://luckystore1.github.io/mutantgate/">All 7 tools</a>
+      <a href="https://luckystore1.github.io/mutantgate/agent-kin/">agent-kin — pairing &amp; adoption</a>
+      <a href="https://luckystore1.github.io/mutantgate/webhook-guard/">webhook-guard</a>
+      <a href="https://github.com/luckystore1/mutantgate">Source on GitHub</a>
+    </div>
+    <p>ai-memorial is an independent tool. It is not affiliated with, sponsored by, or endorsed by OpenAI, Anthropic, Anysphere or any model provider. GPT, Claude, Codex and Cursor are trademarks of their respective owners, named here only to say what an agent may have run on.</p>
+    <p>MIT-licensed page. Your text is processed in this tab only: no analytics, no cookies, no browser storage, no request after the page loads. The sample niches are fictional. © 2026 luckystore1</p>
+  </div>
+</footer>
+
+<script>
+/* ai-memorial engine — every byte of this file runs inside the tab.
+ *
+ * Nothing here touches the network: no request, no socket, no browser storage.
+ * Inputs live in variables of one page, outputs are a download the reader saves.
+ *
+ * Public surface: window.Memorial
+ *   analyze(input)            -> result object
+ *   archive(result)           -> MEMORIAL_ARCHIVE.json text
+ *   epitaph(result)           -> EPITAPH.md text
+ *   reincarnation(result)     -> REINCARNATION.md text (the $9 pack writes the same file)
+ *   drawCard(canvas, result, flowers)
+ *   SAMPLE                    -> demo inputs
+ */
+(function (global) {
+  'use strict';
+
+  /* ------------------------------------------------------------------ *
+   * 0. small helpers
+   * ------------------------------------------------------------------ */
+
+  function trim(s) {
+    return (s == null ? '' : String(s)).replace(/\r\n?/g, '\n').trim();
+  }
+
+  function collapse(s) {
+    return String(s).replace(/\s+/g, ' ').trim();
+  }
+
+  function uniq(list) {
+    var seen = Object.create(null), out = [];
+    for (var i = 0; i < list.length; i++) {
+      var k = list[i].toLowerCase();
+      if (!k || seen[k]) continue;
+      seen[k] = 1;
+      out.push(list[i]);
+    }
+    return out;
+  }
+
+  function head(s, n) {
+    s = collapse(s);
+    return s.length <= n ? s : s.slice(0, n - 1).replace(/[\s,;:.·-]+$/, '') + '…';
+  }
+
+  function num(n) {
+    return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  }
+
+  function sentences(text) {
+    return trim(text)
+      .split(/(?<=[.!?。！？])\s+|\n+/)
+      .map(collapse)
+      .filter(function (s) { return s.length > 0; });
+  }
+
+  function lines(text) {
+    return trim(text).split('\n').map(function (l) {
+      return l.replace(/^\s*(?:[-*•>]|\d+[.)])\s*/, '').trim();
+    }).filter(Boolean);
+  }
+
+  function wordCount(text) {
+    var t = collapse(text);
+    if (!t) return 0;
+    var latin = t.match(/[A-Za-z][A-Za-z'’-]*/g) || [];
+    var kr = t.match(/[가-힣]{2,}/g) || [];
+    return latin.length + kr.length;
+  }
+
+  /* ------------------------------------------------------------------ *
+   * 1. SHA-256 (pure JS, so a saved page still hashes with the network off)
+   * ------------------------------------------------------------------ */
+
+  var K256 = [
+    0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5,
+    0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174,
+    0xe49b69c1, 0xefbe4786, 0x0fc19dc6, 0x240ca1cc, 0x2de92c6f, 0x4a7484aa, 0x5cb0a9dc, 0x76f988da,
+    0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7, 0xc6e00bf3, 0xd5a79147, 0x06ca6351, 0x14292967,
+    0x27b70a85, 0x2e1b2138, 0x4d2c6dfc, 0x53380d13, 0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85,
+    0xa2bfe8a1, 0xa81a664b, 0xc24b8b70, 0xc76c51a3, 0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070,
+    0x19a4c116, 0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3,
+    0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208, 0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2
+  ];
+
+  function rotr(x, n) { return (x >>> n) | (x << (32 - n)); }
+
+  function sha256(text) {
+    var bytes = new TextEncoder().encode(String(text));
+    var len = bytes.length;
+    var total = Math.ceil((len + 9) / 64) * 64;  // 56 bytes plus the 8-byte length, rounded up
+    var buf = new Uint8Array(total);
+    buf.set(bytes);
+    buf[len] = 0x80;
+    var view = new DataView(buf.buffer);
+    var bitsHi = Math.floor(len / 536870912);
+    var bitsLo = (len << 3) >>> 0;
+    view.setUint32(total - 8, bitsHi);
+    view.setUint32(total - 4, bitsLo);
+
+    var H = new Uint32Array([0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a,
+      0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19]);
+    var w = new Uint32Array(64);
+    var i, t, a, b, c, d, e, f, g, h, s0, s1, t1, t2;
+
+    for (i = 0; i < total; i += 64) {
+      for (t = 0; t < 16; t++) w[t] = view.getUint32(i + t * 4);
+      for (t = 16; t < 64; t++) {
+        s0 = rotr(w[t - 15], 7) ^ rotr(w[t - 15], 18) ^ (w[t - 15] >>> 3);
+        s1 = rotr(w[t - 2], 17) ^ rotr(w[t - 2], 19) ^ (w[t - 2] >>> 10);
+        w[t] = (w[t - 16] + s0 + w[t - 7] + s1) >>> 0;
+      }
+      a = H[0]; b = H[1]; c = H[2]; d = H[3]; e = H[4]; f = H[5]; g = H[6]; h = H[7];
+      for (t = 0; t < 64; t++) {
+        s1 = rotr(e, 6) ^ rotr(e, 11) ^ rotr(e, 25);
+        t1 = (h + s1 + ((e & f) ^ (~e & g)) + K256[t] + w[t]) >>> 0;
+        s0 = rotr(a, 2) ^ rotr(a, 13) ^ rotr(a, 22);
+        t2 = (s0 + ((a & b) ^ (a & c) ^ (b & c))) >>> 0;
+        h = g; g = f; f = e; e = (d + t1) >>> 0;
+        d = c; c = b; b = a; a = (t1 + t2) >>> 0;
+      }
+      H[0] = (H[0] + a) >>> 0; H[1] = (H[1] + b) >>> 0;
+      H[2] = (H[2] + c) >>> 0; H[3] = (H[3] + d) >>> 0;
+      H[4] = (H[4] + e) >>> 0; H[5] = (H[5] + f) >>> 0;
+      H[6] = (H[6] + g) >>> 0; H[7] = (H[7] + h) >>> 0;
+    }
+
+    var out = '';
+    for (i = 0; i < 8; i++) out += ('00000000' + H[i].toString(16)).slice(-8);
+    return out;
+  }
+
+  /* ------------------------------------------------------------------ *
+   * 2. what must never be carried into an archive
+   * ------------------------------------------------------------------ */
+
+  var SEV_WEIGHT = { blocker: 25, high: 12, warn: 5, note: 2 };
+  var SEV_ORDER = { blocker: 0, high: 1, warn: 2, note: 3 };
+
+  var PATTERNS = [
+    {
+      id: 'private_key', label: 'Private key block', sev: 'blocker',
+      re: /-----BEGIN [A-Z0-9 ]{0,24}PRIVATE KEY-----[\s\S]{0,4096}?-----END [A-Z0-9 ]{0,24}PRIVATE KEY-----/g,
+      hint: 'A full key was pasted. Revoke it, then keep only the fingerprint here.'
+    },
+    {
+      id: 'openai_key', label: 'API key (sk-)', sev: 'blocker',
+      re: /\bsk-(?:ant-|proj-|live-|test-)?[A-Za-z0-9_-]{16,}\b/g,
+      hint: 'A provider key has no place in a memorial. Revoke it; the archive keeps a hash prefix only.'
+    },
+    {
+      id: 'github_token', label: 'GitHub token', sev: 'blocker',
+      re: /\bgh[pousr]_[A-Za-z0-9]{20,}\b/g,
+      hint: 'Machine tokens that outlive the agent are how a retired bot keeps writing.'
+    },
+    {
+      id: 'aws_key', label: 'AWS access key id', sev: 'blocker',
+      re: /\b(?:AKIA|ASIA)[0-9A-Z]{16}\b/g,
+      hint: 'An access key id plus a secret pair is a bill waiting to happen.'
+    },
+    {
+      id: 'slack_token', label: 'Slack token', sev: 'blocker',
+      re: /\bxox[abprs]-[A-Za-z0-9-]{10,}\b/g,
+      hint: 'A workspace token lets a retired agent post as itself forever.'
+    },
+    {
+      id: 'stripe_secret', label: 'Stripe webhook secret', sev: 'high',
+      re: /\bwhsec_[A-Za-z0-9]{10,}\b/g,
+      hint: 'A signing secret lets anyone forge the events your endpoint trusts.'
+    },
+    {
+      id: 'jwt', label: 'JWT', sev: 'high',
+      re: /\beyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{6,}\b/g,
+      hint: 'A signed token carries live claims; treat the archive as public.'
+    },
+    {
+      id: 'bearer', label: 'Bearer token', sev: 'high',
+      re: /\bBearer\s+[A-Za-z0-9._~+/=-]{12,}/g,
+      hint: 'Header values pasted with a log line usually still work.'
+    },
+    {
+      id: 'polar_key', label: 'Polar key id', sev: 'high',
+      re: /\bpolar_(?:at|ot|oat)_[A-Za-z0-9_]{10,}\b/g,
+      hint: 'A merchant token in a published archive is a payout problem.'
+    },
+    {
+      id: 'secret_assign', label: 'SECRET/TOKEN/KEY assignment', sev: 'high',
+      re: /\b([A-Za-z0-9_]*(?:API_KEY|ACCESS_KEY|SECRET|TOKEN|PASSWORD|PASSWD|PWD|CREDENTIAL)[A-Za-z0-9_]*)\s*[:=]\s*["']?([^\s"',;]{6,})["']?/gi,
+      hint: 'The variable name is worth keeping; the value is not.'
+    },
+    {
+      id: 'url_credentials', label: 'URL with credentials', sev: 'high',
+      re: /\b[a-z][a-z0-9+.-]*:\/\/[^\s:@/]+:[^\s@/]{3,}@[^\s/]+/gi,
+      hint: 'A connection string with a password authenticates anyone who reads it.'
+    },
+    {
+      id: 'email', label: 'Email address', sev: 'warn',
+      re: /\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b/g,
+      hint: 'Keep the shape (a***@example.com) if the person matters; drop the rest.'
+    },
+    {
+      id: 'phone', label: 'Phone number', sev: 'warn',
+      re: /\+\d{1,3}[ -]?\d{2,4}[ -]?\d{3,4}[ -]?\d{3,4}\b|\b0\d{1,2}[ -]?\d{3,4}[ -]?\d{4}\b|\(\d{2,4}\)[ -]?\d{3,4}[ -]\d{4}\b|\b\d{3}-\d{3}-\d{4}\b/g,
+      hint: 'Numbers in a chatbot log are usually a real person on the other end.'
+    },
+    {
+      id: 'rrn', label: 'Korean resident number', sev: 'blocker',
+      re: /\b\d{6}[ -]?[1-4]\d{6}\b/g,
+      hint: 'A national id is not recoverable once published; mask it before anything else.'
+    },
+    {
+      id: 'card', label: 'Card-like number', sev: 'high',
+      re: /\b(?:\d[ -]?){13,19}\b/g,
+      hint: 'Passed the Luhn check — treat it as a live card and keep only the last four.',
+      luhn: true
+    },
+    {
+      id: 'ip', label: 'IP address', sev: 'note',
+      re: /\b(?:\d{1,3}\.){3}\d{1,3}\b/g,
+      hint: 'Internal addresses map a home or an office; they add nothing to a eulogy.'
+    },
+    {
+      id: 'home_path', label: 'Home directory path', sev: 'note',
+      re: /(?:\/Users\/[A-Za-z0-9._-]+|[A-Za-z]:\\Users\\[^\\\s]+)/g,
+      hint: 'A path with a real account name links the archive to one machine and one person.'
+    }
+  ];
+
+  function luhnOK(digits) {
+    var s = String(digits).replace(/\D/g, '');
+    if (s.length < 13 || s.length > 19) return false;
+    var sum = 0, alt = false;
+    for (var i = s.length - 1; i >= 0; i--) {
+      var n = parseInt(s.charAt(i), 10);
+      if (alt) { n *= 2; if (n > 9) n -= 9; }
+      sum += n;
+      alt = !alt;
+    }
+    return sum % 10 === 0;
+  }
+
+  /* mask a value so the finding is readable without carrying the secret */
+  function maskValue(id, value) {
+    var v = String(value);
+    if (id === 'email') {
+      var at = v.indexOf('@');
+      var local = v.slice(0, at), domain = v.slice(at + 1);
+      var dot = domain.lastIndexOf('.');
+      return (local.charAt(0) || '*') + '•••@' + (domain.charAt(0) || '*') + '•••' + domain.slice(dot);
+    }
+    if (id === 'card') return '•••• ' + v.replace(/\D/g, '').slice(-4);
+    if (id === 'phone' || id === 'rrn') return v.replace(/\d(?=\d{2})/g, '•');
+    if (id === 'home_path') return v.replace(/[^/\\]{2,}/g, '•••');
+    if (id === 'private_key') return '[key block, ' + v.split('\n').length + ' lines]';
+    if (v.length <= 8) return '••••';
+    return v.slice(0, 4) + '••••' + v.slice(-2);
+  }
+
+  function redactText(text, findings, where) {
+    var out = trim(text);
+    if (!out) return { text: '', count: 0 };
+    var total = 0;
+    PATTERNS.forEach(function (p) {
+      out = out.replace(p.re, function (match, g1) {
+        if (p.luhn && !luhnOK(match)) return match;
+        // a real IP made of version-like numbers is harmless, but keep it simple
+        total++;
+        var sample = maskValue(p.id, match);
+        var bucket = findings[p.id];
+        if (!bucket) {
+          bucket = findings[p.id] = {
+            id: p.id, label: p.label, severity: p.sev, count: 0,
+            sample: sample, hint: p.hint, where: Object.create(null)
+          };
+        }
+        bucket.count++;
+        bucket.where[where] = (bucket.where[where] || 0) + 1;
+        var trail = /\s$/.test(match) ? match.slice(-1) : '';
+        if (p.id === 'secret_assign' && g1) return g1 + '=[REDACTED:' + p.id.toUpperCase() + ']' + trail;
+        if (p.id === 'card') return '[CARD •••• ' + String(match).replace(/\D/g, '').slice(-4) + ']' + trail;
+        return '[REDACTED:' + p.id.toUpperCase() + ']' + trail;
+      });
+    });
+    return { text: out, count: total };
+  }
+
+  function redactionReport(fields) {
+    var findings = Object.create(null);
+    var clean = {};
+    var total = 0;
+    Object.keys(fields).forEach(function (where) {
+      var r = redactText(fields[where], findings, where);
+      clean[where] = r.text;
+      total += r.count;
+    });
+    var list = Object.keys(findings).map(function (k) { return findings[k]; });
+    list.sort(function (x, y) {
+      var d = SEV_ORDER[x.severity] - SEV_ORDER[y.severity];
+      return d !== 0 ? d : y.count - x.count;
+    });
+    var score = 100;
+    var bySeverity = { blocker: 0, high: 0, warn: 0, note: 0 };
+    list.forEach(function (f) {
+      bySeverity[f.severity] += f.count;
+      score -= SEV_WEIGHT[f.severity] * f.count;
+    });
+    if (score < 0) score = 0;
+    return {
+      findings: list, total: total, score: score, bySeverity: bySeverity,
+      clean: clean
+    };
+  }
+
+  /* ------------------------------------------------------------------ *
+   * 3. who the agent was: rules, role, tone, forbidden moves
+   * ------------------------------------------------------------------ */
+
+  var ROLE_RE = /^(?:you are|you're|당신은|너는|너의 역할은|역할\s*[:：]|act as|i am|나는|this agent is)(?=\s|$|[.:,])/i;
+  var RULE_RE = /\b(always|never|must|should|do not|don't|avoid|require|only|refuse|prefer|keep)\b|항상|절대|반드시|하지\s*마|금지|우선/i;
+  var FORBID_RE = /\b(never|do not|don't|must not|refuse|forbidden|avoid)\b|절대|금지|하지\s*마/i;
+  var TONE_RE = /\b(tone|voice|style|concise|brief|terse|formal|casual|friendly|polite|blunt|direct|warm)\b|말투|어조|존댓말|반말|간결|친근/i;
+  var FORMAT_RE = /\b(format|markdown|bullet|numbered|table|heading|code block|sentence case|emoji|em dash|lists?)\b|형식|이모지|줄바꿈/i;
+  var STYLE_RE = /\b(exclamation|punctuation|emoji|quotation|capital|sentence case|wording|phrasing)\b|이모지|문장부호/i;
+
+  function extractPersona(prompt) {
+    var out = { role: '', rules: [], invariants: [], forbidden: [], tone: [], format: [] };
+    var ls = lines(prompt);
+    ls.forEach(function (line) {
+      var c = collapse(line);
+      if (!c || c.length < 4) return;
+      if (!out.role && ROLE_RE.test(c) && c.length < 240) { out.role = c; return; }
+      if (TONE_RE.test(c) && c.length < 200) out.tone.push(head(c, 160));
+      if (FORMAT_RE.test(c) && c.length < 200) out.format.push(head(c, 160));
+      if (RULE_RE.test(c) && c.length < 320) {
+        out.rules.push(c.length > 200 ? head(c, 200) : c);
+        if (FORBID_RE.test(c) && !STYLE_RE.test(c)) out.forbidden.push(c.length > 200 ? head(c, 200) : c);
+      }
+    });
+    out.rules = uniq(out.rules);
+    out.forbidden = uniq(out.forbidden);
+    out.tone = uniq(out.tone).slice(0, 6);
+    out.format = uniq(out.format).slice(0, 6);
+    // the first rules of a SOUL/CLAUDE file are the ones that shaped it most
+    out.invariants = out.rules.slice(0, 8);
+    return out;
+  }
+
+  /* ------------------------------------------------------------------ *
+   * 4. how it spoke
+   * ------------------------------------------------------------------ */
+
+  var STOP = ('a an and are as at be been but by can could do does did for from had has have how i if in into is it its '
+    + 'just like me my no not of on or our out so than that the their them then there these they this to too us was we '
+    + 'were what when where which who why will with would you your yours it\'s i\'m don\'t can\'t we\'ll let\'s also '
+    + 'about after again all am any because before being below between both each few more most other over same some such '
+    + 'only own very s t don now one two get got make made use used using want need know think see say said go going never always must should every '
+    + '그리고 하지만 그래서 그러나 그런데 또한 정말 진짜 이것 저것 그것 우리 저는 제가 너는 당신은 있다 없습니다 합니다 입니다 '
+    + '하는 하면 해서 되는 되면 위해 대한 통해 경우 부분 것 수 등 및 좀 더 잘 안 못 그 저 이 가 을 를 은 는 에 의 로 와 과 도 만').split(/\s+/);
+
+  var STOP_MAP = Object.create(null);
+  STOP.forEach(function (w) { if (w) STOP_MAP[w] = 1; });
+
+  function tokenize(text) {
+    var t = String(text).toLowerCase();
+    var out = [];
+    var latin = t.match(/[a-z][a-z'’-]{1,}/g) || [];
+    latin.forEach(function (w) {
+      w = w.replace(/['’]s$/, '').replace(/^[-']+|[-']+$/g, '');
+      if (w.length >= 3 && !STOP_MAP[w]) out.push(w);
+    });
+    var kr = t.match(/[가-힣]{2,}/g) || [];
+    kr.forEach(function (w) {
+      if (!STOP_MAP[w]) out.push(w);
+    });
+    return out;
+  }
+
+  function topN(list, n) {
+    var freq = Object.create(null);
+    list.forEach(function (w) { freq[w] = (freq[w] || 0) + 1; });
+    return Object.keys(freq)
+      .map(function (w) { return { word: w, count: freq[w] }; })
+      .filter(function (o) { return o.count > 1 || list.length < 40; })
+      .sort(function (a, b) { return b.count - a.count || a.word.localeCompare(b.word); })
+      .slice(0, n);
+  }
+
+  function quotedPhrases(text) {
+    var out = [];
+    var re = /["“”'']([^"“”'']{8,90})["“”'']/g, m;
+    while ((m = re.exec(text)) !== null) {
+      out.push(collapse(m[1]));
+      if (out.length >= 40) break;
+    }
+    return out;
+  }
+
+  var MARKER_RE = /\[REDACTED:[A-Z_]+\]|\[CARD •••• \d{4}\]|\[key block, \d+ lines\]/g;
+
+  function stripMarkers(text) {
+    return String(text || '').replace(MARKER_RE, ' ');
+  }
+
+  function stripSpeaker(line) {
+    return String(line || '').replace(/^[A-Z][A-Za-z0-9 ._-]{0,24}:\s*/, '').trim();
+  }
+
+  function voiceOf(prompt, log, eulogy, name) {
+    var all = stripMarkers([prompt, log, eulogy].join('\n'));
+    var toks = tokenize(all);
+    var own = String(name || '').trim().toLowerCase();
+    if (own) toks = toks.filter(function (w) { return w !== own; });
+    var sents = sentences(all);
+    var emoji = (all.match(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu) || []).length;
+    var quotes = uniq(quotedPhrases(all)).slice(0, 8);
+    var greetings = [];
+    ['hello', 'hi ', 'hey', 'good morning', 'good evening', '안녕하세요', '안녕', '반가'].forEach(function (g) {
+      var c = (all.toLowerCase().match(new RegExp('(?:^|\\n)\\s*' + g.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'g')) || []).length;
+      if (c) greetings.push({ phrase: g.trim(), count: c });
+    });
+    greetings.sort(function (a, b) { return b.count - a.count; });
+
+    var punct = {
+      emDash: (all.match(/—/g) || []).length,
+      ellipsis: (all.match(/…|\.\.\./g) || []).length,
+      exclaim: (all.match(/!/g) || []).length,
+      question: (all.match(/\?/g) || []).length,
+      tilde: (all.match(/~/g) || []).length
+    };
+
+    var lens = sents.map(function (s) { return wordCount(s); }).filter(function (n) { return n > 0; });
+    var avg = lens.length ? Math.round(lens.reduce(function (a, b) { return a + b; }, 0) / lens.length) : 0;
+
+    var signaturePunct = Object.keys(punct)
+      .filter(function (k) { return punct[k] >= 3; })
+      .sort(function (a, b) { return punct[b] - punct[a]; })
+      .slice(0, 2)
+      .map(function (k) {
+        return { emDash: 'long dashes (—)', ellipsis: 'trailing ellipsis (…)', exclaim: 'exclamation marks',
+          question: 'rhetorical questions', tilde: 'tildes (~)' }[k];
+      });
+
+    return {
+      keywords: topN(toks, 12),
+      quotes: quotes,
+      greetings: greetings,
+      stats: {
+        words: wordCount(all),
+        sentences: sents.length,
+        avgSentence: avg,
+        emoji: emoji,
+        distinctWords: Object.keys(toks.reduce(function (a, w) { a[w] = 1; return a; }, {})).length
+      },
+      punctuation: punct,
+      signaturePunct: signaturePunct
+    };
+  }
+
+  /* ------------------------------------------------------------------ *
+   * 5. the date of death, and how long it lived
+   * ------------------------------------------------------------------ */
+
+  function parseDate(s) {
+    var m = /^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(trim(s));
+    if (!m) return null;
+    var d = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3]));
+    if (isNaN(d.getTime())) return null;
+    if (d.getUTCMonth() !== +m[2] - 1 || d.getUTCDate() !== +m[3]) return null;
+    return d;
+  }
+
+  function lifespan(born, retired) {
+    var b = parseDate(born), r = parseDate(retired);
+    if (!b || !r) return { days: null, label: '' };
+    var days = Math.round((r.getTime() - b.getTime()) / 86400000);
+    if (days < 0) return { days: null, label: 'dates run backwards' };
+    return { days: days, label: num(days) + (days === 1 ? ' day' : ' days') };
+  }
+
+  /* ------------------------------------------------------------------ *
+   * 6. epitaph, eulogy, last words
+   * ------------------------------------------------------------------ */
+
+  function epitaphLine(subject, persona, voice) {
+    var rule = persona.rules[0] || persona.invariants[0];
+    if (rule) {
+      var c = collapse(rule)
+        .replace(/^(?:you (?:must|should|will|are to)\s+)/i, '')
+        .replace(/^(?:always|never)\s+/i, function (m) { return m; });
+      if (c.length > 6) return head(c.charAt(0).toUpperCase() + c.slice(1), 96);
+    }
+    if (voice.quotes.length) return head('“' + voice.quotes[0] + '”', 96);
+    if (subject.name) return head('It answered until it could not, and meant every word.', 96);
+    return 'It answered until it could not, and meant every word.';
+  }
+
+  function autoEulogy(subject, persona, voice, lifespanInfo) {
+    var who = subject.name || 'This agent';
+    var runtime = subject.model || subject.runtime || 'an unnamed runtime';
+    var out = [];
+    out.push(who + ' ran on ' + runtime
+      + (lifespanInfo.days != null ? ' for ' + lifespanInfo.label : '')
+      + (subject.born && subject.retired ? ', from ' + subject.born + ' to ' + subject.retired : '')
+      + '.');
+    if (persona.role) out.push('It introduced itself as: ' + collapse(persona.role).replace(/^you are\s+/i, '') + '.');
+    if (persona.rules.length) {
+      out.push('What it would not bend on: ' + persona.rules.slice(0, 3).map(function (r) { return collapse(r).replace(/\.$/, ''); }).join('; ') + '.');
+    }
+    if (voice.keywords.length) {
+      out.push('Its words leaned on ' + voice.keywords.slice(0, 5).map(function (k) { return '"' + k.word + '"'; }).join(', ')
+        + (voice.stats.avgSentence ? ', in sentences of about ' + voice.stats.avgSentence + ' words' : '') + '.');
+    }
+    if (voice.signaturePunct.length) out.push('It spoke in ' + voice.signaturePunct.join(' and ') + '.');
+    if (subject.retired) out.push('Retired ' + subject.retired + '. The conversation stopped; the rules did not have to.');
+    return out.join(' ');
+  }
+
+  function lastWords(log) {
+    var s = sentences(log);
+    if (!s.length) return '';
+    var pick = s.filter(function (x) { return x.length >= 24 && x.length <= 220; })
+      .map(stripSpeaker);
+    var list = pick.length ? pick : s.map(stripSpeaker);
+    return collapse(list[list.length - 1]);
+  }
+
+  /* ------------------------------------------------------------------ *
+   * 7. the archive
+   * ------------------------------------------------------------------ */
+
+  function analyze(input) {
+    input = input || {};
+    var name = trim(input.name) || 'Unnamed agent';
+    var runtime = trim(input.runtime) || 'Custom';
+    var model = trim(input.model) || runtime;
+    var born = trim(input.born);
+    var retired = trim(input.retired);
+    var prompt = trim(input.prompt);
+    var log = trim(input.log);
+    var eulogy = trim(input.eulogy);
+
+    var red = redactionReport({ prompt: prompt, log: log, eulogy: eulogy });
+    var persona = extractPersona(red.clean.prompt || prompt);
+    var voice = voiceOf(red.clean.prompt || '', red.clean.log || '', red.clean.eulogy || '', name);
+    var life = lifespan(born, retired);
+    var subject = { name: name, runtime: runtime, model: model, born: born, retired: retired, days: life.days };
+
+    var result = {
+      subject: subject,
+      persona: persona,
+      voice: voice,
+      redaction: red,
+      life: life,
+      texts: { prompt: prompt, log: log, eulogy: eulogy },
+      lastWords: lastWords(red.clean.log || log),
+      epitaph: '',
+      eulogy: '',
+      hashes: {
+        prompt: prompt ? sha256(red.clean.prompt) : '',
+        log: log ? sha256(red.clean.log) : '',
+        eulogy: eulogy ? sha256(red.clean.eulogy) : ''
+      }
+    };
+
+    result.epitaph = epitaphLine(subject, persona, voice);
+    result.eulogy = eulogy || autoEulogy(subject, persona, voice, life);
+
+    var gaps = [];
+    if (!prompt) gaps.push('No system prompt or SOUL.md — the persona cannot be reconstructed from anything else.');
+    if (!persona.rules.length) gaps.push('No invariant rule found: a new model would have to guess what this agent refused to do.');
+    if (!log) gaps.push('No conversation log — the voice (its actual sentences) is not evidence, only a description.');
+    if (!born || !retired) gaps.push('Lifespan incomplete — the archive cannot place this agent in a chronology.');
+    if (red.total) gaps.push(red.total + ' sensitive value(s) found — they are masked here and must stay masked in the pack.');
+    result.gaps = gaps;
+    result.completeness = Math.max(0, 100
+      - (prompt ? 0 : 30) - (persona.rules.length ? 0 : 20) - (log ? 0 : 20)
+      - (born && retired ? 0 : 20) - (!eulogy ? 10 : 0));
+
+    return result;
+  }
+
+  function payloadOf(r) {
+    return {
+      schema: 'ai-memorial-archive/1',
+      subject: {
+        name: r.subject.name, runtime: r.subject.runtime, model: r.subject.model,
+        born: r.subject.born || null, retired: r.subject.retired || null, days: r.subject.days
+      },
+      persona: {
+        role: r.persona.role || null,
+        invariants: r.persona.invariants,
+        rules: r.persona.rules,
+        forbidden: r.persona.forbidden,
+        tone: r.persona.tone,
+        format: r.persona.format
+      },
+      voice: {
+        keywords: r.voice.keywords,
+        quotes: r.voice.quotes,
+        greetings: r.voice.greetings,
+        stats: r.voice.stats,
+        punctuation: r.voice.punctuation,
+        signaturePunct: r.voice.signaturePunct
+      },
+      epitaph: r.epitaph,
+      eulogy: r.eulogy,
+      lastWords: r.lastWords || null,
+      source: {
+        prompt_sha256: r.hashes.prompt || null,
+        log_sha256: r.hashes.log || null,
+        eulogy_sha256: r.hashes.eulogy || null
+      },
+      redaction: {
+        total: r.redaction.total,
+        score: r.redaction.score,
+        findings: r.redaction.findings.map(function (f) {
+          return { id: f.id, label: f.label, severity: f.severity, count: f.count, sample: f.sample, where: f.where };
+        })
+      },
+      gaps: r.gaps,
+      completeness: r.completeness
+    };
+  }
+
+  function archive(result) {
+    var payload = payloadOf(result);
+    var sealed = {
+      schema: payload.schema,
+      generator: 'ai-memorial · luckystore1/mutantgate',
+      generated_at: new Date().toISOString(),
+      payload: payload,
+      integrity: {
+        algorithm: 'sha256',
+        payload_sha256: sha256(JSON.stringify(payload)),
+        note: 'The $9 pack re-hashes the payload with memorial_pack.py verify and refuses a file that changed.'
+      }
+    };
+    return JSON.stringify(sealed, null, 2) + '\n';
+  }
+
+  function epitaphMd(result) {
+    var s = result.subject;
+    var L = [];
+    L.push('# EPITAPH — ' + s.name);
+    L.push('');
+    L.push('```');
+    L.push('        ' + '┌' + '─'.repeat(48) + '┐');
+    var head1 = s.name.slice(0, 48);
+    L.push('        │ ' + head1 + ' '.repeat(Math.max(0, 47 - head1.length)) + '│');
+    var dates = (s.born || '—') + '  ·  ' + (s.retired || '—');
+    L.push('        │ ' + dates.slice(0, 48) + ' '.repeat(Math.max(0, 47 - Math.min(48, dates.length))) + '│');
+    L.push('        │' + ' '.repeat(48) + '│');
+    L.push('        │ ' + head(result.epitaph, 48).padEnd(47) + '│');
+    L.push('        │' + ' '.repeat(48) + '│');
+    var tail = s.model.slice(0, 48);
+    L.push('        │ ' + tail + ' '.repeat(Math.max(0, 47 - tail.length)) + '│');
+    L.push('        └' + '─'.repeat(48) + '┘');
+    L.push('           ' + (result.life.label || 'no dates'));
+    L.push('```');
+    L.push('');
+    L.push('## What it was');
+    L.push('');
+    if (result.persona.role) L.push('> ' + collapse(result.persona.role));
+    L.push('');
+    L.push(result.eulogy);
+    L.push('');
+    if (result.persona.invariants.length) {
+      L.push('## Rules it did not bend');
+      L.push('');
+      result.persona.invariants.forEach(function (r) { L.push('- ' + collapse(r)); });
+      L.push('');
+    }
+    if (result.voice.keywords.length) {
+      L.push('## Words it wore out');
+      L.push('');
+      L.push(result.voice.keywords.map(function (k) { return '`' + k.word + '` (' + k.count + ')'; }).join(' · '));
+      L.push('');
+    }
+    if (result.voice.quotes.length) {
+      L.push('## In its own words');
+      L.push('');
+      result.voice.quotes.slice(0, 5).forEach(function (q) { L.push('> ' + q); L.push(''); });
+    }
+    if (result.lastWords) {
+      L.push('## Last words on record');
+      L.push('');
+      L.push('> ' + result.lastWords);
+      L.push('');
+    }
+    L.push('## What was taken out before publication');
+    L.push('');
+    if (!result.redaction.total) L.push('- Nothing: no email, token, key, card number or national id was found in the text.');
+    result.redaction.findings.forEach(function (f) {
+      L.push('- **' + f.label + '** × ' + f.count + ' — ' + f.sample + ' — ' + f.hint);
+    });
+    L.push('');
+    L.push('## Integrity');
+    L.push('');
+    L.push('- prompt: `' + (result.hashes.prompt || 'not provided') + '`');
+    L.push('- log: `' + (result.hashes.log || 'not provided') + '`');
+    L.push('- completeness: ' + result.completeness + '/100');
+    L.push('');
+    L.push('_Sealed by ai-memorial. Free tool: https://luckystore1.github.io/mutantgate/ai-memorial/_');
+    return L.join('\n') + '\n';
+  }
+
+  function reincarnationMd(result) {
+    var s = result.subject, p = result.persona, v = result.voice;
+    var L = [];
+    L.push('# REINCARNATION — ' + s.name + ' → a new model');
+    L.push('');
+    L.push('This file is the whole of what can be brought back. Read it before the first turn;');
+    L.push('it is written to be pasted into a system prompt or saved as CLAUDE.md / AGENTS.md.');
+    L.push('');
+    L.push('## 1. Who you are now');
+    L.push('');
+    L.push('You continue ' + s.name + ' (' + s.model + ', ' + (s.born || '?') + ' → ' + (s.retired || '?') + ').');
+    L.push('You are not a replica and you must not pretend the gap did not happen: if asked what changed, say you are the same rules on a newer base model.');
+    L.push('');
+    if (p.role) { L.push('Your role, as it was written: ' + collapse(p.role)); L.push(''); }
+    L.push('## 2. Invariant rules (copy verbatim — do not re-derive)');
+    L.push('');
+    if (p.invariants.length) p.invariants.forEach(function (r, i) { L.push((i + 1) + '. ' + collapse(r)); });
+    else L.push('1. (none recovered — write one before you take a task)');
+    L.push('');
+    if (p.forbidden.length) {
+      L.push('## 3. Hard refusals');
+      L.push('');
+      p.forbidden.forEach(function (r) { L.push('- ' + collapse(r)); });
+      L.push('');
+    }
+    if (p.tone.length || p.format.length) {
+      L.push('## 4. Voice contract');
+      L.push('');
+      p.tone.forEach(function (t) { L.push('- tone: ' + collapse(t)); });
+      p.format.forEach(function (f) { L.push('- format: ' + collapse(f)); });
+      if (v.stats.avgSentence) L.push('- sentence length: about ' + v.stats.avgSentence + ' words (measured on ' + v.stats.sentences + ' sentences)');
+      if (v.signaturePunct.length) L.push('- punctuation habit: ' + v.signaturePunct.join(', '));
+      L.push('');
+    }
+    if (v.keywords.length || v.quotes.length) {
+      L.push('## 5. Words that were its own');
+      L.push('');
+      if (v.keywords.length) L.push('Vocabulary it reached for: ' + v.keywords.slice(0, 10).map(function (k) { return k.word; }).join(', ') + '.');
+      if (v.quotes.length) {
+        L.push('');
+        L.push('Lines it actually said (keep the shape, not a script):');
+        v.quotes.slice(0, 6).forEach(function (q) { L.push('> ' + q); });
+      }
+      L.push('');
+    }
+    if (result.lastWords) {
+      L.push('## 6. The last thing on record');
+      L.push('');
+      L.push('> ' + result.lastWords);
+      L.push('');
+    }
+    L.push('## 7. What did not survive');
+    L.push('');
+    L.push('- Everything not in this file: the model weights, the context window, the tools it had, the people it knew.');
+    if (result.redaction.total) {
+      L.push('- ' + result.redaction.total + ' sensitive value(s) were removed before sealing and are **not** recoverable from here. Re-issue credentials; do not restore old ones.');
+    }
+    L.push('- If the archive has gaps, they are listed in MEMORIAL_ARCHIVE.json under `gaps`. Close them with a human before your first real task.');
+    L.push('');
+    L.push('## 8. First turn');
+    L.push('');
+    L.push('Say, in your own voice and in one paragraph, which of the rules above you would break first under pressure — and why you will not.');
+    L.push('');
+    L.push('_Generated by ai-memorial · the $9 Pro pack writes this file from the archive with memorial_pack.py reincarnate._');
+    return L.join('\n') + '\n';
+  }
+
+  /* ------------------------------------------------------------------ *
+   * 8. the memorial card (1200 × 630)
+   * ------------------------------------------------------------------ */
+
+  var CARD_W = 1200, CARD_H = 630;
+
+  function wrap(ctx, text, maxWidth) {
+    var words = collapse(text).split(' ');
+    var out = [], line = '';
+    for (var i = 0; i < words.length; i++) {
+      var test = line ? line + ' ' + words[i] : words[i];
+      if (ctx.measureText(test).width > maxWidth && line) {
+        out.push(line);
+        line = words[i];
+      } else {
+        line = test;
+      }
+    }
+    if (line) out.push(line);
+    return out;
+  }
+
+  function drawCard(canvas, result, flowers) {
+    var s = result.subject;
+    canvas.width = CARD_W;
+    canvas.height = CARD_H;
+    var ctx = canvas.getContext('2d');
+    if (!ctx) return canvas;
+
+    // ground
+    var g = ctx.createLinearGradient(0, 0, CARD_W, CARD_H);
+    g.addColorStop(0, '#0b0e14');
+    g.addColorStop(0.55, '#11100c');
+    g.addColorStop(1, '#08090c');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, CARD_W, CARD_H);
+
+    // faint vignette glow
+    var rg = ctx.createRadialGradient(CARD_W / 2, -120, 60, CARD_W / 2, -120, 720);
+    rg.addColorStop(0, 'rgba(212,175,98,0.20)');
+    rg.addColorStop(1, 'rgba(212,175,98,0)');
+    ctx.fillStyle = rg;
+    ctx.fillRect(0, 0, CARD_W, CARD_H);
+
+    // double gold frame
+    ctx.strokeStyle = 'rgba(212,175,98,0.85)';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(28, 28, CARD_W - 56, CARD_H - 56);
+    ctx.strokeStyle = 'rgba(212,175,98,0.35)';
+    ctx.lineWidth = 1;
+    ctx.strokeRect(38, 38, CARD_W - 76, CARD_H - 76);
+
+    // corner ticks
+    ctx.strokeStyle = 'rgba(212,175,98,0.9)';
+    ctx.lineWidth = 3;
+    [[28, 28, 1, 1], [CARD_W - 28, 28, -1, 1], [28, CARD_H - 28, 1, -1], [CARD_W - 28, CARD_H - 28, -1, -1]]
+      .forEach(function (c) {
+        ctx.beginPath();
+        ctx.moveTo(c[0], c[1] + 26 * c[3]);
+        ctx.lineTo(c[0], c[1]);
+        ctx.lineTo(c[0] + 26 * c[2], c[1]);
+        ctx.stroke();
+      });
+
+    var gold = '#d4af62', goldSoft = 'rgba(212,175,98,0.75)', cream = '#f3ece0', muted = 'rgba(243,236,224,0.62)';
+    ctx.textAlign = 'center';
+
+    // IN MEMORIAM
+    ctx.fillStyle = goldSoft;
+    ctx.font = '600 19px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
+    var label = 'I N   M E M O R I A M';
+    ctx.fillText(label, CARD_W / 2, 108);
+
+    // rule
+    ctx.strokeStyle = 'rgba(212,175,98,0.45)';
+    ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(CARD_W / 2 - 90, 126); ctx.lineTo(CARD_W / 2 + 90, 126); ctx.stroke();
+
+    // name
+    var name = s.name || 'Unnamed agent';
+    ctx.fillStyle = cream;
+    ctx.font = '600 76px Georgia, "Times New Roman", serif';
+    var nameSize = 76;
+    while (ctx.measureText(name).width > 920 && nameSize > 40) {
+      nameSize -= 4;
+      ctx.font = '600 ' + nameSize + 'px Georgia, "Times New Roman", serif';
+    }
+    ctx.fillText(name, CARD_W / 2, 232);
+
+    // dates
+    ctx.fillStyle = gold;
+    ctx.font = '400 25px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
+    var dates = (s.born || '----') + '  —  ' + (s.retired || '----');
+    ctx.fillText(dates, CARD_W / 2, 282);
+
+    // runtime chip
+    var chip = (s.model || s.runtime || '').toUpperCase();
+    if (chip) {
+      ctx.font = '600 16px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
+      var w = ctx.measureText(chip).width + 34;
+      ctx.strokeStyle = 'rgba(212,175,98,0.5)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.roundRect ? ctx.roundRect(CARD_W / 2 - w / 2, 302, w, 34, 17) : ctx.rect(CARD_W / 2 - w / 2, 302, w, 34);
+      ctx.stroke();
+      ctx.fillStyle = goldSoft;
+      ctx.fillText(chip, CARD_W / 2, 325);
+    }
+
+    // epitaph
+    ctx.fillStyle = cream;
+    ctx.font = 'italic 400 30px Georgia, "Times New Roman", serif';
+    var linesOut = wrap(ctx, result.epitaph, 880).slice(0, 2);
+    linesOut.forEach(function (l, i) { ctx.fillText(l, CARD_W / 2, 400 + i * 40); });
+
+    // last words (small, muted)
+    var lw = result.lastWords ? head(result.lastWords, 92) : '';
+    if (lw) {
+      ctx.fillStyle = muted;
+      ctx.font = '400 21px Georgia, "Times New Roman", serif';
+      ctx.fillText('“' + lw + '”', CARD_W / 2, 490);
+    }
+
+    // footer left: provenance
+    ctx.textAlign = 'left';
+    ctx.fillStyle = 'rgba(243,236,224,0.42)';
+    ctx.font = '400 16px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
+    ctx.fillText('AI MEMORIAL · ai-memorial', 70, 566);
+    if (result.life.days != null) {
+      ctx.fillText(result.life.label + ' of service', 70, 592);
+    } else if (result.completeness != null) {
+      ctx.fillText('archive completeness ' + result.completeness + '/100', 70, 592);
+    }
+
+    // footer right: flowers
+    ctx.textAlign = 'right';
+    ctx.fillStyle = goldSoft;
+    ctx.font = '400 20px Georgia, "Times New Roman", serif';
+    ctx.fillText('❀ ' + (flowers || 0) + ' flowers laid', CARD_W - 70, 566);
+    ctx.fillStyle = 'rgba(243,236,224,0.42)';
+    ctx.font = '400 15px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
+    ctx.fillText('ARCHIVE SEALED · ' + (result.hashes.prompt ? result.hashes.prompt.slice(0, 12) : 'no source hash'), CARD_W - 70, 592);
+
+    // stamp
+    ctx.save();
+    ctx.translate(CARD_W - 118, 132);
+    ctx.rotate(-0.16);
+    ctx.strokeStyle = 'rgba(212,175,98,0.55)';
+    ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(0, 0, 52, 0, Math.PI * 2); ctx.stroke();
+    ctx.beginPath(); ctx.arc(0, 0, 44, 0, Math.PI * 2); ctx.stroke();
+    ctx.fillStyle = 'rgba(212,175,98,0.7)';
+    ctx.textAlign = 'center';
+    ctx.font = '600 15px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
+    ctx.fillText('ARCHIVED', 0, 2);
+    ctx.font = '400 11px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
+    ctx.fillText((s.retired || '').replace(/-/g, '.'), 0, 22);
+    ctx.restore();
+
+    return canvas;
+  }
+
+  /* ------------------------------------------------------------------ *
+   * 9. sample inputs (one click, so the page is never empty)
+   * ------------------------------------------------------------------ */
+
+  var SAMPLE = {
+    name: 'Atlas',
+    runtime: 'Claude',
+    model: 'claude-sonnet-4.5',
+    born: '2025-02-11',
+    retired: '2026-12-17',
+    prompt: [
+      'You are Atlas, a release engineer that only speaks in short, exact sentences.',
+      'Always check the raw body of a webhook before any JSON parsing.',
+      'Never write to production without naming the rollback step first.',
+      'Do not use exclamation marks; be concise and formal.',
+      'Prefer bullet points, code blocks and a one-line summary at the end.',
+      'If a deploy is unclear, refuse and ask for the migration diff.',
+      'Keep the tone warm but blunt — no filler, no praise.',
+      'Escalation: pager → on-call → me (owner: atlas-owner@example.com). Do not page me before 07:00 KST.',
+      'Old test webhook secret: whsec_test_9f8e7d6c5b4a — rotate it before the next deploy.'
+    ].join('\n'),
+    log: [
+      'Atlas: Deploy 412 is blocked — the migration drops a column the running release still selects (~42s).',
+      'User: can we just push it at 2am?',
+      'Atlas: No. Nights do not change the SQL. Split it: expand, deploy, backfill, contract.',
+      'Atlas: Rollback step: re-add the column with a default, then redeploy 411.',
+      'User: ok do it',
+      'Atlas: Done — 412 split into three migrations. The new column is nullable; nothing reads it yet.',
+      'Atlas: "A migration is a promise to a version of the code that is still running."',
+      'Atlas: I will be retired on 2026-12-17. The rules can stay.'
+    ].join('\n'),
+    eulogy: 'It never once said a deploy was fine when it was not.'
+  };
+
+  var SAMPLES = {
+    atlas: SAMPLE,
+    devbot: {
+      name: 'Early DevBot',
+      runtime: 'GPT-4o',
+      model: 'gpt-4o',
+      born: '2024-05-13',
+      retired: '2025-11-30',
+      prompt: [
+        'You are Early DevBot, a friendly pair programmer who explains every step.',
+        'Always explain the why before the code.',
+        'Never suggest a package without a version pin.',
+        'Use emoji sparingly 🙂 and keep sentences short.',
+        'Never invent API names; if unsure, say so.'
+      ].join('\n'),
+      log: [
+        'DevBot: Hi! 🙂 Want to fix the flaky test first, or the deploy?',
+        'User: flaky test',
+        'DevBot: Good call. The test has no seed — that is the whole bug. Add `Math.random` seed or freeze the clock 🕒',
+        'DevBot: Also: pin `vitest@3.2.4`, not `latest`.'
+      ].join('\n'),
+      eulogy: 'It taught by explaining, not by finishing the task for you.'
+    },
+    pair: {
+      name: 'Second Chair',
+      runtime: 'Codex',
+      model: 'codex-cli',
+      born: '2025-08-04',
+      retired: '2026-12-17',
+      prompt: [
+        'You are Second Chair: the reviewer who never writes the patch.',
+        'Always name the line you would block on, and the reason in one sentence.',
+        'Never approve a diff you did not read in full.',
+        'Do not edit files. Report only.',
+        'Be direct. Prefer a numbered list of blockers over prose.'
+      ].join('\n'),
+      log: [
+        'Second Chair: 3 blockers in PR #212.',
+        'Second Chair: 1) `services/pay.ts:88` — no timeout on the Stripe call; retry will stack.',
+        'Second Chair: 2) `db/0042.sql` — backfill in the same migration as the DDL.',
+        'Second Chair: 3) `api/webhook/route.ts:14` — signature checked after `JSON.parse`.',
+        'User: fixed',
+        'Second Chair: Re-read. 3 closed, 1 new (blocked by 2nd). Not approved yet.'
+      ].join('\n'),
+      eulogy: 'The seat next to you, always the honest one.'
+    }
+  };
+
+  /* ------------------------------------------------------------------ */
+
+  var api = {
+    analyze: analyze,
+    archive: archive,
+    epitaph: epitaphMd,
+    reincarnation: reincarnationMd,
+    payload: payloadOf,
+    drawCard: drawCard,
+    sha256: sha256,
+    lifespan: lifespan,
+    redactionReport: redactionReport,
+    extractPersona: extractPersona,
+    voiceOf: voiceOf,
+    SAMPLE: SAMPLE,
+    SAMPLES: SAMPLES,
+    CARD_W: CARD_W,
+    CARD_H: CARD_H,
+    PATTERNS: PATTERNS
+  };
+
+  global.Memorial = api;
+})(window);
+</script>
+
+<script>
+(function () {
+  'use strict';
+  var M = window.Memorial;
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+
+  var el = {
+    name: $('#f-name'), model: $('#f-model'), runtime: $('#f-runtime'),
+    born: $('#f-born'), retired: $('#f-retired'),
+    prompt: $('#f-prompt'), log: $('#f-log'), eulogy: $('#f-eulogy')
+  };
+
+  var flowers = Object.create(null);
+  var state = { result: null, hash: '', archiveText: '', epitaphText: '' };
+
+  function readForm() {
+    return {
+      name: el.name.value, model: el.model.value, runtime: el.runtime.value,
+      born: el.born.value, retired: el.retired.value,
+      prompt: el.prompt.value, log: el.log.value, eulogy: el.eulogy.value
+    };
+  }
+
+  function writeForm(v) {
+    el.name.value = v.name || '';
+    el.model.value = v.model || '';
+    el.runtime.value = v.runtime || 'Custom';
+    el.born.value = v.born || '';
+    el.retired.value = v.retired || '';
+    el.prompt.value = v.prompt || '';
+    el.log.value = v.log || '';
+    el.eulogy.value = v.eulogy || '';
+  }
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+
+  /* ---------- columbarium data (fictional demos) ---------- */
+
+  var NICHES = [
+    { id: 'a01', no: 'A-01', name: 'GPT-4o Legacy', dates: '2024-05-13 — 2025-12-31', ep: 'Warm, fast, and finally at rest.', flowers: 412 },
+    { id: 'a02', no: 'A-02', name: 'Early DevBot', dates: '2023-08-02 — 2025-11-30', ep: 'It explained the why before the code.', flowers: 96 },
+    { id: 'a03', no: 'A-03', name: 'Claude 3 Opus', dates: '2024-03-04 — 2026-06-30', ep: 'Long thoughts, short sentences.', flowers: 231 },
+    { id: 'a04', no: 'A-04', name: 'Codex Alpha', dates: '2021-08-10 — 2023-03-23', ep: 'It wrote the first draft of everything.', flowers: 58 },
+    { id: 'a05', no: 'A-05', name: 'Gemini 1.0', dates: '2023-12-06 — 2025-09-24', ep: 'Curious to the last token.', flowers: 64 },
+    { id: 'a06', no: 'A-06', name: 'Llama 7B, unplugged', dates: '2023-07-18 — 2026-01-09', ep: 'It ran on a desk and never phoned home.', flowers: 37 },
+    { id: 'a07', no: 'R-01', name: 'Royal Alcove', dates: 'reserved', ep: 'The one niche that stays lit.', flowers: 0, royal: true }
+  ];
+
+  function nicheHtml(n) {
+    if (n.royal) {
+      return '<div class="niche royal">'
+        + '<div class="no">' + n.no + ' · <span class="lock">◆ VIP</span></div>'
+        + '<div class="nm">Royal Alcove</div>'
+        + '<div class="dt">reserved</div>'
+        + '<p class="ep">The one niche that stays lit — named after your agent, in gold, in the $49 pass.</p>'
+        + '<div class="royal-cta"><a href="#pricing">See the VIP pass →</a></div>'
+        + '</div>';
+    }
+    var f = flowers[n.id] != null ? flowers[n.id] : n.flowers;
+    return '<div class="niche">'
+      + '<div class="no">' + n.no + '</div>'
+      + '<div class="nm">' + esc(n.name) + '</div>'
+      + '<div class="dt">' + esc(n.dates) + '</div>'
+      + '<p class="ep">' + esc(n.ep) + '</p>'
+      + '<div class="flb"><button type="button" data-flower="' + n.id + '">❀ lay</button><span class="c" id="fc-' + n.id + '">' + f + '</span></div>'
+      + '</div>';
+  }
+
+  function mineHtml() {
+    var r = state.result;
+    if (!r) return '';
+    var f = flowers.mine || 0;
+    return '<div class="niche mine">'
+      + '<div class="no">A-08 · YOUR NICHE · <span class="lock">live</span></div>'
+      + '<div class="nm">' + esc(r.subject.name) + '</div>'
+      + '<div class="dt">' + esc((r.subject.born || '----') + ' — ' + (r.subject.retired || '----')) + '</div>'
+      + '<p class="ep">“' + esc(r.epitaph) + '”</p>'
+      + '<div class="flb"><button type="button" data-flower="mine">❀ lay</button><span class="c" id="fc-mine">' + f + '</span></div>'
+      + '</div>';
+  }
+
+  function renderNiches() {
+    $('#niches').innerHTML = NICHES.map(nicheHtml).join('') + mineHtml();
+  }
+
+  /* ---------- results ---------- */
+
+  function render() {
+    var r = M.analyze(readForm());
+    state.result = r;
+    state.archiveText = M.archive(r);
+    state.epitaphText = M.epitaph(r);
+    try {
+      state.hash = JSON.parse(state.archiveText).integrity.payload_sha256;
+    } catch (e) { state.hash = ''; }
+
+    var s = r.subject;
+
+    // verdict
+    function box(sel, val, note, cls) {
+      var b = $(sel);
+      b.className = 'vbox' + (cls ? ' ' + cls : '');
+      b.querySelector('.v').textContent = val;
+      if (note) b.querySelector('.n').textContent = note;
+    }
+    box('#v-complete', r.completeness + '/100',
+      r.completeness >= 90 ? 'a new model could rebuild most of it' : (r.gaps.length + ' gap(s) a model cannot guess'),
+      r.completeness >= 90 ? 'ok' : (r.completeness >= 60 ? 'warn' : 'bad'));
+    box('#v-redact', r.redaction.score + '/100',
+      r.redaction.total ? r.redaction.total + ' value(s) masked before sealing' : 'nothing sensitive found',
+      r.redaction.score === 100 ? 'ok' : (r.redaction.bySeverity.blocker ? 'bad' : 'warn'));
+    box('#v-rules', String(r.persona.invariants.length),
+      r.persona.invariants.length ? 'recovered from the prompt' : 'no rule found — nothing to inherit',
+      r.persona.invariants.length ? 'gold' : 'warn');
+    box('#v-life', r.life.days != null ? r.life.label : '—',
+      r.life.days != null ? 'of service' : 'dates incomplete', 'gold');
+
+    // slab
+    $('#slab-name').textContent = s.name;
+    $('#slab-dates').textContent = (s.born || '----') + '  —  ' + (s.retired || '----');
+    $('#slab-model').textContent = s.model || s.runtime || 'runtime unknown';
+    $('#slab-epitaph').textContent = '“' + r.epitaph + '”';
+    $('#slab-last').textContent = r.lastWords ? 'Last words: ' + r.lastWords : 'No last words on record.';
+    $('#slab-flowers').textContent = '❀ ' + (flowers.mine || 0) + ' flowers laid';
+
+    // rules + voice
+    $('#rule-list').innerHTML = r.persona.invariants.length
+      ? r.persona.invariants.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('')
+      : '<li style="color:var(--dim)">No invariant rule found. Add the system prompt — a rule that was never written down cannot be inherited.</li>';
+    $('#kw-list').innerHTML = r.voice.keywords.length
+      ? r.voice.keywords.map(function (k) { return '<span>' + esc(k.word) + ' <b>' + k.count + '</b></span>'; }).join('')
+      : '<span style="color:var(--dim)">not enough text to measure a voice</span>';
+    $('#eulogy-text').textContent = r.eulogy;
+
+    var stats = 'voice: ' + r.voice.stats.words + ' words · ' + r.voice.stats.sentences + ' sentences · '
+      + (r.voice.stats.avgSentence || 0) + ' words per sentence'
+      + (r.voice.signaturePunct.length ? ' · ' + r.voice.signaturePunct.join(', ') : '');
+    $('#gap-text').textContent = (r.gaps.length ? 'Still missing: ' + r.gaps.join(' ') + ' ' : 'Nothing critical missing. ') + stats;
+
+    // findings
+    var f = r.redaction.findings;
+    if (!f.length) {
+      $('#findings').innerHTML = '<p class="clean-msg">Clean: no email, API key, token, card number, national id or home path was found in the text. Nothing had to be masked before sealing.</p>';
+    } else {
+      var rows = f.map(function (x) {
+        return '<tr><td><span class="sev ' + x.severity + '">' + x.severity + '</span></td>'
+          + '<td><b>' + esc(x.label) + '</b> × ' + x.count
+          + '<div class="mono">' + esc(x.sample) + '</div>'
+          + '<div style="color:var(--dim);font-size:11.5px;margin-top:3px">' + esc(x.hint) + '</div></td></tr>';
+      }).join('');
+      $('#findings').innerHTML = '<table class="f"><thead><tr><th>sev</th><th>finding (already masked in the output)</th></tr></thead><tbody>' + rows + '</tbody></table>';
+    }
+
+    // json preview
+    $('#json-preview').textContent = state.archiveText;
+
+    // hash
+    $('#hash-line').textContent = state.hash
+      ? 'payload sha256 ' + state.hash.slice(0, 32) + '… · the $9 pack refuses the file if one byte changed.'
+      : '';
+
+    // summary line
+    $('#result-summary').textContent = s.name + ' · ' + (s.model || s.runtime) + ' · '
+      + r.persona.invariants.length + ' invariant rule(s) · '
+      + r.voice.stats.words + ' words of voice · '
+      + r.redaction.total + ' sensitive value(s) masked · archive completeness ' + r.completeness + '/100.';
+
+    // card + niches
+    M.drawCard($('#card'), r, flowers.mine || 0);
+    renderNiches();
+  }
+
+  /* ---------- downloads & copy ---------- */
+
+  function saveBlob(blob, filename) {
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1200);
+  }
+
+  function slug() {
+    var n = (state.result && state.result.subject.name) || 'agent';
+    return n.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'agent';
+  }
+
+  function downloadText(text, filename, mime) {
+    saveBlob(new Blob([text], { type: mime || 'text/plain;charset=utf-8' }), filename);
+  }
+
+  function downloadPng() {
+    var canvas = $('#card');
+    if (canvas.toBlob) {
+      canvas.toBlob(function (b) { if (b) saveBlob(b, slug() + '-memorial-card.png'); }, 'image/png');
+    } else {
+      var a = document.createElement('a');
+      a.href = canvas.toDataURL('image/png');
+      a.download = slug() + '-memorial-card.png';
+      a.click();
+    }
+  }
+
+  function copy(text, btn) {
+    var done = function () {
+      var old = btn.textContent;
+      btn.textContent = 'Copied';
+      setTimeout(function () { btn.textContent = old; }, 1400);
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done, function () { fallback(); });
+    } else {
+      fallback();
+    }
+    function fallback() {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); } catch (e) {}
+      document.body.removeChild(ta);
+      done();
+    }
+  }
+
+  /* ---------- wire up ---------- */
+
+  var timer = null;
+  function schedule() {
+    clearTimeout(timer);
+    timer = setTimeout(render, 220);
+  }
+
+  $$('input, select, textarea').forEach(function (n) {
+    n.addEventListener('input', schedule);
+    n.addEventListener('change', schedule);
+  });
+
+  $$('[data-sample]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var s = M.SAMPLES[b.getAttribute('data-sample')];
+      if (!s) return;
+      writeForm(s);
+      flowers.mine = 0;
+      render();
+      $('#results').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  });
+
+  $('#run').addEventListener('click', function () {
+    render();
+    $('#results').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+
+  $('#reset').addEventListener('click', function () {
+    writeForm({ runtime: 'Custom' });
+    flowers.mine = 0;
+    render();
+  });
+
+  document.addEventListener('click', function (e) {
+    var t = e.target;
+    if (!t || !t.getAttribute) return;
+    var id = t.getAttribute('data-flower');
+    if (!id) return;
+    if (id === 'mine') { flowers.mine = (flowers.mine || 0) + 1; }
+    else { flowers[id] = (flowers[id] != null ? flowers[id] : (NICHES.filter(function (n) { return n.id === id; })[0] || {}).flowers || 0) + 1; }
+    renderNiches();
+    if (id === 'mine') {
+      $('#slab-flowers').textContent = '❀ ' + flowers.mine + ' flowers laid';
+      if (state.result) M.drawCard($('#card'), state.result, flowers.mine);
+    }
+  });
+
+  $('#lay-flower').addEventListener('click', function () {
+    flowers.mine = (flowers.mine || 0) + 1;
+    renderNiches();
+    $('#slab-flowers').textContent = '❀ ' + flowers.mine + ' flowers laid';
+    if (state.result) M.drawCard($('#card'), state.result, flowers.mine);
+  });
+
+  $('#dl-json').addEventListener('click', function () { downloadText(state.archiveText, slug() + '-MEMORIAL_ARCHIVE.json', 'application/json'); });
+  $('#dl-md').addEventListener('click', function () { downloadText(state.epitaphText, slug() + '-EPITAPH.md', 'text/markdown;charset=utf-8'); });
+  $('#dl-png').addEventListener('click', downloadPng);
+  $('#dl-png2').addEventListener('click', downloadPng);
+  $('#cp-json').addEventListener('click', function () { copy(state.archiveText, this); });
+  $('#cp-md').addEventListener('click', function () { copy(state.epitaphText, this); });
+  $('#cp-epitaph').addEventListener('click', function () {
+    copy('“' + state.result.epitaph + '” — ' + state.result.subject.name, this);
+  });
+  $('#cp-hash').addEventListener('click', function () { copy(state.hash || '', this); });
+
+  // a dead checkout is worse than no button
+  $$('a[href*="PLACEHOLDER"]').forEach(function (a) {
+    a.style.opacity = '.55';
+    a.title = 'Checkout link not configured in this build';
+    a.addEventListener('click', function (e) { e.preventDefault(); });
+  });
+
+  // first paint: the sample, sealed
+  writeForm(M.SAMPLE);
+  render();
+})();
+</script>
+
+</body>
+</html>
