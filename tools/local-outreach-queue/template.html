@@ -300,7 +300,7 @@ Or paste JSON: [{"Name":"...","Phone":"..."}, ...].  Nothing is sent anywhere.">
     <p class="price"><b>$9</b> one-time · no subscription · ZIP download, your licence forever</p>
     <ul>
       <li><b><code>local-outreach-cli</code></b> — Python 3.8+, standard library only, no network, no dependency to install. Point it at the export your shop already has.</li>
-      <li><b>E.164 clean</b> — <code>clean leads.csv --country KR --fix-out</code> rewrites every number, keeps the original beside it, drops the duplicates and exits non-zero on what remains wrong, so a typo never becomes a wrong WhatsApp.</li>
+      <li><b>E.164 clean</b> — <code>clean leads.csv --country KR --dedupe --out cleaned.csv</code> rewrites every number, keeps the original beside it, drops the duplicates, and with <code>--strict</code> exits non-zero on what remains wrong, so a typo never becomes a wrong WhatsApp.</li>
       <li><b>Reads <code>.xlsx</code> directly</b> — Excel's own format, any sheet, chosen columns; no "save as CSV" step that silently mangles the leading zero of 010.</li>
       <li><b>Campaign split</b> — <code>split leads.csv --size 50 --by city</code> writes the chunks plus a manifest, so a 5,000-row list becomes 100 sends you can actually finish and count.</li>
       <li><b>Follow-up report</b> — <code>report state.csv --today 2026-12-17</code> prints who is overdue, who is due today and who was messaged and never answered, as Markdown for your notes or CSV for a sheet.</li>
