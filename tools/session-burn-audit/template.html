@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>session-burn-audit — find the dollars your AI coding agent burns in its own session logs</title>
+<meta name="description" content="Drop a Claude Code or Codex CLI session .jsonl log and see the six token-waste patterns it contains: retry loops, duplicate reads, context bloat, huge MCP/tool output, premium model on trivial turns, and duplicate response IDs. Priced at 2026-12-16 Anthropic / OpenAI list prices. 100% in your browser: nothing is uploaded." />
+<link rel="canonical" href="https://luckystore1.github.io/mutantgate/session-burn-audit/" />
+<style>
+  :root{
+    --bg:#0b0e14; --card:#121722; --card2:#0e131c; --border:#232b3b; --text:#e6edf3;
+    --muted:#8b949e; --accent:#3fb950; --warn:#d29922; --crit:#f85149; --blue:#58a6ff;
+    --purple:#bc8cff; --btn:#238636; --btn2:#2ea043;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);line-height:1.55;
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    padding:22px 16px 70px}
+  .wrap{max-width:1000px;margin:0 auto}
+  a{color:var(--blue)}
+  .top{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:13px;color:var(--muted)}
+  .top a{color:var(--muted);text-decoration:none}
+  .top a:hover{color:var(--text)}
+  h1{font-size:clamp(26px,4.2vw,40px);line-height:1.15;margin:18px 0 10px;letter-spacing:-0.02em}
+  .lede{font-size:17px;color:#c9d1d9;max-width:820px;margin:0 0 14px}
+  .badges{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 22px}
+  .badge{display:inline-block;font-size:12px;font-weight:600;padding:4px 11px;border-radius:999px;
+    background:rgba(63,185,80,.12);color:var(--accent);border:1px solid rgba(63,185,80,.35)}
+  .badge.blue{background:rgba(88,166,255,.10);color:var(--blue);border-color:rgba(88,166,255,.3)}
+  .badge.grey{background:rgba(139,148,158,.1);color:var(--muted);border-color:var(--border)}
+  .panel{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:18px;margin:0 0 18px}
+  .panel h2{font-size:16px;margin:0 0 4px}
+  .panel .hint{color:var(--muted);font-size:13px;margin:0 0 14px}
+  .btn{display:inline-block;background:#1b2230;color:var(--text);border:1px solid var(--border);
+    padding:8px 13px;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;text-decoration:none}
+  .btn:hover{border-color:#3a465d;background:#222b3b}
+  .btn.primary{background:var(--btn);border-color:var(--btn);color:#fff}
+  .btn.primary:hover{background:var(--btn2)}
+  .btn.ghost{background:transparent;color:var(--blue);border-color:var(--border)}
+  .btn.sm{padding:5px 10px;font-size:12px;font-weight:500}
+  .btn[disabled]{opacity:.5;cursor:not-allowed}
+  .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+  .toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:12px}
+  textarea{width:100%;min-height:210px;background:#090c10;color:var(--text);
+    border:1px solid var(--border);border-radius:10px;padding:12px;font-size:12.5px;
+    font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;resize:vertical;line-height:1.5;
+    tab-size:2}
+  textarea:focus{outline:none;border-color:var(--blue)}
+  .drop{border:1.5px dashed #303a4d;border-radius:12px;padding:16px;margin:0 0 12px;text-align:center;
+    color:var(--muted);font-size:13px;background:#0b1018;transition:border-color .15s,background .15s}
+  .drop.hover{border-color:var(--blue);background:rgba(88,166,255,.07);color:var(--text)}
+  .drop b{color:var(--text)}
+  .drop input[type=file]{display:none}
+  .chip{font-size:11px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;
+    padding:2px 9px;border-radius:999px;border:1px solid var(--border);color:var(--muted);background:#0b1018;white-space:nowrap}
+  .chip.on{color:var(--blue);border-color:rgba(88,166,255,.4);background:rgba(88,166,255,.1)}
+  .chip.crit{color:var(--crit);border-color:rgba(248,81,73,.4);background:rgba(248,81,73,.1)}
+  .chip.warn{color:var(--warn);border-color:rgba(210,153,34,.4);background:rgba(210,153,34,.1)}
+  .chip.good{color:var(--accent);border-color:rgba(63,185,80,.4);background:rgba(63,185,80,.1)}
+  .chip.grey{color:var(--muted)}
+  .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:4px 0 16px}
+  .tile{background:var(--card2);border:1px solid var(--border);border-radius:10px;padding:12px 13px}
+  .tile .k{font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+  .tile .v{font-size:22px;font-weight:700;margin-top:2px;font-variant-numeric:tabular-nums}
+  .tile .n{font-size:12px;color:var(--muted)}
+  .tile.alert .v{color:var(--crit)}
+  .tile.good .v{color:var(--accent)}
+  .tile.warn .v{color:var(--warn)}
+  .verdict{border-radius:12px;padding:14px 16px;margin:0 0 14px;border:1px solid;font-size:14px}
+  .verdict b{font-size:15px}
+  .verdict.burned{border-color:rgba(248,81,73,.45);background:rgba(248,81,73,.09)}
+  .verdict.burned b{color:#ff8b84}
+  .verdict.leaky{border-color:rgba(210,153,34,.45);background:rgba(210,153,34,.08)}
+  .verdict.leaky b{color:#e5b45a}
+  .verdict.lean{border-color:rgba(63,185,80,.45);background:rgba(63,185,80,.08)}
+  .verdict.lean b{color:var(--accent)}
+  .verdict .sub{color:var(--muted);font-size:13px;margin-top:4px}
+  .finding{border:1px solid var(--border);border-radius:12px;padding:14px 15px;margin:0 0 12px;background:var(--card2)}
+  .finding.critical{border-left:3px solid var(--crit)}
+  .finding.warn{border-left:3px solid var(--warn)}
+  .finding.info{border-left:3px solid var(--blue)}
+  .finding.clean{opacity:.62}
+  .finding .head{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:6px}
+  .finding .rid{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:11px;
+    font-weight:700;color:var(--muted);border:1px solid var(--border);border-radius:5px;padding:0 5px}
+  .finding h3{font-size:14.5px;margin:0;font-weight:650;line-height:1.35;flex:1 1 320px}
+  .finding .summary{font-size:13px;color:#c9d1d9;margin:2px 0 8px}
+  .finding .metric{font-size:13px;color:var(--muted);margin:0 0 8px}
+  .finding .metric b{font-size:17px;color:#fff;font-variant-numeric:tabular-nums}
+  .finding .metric b.crit{color:#ff8b84}
+  .finding .metric b.warn{color:#e5b45a}
+  .finding .lbl{font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin:8px 0 2px;font-weight:700}
+  .finding p{margin:0;font-size:13px;color:#c9d1d9}
+  .finding .fix{color:#a5d6ff}
+  .ev{margin:4px 0 0;padding:0;list-style:none}
+  .ev li{font-size:12px;color:#c9d1d9;padding:6px 8px;border:1px solid #1b2230;border-radius:8px;margin-bottom:6px;background:#0b1018}
+  .ev .where{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:var(--muted);margin-right:6px}
+  .ev .snip{display:block;color:var(--muted);font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+    font-size:11.5px;margin-top:3px;white-space:pre-wrap;word-break:break-word}
+  .exports{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 4px}
+  .empty{color:var(--muted);font-size:13px;padding:8px 0}
+  .hidden{display:none!important}
+  .pro{background:linear-gradient(135deg,rgba(248,81,73,.10),rgba(88,166,255,.08));
+    border:1px solid rgba(248,81,73,.34);border-radius:14px;padding:20px;margin:24px 0 18px}
+  .pro h2{margin:8px 0 6px;font-size:21px}
+  .pro ul{margin:10px 0 16px 20px;padding:0;color:#c9d1d9;font-size:14px}
+  .pro li{margin-bottom:7px}
+  .pro .price{font-size:15px;color:#c9d1d9;margin:0 0 12px}
+  .pro .price b{font-size:22px;color:#fff}
+  .pro .fine{font-size:12px;color:var(--muted);margin:10px 0 0;max-width:720px}
+  .colophon{border-top:1px solid var(--border);margin-top:26px;padding-top:16px;font-size:13px;color:var(--muted)}
+  .colophon h3{font-size:13px;color:var(--text);margin:16px 0 6px}
+  .colophon ol,.colophon ul{margin:6px 0 0 18px;padding:0}
+  .colophon li{margin-bottom:5px}
+  code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px;
+    background:#0b1018;border:1px solid var(--border);border-radius:4px;padding:1px 4px}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th,td{padding:7px 9px;text-align:left;border-bottom:1px solid #1b2230;vertical-align:top}
+  th{background:#0e131c;color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.04em}
+  tr:last-child td{border-bottom:none}
+  .tw{overflow-x:auto;border:1px solid var(--border);border-radius:10px}
+  .split{font-size:13px;color:#c9d1d9;margin:0 0 18px;padding:10px 13px;border:1px solid var(--border);
+    border-radius:10px;background:var(--card2);max-width:900px}
+  .split b{color:#fff}
+  .split .f{color:var(--accent)}
+  .split a{color:var(--blue);text-decoration:none;white-space:nowrap}
+  .result-cta{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;justify-content:space-between;
+    margin:14px 0 0;padding:14px 0 0;border-top:1px solid var(--border)}
+  .result-cta p{margin:0;font-size:13px;color:#c9d1d9;flex:1 1 460px;max-width:720px}
+  .result-cta b{color:#fff}
+  .result-cta .btn{flex:0 0 auto}
+  .cols{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  @media(max-width:640px){
+    .cols{grid-template-columns:1fr}
+    body{padding:18px 12px 60px}
+    .tile .v{font-size:19px}
+  }
+  pre.small{background:#0b1018;border:1px solid var(--border);border-radius:8px;padding:10px;overflow-x:auto;
+    font-size:12px;color:#c9d1d9;line-height:1.5}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <a href="../">&larr; MutantGate tools</a>
+    <span>session-burn-audit <span class="chip" id="verChip">v1.0</span></span>
+  </div>
+
+  <h1>Your AI coding agent burned money in that session. Paste the log and see exactly where.</h1>
+  <p class="lede">
+    Drop a Claude Code (<code>~/.claude/projects/*.jsonl</code>) or Codex CLI
+    (<code>~/.codex/sessions/rollout-*.jsonl</code>) session log — or press a sample. session-burn-audit
+    checks six token-waste patterns in one pass, removes duplicate response IDs before adding anything up,
+    and prices the waste in dollars at the 2026-12-16 Anthropic / OpenAI list prices.
+    Everything runs in this tab: <b>the log never leaves your machine.</b>
+  </p>
+  <div class="badges">
+    <span class="badge">100% in your browser — nothing uploaded</span>
+    <span class="badge blue">No sign-up, no install</span>
+    <span class="badge grey">Claude Code + Codex CLI logs</span>
+  </div>
+
+  <p class="split">
+    <b class="f">Free, in this tab:</b> drop one log, read all six findings and the dollar estimate, as often as
+    you like. &nbsp;·&nbsp; <b>$9 once:</b> the same engine as a batch CLI over your whole <code>~/.claude/projects</code>,
+    a <code>--ci</code> gate, and a <code>PreToolUse</code> hook that stops the third identical failing call before it is paid for.
+    <a href="#pro">What the pack adds ↓</a>
+  </p>
+
+  <div class="panel">
+    <div class="toolbar">
+      <div class="row">
+        <button class="btn primary" type="button" id="checkBtn">Audit this log</button>
+        <button class="btn" type="button" id="resetBtn">Clear</button>
+      </div>
+      <div class="row">
+        <span class="chip" id="fmtChip">waiting for input</span>
+        <span class="chip grey" id="sizeChip">0 chars</span>
+      </div>
+    </div>
+
+    <div class="row" style="margin-bottom:12px">
+      <span style="font-size:12px;color:var(--muted)">No log handy? Try one:</span>
+      <button class="btn sm" type="button" data-sample="claude">Sample: Claude Code session</button>
+      <button class="btn sm" type="button" data-sample="codex">Sample: Codex CLI rollout</button>
+    </div>
+
+    <label class="drop" id="drop">
+      <input type="file" id="fileInput" accept=".jsonl,.json,.log,.txt,text/plain,application/json" multiple />
+      <span><b>Drop your .jsonl session log here</b> — or click to choose a file (several files are fine).<br />
+      Files are read with the browser's FileReader and never leave this tab.</span>
+    </label>
+
+    <textarea id="input" spellcheck="false" placeholder="Or paste the raw JSONL here (one JSON object per line), from any of:
+
+  ~/.claude/projects/<project>/<session-id>.jsonl          Claude Code
+  ~/.codex/sessions/YYYY/MM/DD/rollout-*.jsonl              Codex CLI
+
+Ctrl / ⌘ + Enter audits immediately. Nothing is uploaded, stored or fetched."></textarea>
+
+    <div class="row" style="margin-top:10px;justify-content:space-between">
+      <span class="empty" id="status">Not audited yet. Paste a log, drop a file — or press one of the samples above.</span>
+      <span class="empty">Ctrl / ⌘ + Enter</span>
+    </div>
+  </div>
+
+  <div id="results" class="hidden">
+    <div class="panel" style="padding:16px">
+      <div id="verdict"></div>
+      <div class="tiles" id="tiles"></div>
+      <div class="row" style="justify-content:space-between;margin:0 0 10px">
+        <span class="chip" id="patternChip">6 patterns checked</span>
+        <span class="empty" style="padding:0" id="runMeta"></span>
+      </div>
+      <div id="patterns"></div>
+      <div class="exports">
+        <button class="btn" type="button" id="mdBtn">Download the report (.md)</button>
+        <button class="btn ghost" type="button" id="jsonBtn">Download findings (.json)</button>
+        <button class="btn ghost" type="button" id="copyBtn">Copy summary</button>
+      </div>
+      <p class="empty" style="margin:8px 0 0">
+        The report lists each pattern, the estimated waste, why it happens and the fix — ready for a PR description or a team retro.
+      </p>
+      <div class="result-cta">
+        <p id="resCtaText">
+          <b>Audited once, in this tab.</b> The next session and the next repo mean pasting it here again.
+          The $9 pack runs this engine over your whole log history as a <b>CLI</b>, gates CI with
+          <code>--ci</code>, and installs a <b>PreToolUse hook</b> that denies the third identical failing call
+          before the model pays for it again.
+        </p>
+        <a class="btn primary" id="resBuy" href="https://buy.polar.sh/polar_cl_Wgx2jzZggsQcgvwrWtdcEumH9pTfdQkP2nkZm32yJak" target="_blank" rel="noopener">Get the $9 pack</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="pro" id="pro">
+    <span class="badge grey">$9 one-time · Pro pack</span>
+    <h2>Stop the retry loop before it is paid for — and audit every log you already have</h2>
+    <p class="price"><b>$9</b> one-time · no subscription · ZIP download, your licence forever</p>
+    <ul>
+      <li><b><code>session_burn_audit.py</code> CLI</b> — Python 3.8+, zero dependencies, no network. Scans whole directories of Claude Code / Codex CLI logs (streams large files), JSON + Markdown report, <code>--list-rules</code>.</li>
+      <li><b><code>--ci</code> gate</b> — exits 1 when estimated waste passes <code>--fail-over-usd</code> or any <code>--fail-on SB001,SB003</code> rule fires, so a loop-heavy agent PR cannot merge unnoticed.</li>
+      <li><b>PreToolUse loop-blocking hook</b> — <code>hooks/loop_guard.py</code>: after 2 failures of the exact same call it denies the 3rd with exit 2 (the reason is shown to Claude); the 7th identical call in a 2-hour window is denied too; a success resets the counter. Per-session state.</li>
+      <li><b>Context &amp; retry cutoff rule pack</b> — <code>CLAUDE.md</code> and <code>AGENTS.md</code> blocks: stop after 2 identical failures, read a file once, <code>/compact</code> at 60k, cap tool output at 8k chars, route routine edits to the mid-tier model.</li>
+      <li><b>Same engine as this page</b> — Python and browser results match on the bundled sample logs (verified by the test suite), so the CLI number is the number you saw here.</li>
+    </ul>
+    <div class="row">
+      <a class="btn primary" id="buyBtn" href="https://buy.polar.sh/polar_cl_Wgx2jzZggsQcgvwrWtdcEumH9pTfdQkP2nkZm32yJak" target="_blank" rel="noopener">Get the $9 pack</a>
+      <span class="empty" id="proNote">Secure checkout by Polar · card or Link · instant download.</span>
+    </div>
+    <p class="fine">
+      The free auditor on this page stays free and stays offline. The pack is the part that runs without thinking:
+      over every log, in CI, and in the hook before the third failing call goes out.
+    </p>
+  </div>
+
+  <div class="colophon">
+    <h3>Where your logs are</h3>
+    <div class="tw">
+      <table>
+        <thead><tr><th>Agent</th><th>Path</th><th>What is in it</th></tr></thead>
+        <tbody>
+          <tr><td>Claude Code</td><td><code>~/.claude/projects/&lt;project&gt;/&lt;session-id&gt;.jsonl</code></td><td><code>assistant</code> / <code>user</code> rows with <code>message.usage</code> (input, cache write, cache read, output), <code>tool_use</code>, <code>tool_result</code> with <code>is_error</code>, and the response <code>message.id</code>.</td></tr>
+          <tr><td>Codex CLI</td><td><code>~/.codex/sessions/YYYY/MM/DD/rollout-*.jsonl</code></td><td><code>session_meta</code>, <code>turn_context</code> (model), <code>response_item</code> (<code>function_call</code> / <code>function_call_output</code>) and <code>event_msg</code> <code>token_count</code> rows.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>The six waste patterns</h3>
+    <div class="tw">
+      <table>
+        <thead><tr><th>ID</th><th>Pattern</th><th>Trigger</th><th>How the waste is priced</th></tr></thead>
+        <tbody>
+          <tr><td><code>SB001</code></td><td>Retry loop</td><td>Same tool call ≥ 3 attempts with ≥ 2 error results</td><td>Cost of every retry after the first (its turn's usage)</td></tr>
+          <tr><td><code>SB002</code></td><td>Duplicate Read</td><td>Same file read again with no Edit / Write in between</td><td>Re-read content (~chars / 4 tokens) at the model's input price</td></tr>
+          <tr><td><code>SB003</code></td><td>Context bloat</td><td>≥ 20 turns, prompt peak ≥ 60k tokens, no <code>/compact</code>, ≥ 100k excess tokens</td><td>Tokens above 60k, per turn, at the cache-read price</td></tr>
+          <tr><td><code>SB004</code></td><td>Huge tool output</td><td>One tool/MCP result &gt; 8,000 chars carried through ≥ 2 later turns</td><td>Tokens (~chars / 4) × later turns, at the cache-read price</td></tr>
+          <tr><td><code>SB005</code></td><td>Over-provisioned model</td><td>Premium model (≥ $4 / 1M input) on a simple turn: prompt ≤ 300 chars, ≤ 2 small calls, ≤ 600 output tokens</td><td>Actual turn cost minus the same tokens on Sonnet 5.5 / GPT-6.1 Terra</td></tr>
+          <tr><td><code>SB006</code></td><td>Duplicate response IDs</td><td>Assistant rows sharing one response ID</td><td>Rows are merged and counted once; the double count a naive sum would have added is reported as avoided</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Price snapshot — 2026-12-16 list prices (USD per 1M tokens)</h3>
+    <div class="tw">
+      <table>
+        <thead><tr><th>Model</th><th>Input</th><th>Output</th><th>Cached input</th></tr></thead>
+        <tbody>
+          <tr><td>Claude Opus 5.5</td><td>$4.00</td><td>$20.00</td><td>$0.20</td></tr>
+          <tr><td>Claude Opus 5 / 4.5–4.8</td><td>$5.00</td><td>$25.00</td><td>$0.50</td></tr>
+          <tr><td>Claude Opus 4.1 / 4</td><td>$15.00</td><td>$75.00</td><td>$1.50</td></tr>
+          <tr><td>Claude Sonnet 5.5</td><td>$2.00</td><td>$10.00</td><td>$0.10</td></tr>
+          <tr><td>Claude Sonnet 4.6 / 4.5 / 4</td><td>$3.00</td><td>$15.00</td><td>$0.30</td></tr>
+          <tr><td>Claude Haiku 5.5</td><td>$0.10</td><td>$0.50</td><td>$0.01</td></tr>
+          <tr><td>Claude Haiku 4.5</td><td>$1.00</td><td>$5.00</td><td>$0.10</td></tr>
+          <tr><td>GPT-6.3 Astra</td><td>$8.00</td><td>$40.00</td><td>$0.40</td></tr>
+          <tr><td>GPT-6.2 Sol</td><td>$2.00</td><td>$10.00</td><td>$0.10</td></tr>
+          <tr><td>GPT-6.1 Terra</td><td>$1.00</td><td>$5.00</td><td>$0.05</td></tr>
+          <tr><td>GPT-6 Luna</td><td>$0.10</td><td>$0.50</td><td>$0.01</td></tr>
+          <tr><td>GPT-5.5</td><td>$5.00</td><td>$30.00</td><td>$0.50</td></tr>
+          <tr><td>GPT-5 / GPT-5 Codex</td><td>$1.25</td><td>$10.00</td><td>$0.125</td></tr>
+          <tr><td>GPT-5 mini</td><td>$0.25</td><td>$2.00</td><td>$0.025</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p style="margin-top:8px">
+      Sources: <a href="https://platform.claude.com/docs/en/about-claude/pricing" rel="noopener">Anthropic pricing</a> and
+      <a href="https://developers.openai.com/api/docs/pricing" rel="noopener">OpenAI API pricing</a>, read 2026-12-16.
+      Cache-write rates use each provider's 5-minute write price. Tool-output tokens are estimated as characters / 4.
+    </p>
+
+    <h3>What it deliberately does not do</h3>
+    <ul>
+      <li>It does not upload, store, or send your log anywhere. No <code>fetch</code>, no cookies, no analytics — open DevTools with the page loaded and watch: no requests.</li>
+      <li>It does not replace your provider's billing dashboard. It is a fast, local estimate from the session log so you can see <em>which habit</em> is costing money and fix it.</li>
+      <li>It does not judge whether the agent's work was correct — only what the log shows was paid for twice.</li>
+    </ul>
+
+    <h3>Method notes</h3>
+    <ul>
+      <li>Dedupe first: assistant rows sharing one <code>message.id</code> (streamed content blocks, retried writes) are merged and their usage is counted once. The dollars a naive sum would have double-counted are shown separately.</li>
+      <li>Patterns overlap — a retry inside a bloated session is counted in both — so the total is an upper-bound estimate of recoverable spend, not a bill adjustment.</li>
+      <li>Your plan discount or batch pricing changes the absolute dollars, not the ratios.</li>
+    </ul>
+
+    <p style="margin-top:14px">
+      Built by <a href="../">MutantGate</a>. Same family: <a href="../webhook-guard/">webhook-guard</a> (Stripe webhook bugs),
+      <a href="../migration-guard/">migration-guard</a> (destructive DB migrations),
+      <a href="../reconcile-lite/">reconcile-lite</a> (invoices ↔ receipts),
+      <a href="../supa-guard/">supa-guard</a> (RLS &amp; secret leaks). MIT. No tracking, no cookies, no account.
+    </p>
+  </div>
+</div>
+
+<script>
+/*__ENGINE__*/
+</script>
+<script>
+(function () {
+  'use strict';
+
+  // Polar $9 checkout link — live mode, set at build time.
+  var CHECKOUT_URL = 'https://buy.polar.sh/polar_cl_Wgx2jzZggsQcgvwrWtdcEumH9pTfdQkP2nkZm32yJak';
+
+  var $ = function (id) { return document.getElementById(id); };
+  var input = $('input'), results = $('results'), patternsEl = $('patterns');
+  var fmtChip = $('fmtChip'), sizeChip = $('sizeChip'), statusEl = $('status');
+  var patternChip = $('patternChip'), runMeta = $('runMeta');
+  var lastResult = null, timer = null, sourceLabel = '';
+
+  var FMT_LABEL = { claude: 'Claude Code JSONL', codex: 'Codex CLI JSONL', mixed: 'mixed logs', unknown: 'unrecognised input', empty: 'empty' };
+  var SEV_LABEL = { critical: 'critical', warn: 'warning', info: 'info' };
+
+  function esc(s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+  function money(x) {
+    x = Number(x) || 0;
+    if (x === 0) return '$0.00';
+    if (Math.abs(x) < 0.01) return '$' + x.toFixed(4);
+    return '$' + x.toFixed(2);
+  }
+  function int(x) { return (Number(x) || 0).toLocaleString('en-US'); }
+  function pct(x) { return Math.round((Number(x) || 0) * 1000) / 10 + '%'; }
+  function setStatus(text) { statusEl.textContent = text; }
+
+  function updateChips() {
+    var t = input.value;
+    sizeChip.textContent = int(t.length) + ' chars';
+    if (!t.trim()) { fmtChip.textContent = 'waiting for input'; fmtChip.className = 'chip'; return; }
+    fmtChip.textContent = 'ready to audit';
+    fmtChip.className = 'chip on';
+  }
+
+  function tpl(list, cls) {
+    return '<div class="tile ' + (cls || '') + '"><div class="k">' + esc(list[0]) + '</div><div class="v">' + esc(list[1]) + '</div><div class="n">' + esc(list[2]) + '</div></div>';
+  }
+
+  function render(result) {
+    lastResult = result;
+    var s = result.totals;
+
+    // Verdict
+    var vclass, vtitle, vsub;
+    if (result.verdict === 'burned') {
+      vclass = 'burned';
+      vtitle = 'Estimated recoverable waste: ' + money(s.wastedUsd) + ' — ' + result.findings.length + ' of 6 patterns fired';
+      vsub = 'Out of ' + money(s.totalCostUsd) + ' spent in this log (' + pct(s.wastedShare) + '). ' +
+        'The cards below show each pattern, the evidence lines and the fix.';
+    } else if (result.verdict === 'leaky') {
+      vclass = 'leaky';
+      vtitle = 'Small leaks: ' + money(s.wastedUsd) + ' recoverable';
+      vsub = result.findings.length + ' pattern(s) fired out of ' + money(s.totalCostUsd) + ' spent. Worth a look before the next long session.';
+    } else {
+      vclass = 'lean';
+      vtitle = 'Lean session — no measurable waste in these 6 patterns';
+      vsub = 'Spend ' + money(s.totalCostUsd) + ' across ' + s.turns + ' turn(s). Keep reading files once and compacting at 60k.';
+    }
+    $('verdict').innerHTML = '<div class="verdict ' + vclass + '"><b>' + esc(vtitle) + '</b><div class="sub">' + esc(vsub) + '</div></div>';
+
+    // Tiles
+    var tiles = [
+      ['Total spend', money(s.totalCostUsd), int(s.totalTokens) + ' tokens'],
+      ['Recoverable waste', money(s.wastedUsd), pct(s.wastedShare) + ' of spend', s.wastedUsd >= 1 ? 'alert' : (s.wastedUsd > 0.0005 ? 'warn' : 'good')],
+      ['Turns', int(s.turns), s.sessions + ' session' + (s.sessions === 1 ? '' : 's')],
+      ['Duplicate IDs removed', int(s.duplicateRecordsRemoved), money(s.doubleCountedUsdAvoided) + ' double count avoided', s.duplicateRecordsRemoved ? 'warn' : ''],
+      ['Prompt tokens', int(s.promptTokens), 'cache read ' + int(s.cacheReadTokens)]
+    ];
+    var html = '';
+    for (var i = 0; i < tiles.length; i++) html += tpl(tiles[i], tiles[i][3]);
+    $('tiles').innerHTML = html;
+
+    patternChip.textContent = result.findings.length + ' of 6 patterns fired';
+    patternChip.className = 'chip ' + (result.findings.length ? (result.findings[0].severity === 'critical' ? 'crit' : 'warn') : 'good');
+    runMeta.textContent = (result.filename || sourceLabel || 'pasted log') + ' · ' + result.format + ' · ' + int(s.lines) + ' lines' + (s.malformedLines ? ' · ' + s.malformedLines + ' malformed skipped' : '');
+
+    // Pattern cards (all six, in ID order)
+    var cards = '';
+    for (var p = 0; p < result.patterns.length; p++) cards += patternCard(result.patterns[p]);
+    patternsEl.innerHTML = cards;
+
+    // Result CTA text, measured
+    var cta = $('resCtaText');
+    if (cta) {
+      var measured = result.findings.length
+        ? result.findings.length + ' pattern(s) and ' + money(s.wastedUsd) + ' of recoverable waste in ' + int(s.turns) + ' turn(s)'
+        : 'no measurable waste in ' + int(s.turns) + ' turn(s)';
+      cta.innerHTML = '<b>This log: ' + esc(measured) + '. Audited once, in this tab.</b> The next session and the next repo ' +
+        'mean pasting it here again. The $9 pack runs this engine over your whole log history as a <b>CLI</b>, gates CI ' +
+        'with <code>--ci</code>, and installs a <b>PreToolUse hook</b> that denies the third identical failing call before ' +
+        'the model pays for it again.';
+    }
+    var resBuy = $('resBuy');
+    if (resBuy) {
+      if (isRealCheckout(CHECKOUT_URL)) resBuy.href = CHECKOUT_URL;
+      else resBuy.removeAttribute('href');
+    }
+
+    results.classList.remove('hidden');
+    setStatus('Audited ' + int(s.lines) + ' JSONL line(s) in this tab. Nothing was sent anywhere.');
+  }
+
+  function isRealCheckout(u) { return typeof u === 'string' && u.indexOf('https://buy.polar.sh/') === 0 && u.indexOf('REPLACE') === -1; }
+
+  function moneyClass(p) { return p.wastedUsd >= 1 ? 'crit' : 'warn'; }
+
+  function patternCard(p) {
+    var clean = !p.triggered;
+    var cls = 'finding ' + (clean ? 'clean' : p.severity);
+    var h = '<div class="' + cls + '">';
+    h += '<div class="head"><span class="chip ' + (clean ? 'grey' : (p.severity === 'critical' ? 'crit' : (p.severity === 'warn' ? 'warn' : 'on'))) + '">' +
+      (clean ? 'clean' : esc(SEV_LABEL[p.severity] || p.severity)) + '</span>' +
+      '<span class="rid">' + esc(p.id) + '</span><h3>' + esc(p.name) + ' — ' + esc(p.title) + '</h3></div>';
+    h += '<div class="summary">' + esc(p.summary) + '</div>';
+    if (!clean) {
+      if (p.id === 'SB006') {
+        h += '<div class="metric"><b class="warn">' + money(p.avoidedUsd) + '</b> double-counted dollars avoided · ' + int(p.count) + ' duplicate record(s) removed before pricing</div>';
+      } else {
+        h += '<div class="metric"><b class="' + moneyClass(p) + '">' + money(p.wastedUsd) + '</b> estimated waste · ' + int(p.wastedTokens) + ' weighted tokens</div>';
+      }
+      h += '<div class="lbl">Why it happens</div><p>' + esc(p.why) + '</p>';
+      h += '<div class="lbl">Fix</div><p class="fix">' + esc(p.fix) + '</p>';
+      if (p.evidence && p.evidence.length) {
+        h += '<div class="lbl">Evidence' + (p.evidence.length > 4 ? ' (top 4 of ' + p.evidence.length + ')' : '') + '</div><ul class="ev">';
+        var lim = Math.min(4, p.evidence.length);
+        for (var i = 0; i < lim; i++) h += evItem(p, p.evidence[i]);
+        h += '</ul>';
+      }
+    } else {
+      h += '<div class="summary" style="margin:0">' + esc(p.fixShort) + '</div>';
+    }
+    h += '</div>';
+    return h;
+  }
+
+  function evItem(p, e) {
+    var head = '', snip = '';
+    if (p.id === 'SB001') {
+      head = '<span class="where">line ' + esc(e.line) + (e.lines && e.lines.length > 1 ? ' (lines ' + esc(e.lines.join(', ')) + ')' : '') + '</span>' +
+        '<code>' + esc(e.command) + '</code> ×' + int(e.attempts) + ' · ' + int(e.errors) + ' error(s) · ' + money(e.wastedUsd);
+      snip = e.snippet || '';
+    } else if (p.id === 'SB002') {
+      head = '<span class="where">line ' + esc(e.line) + (e.lines && e.lines.length ? ' (+' + esc(e.lines.join(', ')) + ')' : '') + '</span>' +
+        '<code>' + esc(e.file) + '</code> read ' + int(e.reads) + '× · ' + int(e.duplicates) + ' redundant · ~' + int(e.tokens) + ' tokens · ' + money(e.wastedUsd);
+    } else if (p.id === 'SB003') {
+      head = '<span class="where">session ' + esc(String(e.session).slice(0, 18)) + '…</span>' +
+        int(e.turns) + ' turns · peak ' + int(e.peakPrompt) + ' tokens · ' + int(e.overTurns) + ' turns over 60k · excess ' + int(e.excessTokens) + ' tokens · ' + money(e.wastedUsd);
+    } else if (p.id === 'SB004') {
+      head = '<span class="where">line ' + esc(e.line) + '</span><code>' + esc(e.tool) + '</code>' + (e.mcp ? ' <span class="chip on">MCP</span>' : '') +
+        ' · ' + int(e.chars) + ' chars (~' + int(e.tokens) + ' tok) · carried ' + int(e.laterTurns) + ' later turns · ' + money(e.wastedUsd);
+      snip = e.snippet || '';
+    } else if (p.id === 'SB005') {
+      head = '<span class="where">line ' + esc(e.line) + '</span><code>' + esc(e.model) + '</code> → ' + esc(e.altModel) +
+        ' · ' + money(e.actualCost) + ' → ' + money(e.altCost) + ' · saves ' + money(e.saving) + ' · ' + int(e.tokens) + ' tokens';
+      snip = e.user ? 'prompt: ' + e.user : '';
+    } else if (p.id === 'SB006') {
+      head = '<span class="where">line ' + esc(e.line) + '</span><code>' + esc(e.messageId) + '</code> ×' + int(e.records) + ' row(s)' +
+        (e.usageRows > 1 ? ' · ' + int(e.usageRows) + ' usage rows merged' : '') + ' · ' + money(e.avoidedUsd) + ' avoided';
+    }
+    return '<li>' + head + (snip ? '<span class="snip">' + esc(snip) + '</span>' : '') + '</li>';
+  }
+
+  function run() {
+    var text = input.value;
+    updateChips();
+    if (!text.trim()) {
+      results.classList.add('hidden');
+      setStatus('Nothing to audit yet. Paste a log, drop a file or press a sample.');
+      lastResult = null;
+      return;
+    }
+    var result;
+    try {
+      result = SessionBurnAudit.analyze(text, { filename: sourceLabel });
+    } catch (e) {
+      setStatus('Could not read that log: ' + e.message);
+      return;
+    }
+    if (result.format === 'unknown' && result.totals.lines === 0 && result.totals.malformedLines > 0) {
+      setStatus('None of the ' + result.totals.malformedLines + ' line(s) parsed as JSON. Paste raw .jsonl (one JSON object per line).');
+      results.classList.add('hidden');
+      lastResult = null;
+      return;
+    }
+    render(result);
+  }
+
+  function debounced() {
+    clearTimeout(timer);
+    timer = setTimeout(function () {
+      if (input.value.trim().length > 40) run();
+      else { updateChips(); results.classList.add('hidden'); }
+    }, 500);
+  }
+
+  input.addEventListener('input', debounced);
+  input.addEventListener('paste', debounced);
+  input.addEventListener('keydown', function (e) {
+    if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') { e.preventDefault(); run(); }
+  });
+
+  $('checkBtn').addEventListener('click', run);
+  $('resetBtn').addEventListener('click', function () {
+    input.value = '';
+    sourceLabel = '';
+    results.classList.add('hidden');
+    lastResult = null;
+    updateChips();
+    setStatus('Cleared. Nothing was stored.');
+    input.focus();
+  });
+
+  document.querySelectorAll('[data-sample]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var s = SessionBurnAudit.sample(b.getAttribute('data-sample'));
+      sourceLabel = s.filename;
+      input.value = s.text;
+      updateChips();
+      run();
+      results.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  });
+
+  // File drop / picker — browser-local FileReader only.
+  var drop = $('drop'), fileInput = $('fileInput');
+  function readFiles(fileList) {
+    if (!fileList || !fileList.length) return;
+    var files = [].slice.call(fileList);
+    var texts = new Array(files.length);
+    var done = 0, names = [];
+    files.forEach(function (f, idx) {
+      names.push(f.name);
+      var reader = new FileReader();
+      reader.onload = function () {
+        texts[idx] = String(reader.result || '');
+        done++;
+        if (done === files.length) {
+          sourceLabel = names.join(', ');
+          input.value = texts.join('\n');
+          updateChips();
+          setStatus('Loaded ' + files.length + ' file(s): ' + names.join(', '));
+          run();
+          results.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      };
+      reader.onerror = function () {
+        done++;
+        setStatus('Could not read ' + f.name);
+      };
+      reader.readAsText(f);
+    });
+  }
+  ['dragenter', 'dragover'].forEach(function (ev) {
+    drop.addEventListener(ev, function (e) { e.preventDefault(); e.stopPropagation(); drop.classList.add('hover'); });
+  });
+  ['dragleave', 'drop'].forEach(function (ev) {
+    drop.addEventListener(ev, function (e) { e.preventDefault(); e.stopPropagation(); drop.classList.remove('hover'); });
+  });
+  drop.addEventListener('drop', function (e) {
+    if (e.dataTransfer && e.dataTransfer.files) readFiles(e.dataTransfer.files);
+  });
+  fileInput.addEventListener('change', function () { readFiles(fileInput.files); fileInput.value = ''; });
+
+  function download(name, text, type) {
+    var blob = new Blob([text], { type: type || 'text/plain;charset=utf-8' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url; a.download = name;
+    document.body.appendChild(a); a.click();
+    setTimeout(function () { URL.revokeObjectURL(url); a.remove(); }, 500);
+  }
+
+  $('mdBtn').addEventListener('click', function () {
+    if (!lastResult) return;
+    var date = new Date().toISOString().slice(0, 10);
+    download('session-burn-audit-report.md', SessionBurnAudit.toMarkdown(lastResult, { date: date }), 'text/markdown;charset=utf-8');
+  });
+
+  $('jsonBtn').addEventListener('click', function () {
+    if (!lastResult) return;
+    download('session-burn-audit-findings.json', JSON.stringify(lastResult, null, 2), 'application/json');
+  });
+
+  $('copyBtn').addEventListener('click', function () {
+    if (!lastResult) return;
+    var s = lastResult.totals;
+    var lines = ['session-burn-audit: ' + money(s.wastedUsd) + ' recoverable waste of ' + money(s.totalCostUsd) + ' spend (' + pct(s.wastedShare) + ') across ' + s.turns + ' turns.'];
+    lastResult.findings.forEach(function (f) {
+      lines.push('- ' + f.id + ' ' + f.name + ': ' + f.summary + (f.id !== 'SB006' ? ' (' + money(f.wastedUsd) + ')' : ''));
+    });
+    var text = lines.join('\n');
+    var btn = $('copyBtn');
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () {
+        btn.textContent = 'Copied'; setTimeout(function () { btn.textContent = 'Copy summary'; }, 1400);
+      });
+    }
+  });
+
+  // Pro checkout wiring
+  var buy = $('buyBtn'), note = $('proNote');
+  if (isRealCheckout(CHECKOUT_URL)) {
+    buy.href = CHECKOUT_URL;
+    note.textContent = 'Secure checkout by Polar · card or Link · instant download.';
+  } else {
+    buy.removeAttribute('href');
+    buy.setAttribute('disabled', 'disabled');
+    note.textContent = 'Checkout is being connected — the free auditor above stays free.';
+  }
+
+  $('verChip').textContent = 'v' + SessionBurnAudit.VERSION;
+  updateChips();
+})();
+</script>
+</body>
+</html>
