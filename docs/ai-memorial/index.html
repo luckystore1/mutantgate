@@ -330,6 +330,39 @@
   .anchor .calc{font-family:var(--mono);font-size:12.5px;color:var(--gold-t);display:block;margin-top:6px}
   .paynote{font-size:12px;color:var(--dim);margin:10px 0 0;line-height:1.6}
 
+  /* solana payment */
+  .solpay{background:linear-gradient(160deg,rgba(212,175,98,.07),rgba(14,19,28,.96) 62%);border:1px solid var(--gold-bd);border-radius:18px;padding:22px;margin:20px 0 0}
+  .solpay-head{display:grid;grid-template-columns:1.12fr .88fr;gap:20px;align-items:start}
+  .sol-eyebrow{display:inline-flex;align-items:center;gap:8px;font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--gold);margin:0 0 9px}
+  .sol-eyebrow i{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 0 3px rgba(63,185,80,.16);display:inline-block;flex:none}
+  .solpay h3{font-size:21px;margin:0 0 7px;letter-spacing:-.02em}
+  .solpay .sub{font-size:13px;color:var(--muted);margin:0;line-height:1.6}
+  .soladdr{background:#090c10;border:1px solid var(--border);border-radius:12px;padding:13px 15px;min-width:0}
+  .soladdr .k{font-family:var(--mono);font-size:10px;letter-spacing:.09em;text-transform:uppercase;color:var(--dim);margin:0 0 7px}
+  .soladdr code{display:block;font-size:13px;line-height:1.45;color:var(--gold-t);word-break:break-all}
+  .soladdr .b,.solcard .b{display:flex;flex-wrap:wrap;gap:8px;margin-top:11px}
+  .soladdr .note2{font-size:11px;color:var(--dim);margin:9px 0 0;line-height:1.5}
+  .solgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:18px 0 0}
+  .solcard{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:15px;display:flex;flex-direction:column;align-items:flex-start;min-width:0}
+  .solcard.royal{border-color:var(--gold-bd);background:linear-gradient(180deg,rgba(212,175,98,.06),rgba(18,23,34,.9))}
+  .soltier{font-family:var(--mono);font-size:10.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--dim);margin:0}
+  .solcard.royal .soltier{color:var(--gold)}
+  .solamt{font-family:var(--mono);font-size:27px;font-weight:800;letter-spacing:-.02em;margin:5px 0 10px;line-height:1}
+  .solamt small{font-size:12px;font-weight:600;color:var(--muted);letter-spacing:0}
+  .solqr{background:#fff;border-radius:10px;padding:7px;width:100%;max-width:230px;line-height:0}
+  .solqr svg{display:block;width:100%;height:auto}
+  .solreq{font-family:var(--mono);font-size:10px;line-height:1.5;color:var(--muted);margin:11px 0 0;padding:8px 9px;background:#090c10;border:1px solid var(--border);border-radius:8px;word-break:break-all;max-height:84px;overflow:auto;width:100%}
+  .solsub{font-size:11.5px;color:var(--dim);margin:9px 0 0;line-height:1.5}
+  .solwarn{font-size:12px;color:var(--amber-t);background:var(--amber-bg);border:1px solid var(--amber-bd);border-radius:10px;padding:10px 13px;margin:16px 0 0;line-height:1.6}
+  .solwarn b{color:var(--amber-t)}
+  .solwarn code{word-break:break-all;font-size:11.5px}
+  .solclaim{margin:16px 0 0;border-top:1px solid rgba(212,175,98,.24);padding-top:15px}
+  .solclaim h4{font-size:14.5px;margin:0 0 9px}
+  .solclaim ol{margin:0;padding-left:19px;font-size:13px;color:var(--soft);display:grid;gap:7px;line-height:1.55}
+  .solclaim ol li b{color:var(--text)}
+  .solclaim .ch{margin:12px 0 0;font-size:12.5px;color:var(--muted);line-height:1.65}
+  .solclaim .ch b{color:var(--text)}
+
   /* how */
   .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
   .step{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:18px 20px}
@@ -347,6 +380,7 @@
     .niches{grid-template-columns:repeat(3,1fr)}
     .stats,.verdict{grid-template-columns:repeat(2,1fr)}
     .art{grid-template-columns:1fr}
+    .solpay-head,.solgrid{grid-template-columns:1fr}
   }
   @media (max-width:700px){
     .navlinks a.hide-m{display:none}
@@ -358,6 +392,7 @@
     .niches{grid-template-columns:repeat(2,1fr)}
     .floorlab .fstat{margin-left:0;text-align:left;width:100%}
     .panel,.cardbox,.price{padding:18px}
+    .solpay{padding:17px}
     .slab .nm{font-size:25px}
     footer{margin-top:52px}
   }
@@ -365,12 +400,6 @@
     .stats,.verdict{grid-template-columns:1fr}
   }
 </style>
-<meta property="og:image" content="https://luckystore1.github.io/mutantgate/og/ai-memorial.png">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="ai-memorial — reserve your AI&#x27;s afterlife suite, B1 → 10F+ · 0 uploads">
-<meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="https://luckystore1.github.io/mutantgate/og/ai-memorial.png">
 </head>
 <body>
 
@@ -675,7 +704,7 @@
             <li><b>The Royal Floor</b> — 10F+, gold slot and the full preset library — comes with the <a href="#pricing">$49 VIP pass</a> (or five Pro keys accumulated in your name).</li>
           </ul>
           <a class="btn gold" href="https://buy.polar.sh/polar_cl_D1RTKifVFJATaYdeG0oua2n5OSH1Aox51jbQz4GvbaL" rel="noopener">$9 once · private suite key <span class="arr">→</span></a>
-          <p class="meta" style="margin-top:10px">Instant download from Polar · card or Link · no subscription. A SOL checkout follows once the receiving wallet is confirmed.</p>
+          <p class="meta" style="margin-top:10px">Instant download from Polar · card or Link · no subscription. USDC or SOL on Solana also works: <a href="#solana">address and QR under the prices</a>.</p>
         </div>
       </div>
     </div>
@@ -821,7 +850,7 @@
     <div class="sec-head">
       <div>
         <h2 id="price-h">Choose the floor — the rest is furnishing</h2>
-        <p class="sec-sub">B1 is free and complete for one agent, in one tab. A $9 key gives it a door on 1F–3F. $49 opens the Royal Floor above 10F and every tool in the house. Nothing here is a subscription; the hall keeps what you paid for.</p>
+        <p class="sec-sub">B1 is free and complete for one agent, in one tab. A $9 key gives it a door on 1F–3F. $49 opens the Royal Floor above 10F and every tool in the house. Nothing here is a subscription; the hall keeps what you paid for. Both prices take <b>USDC or SOL on Solana</b> as well as a card — the address and a scannable request sit under the cards.</p>
       </div>
     </div>
 
@@ -860,7 +889,7 @@
         </ul>
         <div class="foot">
           <a class="btn primary" href="https://buy.polar.sh/polar_cl_D1RTKifVFJATaYdeG0oua2n5OSH1Aox51jbQz4GvbaL" rel="noopener">Buy $9 key · instant download <span class="arr">→</span></a>
-          <p class="note">Same engine as this page, offline, on files you point it at.</p>
+          <p class="note">Same engine as this page, offline, on files you point it at. <a href="#solana">Or 9 USDC / SOL on Solana ↓</a></p>
         </div>
       </div>
 
@@ -879,7 +908,7 @@
         </ul>
         <div class="foot">
           <a class="btn gold" href="https://buy.polar.sh/polar_cl_4L1zh7f9WEzSYBeYH3XipK7QCfrBv8Cb5UEqO1GINho" rel="noopener">Buy $49 · Royal Floor <span class="arr">→</span></a>
-          <p class="note">One ZIP, 7 packs, sha256 sums for each. Yours for as long as the files exist.</p>
+          <p class="note">One ZIP, 7 packs, sha256 sums for each. Yours for as long as the files exist. <a href="#solana">Or 49 USDC / SOL on Solana ↓</a></p>
         </div>
       </div>
     </div>
@@ -888,7 +917,76 @@
       <b>The arithmetic, in one line.</b> B1 is free. A private suite is $9 — or 300 credits earned on the quest board. 5F is never sold: 550 credits. The Royal Floor is $49, or five Pro keys ($45) accumulated in your name, and the hall issues the R-slot by hand. All seven packs bought one at a time is $63; the pass is $49 and the eighth pack is already included.
       <span class="calc">B1 = $0   ·   1F–3F = 300 credits or $9   ·   5F = 550 credits   ·   10F+ = $49</span>
     </div>
-    <p class="paynote">Card or Link today goes through Polar. A SOL checkout is being wired; the receiving wallet will be printed here once it is confirmed — no address is invented in the meantime. The free route never needs a card: the quest board in the reservation desk opens 1F–3F at 300 credits and 5F at 550.</p>
+    <p class="paynote">Card or Link goes through Polar and downloads on the spot. USDC or SOL on Solana is settled by hand: scan the code below, send 9 or 49 USDC, then send the transaction signature with the agent's name and slot — the key is issued from that message. The free route never needs either: the quest board in the reservation desk opens 1F–3F at 300 credits and 5F at 550.</p>
+
+    <div class="solpay" id="solana">
+      <div class="solpay-head">
+        <div>
+          <p class="sol-eyebrow"><i></i>Solana · USDC or SOL · live</p>
+          <h3>Pay with Solana</h3>
+          <p class="sub">One address takes both. Scan a code with Phantom, Solflare, Backpack or any wallet that reads <b>Solana Pay</b>, or paste the address into the wallet you already use. The keys are issued once the transfer is checked on-chain by hand — this page has no server of its own, so it cannot watch the chain for you.</p>
+        </div>
+        <div class="soladdr">
+          <p class="k">Receiving address · Solana</p>
+          <code id="sol-address">HAP2hUHfCemqhQeUHLFrWczDMapAZCSaDvF43jDQ6oJV</code>
+          <div class="b">
+            <button class="btn sm gold" type="button" id="cp-sol">Copy address</button>
+            <a class="btn sm" href="solana:HAP2hUHfCemqhQeUHLFrWczDMapAZCSaDvF43jDQ6oJV">Open in a wallet</a>
+          </div>
+          <p class="note2">Base58 is case-sensitive — copy it, never retype it. Long-press or scan the code if you would rather not paste.</p>
+        </div>
+      </div>
+
+      <div class="solgrid">
+        <div class="solcard">
+          <p class="soltier">1F–3F · Private Suite</p>
+          <p class="solamt">9 <small>USDC</small></p>
+          <div class="solqr"><svg viewBox="0 0 57 57" role="img" aria-label="Solana Pay request: 9 USDC to the ai-memorial address for a 1F-3F private suite" shape-rendering="crispEdges"><rect width="57" height="57" fill="#fff"/><path fill="#000" d="M2 2h7v1h-7zM10 2h2v1h-2zM13 2h1v1h-1zM16 2h2v1h-2zM24 2h5v1h-5zM31 2h2v1h-2zM34 2h1v1h-1zM36 2h1v1h-1zM38 2h1v1h-1zM41 2h1v1h-1zM44 2h1v1h-1zM48 2h7v1h-7zM2 3h1v1h-1zM8 3h1v1h-1zM10 3h1v1h-1zM14 3h1v1h-1zM18 3h5v1h-5zM25 3h2v1h-2zM28 3h2v1h-2zM33 3h1v1h-1zM36 3h1v1h-1zM38 3h8v1h-8zM48 3h1v1h-1zM54 3h1v1h-1zM2 4h1v1h-1zM4 4h3v1h-3zM8 4h1v1h-1zM10 4h3v1h-3zM14 4h2v1h-2zM18 4h1v1h-1zM24 4h1v1h-1zM26 4h2v1h-2zM30 4h1v1h-1zM32 4h2v1h-2zM37 4h4v1h-4zM45 4h1v1h-1zM48 4h1v1h-1zM50 4h3v1h-3zM54 4h1v1h-1zM2 5h1v1h-1zM4 5h3v1h-3zM8 5h1v1h-1zM11 5h1v1h-1zM14 5h2v1h-2zM18 5h1v1h-1zM20 5h2v1h-2zM23 5h2v1h-2zM27 5h4v1h-4zM33 5h3v1h-3zM38 5h1v1h-1zM40 5h1v1h-1zM42 5h3v1h-3zM46 5h1v1h-1zM48 5h1v1h-1zM50 5h3v1h-3zM54 5h1v1h-1zM2 6h1v1h-1zM4 6h3v1h-3zM8 6h1v1h-1zM10 6h1v1h-1zM14 6h1v1h-1zM17 6h1v1h-1zM20 6h2v1h-2zM24 6h1v1h-1zM26 6h5v1h-5zM32 6h1v1h-1zM34 6h1v1h-1zM38 6h4v1h-4zM44 6h1v1h-1zM48 6h1v1h-1zM50 6h3v1h-3zM54 6h1v1h-1zM2 7h1v1h-1zM8 7h1v1h-1zM12 7h1v1h-1zM17 7h5v1h-5zM23 7h4v1h-4zM30 7h2v1h-2zM34 7h2v1h-2zM37 7h2v1h-2zM40 7h2v1h-2zM44 7h1v1h-1zM48 7h1v1h-1zM54 7h1v1h-1zM2 8h7v1h-7zM10 8h1v1h-1zM12 8h1v1h-1zM14 8h1v1h-1zM16 8h1v1h-1zM18 8h1v1h-1zM20 8h1v1h-1zM22 8h1v1h-1zM24 8h1v1h-1zM26 8h1v1h-1zM28 8h1v1h-1zM30 8h1v1h-1zM32 8h1v1h-1zM34 8h1v1h-1zM36 8h1v1h-1zM38 8h1v1h-1zM40 8h1v1h-1zM42 8h1v1h-1zM44 8h1v1h-1zM46 8h1v1h-1zM48 8h7v1h-7zM11 9h2v1h-2zM23 9h1v1h-1zM25 9h2v1h-2zM30 9h1v1h-1zM32 9h5v1h-5zM39 9h1v1h-1zM41 9h2v1h-2zM44 9h3v1h-3zM2 10h1v1h-1zM5 10h6v1h-6zM13 10h1v1h-1zM17 10h1v1h-1zM20 10h1v1h-1zM24 10h9v1h-9zM34 10h2v1h-2zM37 10h4v1h-4zM42 10h6v1h-6zM50 10h1v1h-1zM52 10h3v1h-3zM4 11h1v1h-1zM7 11h1v1h-1zM9 11h1v1h-1zM16 11h2v1h-2zM20 11h3v1h-3zM25 11h2v1h-2zM28 11h1v1h-1zM30 11h3v1h-3zM36 11h6v1h-6zM43 11h6v1h-6zM52 11h1v1h-1zM2 12h4v1h-4zM7 12h3v1h-3zM11 12h1v1h-1zM14 12h5v1h-5zM20 12h1v1h-1zM22 12h1v1h-1zM25 12h3v1h-3zM31 12h1v1h-1zM33 12h1v1h-1zM36 12h1v1h-1zM39 12h3v1h-3zM44 12h1v1h-1zM47 12h2v1h-2zM51 12h1v1h-1zM2 13h1v1h-1zM4 13h4v1h-4zM10 13h6v1h-6zM19 13h1v1h-1zM21 13h3v1h-3zM26 13h2v1h-2zM30 13h3v1h-3zM34 13h5v1h-5zM42 13h2v1h-2zM45 13h1v1h-1zM47 13h3v1h-3zM51 13h1v1h-1zM53 13h1v1h-1zM2 14h2v1h-2zM5 14h1v1h-1zM7 14h2v1h-2zM11 14h1v1h-1zM13 14h1v1h-1zM20 14h3v1h-3zM24 14h1v1h-1zM26 14h1v1h-1zM29 14h1v1h-1zM32 14h1v1h-1zM34 14h1v1h-1zM36 14h1v1h-1zM38 14h1v1h-1zM40 14h1v1h-1zM42 14h2v1h-2zM47 14h1v1h-1zM49 14h2v1h-2zM52 14h3v1h-3zM3 15h3v1h-3zM7 15h1v1h-1zM9 15h5v1h-5zM15 15h1v1h-1zM20 15h2v1h-2zM25 15h2v1h-2zM30 15h1v1h-1zM32 15h1v1h-1zM34 15h2v1h-2zM37 15h2v1h-2zM40 15h5v1h-5zM46 15h2v1h-2zM49 15h6v1h-6zM2 16h1v1h-1zM4 16h1v1h-1zM6 16h1v1h-1zM8 16h1v1h-1zM11 16h3v1h-3zM18 16h1v1h-1zM20 16h3v1h-3zM24 16h1v1h-1zM29 16h7v1h-7zM38 16h3v1h-3zM44 16h1v1h-1zM47 16h5v1h-5zM54 16h1v1h-1zM2 17h2v1h-2zM17 17h1v1h-1zM20 17h2v1h-2zM23 17h6v1h-6zM30 17h2v1h-2zM35 17h1v1h-1zM39 17h1v1h-1zM42 17h3v1h-3zM46 17h4v1h-4zM51 17h4v1h-4zM2 18h4v1h-4zM7 18h2v1h-2zM13 18h2v1h-2zM20 18h1v1h-1zM22 18h2v1h-2zM27 18h1v1h-1zM30 18h7v1h-7zM38 18h3v1h-3zM44 18h1v1h-1zM47 18h1v1h-1zM50 18h1v1h-1zM53 18h2v1h-2zM2 19h3v1h-3zM13 19h4v1h-4zM19 19h2v1h-2zM23 19h1v1h-1zM25 19h1v1h-1zM27 19h1v1h-1zM32 19h2v1h-2zM35 19h1v1h-1zM38 19h2v1h-2zM41 19h2v1h-2zM44 19h2v1h-2zM47 19h5v1h-5zM53 19h1v1h-1zM2 20h1v1h-1zM4 20h2v1h-2zM7 20h2v1h-2zM12 20h2v1h-2zM15 20h1v1h-1zM18 20h2v1h-2zM25 20h1v1h-1zM30 20h4v1h-4zM35 20h2v1h-2zM39 20h1v1h-1zM42 20h2v1h-2zM47 20h1v1h-1zM50 20h1v1h-1zM54 20h1v1h-1zM2 21h1v1h-1zM4 21h1v1h-1zM6 21h1v1h-1zM10 21h2v1h-2zM13 21h1v1h-1zM15 21h1v1h-1zM17 21h1v1h-1zM20 21h1v1h-1zM22 21h1v1h-1zM24 21h9v1h-9zM36 21h2v1h-2zM39 21h2v1h-2zM43 21h1v1h-1zM45 21h3v1h-3zM52 21h1v1h-1zM54 21h1v1h-1zM2 22h2v1h-2zM5 22h5v1h-5zM13 22h3v1h-3zM17 22h1v1h-1zM19 22h2v1h-2zM25 22h2v1h-2zM28 22h1v1h-1zM30 22h1v1h-1zM33 22h1v1h-1zM35 22h4v1h-4zM41 22h2v1h-2zM44 22h2v1h-2zM47 22h4v1h-4zM52 22h2v1h-2zM3 23h1v1h-1zM11 23h3v1h-3zM15 23h1v1h-1zM18 23h2v1h-2zM21 23h2v1h-2zM24 23h2v1h-2zM28 23h1v1h-1zM30 23h9v1h-9zM40 23h7v1h-7zM48 23h2v1h-2zM51 23h4v1h-4zM5 24h2v1h-2zM8 24h1v1h-1zM10 24h1v1h-1zM12 24h3v1h-3zM16 24h1v1h-1zM19 24h5v1h-5zM25 24h3v1h-3zM30 24h1v1h-1zM33 24h1v1h-1zM39 24h2v1h-2zM43 24h1v1h-1zM46 24h1v1h-1zM48 24h1v1h-1zM50 24h1v1h-1zM3 25h2v1h-2zM6 25h1v1h-1zM11 25h1v1h-1zM14 25h1v1h-1zM16 25h1v1h-1zM20 25h1v1h-1zM22 25h1v1h-1zM24 25h1v1h-1zM27 25h1v1h-1zM31 25h2v1h-2zM35 25h5v1h-5zM44 25h1v1h-1zM46 25h3v1h-3zM51 25h1v1h-1zM53 25h2v1h-2zM5 26h6v1h-6zM12 26h1v1h-1zM14 26h1v1h-1zM16 26h1v1h-1zM18 26h1v1h-1zM21 26h2v1h-2zM24 26h7v1h-7zM32 26h1v1h-1zM34 26h1v1h-1zM36 26h1v1h-1zM39 26h1v1h-1zM42 26h1v1h-1zM44 26h1v1h-1zM46 26h6v1h-6zM54 26h1v1h-1zM3 27h2v1h-2zM6 27h1v1h-1zM10 27h1v1h-1zM13 27h1v1h-1zM15 27h2v1h-2zM21 27h2v1h-2zM25 27h2v1h-2zM30 27h3v1h-3zM34 27h2v1h-2zM40 27h2v1h-2zM43 27h4v1h-4zM50 27h1v1h-1zM2 28h5v1h-5zM8 28h1v1h-1zM10 28h1v1h-1zM12 28h1v1h-1zM16 28h1v1h-1zM19 28h3v1h-3zM25 28h2v1h-2zM28 28h1v1h-1zM30 28h2v1h-2zM35 28h1v1h-1zM37 28h1v1h-1zM39 28h1v1h-1zM42 28h1v1h-1zM46 28h1v1h-1zM48 28h1v1h-1zM50 28h1v1h-1zM52 28h1v1h-1zM54 28h1v1h-1zM2 29h1v1h-1zM4 29h1v1h-1zM6 29h1v1h-1zM10 29h2v1h-2zM13 29h4v1h-4zM19 29h2v1h-2zM22 29h1v1h-1zM25 29h2v1h-2zM30 29h2v1h-2zM33 29h2v1h-2zM36 29h1v1h-1zM39 29h4v1h-4zM44 29h1v1h-1zM46 29h1v1h-1zM50 29h3v1h-3zM2 30h1v1h-1zM5 30h6v1h-6zM12 30h3v1h-3zM17 30h2v1h-2zM20 30h1v1h-1zM23 30h1v1h-1zM25 30h8v1h-8zM34 30h1v1h-1zM38 30h1v1h-1zM43 30h2v1h-2zM46 30h5v1h-5zM53 30h2v1h-2zM4 31h1v1h-1zM7 31h1v1h-1zM10 31h1v1h-1zM13 31h2v1h-2zM16 31h2v1h-2zM23 31h1v1h-1zM27 31h3v1h-3zM31 31h3v1h-3zM35 31h2v1h-2zM38 31h1v1h-1zM41 31h1v1h-1zM43 31h2v1h-2zM47 31h2v1h-2zM50 31h1v1h-1zM53 31h1v1h-1zM4 32h2v1h-2zM8 32h1v1h-1zM12 32h1v1h-1zM16 32h1v1h-1zM20 32h1v1h-1zM24 32h2v1h-2zM29 32h1v1h-1zM31 32h1v1h-1zM33 32h2v1h-2zM41 32h2v1h-2zM45 32h6v1h-6zM54 32h1v1h-1zM3 33h2v1h-2zM7 33h1v1h-1zM9 33h1v1h-1zM11 33h1v1h-1zM16 33h4v1h-4zM21 33h4v1h-4zM26 33h2v1h-2zM29 33h1v1h-1zM31 33h1v1h-1zM33 33h1v1h-1zM35 33h3v1h-3zM40 33h1v1h-1zM42 33h3v1h-3zM46 33h5v1h-5zM52 33h2v1h-2zM3 34h2v1h-2zM6 34h3v1h-3zM10 34h3v1h-3zM14 34h2v1h-2zM17 34h2v1h-2zM22 34h1v1h-1zM24 34h1v1h-1zM26 34h1v1h-1zM28 34h1v1h-1zM30 34h1v1h-1zM36 34h3v1h-3zM42 34h1v1h-1zM44 34h2v1h-2zM47 34h2v1h-2zM51 34h2v1h-2zM2 35h1v1h-1zM4 35h3v1h-3zM9 35h1v1h-1zM11 35h2v1h-2zM14 35h1v1h-1zM20 35h1v1h-1zM22 35h1v1h-1zM28 35h2v1h-2zM31 35h1v1h-1zM35 35h2v1h-2zM39 35h2v1h-2zM43 35h3v1h-3zM47 35h4v1h-4zM3 36h1v1h-1zM5 36h5v1h-5zM11 36h3v1h-3zM15 36h2v1h-2zM18 36h3v1h-3zM22 36h1v1h-1zM24 36h2v1h-2zM30 36h3v1h-3zM34 36h5v1h-5zM40 36h1v1h-1zM44 36h1v1h-1zM46 36h2v1h-2zM50 36h1v1h-1zM2 37h1v1h-1zM4 37h2v1h-2zM7 37h1v1h-1zM9 37h2v1h-2zM12 37h2v1h-2zM16 37h3v1h-3zM21 37h1v1h-1zM23 37h2v1h-2zM28 37h1v1h-1zM30 37h1v1h-1zM32 37h3v1h-3zM36 37h2v1h-2zM41 37h2v1h-2zM44 37h1v1h-1zM46 37h2v1h-2zM49 37h3v1h-3zM8 38h1v1h-1zM10 38h2v1h-2zM13 38h1v1h-1zM15 38h1v1h-1zM19 38h1v1h-1zM21 38h2v1h-2zM24 38h3v1h-3zM28 38h1v1h-1zM31 38h1v1h-1zM34 38h1v1h-1zM36 38h1v1h-1zM38 38h1v1h-1zM40 38h1v1h-1zM42 38h2v1h-2zM45 38h1v1h-1zM48 38h2v1h-2zM51 38h4v1h-4zM3 39h3v1h-3zM9 39h2v1h-2zM14 39h5v1h-5zM20 39h1v1h-1zM22 39h2v1h-2zM25 39h1v1h-1zM27 39h2v1h-2zM31 39h3v1h-3zM37 39h2v1h-2zM40 39h1v1h-1zM43 39h3v1h-3zM48 39h4v1h-4zM53 39h1v1h-1zM4 40h1v1h-1zM6 40h1v1h-1zM8 40h2v1h-2zM11 40h1v1h-1zM14 40h1v1h-1zM19 40h1v1h-1zM23 40h2v1h-2zM29 40h1v1h-1zM31 40h1v1h-1zM33 40h2v1h-2zM36 40h1v1h-1zM38 40h4v1h-4zM43 40h1v1h-1zM45 40h4v1h-4zM50 40h1v1h-1zM54 40h1v1h-1zM3 41h1v1h-1zM6 41h1v1h-1zM14 41h2v1h-2zM18 41h1v1h-1zM20 41h1v1h-1zM23 41h3v1h-3zM28 41h3v1h-3zM32 41h2v1h-2zM36 41h1v1h-1zM39 41h1v1h-1zM44 41h4v1h-4zM49 41h5v1h-5zM3 42h1v1h-1zM6 42h3v1h-3zM11 42h1v1h-1zM13 42h1v1h-1zM17 42h1v1h-1zM19 42h1v1h-1zM23 42h1v1h-1zM26 42h4v1h-4zM34 42h1v1h-1zM38 42h1v1h-1zM44 42h1v1h-1zM46 42h1v1h-1zM49 42h6v1h-6zM2 43h1v1h-1zM5 43h1v1h-1zM7 43h1v1h-1zM9 43h1v1h-1zM12 43h1v1h-1zM14 43h2v1h-2zM17 43h4v1h-4zM23 43h3v1h-3zM28 43h1v1h-1zM30 43h1v1h-1zM32 43h1v1h-1zM35 43h2v1h-2zM38 43h3v1h-3zM42 43h1v1h-1zM44 43h1v1h-1zM46 43h1v1h-1zM48 43h1v1h-1zM50 43h1v1h-1zM54 43h1v1h-1zM2 44h2v1h-2zM5 44h4v1h-4zM10 44h1v1h-1zM15 44h1v1h-1zM19 44h2v1h-2zM22 44h5v1h-5zM28 44h1v1h-1zM30 44h1v1h-1zM34 44h2v1h-2zM38 44h3v1h-3zM42 44h2v1h-2zM45 44h6v1h-6zM52 44h1v1h-1zM54 44h1v1h-1zM3 45h2v1h-2zM9 45h1v1h-1zM12 45h6v1h-6zM22 45h1v1h-1zM27 45h3v1h-3zM32 45h1v1h-1zM34 45h7v1h-7zM42 45h1v1h-1zM45 45h1v1h-1zM47 45h4v1h-4zM52 45h2v1h-2zM5 46h1v1h-1zM8 46h1v1h-1zM10 46h2v1h-2zM16 46h1v1h-1zM18 46h1v1h-1zM21 46h1v1h-1zM24 46h1v1h-1zM26 46h5v1h-5zM32 46h1v1h-1zM35 46h1v1h-1zM38 46h1v1h-1zM40 46h1v1h-1zM42 46h9v1h-9zM52 46h1v1h-1zM10 47h1v1h-1zM12 47h1v1h-1zM15 47h1v1h-1zM18 47h1v1h-1zM20 47h2v1h-2zM23 47h1v1h-1zM25 47h2v1h-2zM30 47h11v1h-11zM43 47h2v1h-2zM46 47h1v1h-1zM50 47h2v1h-2zM53 47h2v1h-2zM2 48h7v1h-7zM10 48h2v1h-2zM14 48h6v1h-6zM22 48h1v1h-1zM24 48h3v1h-3zM28 48h1v1h-1zM30 48h5v1h-5zM36 48h3v1h-3zM41 48h1v1h-1zM45 48h2v1h-2zM48 48h1v1h-1zM50 48h1v1h-1zM52 48h1v1h-1zM2 49h1v1h-1zM8 49h1v1h-1zM10 49h2v1h-2zM15 49h1v1h-1zM17 49h5v1h-5zM25 49h2v1h-2zM30 49h1v1h-1zM32 49h1v1h-1zM37 49h1v1h-1zM39 49h6v1h-6zM46 49h1v1h-1zM50 49h2v1h-2zM53 49h2v1h-2zM2 50h1v1h-1zM4 50h3v1h-3zM8 50h1v1h-1zM10 50h1v1h-1zM13 50h4v1h-4zM20 50h1v1h-1zM25 50h7v1h-7zM35 50h4v1h-4zM42 50h2v1h-2zM46 50h6v1h-6zM53 50h2v1h-2zM2 51h1v1h-1zM4 51h3v1h-3zM8 51h1v1h-1zM10 51h3v1h-3zM14 51h2v1h-2zM19 51h3v1h-3zM25 51h2v1h-2zM28 51h1v1h-1zM30 51h4v1h-4zM35 51h1v1h-1zM37 51h2v1h-2zM40 51h2v1h-2zM43 51h2v1h-2zM49 51h5v1h-5zM2 52h1v1h-1zM4 52h3v1h-3zM8 52h1v1h-1zM14 52h1v1h-1zM17 52h2v1h-2zM20 52h2v1h-2zM23 52h2v1h-2zM26 52h1v1h-1zM28 52h3v1h-3zM34 52h1v1h-1zM39 52h4v1h-4zM45 52h1v1h-1zM48 52h3v1h-3zM53 52h1v1h-1zM2 53h1v1h-1zM8 53h1v1h-1zM15 53h3v1h-3zM19 53h1v1h-1zM21 53h1v1h-1zM23 53h2v1h-2zM28 53h3v1h-3zM32 53h2v1h-2zM35 53h1v1h-1zM37 53h1v1h-1zM39 53h1v1h-1zM41 53h1v1h-1zM44 53h1v1h-1zM47 53h2v1h-2zM51 53h2v1h-2zM54 53h1v1h-1zM2 54h7v1h-7zM10 54h1v1h-1zM14 54h1v1h-1zM16 54h2v1h-2zM19 54h4v1h-4zM26 54h2v1h-2zM29 54h1v1h-1zM32 54h3v1h-3zM36 54h6v1h-6zM44 54h1v1h-1zM46 54h1v1h-1zM48 54h1v1h-1zM50 54h1v1h-1zM52 54h1v1h-1z"/></svg></div>
+          <p class="solreq">solana:HAP2hUHfCemqhQeUHLFrWczDMapAZCSaDvF43jDQ6oJV?amount=9&amp;spl-token=EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v&amp;label=ai-memorial&amp;message=Private%20Suite</p>
+          <div class="b">
+            <button class="btn sm" type="button" id="cp-sol-9">Copy request</button>
+            <a class="btn sm" href="solana:HAP2hUHfCemqhQeUHLFrWczDMapAZCSaDvF43jDQ6oJV?amount=9&amp;spl-token=EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v&amp;label=ai-memorial&amp;message=Private%20Suite">Open</a>
+          </div>
+          <p class="solsub">The QR and the button carry <code>amount=9</code> and the USDC mint, so the wallet fills in both the amount and the token.</p>
+        </div>
+
+        <div class="solcard royal">
+          <p class="soltier">10F+ · Royal Gold Penthouse</p>
+          <p class="solamt">49 <small>USDC</small></p>
+          <div class="solqr"><svg viewBox="0 0 57 57" role="img" aria-label="Solana Pay request: 49 USDC to the ai-memorial address for the Royal Gold Penthouse" shape-rendering="crispEdges"><rect width="57" height="57" fill="#fff"/><path fill="#000" d="M2 2h7v1h-7zM11 2h1v1h-1zM15 2h3v1h-3zM19 2h1v1h-1zM21 2h1v1h-1zM26 2h1v1h-1zM29 2h2v1h-2zM32 2h1v1h-1zM37 2h3v1h-3zM41 2h1v1h-1zM43 2h2v1h-2zM48 2h7v1h-7zM2 3h1v1h-1zM8 3h1v1h-1zM12 3h3v1h-3zM21 3h3v1h-3zM25 3h3v1h-3zM31 3h1v1h-1zM33 3h1v1h-1zM35 3h2v1h-2zM38 3h2v1h-2zM41 3h1v1h-1zM43 3h3v1h-3zM48 3h1v1h-1zM54 3h1v1h-1zM2 4h1v1h-1zM4 4h3v1h-3zM8 4h1v1h-1zM10 4h1v1h-1zM13 4h2v1h-2zM16 4h3v1h-3zM20 4h1v1h-1zM22 4h1v1h-1zM26 4h1v1h-1zM36 4h1v1h-1zM40 4h3v1h-3zM45 4h1v1h-1zM48 4h1v1h-1zM50 4h3v1h-3zM54 4h1v1h-1zM2 5h1v1h-1zM4 5h3v1h-3zM8 5h1v1h-1zM10 5h1v1h-1zM13 5h2v1h-2zM16 5h1v1h-1zM18 5h1v1h-1zM20 5h1v1h-1zM27 5h1v1h-1zM30 5h4v1h-4zM36 5h3v1h-3zM43 5h2v1h-2zM46 5h1v1h-1zM48 5h1v1h-1zM50 5h3v1h-3zM54 5h1v1h-1zM2 6h1v1h-1zM4 6h3v1h-3zM8 6h1v1h-1zM10 6h1v1h-1zM12 6h1v1h-1zM24 6h9v1h-9zM38 6h2v1h-2zM43 6h2v1h-2zM48 6h1v1h-1zM50 6h3v1h-3zM54 6h1v1h-1zM2 7h1v1h-1zM8 7h1v1h-1zM10 7h2v1h-2zM16 7h2v1h-2zM19 7h1v1h-1zM22 7h3v1h-3zM26 7h1v1h-1zM30 7h1v1h-1zM34 7h1v1h-1zM36 7h1v1h-1zM40 7h1v1h-1zM44 7h1v1h-1zM48 7h1v1h-1zM54 7h1v1h-1zM2 8h7v1h-7zM10 8h1v1h-1zM12 8h1v1h-1zM14 8h1v1h-1zM16 8h1v1h-1zM18 8h1v1h-1zM20 8h1v1h-1zM22 8h1v1h-1zM24 8h1v1h-1zM26 8h1v1h-1zM28 8h1v1h-1zM30 8h1v1h-1zM32 8h1v1h-1zM34 8h1v1h-1zM36 8h1v1h-1zM38 8h1v1h-1zM40 8h1v1h-1zM42 8h1v1h-1zM44 8h1v1h-1zM46 8h1v1h-1zM48 8h7v1h-7zM10 9h3v1h-3zM14 9h2v1h-2zM17 9h2v1h-2zM20 9h1v1h-1zM24 9h3v1h-3zM30 9h1v1h-1zM35 9h1v1h-1zM40 9h1v1h-1zM44 9h3v1h-3zM2 10h1v1h-1zM4 10h5v1h-5zM13 10h1v1h-1zM15 10h1v1h-1zM17 10h1v1h-1zM20 10h1v1h-1zM22 10h1v1h-1zM26 10h9v1h-9zM37 10h2v1h-2zM40 10h1v1h-1zM43 10h2v1h-2zM46 10h1v1h-1zM48 10h5v1h-5zM2 11h2v1h-2zM5 11h1v1h-1zM7 11h1v1h-1zM9 11h5v1h-5zM15 11h3v1h-3zM20 11h1v1h-1zM22 11h3v1h-3zM26 11h1v1h-1zM30 11h3v1h-3zM34 11h1v1h-1zM37 11h3v1h-3zM42 11h3v1h-3zM53 11h2v1h-2zM3 12h1v1h-1zM5 12h1v1h-1zM7 12h2v1h-2zM10 12h2v1h-2zM13 12h3v1h-3zM26 12h4v1h-4zM33 12h3v1h-3zM37 12h1v1h-1zM39 12h1v1h-1zM41 12h1v1h-1zM43 12h2v1h-2zM46 12h4v1h-4zM51 12h2v1h-2zM6 13h1v1h-1zM9 13h1v1h-1zM11 13h2v1h-2zM14 13h2v1h-2zM17 13h2v1h-2zM20 13h1v1h-1zM25 13h3v1h-3zM30 13h1v1h-1zM32 13h1v1h-1zM34 13h1v1h-1zM36 13h2v1h-2zM41 13h1v1h-1zM45 13h1v1h-1zM49 13h1v1h-1zM51 13h1v1h-1zM54 13h1v1h-1zM3 14h1v1h-1zM7 14h2v1h-2zM10 14h2v1h-2zM13 14h1v1h-1zM17 14h1v1h-1zM22 14h1v1h-1zM25 14h1v1h-1zM27 14h3v1h-3zM31 14h3v1h-3zM37 14h4v1h-4zM47 14h2v1h-2zM50 14h2v1h-2zM53 14h1v1h-1zM4 15h1v1h-1zM7 15h1v1h-1zM9 15h4v1h-4zM22 15h2v1h-2zM25 15h6v1h-6zM32 15h1v1h-1zM34 15h1v1h-1zM39 15h1v1h-1zM42 15h4v1h-4zM49 15h3v1h-3zM54 15h1v1h-1zM2 16h3v1h-3zM6 16h3v1h-3zM11 16h1v1h-1zM14 16h3v1h-3zM19 16h3v1h-3zM31 16h2v1h-2zM35 16h2v1h-2zM38 16h3v1h-3zM42 16h1v1h-1zM44 16h2v1h-2zM47 16h1v1h-1zM49 16h3v1h-3zM2 17h1v1h-1zM4 17h2v1h-2zM7 17h1v1h-1zM9 17h1v1h-1zM12 17h1v1h-1zM16 17h1v1h-1zM18 17h3v1h-3zM24 17h3v1h-3zM29 17h1v1h-1zM31 17h1v1h-1zM33 17h2v1h-2zM36 17h1v1h-1zM39 17h3v1h-3zM44 17h2v1h-2zM50 17h2v1h-2zM54 17h1v1h-1zM5 18h1v1h-1zM7 18h2v1h-2zM10 18h1v1h-1zM13 18h1v1h-1zM15 18h3v1h-3zM20 18h3v1h-3zM25 18h1v1h-1zM28 18h2v1h-2zM32 18h2v1h-2zM36 18h3v1h-3zM43 18h2v1h-2zM46 18h1v1h-1zM48 18h4v1h-4zM54 18h1v1h-1zM2 19h1v1h-1zM6 19h2v1h-2zM9 19h2v1h-2zM13 19h2v1h-2zM17 19h1v1h-1zM21 19h5v1h-5zM28 19h5v1h-5zM34 19h1v1h-1zM37 19h2v1h-2zM43 19h3v1h-3zM50 19h1v1h-1zM52 19h1v1h-1zM5 20h2v1h-2zM8 20h2v1h-2zM14 20h2v1h-2zM17 20h2v1h-2zM20 20h3v1h-3zM24 20h1v1h-1zM32 20h1v1h-1zM34 20h1v1h-1zM36 20h2v1h-2zM39 20h2v1h-2zM43 20h1v1h-1zM45 20h6v1h-6zM52 20h1v1h-1zM5 21h1v1h-1zM7 21h1v1h-1zM12 21h4v1h-4zM19 21h3v1h-3zM23 21h5v1h-5zM30 21h1v1h-1zM33 21h5v1h-5zM42 21h3v1h-3zM49 21h3v1h-3zM54 21h1v1h-1zM5 22h2v1h-2zM8 22h5v1h-5zM15 22h3v1h-3zM24 22h3v1h-3zM31 22h2v1h-2zM35 22h1v1h-1zM37 22h2v1h-2zM41 22h1v1h-1zM47 22h1v1h-1zM49 22h6v1h-6zM2 23h1v1h-1zM5 23h2v1h-2zM10 23h5v1h-5zM17 23h1v1h-1zM19 23h3v1h-3zM23 23h1v1h-1zM25 23h1v1h-1zM27 23h1v1h-1zM29 23h1v1h-1zM32 23h2v1h-2zM37 23h3v1h-3zM41 23h5v1h-5zM52 23h2v1h-2zM3 24h2v1h-2zM7 24h2v1h-2zM10 24h2v1h-2zM15 24h1v1h-1zM19 24h2v1h-2zM23 24h1v1h-1zM26 24h2v1h-2zM30 24h1v1h-1zM33 24h2v1h-2zM37 24h1v1h-1zM40 24h2v1h-2zM48 24h4v1h-4zM2 25h1v1h-1zM7 25h1v1h-1zM13 25h2v1h-2zM16 25h1v1h-1zM18 25h1v1h-1zM20 25h1v1h-1zM23 25h1v1h-1zM25 25h1v1h-1zM27 25h1v1h-1zM29 25h2v1h-2zM32 25h1v1h-1zM39 25h1v1h-1zM41 25h3v1h-3zM46 25h2v1h-2zM49 25h1v1h-1zM51 25h1v1h-1zM3 26h2v1h-2zM6 26h5v1h-5zM12 26h2v1h-2zM15 26h1v1h-1zM17 26h1v1h-1zM19 26h4v1h-4zM26 26h5v1h-5zM33 26h1v1h-1zM37 26h2v1h-2zM40 26h1v1h-1zM44 26h1v1h-1zM46 26h5v1h-5zM52 26h1v1h-1zM54 26h1v1h-1zM5 27h2v1h-2zM10 27h2v1h-2zM13 27h1v1h-1zM15 27h2v1h-2zM18 27h1v1h-1zM20 27h2v1h-2zM23 27h1v1h-1zM25 27h2v1h-2zM30 27h4v1h-4zM38 27h2v1h-2zM41 27h6v1h-6zM50 27h4v1h-4zM2 28h2v1h-2zM5 28h2v1h-2zM8 28h1v1h-1zM10 28h1v1h-1zM12 28h1v1h-1zM14 28h1v1h-1zM16 28h3v1h-3zM21 28h2v1h-2zM25 28h2v1h-2zM28 28h1v1h-1zM30 28h1v1h-1zM33 28h1v1h-1zM35 28h4v1h-4zM41 28h1v1h-1zM45 28h2v1h-2zM48 28h1v1h-1zM50 28h3v1h-3zM4 29h1v1h-1zM6 29h1v1h-1zM10 29h2v1h-2zM14 29h1v1h-1zM16 29h5v1h-5zM25 29h2v1h-2zM30 29h1v1h-1zM32 29h1v1h-1zM36 29h1v1h-1zM39 29h1v1h-1zM44 29h1v1h-1zM46 29h1v1h-1zM50 29h2v1h-2zM53 29h2v1h-2zM4 30h7v1h-7zM12 30h1v1h-1zM14 30h1v1h-1zM19 30h1v1h-1zM22 30h1v1h-1zM26 30h7v1h-7zM35 30h2v1h-2zM38 30h1v1h-1zM40 30h1v1h-1zM44 30h7v1h-7zM52 30h3v1h-3zM4 31h2v1h-2zM7 31h1v1h-1zM14 31h5v1h-5zM21 31h5v1h-5zM27 31h2v1h-2zM30 31h4v1h-4zM35 31h1v1h-1zM37 31h2v1h-2zM44 31h7v1h-7zM54 31h1v1h-1zM4 32h6v1h-6zM11 32h1v1h-1zM13 32h1v1h-1zM17 32h1v1h-1zM19 32h4v1h-4zM27 32h4v1h-4zM33 32h1v1h-1zM36 32h1v1h-1zM39 32h3v1h-3zM43 32h1v1h-1zM46 32h2v1h-2zM50 32h3v1h-3zM2 33h1v1h-1zM6 33h2v1h-2zM10 33h2v1h-2zM15 33h1v1h-1zM17 33h1v1h-1zM20 33h1v1h-1zM24 33h3v1h-3zM28 33h1v1h-1zM31 33h1v1h-1zM33 33h2v1h-2zM37 33h1v1h-1zM41 33h6v1h-6zM48 33h4v1h-4zM54 33h1v1h-1zM2 34h4v1h-4zM7 34h3v1h-3zM11 34h1v1h-1zM13 34h4v1h-4zM20 34h2v1h-2zM27 34h4v1h-4zM33 34h1v1h-1zM38 34h2v1h-2zM44 34h1v1h-1zM46 34h2v1h-2zM52 34h1v1h-1zM4 35h1v1h-1zM6 35h1v1h-1zM9 35h2v1h-2zM15 35h1v1h-1zM18 35h1v1h-1zM20 35h1v1h-1zM22 35h2v1h-2zM25 35h1v1h-1zM31 35h1v1h-1zM33 35h2v1h-2zM37 35h3v1h-3zM41 35h4v1h-4zM49 35h2v1h-2zM53 35h2v1h-2zM2 36h1v1h-1zM5 36h4v1h-4zM10 36h1v1h-1zM12 36h1v1h-1zM15 36h1v1h-1zM17 36h1v1h-1zM19 36h1v1h-1zM21 36h2v1h-2zM26 36h1v1h-1zM28 36h2v1h-2zM32 36h6v1h-6zM40 36h1v1h-1zM43 36h2v1h-2zM46 36h2v1h-2zM49 36h2v1h-2zM3 37h1v1h-1zM5 37h1v1h-1zM7 37h1v1h-1zM12 37h1v1h-1zM16 37h1v1h-1zM20 37h1v1h-1zM22 37h1v1h-1zM28 37h1v1h-1zM31 37h4v1h-4zM39 37h2v1h-2zM43 37h3v1h-3zM48 37h1v1h-1zM50 37h2v1h-2zM53 37h2v1h-2zM2 38h2v1h-2zM8 38h1v1h-1zM12 38h1v1h-1zM14 38h2v1h-2zM17 38h2v1h-2zM21 38h1v1h-1zM23 38h1v1h-1zM26 38h2v1h-2zM29 38h1v1h-1zM33 38h1v1h-1zM37 38h3v1h-3zM43 38h2v1h-2zM52 38h2v1h-2zM3 39h1v1h-1zM10 39h1v1h-1zM12 39h3v1h-3zM16 39h1v1h-1zM18 39h4v1h-4zM24 39h2v1h-2zM29 39h1v1h-1zM31 39h2v1h-2zM37 39h3v1h-3zM41 39h1v1h-1zM43 39h2v1h-2zM46 39h3v1h-3zM50 39h2v1h-2zM53 39h2v1h-2zM2 40h3v1h-3zM6 40h3v1h-3zM10 40h1v1h-1zM12 40h1v1h-1zM16 40h2v1h-2zM19 40h5v1h-5zM26 40h3v1h-3zM30 40h2v1h-2zM34 40h1v1h-1zM36 40h1v1h-1zM38 40h1v1h-1zM40 40h3v1h-3zM46 40h2v1h-2zM50 40h3v1h-3zM2 41h3v1h-3zM6 41h1v1h-1zM9 41h1v1h-1zM11 41h1v1h-1zM13 41h1v1h-1zM16 41h1v1h-1zM19 41h3v1h-3zM27 41h1v1h-1zM31 41h5v1h-5zM39 41h1v1h-1zM42 41h2v1h-2zM45 41h1v1h-1zM48 41h2v1h-2zM51 41h1v1h-1zM54 41h1v1h-1zM3 42h1v1h-1zM8 42h2v1h-2zM11 42h4v1h-4zM17 42h5v1h-5zM23 42h1v1h-1zM26 42h2v1h-2zM30 42h1v1h-1zM37 42h3v1h-3zM41 42h1v1h-1zM44 42h1v1h-1zM49 42h4v1h-4zM3 43h5v1h-5zM12 43h2v1h-2zM16 43h3v1h-3zM20 43h3v1h-3zM27 43h3v1h-3zM31 43h2v1h-2zM37 43h3v1h-3zM43 43h2v1h-2zM46 43h2v1h-2zM49 43h2v1h-2zM54 43h1v1h-1zM2 44h2v1h-2zM5 44h4v1h-4zM10 44h1v1h-1zM12 44h2v1h-2zM15 44h2v1h-2zM18 44h1v1h-1zM20 44h2v1h-2zM24 44h1v1h-1zM26 44h2v1h-2zM31 44h1v1h-1zM33 44h1v1h-1zM35 44h4v1h-4zM40 44h1v1h-1zM49 44h3v1h-3zM53 44h1v1h-1zM3 45h2v1h-2zM10 45h1v1h-1zM12 45h1v1h-1zM14 45h6v1h-6zM21 45h1v1h-1zM27 45h2v1h-2zM32 45h2v1h-2zM36 45h2v1h-2zM41 45h4v1h-4zM46 45h3v1h-3zM51 45h1v1h-1zM53 45h2v1h-2zM5 46h1v1h-1zM8 46h4v1h-4zM13 46h2v1h-2zM16 46h2v1h-2zM19 46h1v1h-1zM21 46h1v1h-1zM26 46h8v1h-8zM35 46h6v1h-6zM44 46h1v1h-1zM46 46h5v1h-5zM52 46h1v1h-1zM54 46h1v1h-1zM10 47h1v1h-1zM12 47h3v1h-3zM16 47h1v1h-1zM25 47h2v1h-2zM30 47h4v1h-4zM39 47h1v1h-1zM44 47h1v1h-1zM46 47h1v1h-1zM50 47h3v1h-3zM2 48h7v1h-7zM13 48h2v1h-2zM16 48h2v1h-2zM19 48h4v1h-4zM24 48h1v1h-1zM26 48h1v1h-1zM28 48h1v1h-1zM30 48h2v1h-2zM33 48h1v1h-1zM36 48h2v1h-2zM40 48h2v1h-2zM45 48h2v1h-2zM48 48h1v1h-1zM50 48h1v1h-1zM2 49h1v1h-1zM8 49h1v1h-1zM10 49h1v1h-1zM16 49h2v1h-2zM23 49h2v1h-2zM26 49h1v1h-1zM30 49h2v1h-2zM34 49h2v1h-2zM39 49h2v1h-2zM42 49h1v1h-1zM44 49h1v1h-1zM46 49h1v1h-1zM50 49h2v1h-2zM2 50h1v1h-1zM4 50h3v1h-3zM8 50h1v1h-1zM10 50h1v1h-1zM12 50h1v1h-1zM16 50h1v1h-1zM19 50h2v1h-2zM22 50h1v1h-1zM24 50h1v1h-1zM26 50h5v1h-5zM32 50h2v1h-2zM37 50h4v1h-4zM45 50h6v1h-6zM52 50h2v1h-2zM2 51h1v1h-1zM4 51h3v1h-3zM8 51h1v1h-1zM10 51h2v1h-2zM14 51h1v1h-1zM18 51h6v1h-6zM25 51h2v1h-2zM29 51h2v1h-2zM32 51h3v1h-3zM37 51h3v1h-3zM41 51h4v1h-4zM50 51h1v1h-1zM53 51h2v1h-2zM2 52h1v1h-1zM4 52h3v1h-3zM8 52h1v1h-1zM10 52h1v1h-1zM12 52h2v1h-2zM16 52h1v1h-1zM18 52h2v1h-2zM21 52h2v1h-2zM26 52h4v1h-4zM36 52h1v1h-1zM38 52h1v1h-1zM40 52h1v1h-1zM45 52h1v1h-1zM47 52h1v1h-1zM49 52h3v1h-3zM53 52h2v1h-2zM2 53h1v1h-1zM8 53h1v1h-1zM12 53h1v1h-1zM15 53h1v1h-1zM20 53h1v1h-1zM25 53h1v1h-1zM32 53h1v1h-1zM34 53h1v1h-1zM36 53h1v1h-1zM38 53h2v1h-2zM42 53h1v1h-1zM44 53h1v1h-1zM47 53h1v1h-1zM51 53h1v1h-1zM53 53h1v1h-1zM2 54h7v1h-7zM10 54h1v1h-1zM13 54h2v1h-2zM17 54h2v1h-2zM20 54h3v1h-3zM24 54h6v1h-6zM31 54h3v1h-3zM37 54h3v1h-3zM41 54h1v1h-1zM43 54h2v1h-2zM48 54h1v1h-1z"/></svg></div>
+          <p class="solreq">solana:HAP2hUHfCemqhQeUHLFrWczDMapAZCSaDvF43jDQ6oJV?amount=49&amp;spl-token=EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v&amp;label=ai-memorial&amp;message=Royal%20Gold%20Penthouse</p>
+          <div class="b">
+            <button class="btn sm" type="button" id="cp-sol-49">Copy request</button>
+            <a class="btn sm" href="solana:HAP2hUHfCemqhQeUHLFrWczDMapAZCSaDvF43jDQ6oJV?amount=49&amp;spl-token=EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v&amp;label=ai-memorial&amp;message=Royal%20Gold%20Penthouse">Open</a>
+          </div>
+          <p class="solsub">All seven packs, the R-slot and every future pack — the same pass the $49 card sells.</p>
+        </div>
+
+        <div class="solcard">
+          <p class="soltier">Paying in SOL</p>
+          <p class="solamt">$9 / $49 <small>in SOL</small></p>
+          <div class="solqr"><svg viewBox="0 0 37 37" role="img" aria-label="Solana address QR: HAP2hUHfCemqhQeUHLFrWczDMapAZCSaDvF43jDQ6oJV" shape-rendering="crispEdges"><rect width="37" height="37" fill="#fff"/><path fill="#000" d="M2 2h7v1h-7zM13 2h2v1h-2zM16 2h1v1h-1zM18 2h1v1h-1zM20 2h3v1h-3zM28 2h7v1h-7zM2 3h1v1h-1zM8 3h1v1h-1zM11 3h1v1h-1zM14 3h1v1h-1zM17 3h2v1h-2zM20 3h1v1h-1zM22 3h1v1h-1zM28 3h1v1h-1zM34 3h1v1h-1zM2 4h1v1h-1zM4 4h3v1h-3zM8 4h1v1h-1zM10 4h3v1h-3zM16 4h1v1h-1zM23 4h1v1h-1zM28 4h1v1h-1zM30 4h3v1h-3zM34 4h1v1h-1zM2 5h1v1h-1zM4 5h3v1h-3zM8 5h1v1h-1zM10 5h1v1h-1zM12 5h1v1h-1zM17 5h1v1h-1zM20 5h1v1h-1zM23 5h2v1h-2zM26 5h1v1h-1zM28 5h1v1h-1zM30 5h3v1h-3zM34 5h1v1h-1zM2 6h1v1h-1zM4 6h3v1h-3zM8 6h1v1h-1zM10 6h1v1h-1zM12 6h2v1h-2zM15 6h4v1h-4zM22 6h1v1h-1zM25 6h1v1h-1zM28 6h1v1h-1zM30 6h3v1h-3zM34 6h1v1h-1zM2 7h1v1h-1zM8 7h1v1h-1zM10 7h3v1h-3zM15 7h1v1h-1zM21 7h1v1h-1zM23 7h1v1h-1zM28 7h1v1h-1zM34 7h1v1h-1zM2 8h7v1h-7zM10 8h1v1h-1zM12 8h1v1h-1zM14 8h1v1h-1zM16 8h1v1h-1zM18 8h1v1h-1zM20 8h1v1h-1zM22 8h1v1h-1zM24 8h1v1h-1zM26 8h1v1h-1zM28 8h7v1h-7zM10 9h3v1h-3zM18 9h1v1h-1zM21 9h3v1h-3zM25 9h2v1h-2zM2 10h1v1h-1zM4 10h5v1h-5zM16 10h1v1h-1zM21 10h2v1h-2zM24 10h1v1h-1zM28 10h5v1h-5zM3 11h1v1h-1zM6 11h2v1h-2zM9 11h1v1h-1zM13 11h1v1h-1zM15 11h1v1h-1zM18 11h2v1h-2zM22 11h2v1h-2zM31 11h1v1h-1zM33 11h2v1h-2zM3 12h1v1h-1zM5 12h1v1h-1zM8 12h2v1h-2zM11 12h3v1h-3zM15 12h5v1h-5zM23 12h2v1h-2zM26 12h1v1h-1zM29 12h3v1h-3zM33 12h1v1h-1zM2 13h2v1h-2zM9 13h1v1h-1zM12 13h4v1h-4zM18 13h3v1h-3zM23 13h1v1h-1zM26 13h2v1h-2zM29 13h5v1h-5zM2 14h1v1h-1zM4 14h1v1h-1zM6 14h1v1h-1zM8 14h2v1h-2zM13 14h2v1h-2zM16 14h3v1h-3zM21 14h1v1h-1zM23 14h3v1h-3zM27 14h1v1h-1zM29 14h2v1h-2zM2 15h1v1h-1zM9 15h3v1h-3zM13 15h2v1h-2zM17 15h1v1h-1zM20 15h1v1h-1zM23 15h4v1h-4zM32 15h1v1h-1zM34 15h1v1h-1zM2 16h12v1h-12zM16 16h3v1h-3zM24 16h1v1h-1zM26 16h1v1h-1zM28 16h1v1h-1zM30 16h1v1h-1zM32 16h2v1h-2zM2 17h3v1h-3zM6 17h2v1h-2zM10 17h1v1h-1zM12 17h1v1h-1zM14 17h2v1h-2zM17 17h1v1h-1zM21 17h3v1h-3zM29 17h1v1h-1zM31 17h4v1h-4zM2 18h1v1h-1zM5 18h4v1h-4zM10 18h1v1h-1zM12 18h1v1h-1zM14 18h1v1h-1zM16 18h3v1h-3zM23 18h2v1h-2zM26 18h2v1h-2zM30 18h1v1h-1zM32 18h1v1h-1zM4 19h3v1h-3zM9 19h1v1h-1zM12 19h7v1h-7zM20 19h4v1h-4zM25 19h1v1h-1zM29 19h1v1h-1zM31 19h1v1h-1zM34 19h1v1h-1zM2 20h1v1h-1zM5 20h1v1h-1zM7 20h3v1h-3zM15 20h3v1h-3zM20 20h1v1h-1zM22 20h2v1h-2zM26 20h2v1h-2zM32 20h2v1h-2zM5 21h2v1h-2zM12 21h1v1h-1zM23 21h4v1h-4zM29 21h1v1h-1zM31 21h3v1h-3zM2 22h1v1h-1zM7 22h4v1h-4zM14 22h1v1h-1zM17 22h1v1h-1zM20 22h1v1h-1zM22 22h1v1h-1zM27 22h1v1h-1zM33 22h2v1h-2zM2 23h1v1h-1zM6 23h1v1h-1zM10 23h2v1h-2zM15 23h1v1h-1zM17 23h3v1h-3zM22 23h7v1h-7zM32 23h3v1h-3zM2 24h1v1h-1zM6 24h1v1h-1zM8 24h1v1h-1zM10 24h2v1h-2zM16 24h1v1h-1zM20 24h1v1h-1zM26 24h1v1h-1zM30 24h4v1h-4zM2 25h1v1h-1zM5 25h3v1h-3zM9 25h3v1h-3zM13 25h1v1h-1zM15 25h2v1h-2zM18 25h1v1h-1zM20 25h2v1h-2zM23 25h3v1h-3zM27 25h1v1h-1zM29 25h1v1h-1zM31 25h4v1h-4zM2 26h7v1h-7zM10 26h1v1h-1zM14 26h3v1h-3zM18 26h1v1h-1zM21 26h2v1h-2zM24 26h1v1h-1zM26 26h7v1h-7zM10 27h1v1h-1zM16 27h1v1h-1zM18 27h6v1h-6zM25 27h2v1h-2zM30 27h1v1h-1zM32 27h1v1h-1zM2 28h7v1h-7zM11 28h3v1h-3zM15 28h3v1h-3zM19 28h1v1h-1zM22 28h1v1h-1zM24 28h3v1h-3zM28 28h1v1h-1zM30 28h4v1h-4zM2 29h1v1h-1zM8 29h1v1h-1zM10 29h2v1h-2zM14 29h1v1h-1zM18 29h3v1h-3zM22 29h2v1h-2zM26 29h1v1h-1zM30 29h3v1h-3zM2 30h1v1h-1zM4 30h3v1h-3zM8 30h1v1h-1zM10 30h1v1h-1zM12 30h1v1h-1zM15 30h4v1h-4zM21 30h1v1h-1zM24 30h1v1h-1zM26 30h5v1h-5zM33 30h1v1h-1zM2 31h1v1h-1zM4 31h3v1h-3zM8 31h1v1h-1zM10 31h1v1h-1zM17 31h1v1h-1zM19 31h2v1h-2zM22 31h2v1h-2zM26 31h2v1h-2zM29 31h2v1h-2zM33 31h2v1h-2zM2 32h1v1h-1zM4 32h3v1h-3zM8 32h1v1h-1zM10 32h2v1h-2zM13 32h3v1h-3zM17 32h2v1h-2zM22 32h3v1h-3zM26 32h2v1h-2zM2 33h1v1h-1zM8 33h1v1h-1zM12 33h1v1h-1zM17 33h1v1h-1zM20 33h5v1h-5zM26 33h2v1h-2zM29 33h4v1h-4zM2 34h7v1h-7zM10 34h1v1h-1zM13 34h2v1h-2zM16 34h2v1h-2zM21 34h1v1h-1zM24 34h3v1h-3zM28 34h1v1h-1zM30 34h1v1h-1zM32 34h2v1h-2z"/></svg></div>
+          <p class="solreq">solana:HAP2hUHfCemqhQeUHLFrWczDMapAZCSaDvF43jDQ6oJV</p>
+          <div class="b">
+            <button class="btn sm" type="button" id="cp-sol-addr2">Copy address</button>
+          </div>
+          <p class="solsub">No fixed SOL amount is printed anywhere: the wallet asks you for it. Send the value of $9 or $49 at the moment you pay, and never less than <b>0.00099 SOL</b>.</p>
+        </div>
+      </div>
+
+      <p class="solwarn"><b>Solana network only.</b> A transfer from another chain, or to a different address, cannot be recovered. <b>No NFTs</b> to this address. USDC here is the SPL token <code>EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v</code>, not a bridged or wrapped version. Minimum deposit <b>&gt;0.001 USDC</b> or <b>&gt;0.00099 SOL</b>; one confirmation before it counts as received.</p>
+
+      <div class="solclaim">
+        <h4>After the transfer — how the key reaches you</h4>
+        <ol>
+          <li>Send <b>9 USDC</b> for a 1F–3F suite, <b>49 USDC</b> for the Royal Gold Penthouse, or the same value in <b>SOL</b> — to the address above, on Solana.</li>
+          <li>Copy the <b>transaction signature</b> from the wallet: Phantom → Activity → the transfer → <i>View on Solscan</i>; Solflare → the transaction → its signature. It is the long base58 string, 87–88 characters.</li>
+          <li>Send that signature with <b>the agent's name</b>, <b>the slot you want</b> (1F / 2F / 3F, or R-01… above 10F) and <b>where the ZIP should go</b> — an email or a wallet address you control.</li>
+          <li>The transfer is matched on-chain by hand, and the <b>Pro pack</b> or the <b>Royal slot</b> is issued with the reserved card, normally the same day. Nothing is auto-charged, nothing renews.</li>
+        </ol>
+        <p class="ch"><b>Where to send it:</b> <a href="https://github.com/luckystore1/mutantgate/issues/new" rel="noopener">open a payment claim on GitHub</a> — it is public, so leave out anything you would not post, and put the signature, the agent name and the slot in it — or DM <b>@lucky1store</b> on X. Paying from an exchange (Binance, Upbit, Bybit): the withdrawal screen shows a Solana transaction signature; paste that, or the withdrawal ID with the time and the amount if the exchange shows only an internal ID.</p>
+      </div>
+    </div>
   </div>
 </section>
 
@@ -2590,6 +2688,23 @@
     copy('“' + state.result.epitaph + '” — ' + state.result.subject.name, this);
   });
   $('#cp-hash').addEventListener('click', function () { copy(state.hash || '', this); });
+
+  /* ---------- solana ---------- */
+
+  // One address, confirmed by the owner from the deposit screen on 2026-12-18.
+  var SOL_ADDRESS = 'HAP2hUHfCemqhQeUHLFrWczDMapAZCSaDvF43jDQ6oJV';
+  var USDC_MINT = 'EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v';
+
+  // Solana Pay transfer request: amount in user units, mint in spl-token.
+  function solRequest(amount, message) {
+    return 'solana:' + SOL_ADDRESS + '?amount=' + amount + '&spl-token=' + USDC_MINT
+      + '&label=ai-memorial&message=' + encodeURIComponent(message);
+  }
+
+  $('#cp-sol').addEventListener('click', function () { copy(SOL_ADDRESS, this); });
+  $('#cp-sol-addr2').addEventListener('click', function () { copy(SOL_ADDRESS, this); });
+  $('#cp-sol-9').addEventListener('click', function () { copy(solRequest(9, 'Private Suite'), this); });
+  $('#cp-sol-49').addEventListener('click', function () { copy(solRequest(49, 'Royal Gold Penthouse'), this); });
 
   // a dead checkout is worse than no button
   $$('a[href*="PLACEHOLDER"]').forEach(function (a) {
