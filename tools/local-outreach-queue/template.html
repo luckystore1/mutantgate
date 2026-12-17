@@ -802,7 +802,7 @@ Or paste JSON: [{"Name":"...","Phone":"..."}, ...].  Nothing is sent anywhere.">
       E.STATUSES.map(function (s) {
         return '<option value="' + s.id + '"' + (x.status === s.id ? ' selected' : '') + '>' + s.label + '</option>';
       }).join('') + '</select>' +
-      (x.sentAt ? '<div class="qsent">sent ' + esc(x.sentAt) + '</div>' : '') + '</div>';
+      (x.sentAt && x.status === 'sent' ? '<div class="qsent">sent ' + esc(x.sentAt) + '</div>' : '') + '</div>';
     h += '<div><input type="date" data-fu="' + x.id + '" value="' + esc(x.followUp) + '" aria-label="Follow-up date" />' +
       (isDue(x) ? '<div class="qsent" style="color:#e5b45a">' + (x.followUp < today() ? 'overdue' : 'due today') + '</div>' : '') + '</div>';
     h += '<div class="qact">';
