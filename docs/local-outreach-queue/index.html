@@ -1,0 +1,1949 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>local-outreach-queue — send to your own customer list one WhatsApp at a time, without a CRM subscription</title>
+<meta name="description" content="Paste or drop your customer CSV/JSON, get every phone number in E.164, fill a {Name} message template and work the list one confirmed WhatsApp or email at a time — with who replied, who to follow up and a queue that survives a reload. 100% in your browser: nothing is uploaded." />
+<link rel="canonical" href="https://luckystore1.github.io/mutantgate/local-outreach-queue/" />
+<style>
+  :root{
+    --bg:#0b0e14; --card:#121722; --card2:#0e131c; --border:#232b3b; --text:#e6edf3;
+    --muted:#8b949e; --accent:#3fb950; --warn:#d29922; --crit:#f85149; --blue:#58a6ff;
+    --purple:#bc8cff; --btn:#238636; --btn2:#2ea043;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);line-height:1.55;
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    padding:22px 16px 70px;-webkit-text-size-adjust:100%}
+  .wrap{max-width:1020px;margin:0 auto}
+  a{color:var(--blue)}
+  .top{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:13px;color:var(--muted)}
+  .top a{color:var(--muted);text-decoration:none}
+  .top a:hover{color:var(--text)}
+  h1{font-size:clamp(25px,4.2vw,39px);line-height:1.15;margin:18px 0 10px;letter-spacing:-0.02em}
+  .lede{font-size:16.5px;color:#c9d1d9;max-width:820px;margin:0 0 14px}
+  .badges{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 20px}
+  .badge{display:inline-block;font-size:12px;font-weight:600;padding:4px 11px;border-radius:999px;
+    background:rgba(63,185,80,.12);color:var(--accent);border:1px solid rgba(63,185,80,.35)}
+  .badge.blue{background:rgba(88,166,255,.10);color:var(--blue);border-color:rgba(88,166,255,.3)}
+  .badge.grey{background:rgba(139,148,158,.1);color:var(--muted);border-color:var(--border)}
+  .panel{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:18px;margin:0 0 16px}
+  .panel h2{font-size:16px;margin:0 0 4px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .panel h2 .step{font-size:11px;font-weight:800;letter-spacing:.06em;color:var(--muted);
+    border:1px solid var(--border);border-radius:999px;padding:1px 8px}
+  .panel .hint{color:var(--muted);font-size:13px;margin:0 0 14px}
+  .btn{display:inline-block;background:#1b2230;color:var(--text);border:1px solid var(--border);
+    padding:8px 13px;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;text-decoration:none;
+    font-family:inherit;line-height:1.4}
+  .btn:hover{border-color:#3a465d;background:#222b3b}
+  .btn.primary{background:var(--btn);border-color:var(--btn);color:#fff}
+  .btn.primary:hover{background:var(--btn2)}
+  .btn.ghost{background:transparent;color:var(--blue);border-color:var(--border)}
+  .btn.sm{padding:4px 9px;font-size:12px;font-weight:500}
+  .btn[disabled]{opacity:.45;cursor:not-allowed}
+  .btn.on{background:#222b3b;border-color:#3a465d;color:#fff}
+  .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+  .toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:10px}
+  textarea,input[type=text],input[type=date],input[type=search],select{
+    background:#090c10;color:var(--text);border:1px solid var(--border);border-radius:8px;
+    padding:7px 9px;font-size:13px;font-family:inherit}
+  textarea{width:100%;font-size:12.5px;line-height:1.5;resize:vertical;
+    font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+  textarea:focus,input:focus,select:focus{outline:none;border-color:var(--blue)}
+  .chip{font-size:11px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;
+    padding:2px 9px;border-radius:999px;border:1px solid var(--border);color:var(--muted);background:#0b1018}
+  .chip.on{color:var(--blue);border-color:rgba(88,166,255,.4);background:rgba(88,166,255,.1)}
+  .chip.good{color:var(--accent);border-color:rgba(63,185,80,.4);background:rgba(63,185,80,.1)}
+  .chip.warn{color:var(--warn);border-color:rgba(210,153,34,.4);background:rgba(210,153,34,.1)}
+  .chip.crit{color:var(--crit);border-color:rgba(248,81,73,.4);background:rgba(248,81,73,.1)}
+  .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin:4px 0 6px}
+  .tile{background:var(--card2);border:1px solid var(--border);border-radius:10px;padding:11px 12px}
+  .tile .k{font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+  .tile .v{font-size:21px;font-weight:700;margin-top:2px;font-variant-numeric:tabular-nums}
+  .tile .n{font-size:11.5px;color:var(--muted)}
+  .tile.good .v{color:var(--accent)}
+  .tile.warn .v{color:var(--warn)}
+  .tile.crit .v{color:var(--crit)}
+  .hidden{display:none!important}
+  .split{font-size:13px;color:#c9d1d9;margin:0 0 18px;padding:10px 13px;border:1px solid var(--border);
+    border-radius:10px;background:var(--card2);max-width:940px}
+  .split b{color:#fff}
+  .split .f{color:var(--accent)}
+  .split a{color:var(--blue);text-decoration:none;white-space:nowrap}
+  .fix{border:1px solid rgba(248,81,73,.35);background:rgba(248,81,73,.05);border-radius:12px;padding:12px 14px;margin:0 0 10px}
+  .fix .what{font-size:13px;margin:0 0 8px;color:#ffb4ae}
+  .fix .what b{color:#fff}
+  .fix .ctrls{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+  .fix input{min-width:180px;flex:1 1 180px}
+  .qhead{display:grid;grid-template-columns:2.2fr 1.1fr 1fr 1.9fr;gap:8px;font-size:11px;
+    text-transform:uppercase;letter-spacing:.05em;color:var(--muted);padding:0 10px 6px}
+  .qrow{display:grid;grid-template-columns:2.2fr 1.1fr 1fr 1.9fr;gap:8px;align-items:start;
+    border:1px solid var(--border);border-radius:10px;padding:10px;margin:0 0 8px;background:var(--card2)}
+  .qrow.done{border-color:rgba(63,185,80,.35)}
+  .qrow.replied{border-color:rgba(88,166,255,.4);background:rgba(88,166,255,.05)}
+  .qrow.skipped{opacity:.55}
+  .qrow.bad{border-color:rgba(248,81,73,.45)}
+  .qname{font-size:13.5px;font-weight:600;line-height:1.35}
+  .qco{font-weight:400;color:var(--muted);font-size:12px}
+  .qmeta{font-size:11.5px;color:var(--muted);font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+    word-break:break-all;margin-top:2px}
+  .qmeta .ok{color:#7ee787}
+  .qmeta .no{color:#ff8b84}
+  .qmeta .fixd{color:var(--warn)}
+  .qact{display:flex;flex-wrap:wrap;gap:5px}
+  .qmemo{margin-top:6px;grid-column:1/-1;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+  .qmemo input{flex:1 1 200px;font-size:12px}
+  .qsent{font-size:11px;color:var(--muted);margin-top:4px}
+  .confirm{margin-top:6px;grid-column:1/-1;border:1px dashed rgba(88,166,255,.45);border-radius:8px;
+    padding:7px 9px;font-size:12.5px;color:#c9d1d9;background:rgba(88,166,255,.06)}
+  .confirm b{color:#fff}
+  .vars{display:flex;flex-wrap:wrap;gap:5px;margin:0 0 10px}
+  .vars button{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:11.5px;
+    background:#0b1018;border:1px solid var(--border);color:var(--blue);border-radius:6px;padding:2px 7px;cursor:pointer}
+  .vars button:hover{border-color:var(--blue)}
+  .prev{border:1px solid var(--border);border-radius:10px;background:#0b1018;padding:11px 13px;font-size:13px;
+    color:#c9d1d9;white-space:pre-wrap;word-break:break-word;margin:0 0 8px}
+  .prev .lbl{font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin:0 0 4px}
+  .note{font-size:12.5px;color:var(--muted);margin:8px 0 0}
+  .note.warn{color:#e5b45a}
+  .note.crit{color:#ff8b84}
+  .pro{background:linear-gradient(135deg,rgba(63,185,80,.10),rgba(88,166,255,.08));
+    border:1px solid rgba(63,185,80,.34);border-radius:14px;padding:20px;margin:24px 0 16px}
+  .pro h2{margin:8px 0 6px;font-size:21px}
+  .pro ul{margin:10px 0 16px 20px;padding:0;color:#c9d1d9;font-size:14px}
+  .pro li{margin-bottom:7px}
+  .pro .price{font-size:15px;color:#c9d1d9;margin:0 0 12px}
+  .pro .price b{font-size:22px;color:#fff}
+  .pro .fine{font-size:12px;color:var(--muted);margin:10px 0 0;max-width:760px}
+  .colophon{border-top:1px solid var(--border);margin-top:26px;padding-top:16px;font-size:13px;color:var(--muted)}
+  .colophon h3{font-size:13px;color:var(--text);margin:16px 0 6px}
+  .colophon ul,.colophon ol{margin:6px 0 0 18px;padding:0}
+  .colophon li{margin-bottom:5px}
+  code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px;
+    background:#0b1018;border:1px solid var(--border);border-radius:4px;padding:1px 4px}
+  .tw{overflow-x:auto;border:1px solid var(--border);border-radius:10px}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th,td{padding:7px 9px;text-align:left;border-bottom:1px solid #1b2230;vertical-align:top}
+  th{background:#0e131c;color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.04em}
+  tr:last-child td{border-bottom:none}
+  @media (max-width:760px){
+    .qhead{display:none}
+    .qrow{grid-template-columns:1fr;gap:6px}
+    .qact{margin-top:2px}
+    .qmemo,.confirm{grid-column:auto}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <a href="../">&larr; MutantGate tools</a>
+    <span>local-outreach-queue <span class="chip" id="verChip">v1.0</span></span>
+  </div>
+
+  <h1>Your customer list is a spreadsheet. Sending to it one person at a time is the whole afternoon.</h1>
+  <p class="lede">
+    You already have the customers: the shop's KakaoTalk contacts, last season's orders, the people who asked
+    for a quote. What you do not have is a way to write to them without buying a CRM seat, exporting your
+    customers' phone numbers to a stranger's server, or getting your WhatsApp number reported for bulk
+    messaging. Drop the file here — the phones are normalised to E.164, the message is written once with
+    <code>{FirstName}</code> filled per person, and you work the queue one confirmed chat at a time, so who
+    replied and who is due a follow-up is never a guess.
+  </p>
+  <div class="badges">
+    <span class="badge">100% in your browser — the file is never uploaded</span>
+    <span class="badge blue">No sign-up, no CRM seat</span>
+    <span class="badge grey">Works offline once loaded</span>
+  </div>
+
+  <p class="split">
+    <b class="f">Free, in this tab:</b> one campaign of up to 25 contacts — import CSV/JSON, fix the phone
+    numbers, write the template, open each chat, track sent / replied / skipped and export the queue.
+    &nbsp;·&nbsp; <b>$9 once:</b> the CLI that does it to the whole file — E.164 clean, dedupe, split a
+    5,000-row list into campaigns, read <code>.xlsx</code> directly and print the follow-up report.
+    <a href="#pro">What the pack adds ↓</a>
+  </p>
+
+  <div class="panel">
+    <h2><span class="step">1</span> Your list</h2>
+    <p class="hint">CSV, TSV or JSON — the same file you exported from Excel, Google Contacts, Naver or your shop's POS. Nothing leaves this tab.</p>
+    <div class="toolbar">
+      <div class="row">
+        <button class="btn primary" type="button" id="sampleBtn">Load 10 sample customers</button>
+        <label class="btn ghost" for="file" style="cursor:pointer">Open a file…</label>
+        <input id="file" type="file" class="hidden" accept=".csv,.tsv,.txt,.json" />
+        <button class="btn" type="button" id="pasteBtn">Paste from clipboard</button>
+      </div>
+      <div class="row">
+        <label style="font-size:12px;color:var(--muted)" for="country">Numbers without a country code are</label>
+        <select id="country" aria-label="Default country"></select>
+      </div>
+    </div>
+    <textarea id="input" spellcheck="false" placeholder="Paste rows here — the header row is optional if it has names like Name / Phone / Email / Company / Memo:
+
+Name,Company,Phone,Email,Memo
+김민지,민지네일 강남,010-2345-6789,minji@minjinaill.kr,2월 예약 후 재방문 없음
+James Carter,Carter Roofing,+1 415 555 2671,james@carterroofing.com,quote sent 3 weeks ago
+
+Or paste JSON: [{"Name":"...","Phone":"..."}, ...].  Nothing is sent anywhere."></textarea>
+    <div class="row" style="margin-top:10px;justify-content:space-between">
+      <span class="row">
+        <button class="btn primary" type="button" id="importBtn">Import &amp; normalise</button>
+        <span class="chip" id="importChip">waiting for a list</span>
+      </span>
+      <span class="note" style="margin:0" id="importStatus"></span>
+    </div>
+  </div>
+
+  <div id="workspace" class="hidden">
+
+    <div class="panel" style="padding:14px">
+      <div class="tiles" id="tiles"></div>
+      <p class="note" id="tilesNote"></p>
+    </div>
+
+    <div class="panel hidden" id="fixPanel">
+      <h2>These rows cannot be dialled yet</h2>
+      <p class="hint">Fix them here — one edit, no re-import. A number that is valid but odd is a warning, not a stop: send only when it looks right to you.</p>
+      <div id="fixList"></div>
+    </div>
+
+    <div class="panel">
+      <h2><span class="step">2</span> Campaign</h2>
+      <div class="row" style="justify-content:space-between">
+        <div class="row">
+          <input type="text" id="campName" aria-label="Campaign name" style="min-width:200px" />
+          <select id="campPick" aria-label="Campaign"></select>
+          <button class="btn sm" type="button" id="newCampBtn">+ New campaign</button>
+        </div>
+        <div class="row">
+          <span class="chip" id="saveChip">saved in this browser</span>
+          <button class="btn sm" type="button" id="exportBtn">Export queue CSV</button>
+          <button class="btn sm" type="button" id="copyFuBtn">Copy today's follow-ups</button>
+        </div>
+      </div>
+      <p class="note" id="campNote"></p>
+    </div>
+
+    <div class="panel">
+      <h2><span class="step">3</span> The message</h2>
+      <p class="hint">Write it once. <code>{FirstName}</code> and the rest are filled per person — click a variable to insert it. <code>{Var|fallback}</code> is used when the field is empty.</p>
+      <div class="row" style="margin-bottom:8px">
+        <input type="text" id="meName" placeholder="You (used as {Me})" aria-label="Your name" style="min-width:150px;flex:0 1 180px" />
+        <input type="text" id="myBiz" placeholder="Your business (used as {MyBusiness})" aria-label="Your business" style="min-width:170px;flex:1 1 200px" />
+        <label style="font-size:12px;color:var(--muted)" for="fuDays">follow up in</label>
+        <select id="fuDays" aria-label="Default follow-up delay">
+          <option value="2">2 days</option>
+          <option value="3" selected>3 days</option>
+          <option value="7">7 days</option>
+          <option value="14">14 days</option>
+          <option value="0">no automatic follow-up</option>
+        </select>
+      </div>
+      <div class="vars" id="vars"></div>
+      <div class="row" style="align-items:flex-start;gap:14px">
+        <div style="flex:1 1 320px;min-width:0">
+          <div class="prev" style="margin-bottom:8px"><div class="lbl">WhatsApp text</div></div>
+          <textarea id="tplWa" rows="4" spellcheck="false" style="min-height:90px" aria-label="WhatsApp message template"></textarea>
+          <div class="note" id="waNote"></div>
+          <div style="height:10px"></div>
+          <div class="prev" style="margin-bottom:8px"><div class="lbl">Email subject / body</div></div>
+          <input type="text" id="tplSubject" style="width:100%;margin-bottom:6px" aria-label="Email subject template" />
+          <textarea id="tplBody" rows="4" spellcheck="false" style="min-height:90px" aria-label="Email body template"></textarea>
+          <div class="note" id="mailNote"></div>
+        </div>
+        <div style="flex:1 1 300px;min-width:0">
+          <div class="prev"><div class="lbl" id="prevWho">Preview — first row</div><span id="prevWa"></span></div>
+          <div class="prev"><div class="lbl">As an email</div><span id="prevMail"></span></div>
+          <p class="note" id="prevNote"></p>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2><span class="step">4</span> The queue</h2>
+      <div class="toolbar">
+        <div class="row" id="filters">
+          <button class="btn sm on" type="button" data-filter="all">All</button>
+          <button class="btn sm" type="button" data-filter="due">Due follow-up</button>
+          <button class="btn sm" type="button" data-filter="queued">Queued</button>
+          <button class="btn sm" type="button" data-filter="sent">Sent</button>
+          <button class="btn sm" type="button" data-filter="replied">Replied</button>
+          <button class="btn sm" type="button" data-filter="skipped">Skipped</button>
+          <button class="btn sm" type="button" data-filter="bad">Needs fixing</button>
+        </div>
+        <div class="row">
+          <input type="search" id="q" placeholder="Search name, shop, number" aria-label="Search the queue" style="min-width:170px" />
+          <span class="chip" id="sentChip">sent today: 0</span>
+        </div>
+      </div>
+      <div class="qhead">
+        <div>Customer</div><div>Status</div><div>Follow-up</div><div>Send</div>
+      </div>
+      <div id="queue"></div>
+      <p class="note" id="queueNote"></p>
+      <div class="row" style="margin-top:14px;padding-top:14px;border-top:1px solid var(--border);justify-content:space-between;gap:10px">
+        <span style="font-size:13px;color:#c9d1d9;flex:1 1 380px" id="resCtaText">
+          <b>Sent once, from this tab.</b> The list, the fixes, the follow-up dates and the CLIs live in your
+          browser only. When the file is the shop's real 2,000 contacts, the free queue holds 25 — the $9 pack
+          cleans, dedupes and splits the whole file in one command.
+        </span>
+        <a class="btn primary" id="buyBtn2" href="https://buy.polar.sh/polar_cl_CM89LpBuIXXNmSNyRZECDeW568l6xmq66P4oj3TEW5x" target="_blank" rel="noopener">Clean the whole list — $9</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="pro" id="pro">
+    <span class="badge grey">$9 one-time · Pro pack</span>
+    <h2>Do it to the file, not to the first 25 rows</h2>
+    <p class="price"><b>$9</b> one-time · no subscription · ZIP download, your licence forever</p>
+    <ul>
+      <li><b><code>local-outreach-cli</code></b> — Python 3.8+, standard library only, no network, no dependency to install. Point it at the export your shop already has.</li>
+      <li><b>E.164 clean</b> — <code>clean leads.csv --country KR --fix-out</code> rewrites every number, keeps the original beside it, drops the duplicates and exits non-zero on what remains wrong, so a typo never becomes a wrong WhatsApp.</li>
+      <li><b>Reads <code>.xlsx</code> directly</b> — Excel's own format, any sheet, chosen columns; no "save as CSV" step that silently mangles the leading zero of 010.</li>
+      <li><b>Campaign split</b> — <code>split leads.csv --size 50 --by city</code> writes the chunks plus a manifest, so a 5,000-row list becomes 100 sends you can actually finish and count.</li>
+      <li><b>Follow-up report</b> — <code>report state.csv --today 2026-12-17</code> prints who is overdue, who is due today and who was messaged and never answered, as Markdown for your notes or CSV for a sheet.</li>
+      <li><b>Backup pack</b> — the queue format, the CSV column map and the templates, so moving a campaign between machines or people does not lose who replied.</li>
+      <li><b>Message templates</b> — WhatsApp and email openers in English and Korean, with the opt-out line that keeps a small sender out of the spam reports.</li>
+    </ul>
+    <div class="row">
+      <a class="btn primary" id="buyBtn" href="https://buy.polar.sh/polar_cl_CM89LpBuIXXNmSNyRZECDeW568l6xmq66P4oj3TEW5x" target="_blank" rel="noopener">Get the $9 pack</a>
+      <span class="note" style="margin:0" id="proNote">Secure checkout by Polar · card or Link · instant download.</span>
+    </div>
+    <p class="note">
+      The checkout lists it as <b>follow-up-queue Pro</b> — the same pack, since Polar files it under
+      queues rather than outreach. One download, one licence, the CLI and everything below.
+    </p>
+    <p class="fine">
+      The page stays free and stays offline. The pack is the part that runs on the whole file, on a schedule,
+      and on the export you will get next month.
+    </p>
+  </div>
+
+  <div class="colophon">
+    <h3>Why the sending is done one at a time on purpose</h3>
+    <p>
+      WhatsApp closes numbers that message strangers in bulk, and rightly so. The thing that keeps a small
+      sender out of trouble is not a clever tool but the shape of the work: a list you can justify, one message
+      per person, a reply that stops the sequence, and an opt-out that is honoured. This page is built around
+      that shape — every row opens one chat, and the queue remembers who answered, so the follow-up goes to
+      people who did not. Keep it to people who gave you their number at the counter or the checkout, and say
+      who you are in the first line.
+    </p>
+    <h3>What it does, exactly</h3>
+    <div class="tw">
+      <table>
+        <thead><tr><th>Step</th><th>What happens</th><th>Where the data is</th></tr></thead>
+        <tbody>
+          <tr><td>Import</td><td>CSV (comma, semicolon, tab), JSON array, or the app's own export back in — quoted commas, newlines and Korean headers included</td><td>this tab's memory</td></tr>
+          <tr><td>Normalise</td><td><code>010-2345-6789</code>, <code>+82 (0)10 2345 6789</code>, <code>0082 10 2345 6789</code>, <code>82-10-2345-6789</code> → <code>+821023456789</code>; a number that does not fit the chosen country is flagged, never silently re-coded</td><td>this tab's memory</td></tr>
+          <tr><td>Write</td><td><code>{FirstName}</code>, <code>{Company}</code>, <code>{LastOrder}</code>, <code>{Me}</code>, <code>{MyBusiness}</code>, or any column of your file; <code>{Var|fallback}</code> when it is empty</td><td>this tab's memory</td></tr>
+          <tr><td>Send</td><td>one click opens <code>wa.me</code> or your mail app with that person's text; you confirm it opened before the row is marked sent</td><td>WhatsApp / your mail app</td></tr>
+          <tr><td>Track</td><td>queued · sent · replied · skipped, memo, follow-up date — saved in this browser's <code>localStorage</code> and exportable as CSV</td><td>this browser only</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <h3>What it deliberately does not do</h3>
+    <ul>
+      <li>It does not send anything itself. No server, no API, no scheduler — the click that opens the chat is yours, and that is what keeps the number safe.</li>
+      <li>It does not upload the list. Watch the network tab with the page loaded: the only requests are the page itself.</li>
+      <li>It cannot tell you whether someone replied. WhatsApp and mail do not report back to a page, so "replied" is what you mark after you see it.</li>
+      <li>It does not guess a country. A 10-digit number is a valid Korean number and a valid American one; the default country is a label, and the page says which rows it could not place.</li>
+    </ul>
+    <p style="margin-top:14px">
+      Built by <a href="../">MutantGate</a>. Same family: <a href="../reconcile-lite/">reconcile-lite</a> (invoices ↔ receipts),
+      <a href="../migration-guard/">migration-guard</a> (the migration that takes production down),
+      <a href="../webhook-guard/">webhook-guard</a> (the Checkout webhook that never verified a signature),
+      <a href="../supa-guard/">supa-guard</a> (RLS &amp; secret leaks). MIT. No tracking, no cookies, no account.
+    </p>
+  </div>
+</div>
+
+<script>
+/*! local-outreach-queue engine v1.0.0 — dependency-free UMD (browser tab + QuickJS tests).
+ *  CSV/JSON/xlsx-free import, E.164 normalisation, {Variable} templates,
+ *  wa.me / mailto link building, queue state and export. No network, no DOM. */
+(function (root, factory) {
+  if (typeof module === 'object' && module.exports) module.exports = factory();
+  else root.LocalOutreachQueue = factory();
+}(typeof globalThis !== 'undefined' ? globalThis : this, function () {
+  'use strict';
+
+  var VERSION = '1.0.0';
+  var FREE_ROW_LIMIT = 25;
+
+  var STATUSES = [
+    { id: 'queued', label: 'Queued', note: 'not contacted yet' },
+    { id: 'sent', label: 'Sent', note: 'you sent it, no answer yet' },
+    { id: 'replied', label: 'Replied', note: 'an answer came back' },
+    { id: 'skipped', label: 'Skipped', note: 'do not contact' }
+  ];
+  var STATUS_IDS = ['queued', 'sent', 'replied', 'skipped'];
+
+  /* Countries the tool normalises into E.164. `trunk` is the national prefix
+   * that is dropped when the number is written without a country code
+   * (Korea 0, Italy none). natMin/natMax are the national significant number
+   * lengths, used to tell "too short" from "fine". */
+  var COUNTRIES = [
+    { iso: 'KR', dial: '82', name: 'South Korea', trunk: '0', natMin: 8, natMax: 10, prefix: '^(?:10|2|3[1-3]|4[2]|5[1-4]|6[1-4]|70|80|60|50[0-9]|30[0-9])', mobile: '^10', mobileLen: 10 },
+    { iso: 'US', dial: '1', name: 'United States', trunk: '', natMin: 10, natMax: 10, prefix: '^[2-9]' },
+    { iso: 'CA', dial: '1', name: 'Canada', trunk: '', natMin: 10, natMax: 10, prefix: '^[2-9]' },
+    { iso: 'GB', dial: '44', name: 'United Kingdom', trunk: '0', natMin: 9, natMax: 10 },
+    { iso: 'JP', dial: '81', name: 'Japan', trunk: '0', natMin: 9, natMax: 10 },
+    { iso: 'CN', dial: '86', name: 'China', trunk: '0', natMin: 10, natMax: 11 },
+    { iso: 'TW', dial: '886', name: 'Taiwan', trunk: '0', natMin: 8, natMax: 9 },
+    { iso: 'HK', dial: '852', name: 'Hong Kong', trunk: '', natMin: 8, natMax: 8 },
+    { iso: 'SG', dial: '65', name: 'Singapore', trunk: '', natMin: 8, natMax: 8 },
+    { iso: 'AU', dial: '61', name: 'Australia', trunk: '0', natMin: 9, natMax: 9 },
+    { iso: 'NZ', dial: '64', name: 'New Zealand', trunk: '0', natMin: 8, natMax: 10 },
+    { iso: 'IN', dial: '91', name: 'India', trunk: '0', natMin: 10, natMax: 10 },
+    { iso: 'ID', dial: '62', name: 'Indonesia', trunk: '0', natMin: 9, natMax: 12 },
+    { iso: 'VN', dial: '84', name: 'Vietnam', trunk: '0', natMin: 9, natMax: 10 },
+    { iso: 'TH', dial: '66', name: 'Thailand', trunk: '0', natMin: 8, natMax: 9 },
+    { iso: 'PH', dial: '63', name: 'Philippines', trunk: '0', natMin: 10, natMax: 10 },
+    { iso: 'MY', dial: '60', name: 'Malaysia', trunk: '0', natMin: 9, natMax: 10 },
+    { iso: 'DE', dial: '49', name: 'Germany', trunk: '0', natMin: 6, natMax: 11 },
+    { iso: 'FR', dial: '33', name: 'France', trunk: '0', natMin: 9, natMax: 9 },
+    { iso: 'ES', dial: '34', name: 'Spain', trunk: '', natMin: 9, natMax: 9 },
+    { iso: 'IT', dial: '39', name: 'Italy', trunk: '', natMin: 9, natMax: 10 },
+    { iso: 'NL', dial: '31', name: 'Netherlands', trunk: '0', natMin: 9, natMax: 9 },
+    { iso: 'BR', dial: '55', name: 'Brazil', trunk: '0', natMin: 10, natMax: 11 },
+    { iso: 'MX', dial: '52', name: 'Mexico', trunk: '', natMin: 10, natMax: 10 },
+    { iso: 'AE', dial: '971', name: 'United Arab Emirates', trunk: '0', natMin: 8, natMax: 9 },
+    { iso: 'SA', dial: '966', name: 'Saudi Arabia', trunk: '0', natMin: 9, natMax: 9 },
+    { iso: 'TR', dial: '90', name: 'Türkiye', trunk: '0', natMin: 10, natMax: 10 },
+    { iso: 'ZA', dial: '27', name: 'South Africa', trunk: '0', natMin: 9, natMax: 9 },
+    { iso: 'NG', dial: '234', name: 'Nigeria', trunk: '0', natMin: 8, natMax: 10 },
+    { iso: 'PL', dial: '48', name: 'Poland', trunk: '', natMin: 9, natMax: 9 },
+    { iso: 'UA', dial: '380', name: 'Ukraine', trunk: '0', natMin: 9, natMax: 9 },
+    { iso: 'AR', dial: '54', name: 'Argentina', trunk: '0', natMin: 10, natMax: 11 }
+  ];
+
+  var COUNTRY_BY_ISO = {};
+  var COUNTRY_BY_DIAL = {};
+  (function () {
+    for (var i = 0; i < COUNTRIES.length; i++) {
+      COUNTRY_BY_ISO[COUNTRIES[i].iso] = COUNTRIES[i];
+      if (!COUNTRY_BY_DIAL[COUNTRIES[i].dial]) COUNTRY_BY_DIAL[COUNTRIES[i].dial] = COUNTRIES[i];
+    }
+  }());
+
+  /* Header names that mean each field, in the languages list owners actually
+   * export in (Google Contacts, Naver address book, WhaTap/Excel sheets). */
+  var FIELD_ALIASES = {
+    name: ['name', 'fullname', 'full name', 'contact', 'contact name', 'customer', 'customer name', 'client', 'first name', '이름', '성명', '고객명', '고객', '담당자', '名前', '氏名'],
+    phone: ['phone', 'phonenumber', 'phone number', 'mobile', 'mobile number', 'mobile phone', 'tel', 'telephone', 'whatsapp', 'whatsapp number', 'cell', 'cellphone', '휴대폰', '휴대전화', '전화', '전화번호', '연락처', '핸드폰', '電話', '携帯'],
+    email: ['email', 'e-mail', 'email address', 'mail', 'e mail', '이메일', '메일', 'メール', 'メールアドレス'],
+    company: ['company', 'company name', 'business', 'business name', 'organization', 'organisation', 'org', 'shop', 'store', 'brand', '업체', '업체명', '회사', '회사명', '상호', '가게', '매장', '会社', '店舗'],
+    note: ['note', 'notes', 'memo', 'remark', 'remarks', 'comment', 'message', '메모', '비고', '참고', '備考'],
+    followUp: ['followup', 'follow up', 'follow-up', 'follow up date', 'next contact', 'next follow up', '팔로업', '재연락', '다음연락'],
+    status: ['status', 'stage', '상태', '진행상태'],
+    sentAt: ['sent at', 'sentat', 'sent on', 'sent date', 'last sent', '발송일시', '발송일'],
+    lastContact: ['last contact', 'last contacted', 'last order', 'last purchase', '최근연락', '최근주문', '방문일']
+  };
+
+  var FIELDS = ['name', 'phone', 'email', 'company', 'note'];
+
+  function normKey(s) {
+    return String(s == null ? '' : s).toLowerCase().replace(/[\s_\-./]+/g, ' ').trim();
+  }
+
+  /* ---------- CSV ---------- */
+
+  function detectDelimiter(text) {
+    var sample = String(text).split(/\r?\n/).slice(0, 12).join('\n');
+    var best = ',', bestCount = -1;
+    var cands = [',', ';', '\t', '|'];
+    for (var i = 0; i < cands.length; i++) {
+      var d = cands[i];
+      var count = 0, inQ = false;
+      for (var j = 0; j < sample.length; j++) {
+        var ch = sample.charAt(j);
+        if (ch === '"') inQ = !inQ;
+        else if (!inQ && ch === d) count++;
+      }
+      if (count > bestCount) { bestCount = count; best = d; }
+    }
+    return bestCount > 0 ? best : ',';
+  }
+
+  /* RFC 4180 enough of it: quoted fields, doubled quotes inside them,
+   * newlines inside quotes, CRLF, and a UTF-8 BOM at the start. */
+  function parseCsvRows(text, delim) {
+    var s = String(text == null ? '' : text);
+    if (s.charCodeAt(0) === 0xfeff) s = s.slice(1);
+    var d = delim || detectDelimiter(s);
+    var rows = [], row = [], field = '', inQ = false, i = 0;
+    while (i < s.length) {
+      var ch = s.charAt(i);
+      if (inQ) {
+        if (ch === '"') {
+          if (s.charAt(i + 1) === '"') { field += '"'; i += 2; continue; }
+          inQ = false; i++; continue;
+        }
+        field += ch; i++; continue;
+      }
+      if (ch === '"') { inQ = true; i++; continue; }
+      if (ch === d) { row.push(field); field = ''; i++; continue; }
+      if (ch === '\r') { i++; continue; }
+      if (ch === '\n') { row.push(field); rows.push(row); row = []; field = ''; i++; continue; }
+      field += ch; i++;
+    }
+    if (field.length || row.length) { row.push(field); rows.push(row); }
+    return rows.filter(function (r) {
+      for (var i = 0; i < r.length; i++) if (String(r[i]).trim() !== '') return true;
+      return false;
+    });
+  }
+
+  function looksLikeHeader(cells) {
+    var joined = cells.map(normKey);
+    for (var f = 0; f < FIELDS.length; f++) {
+      var alias = FIELD_ALIASES[FIELDS[f]];
+      for (var a = 0; a < alias.length; a++) {
+        if (joined.indexOf(normKey(alias[a])) !== -1) return true;
+      }
+    }
+    return false;
+  }
+
+  function cellsToObjects(headers, cells) {
+    var obj = {};
+    for (var i = 0; i < headers.length; i++) {
+      obj[headers[i]] = cells[i] == null ? '' : String(cells[i]).trim();
+    }
+    return obj;
+  }
+
+  function uniqueHeaders(cells) {
+    var out = [], seen = {};
+    for (var i = 0; i < cells.length; i++) {
+      var h = String(cells[i] == null ? '' : cells[i]).trim();
+      if (!h) h = 'column ' + (i + 1);
+      var key = h, n = 2;
+      while (seen[key]) { key = h + ' (' + n + ')'; n++; }
+      seen[key] = true;
+      out.push(key);
+    }
+    return out;
+  }
+
+  function parseCSV(text) {
+    var rows = parseCsvRows(text);
+    if (!rows.length) return { headers: [], rows: [], headerless: false, delimiter: ',' };
+    var headerless = !looksLikeHeader(rows[0]);
+    var headers = headerless
+      ? uniqueHeaders(rows[0].map(function (_, i) { return 'column ' + (i + 1); }))
+      : uniqueHeaders(rows[0]);
+    var body = headerless ? rows : rows.slice(1);
+    var out = [];
+    for (var i = 0; i < body.length; i++) {
+      if (!body[i].length) continue;
+      out.push(cellsToObjects(headers, body[i]));
+    }
+    return {
+      headers: headers, rows: out, headerless: headerless,
+      delimiter: detectDelimiter(text)
+    };
+  }
+
+  function parseJSON(text) {
+    var data;
+    try { data = JSON.parse(String(text)); }
+    catch (e) { throw new Error('That is not valid JSON: ' + e.message); }
+    if (data && !Array.isArray(data) && Array.isArray(data.contacts)) data = data.contacts;
+    if (data && !Array.isArray(data) && Array.isArray(data.rows)) data = data.rows;
+    if (!Array.isArray(data)) throw new Error('Expected a JSON array of objects, or {"contacts": [...]}');
+    if (!data.length) return { headers: [], rows: [], headerless: false };
+    var first = data[0];
+    if (Array.isArray(first)) {
+      var headerless = !looksLikeHeader(first);
+      var headers = headerless
+        ? first.map(function (_, i) { return 'column ' + (i + 1); })
+        : uniqueHeaders(first);
+      var rows = [];
+      for (var i = headerless ? 0 : 1; i < data.length; i++) {
+        if (!Array.isArray(data[i])) continue;
+        rows.push(cellsToObjects(headers, data[i]));
+      }
+      return { headers: headers, rows: rows, headerless: headerless };
+    }
+    var hset = [], seen = {};
+    for (var r = 0; r < data.length; r++) {
+      var rec = data[r] || {};
+      for (var k in rec) {
+        if (!Object.prototype.hasOwnProperty.call(rec, k)) continue;
+        if (!seen[k]) { seen[k] = true; hset.push(k); }
+      }
+    }
+    var objs = data.map(function (rec) {
+      var o = {}, k;
+      for (k in rec) if (Object.prototype.hasOwnProperty.call(rec, k)) o[k] = rec[k] == null ? '' : String(rec[k]).trim();
+      return o;
+    });
+    return { headers: hset, rows: objs, headerless: false };
+  }
+
+  /* Sniff the format from the text itself, so "Import" never asks the user
+   * which of the two they pasted. */
+  function parseAny(text, format) {
+    var t = String(text == null ? '' : text).replace(/^\s+/, '');
+    var fmt = format || (t.charAt(0) === '[' || t.charAt(0) === '{' ? 'json' : 'csv');
+    return fmt === 'json' ? parseJSON(t) : parseCSV(t);
+  }
+
+  /* ---------- column mapping ---------- */
+
+  function detectMapping(headers) {
+    var map = {};
+    var used = {};
+    var normalized = headers.map(function (h) { return { raw: h, key: normKey(h) }; });
+    FIELDS.concat(['followUp', 'status', 'sentAt', 'lastContact']).forEach(function (field) {
+      var aliases = FIELD_ALIASES[field] || [];
+      for (var a = 0; a < aliases.length; a++) {
+        var want = normKey(aliases[a]);
+        for (var i = 0; i < normalized.length; i++) {
+          if (used[normalized[i].raw]) continue;
+          if (normalized[i].key === want) {
+            map[field] = normalized[i].raw;
+            used[normalized[i].raw] = true;
+            return;
+          }
+        }
+      }
+      /* Fall back to a contains match ("Customer Phone (mobile)") only when
+       * exactly one header matches, so two similar columns are left to the user. */
+      var hits = [];
+      for (var j = 0; j < normalized.length; j++) {
+        if (used[normalized[j].raw]) continue;
+        for (var b = 0; b < aliases.length; b++) {
+          var al = normKey(aliases[b]);
+          if (al.length >= 4 && normalized[j].key.indexOf(al) !== -1) { hits.push(normalized[j].raw); break; }
+        }
+      }
+      if (hits.length === 1) { map[field] = hits[0]; used[hits[0]] = true; }
+    });
+    return map;
+  }
+
+  /* ---------- phone numbers ---------- */
+
+  function countryOf(iso) {
+    if (!iso) return null;
+    var key = String(iso).toUpperCase().replace('+', '');
+    if (COUNTRY_BY_ISO[key]) return COUNTRY_BY_ISO[key];
+    if (COUNTRY_BY_DIAL[key]) return COUNTRY_BY_DIAL[key];
+    return null;
+  }
+
+  function digitsOnly(s) {
+    return String(s == null ? '' : s).replace(/[^0-9]/g, '');
+  }
+
+  /* Split "010-1234-5678 / 010-2222-3333" and "+82 10 1234 5678 ext 2" into
+   * the pieces a person would read as separate numbers. */
+  function splitNumbers(raw) {
+    var s = String(raw == null ? '' : raw).trim();
+    if (!s) return [];
+    var parts = s.split(/\s*(?:\/|;|\||,|\bor\b|\band\b|~|～)\s*/i);
+    var out = [];
+    for (var i = 0; i < parts.length; i++) {
+      if (digitsOnly(parts[i]).length >= 6) out.push(parts[i].trim());
+    }
+    return out.length ? out : [s];
+  }
+
+  function normalizePhoneInner(raw, defaultCountry) {
+    var input = String(raw == null ? '' : raw).trim();
+    var country = countryOf(defaultCountry) || COUNTRY_BY_ISO.KR;
+    var result = {
+      raw: input, e164: '', country: '', national: '', valid: false,
+      reason: '', warning: '', fixed: false
+    };
+    if (!input) { result.reason = 'no phone number'; return result; }
+
+    /* "+82 (0)10-1234-5678" and "415-555-2671 ext 12" are the two shapes that
+     * make a naive digits-only parse produce a wrong number. */
+    var cleaned = input
+      .replace(/\s*(?:ext\.?|extension|x)\s*\d+\s*$/i, '')
+      .replace(/\(\s*0\s*\)/g, '')
+      .trim();
+    var pieces = splitNumbers(cleaned);
+    if (pieces.length > 1) {
+      result.reason = 'more than one number in the cell ("' + input + '") — keep one';
+      return result;
+    }
+
+    var trimmed = pieces[0];
+    var hasPlus = /^\s*\+/.test(trimmed);
+    var digits = digitsOnly(trimmed);
+    if (!digits) { result.reason = 'no digits in "' + input + '"'; return result; }
+    if (/[a-zA-Z]{3,}/.test(trimmed.replace(/ext\.?|extension/gi, ''))) {
+      result.reason = 'letters in the number ("' + input + '")';
+      return result;
+    }
+
+    var dial, national, resolved, explicit = false;
+    if (hasPlus) {
+      resolved = resolveByDial(digits);
+      if (!resolved) { result.reason = '+' + digits + ' does not start with a country code this tool knows'; return result; }
+      dial = resolved.dial; national = resolved.national; country = resolved.country; explicit = true;
+    } else if (/^00/.test(digits)) {
+      resolved = resolveByDial(digits.slice(2));
+      if (!resolved) { result.reason = 'international prefix 00 followed by an unknown country code'; return result; }
+      dial = resolved.dial; national = resolved.national; country = resolved.country; explicit = true;
+    } else {
+      var trunk = country.trunk || '';
+      var startsWithOwnDial = country.dial && digits.indexOf(country.dial) === 0 &&
+        digits.length > country.dial.length + 6;
+      if (startsWithOwnDial && numbersEqual(digits.slice(0, country.dial.length), country.dial)) {
+        national = digits.slice(country.dial.length);
+        if (trunk && national.charAt(0) === trunk) national = national.slice(1);
+        dial = country.dial;
+        explicit = true;
+      } else if (trunk && digits.charAt(0) === trunk) {
+        national = digits.slice(1);
+        dial = country.dial;
+      } else {
+        national = digits;
+        dial = country.dial;
+      }
+      if (!national) { result.reason = 'only a country code; no number'; return result; }
+    }
+
+    var e164 = '+' + dial + national;
+    result.e164 = e164;
+    result.country = country ? country.iso : '';
+    result.national = national;
+    result.fixed = digitsOnly(input) !== digitsOnly(e164);
+
+    var max = 15;
+    if (e164.length - 1 > max) {
+      result.reason = 'longer than the 15 digits E.164 allows';
+      return result;
+    }
+    var spec = COUNTRY_BY_DIAL[dial] || null;
+    if (spec) {
+      var min = spec.natMin, mx = spec.natMax;
+      if (national.length < min || national.length > mx) {
+        result.reason = 'a ' + spec.name + ' number needs ' + (min === mx ? min : min + '–' + mx) +
+          ' digits after +' + dial + ' — this has ' + national.length;
+        return result;
+      }
+      /* Without a written country code the default country is only a guess.
+       * Say so instead of producing a number that looks valid and dials a
+       * stranger: a 10-digit US number read as Korean is +82 4155-552-671. */
+      if (spec.prefix && !explicit && !(new RegExp(spec.prefix)).test(national)) {
+        result.reason = 'these digits do not look like a ' + spec.name + ' number — set this row\'s country instead of ' + spec.iso;
+        return result;
+      }
+      if (spec.mobile && !explicit && (new RegExp(spec.mobile)).test(national) &&
+        spec.mobileLen && national.length !== spec.mobileLen) {
+        result.warning = 'a ' + spec.name + ' mobile number is ' + spec.mobileLen +
+          ' digits after +' + dial + ' (010-1234-5678) — this has ' + national.length;
+      }
+    }
+    if (national.length < 4) { result.reason = 'too short to be a phone number'; return result; }
+
+    result.valid = true;
+    return result;
+  }
+
+  /* Nothing that cannot be dialled keeps a country label: it would read as
+   * "we know where this is" in the queue and the export. */
+  function normalizePhone(raw, defaultCountry) {
+    var result = normalizePhoneInner(raw, defaultCountry);
+    if (!result.valid) result.country = '';
+    return result;
+  }
+
+  function numbersEqual(a, b) { return String(a) === String(b); }
+
+  function resolveByDial(digits) {
+    for (var len = 1; len <= 3; len++) {
+      var code = digits.slice(0, len);
+      if (COUNTRY_BY_DIAL[code] && digits.length - len >= 6) {
+        return { dial: code, national: digits.slice(len), country: COUNTRY_BY_DIAL[code] };
+      }
+    }
+    return null;
+  }
+
+  /* ---------- email ---------- */
+
+  function normalizeEmail(raw) {
+    var input = String(raw == null ? '' : raw).trim();
+    var out = { raw: input, email: '', valid: false, reason: '' };
+    if (!input) { out.reason = 'no email address'; return out; }
+    var pieces = input.split(/[;,]/).map(function (s) { return s.trim(); }).filter(Boolean);
+    if (pieces.length > 1) { out.reason = 'more than one address in the cell'; return out; }
+    var m = /^(?:mailto:)?([^\s@<>]+@[^\s@<>]+\.[^\s@<>]{2,})$/.exec(input.replace(/^mailto:/i, ''));
+    if (!m) {
+      var joined = input.split(/\s+/);
+      m = null;
+      for (var i = 0; i < joined.length; i++) {
+        var c = /^([^\s@<>]+@[^\s@<>]+\.[^\s@<>]{2,})$/.exec(joined[i].replace(/[<>]/g, ''));
+        if (c) { m = c; break; }
+      }
+      if (!m) { out.reason = 'not an email address ("' + input + '")'; return out; }
+      out.fixed = true;
+    }
+    var email = m[1].toLowerCase();
+    if (/\.\./.test(email) || /^[.-]/.test(email)) { out.reason = 'a dot is in the wrong place'; return out; }
+    out.email = email;
+    out.valid = true;
+    return out;
+  }
+
+  /* ---------- contacts ---------- */
+
+  function pick(row, mapping, field) {
+    var header = mapping && mapping[field];
+    if (!header) return '';
+    if (Object.prototype.hasOwnProperty.call(row, header)) return row[header];
+    var key = normKey(header);
+    for (var k in row) {
+      if (Object.prototype.hasOwnProperty.call(row, k) && normKey(k) === key) return row[k];
+    }
+    return '';
+  }
+
+  function contactId(phone, email, index) {
+    var key = phone || email || ('row' + index);
+    var h = 0;
+    for (var i = 0; i < key.length; i++) { h = ((h << 5) - h + key.charCodeAt(i)) | 0; }
+    return 'c' + Math.abs(h).toString(36) + index.toString(36);
+  }
+
+  function normalizeRows(rows, mapping, opts) {
+    var options = opts || {};
+    var country = options.defaultCountry || 'KR';
+    var keepStatus = options.keepStatus !== false;
+    var contacts = [];
+    var seenPhone = {}, seenEmail = {};
+    for (var i = 0; i < rows.length; i++) {
+      var row = rows[i] || {};
+      var name = String(pick(row, mapping, 'name') || '').trim();
+      var company = String(pick(row, mapping, 'company') || '').trim();
+      var note = String(pick(row, mapping, 'note') || '').trim();
+      var phone = normalizePhone(pick(row, mapping, 'phone'), country);
+      var email = normalizeEmail(pick(row, mapping, 'email'));
+      var issues = [];
+      if (phone.raw && !phone.valid) issues.push({ field: 'phone', code: 'phone', level: 'error', message: phone.reason });
+      if (!phone.raw) issues.push({ field: 'phone', code: 'phone-missing', level: 'warn', message: 'no phone number' });
+      if (phone.valid && phone.warning) issues.push({ field: 'phone', code: 'phone-shape', level: 'warn', message: phone.warning });
+      if (email.raw && !email.valid) issues.push({ field: 'email', code: 'email', level: 'error', message: email.reason });
+      if (!phone.valid && !email.valid) {
+        issues.push({ field: 'row', code: 'unreachable', level: 'error', message: 'cannot be reached: no usable phone or email' });
+      }
+      var c = {
+        id: contactId(phone.e164, email.email, i),
+        row: i + 1,
+        name: name,
+        company: company,
+        note: note,
+        lastContact: String(pick(row, mapping, 'lastContact') || '').trim().slice(0, 40),
+        phoneRaw: phone.raw,
+        phone: phone.valid ? phone.e164 : '',
+        phoneCountry: phone.country,
+        phoneValid: !!phone.valid,
+        phoneFixed: !!phone.fixed && !!phone.valid,
+        phoneError: phone.valid ? '' : phone.reason,
+        phoneWarning: phone.warning || '',
+        emailRaw: email.raw,
+        email: email.email,
+        emailValid: !!email.valid,
+        emailError: email.valid ? '' : email.reason,
+        status: 'queued',
+        memo: note,
+        followUp: '',
+        sentAt: '',
+        lastChannel: '',
+        issues: issues,
+        duplicateOf: ''
+      };
+      if (keepStatus) {
+        var st = String(pick(row, mapping, 'status') || '').trim().toLowerCase();
+        var stMatch = matchStatus(st);
+        if (stMatch) c.status = stMatch;
+        var memo = String(pick(row, mapping, 'note') || '').trim();
+        if (memo) c.memo = memo.slice(0, 400);
+        var fu = String(pick(row, mapping, 'followUp') || '').trim();
+        var fuIso = isoDate(fu);
+        if (fuIso) c.followUp = fuIso;
+        var sa = String(pick(row, mapping, 'sentAt') || '').trim();
+        if (sa) c.sentAt = isoDate(sa) || sa.slice(0, 40);
+      }
+      if (phone.valid) {
+        if (seenPhone[phone.e164]) c.duplicateOf = 'phone:' + seenPhone[phone.e164];
+        else seenPhone[phone.e164] = c.row;
+      }
+      if (email.valid && !c.duplicateOf) {
+        if (seenEmail[email.email]) c.duplicateOf = 'email:' + seenEmail[email.email];
+        else seenEmail[email.email] = c.row;
+      }
+      contacts.push(c);
+    }
+    return contacts;
+  }
+
+  /* Same issue list the import computes, rebuilt after an inline edit so the
+   * row's warning and block state follow the number the user just typed. */
+  function rebuildIssues(c) {
+    var issues = [];
+    if (c.phoneRaw && !c.phoneValid) {
+      issues.push({ field: 'phone', code: 'phone', level: 'error', message: c.phoneError || 'this phone number is not usable' });
+    }
+    if (!c.phoneRaw) {
+      issues.push({ field: 'phone', code: 'phone-missing', level: 'warn', message: 'no phone number' });
+    }
+    if (c.phoneValid && c.phoneWarning) {
+      issues.push({ field: 'phone', code: 'phone-shape', level: 'warn', message: c.phoneWarning });
+    }
+    if (c.emailRaw && !c.emailValid) {
+      issues.push({ field: 'email', code: 'email', level: 'error', message: c.emailError || 'this email address is not usable' });
+    }
+    if (!c.phoneValid && !c.emailValid) {
+      issues.push({ field: 'row', code: 'unreachable', level: 'error', message: 'cannot be reached: no usable phone or email' });
+    }
+    c.issues = issues;
+    return c;
+  }
+
+  function matchStatus(value) {
+    if (!value) return '';
+    var v = normKey(value);
+    var synonyms = {
+      queued: ['queued', 'queue', 'new', 'pending', 'waiting', 'todo', 'to do', '대기', '미발송'],
+      sent: ['sent', 'sent already', 'contacted', 'reached out', 'messaged', 'emailed', '발송완료', '발송', '연락함'],
+      replied: ['replied', 'reply', 'answered', 'responded', 'interested', 'in progress', '답장옴', '답장', '회신', '응답'],
+      skipped: ['skipped', 'skip', 'do not contact', 'dont contact', 'opt out', 'unsubscribed', 'blocked', '스킵', '제외', '수신거부']
+    };
+    for (var id in synonyms) {
+      if (!Object.prototype.hasOwnProperty.call(synonyms, id)) continue;
+      if (synonyms[id].indexOf(v) !== -1) return id;
+    }
+    return '';
+  }
+
+  function isoDate(value) {
+    var s = String(value == null ? '' : value).trim();
+    if (!s) return '';
+    var m = /^(\d{4})[-./](\d{1,2})[-./](\d{1,2})$/.exec(s);
+    if (m) return m[1] + '-' + pad2(m[2]) + '-' + pad2(m[3]);
+    m = /^(\d{4})년\s*(\d{1,2})월\s*(\d{1,2})일$/.exec(s);
+    if (m) return m[1] + '-' + pad2(m[2]) + '-' + pad2(m[3]);
+    m = /^(\d{1,2})[-./](\d{1,2})[-./](\d{4})$/.exec(s);
+    if (m) return m[3] + '-' + pad2(m[1]) + '-' + pad2(m[2]);
+    var d = new Date(s);
+    if (!isNaN(d.getTime())) {
+      return d.getUTCFullYear() + '-' + pad2(d.getUTCMonth() + 1) + '-' + pad2(d.getUTCDate());
+    }
+    return '';
+  }
+
+  function pad2(n) { return (String(n).length === 1 ? '0' : '') + n; }
+
+  /* ---------- templates ---------- */
+
+  function splitName(full) {
+    var s = String(full == null ? '' : full).trim();
+    if (!s) return { first: '', last: '' };
+    var parts = s.split(/\s+/);
+    var isKorean = /^[\uac00-\ud7af]+$/.test(s);
+    if (parts.length === 1) {
+      /* Korean names are written without a space: the first syllable is the
+       * family name, the rest is what you greet them by. */
+      if (isKorean && s.length >= 2) return { first: s.slice(1), last: s.slice(0, 1) };
+      return { first: parts[0], last: '' };
+    }
+    if (isKorean || /[\u3040-\u30ff\u4e00-\u9fff]/.test(s)) {
+      return { first: parts.slice(1).join(' '), last: parts[0] };
+    }
+    return { first: parts[0], last: parts.slice(1).join(' ') };
+  }
+
+  function variablesFor(contact) {
+    var nm = splitName(contact.name);
+    return {
+      name: contact.name || '',
+      firstname: nm.first,
+      first: nm.first,
+      lastname: nm.last,
+      last: nm.last,
+      company: contact.company || '',
+      shop: contact.company || '',
+      phone: contact.phone || '',
+      email: contact.email || '',
+      note: contact.memo || contact.note || '',
+      lastorder: contact.lastContact || '',
+      lastcontact: contact.lastContact || '',
+      me: '',
+      mybusiness: '',
+      row: String(contact.row || ''),
+      today: ''
+    };
+  }
+
+  function renderTemplate(template, contact, opts) {
+    var options = opts || {};
+    var vars = variablesFor(contact);
+    if (options.today) vars.today = options.today;
+    if (options.extra) {
+      for (var k in options.extra) {
+        if (Object.prototype.hasOwnProperty.call(options.extra, k)) vars[normKey(k).replace(/\s+/g, '')] = options.extra[k];
+      }
+    }
+    var unknown = [], empty = [];
+    var text = String(template == null ? '' : template).replace(/\{\s*([^{}]+?)\s*\}/g, function (all, body) {
+      var parts = body.split('|');
+      var key = normKey(parts[0]).replace(/\s+/g, '');
+      var fallback = parts.length > 1 ? parts.slice(1).join('|') : '';
+      var has = Object.prototype.hasOwnProperty.call(vars, key);
+      if (!has) {
+        if (unknown.indexOf(parts[0].trim()) === -1) unknown.push(parts[0].trim());
+        return fallback || '';
+      }
+      var value = vars[key];
+      if (!value) {
+        if (empty.indexOf(parts[0].trim()) === -1) empty.push(parts[0].trim());
+        return fallback;
+      }
+      return value;
+    });
+    return { text: text, unknown: unknown, empty: empty };
+  }
+
+  function knownVariables(contact) {
+    var vars = variablesFor(contact || {});
+    var out = [];
+    for (var k in vars) {
+      if (Object.prototype.hasOwnProperty.call(vars, k) && k !== 'today') out.push(k);
+    }
+    return out;
+  }
+
+  /* ---------- links ---------- */
+
+  function waLink(phoneE164, text) {
+    var digits = digitsOnly(phoneE164);
+    if (!digits) return '';
+    var url = 'https://wa.me/' + digits;
+    var body = String(text == null ? '' : text);
+    if (body) url += '?text=' + encodeURIComponent(body);
+    return url;
+  }
+
+  function mailLink(email, subject, body) {
+    var to = String(email || '').trim();
+    if (!to) return '';
+    var params = [];
+    if (String(subject || '').trim()) params.push('subject=' + encodeURIComponent(subject));
+    if (String(body || '').trim()) params.push('body=' + encodeURIComponent(body));
+    return 'mailto:' + to + (params.length ? '?' + params.join('&') : '');
+  }
+
+  /* ---------- queue summary and export ---------- */
+
+  function summarize(contacts, today) {
+    var s = {
+      total: contacts.length, queued: 0, sent: 0, replied: 0, skipped: 0,
+      blocked: 0, duplicates: 0, phoneFixed: 0, noPhone: 0, noEmail: 0,
+      dueToday: 0, overdue: 0, followUps: 0, today: today || ''
+    };
+    var now = today || '';
+    for (var i = 0; i < contacts.length; i++) {
+      var c = contacts[i];
+      if (c.status === 'queued') s.queued++;
+      else if (c.status === 'sent') s.sent++;
+      else if (c.status === 'replied') s.replied++;
+      else if (c.status === 'skipped') s.skipped++;
+      if (c.duplicateOf) s.duplicates++;
+      if (c.phoneFixed) s.phoneFixed++;
+      if (!c.phoneValid) s.noPhone++;
+      if (!c.emailValid) s.noEmail++;
+      if (!c.phoneValid && !c.emailValid) s.blocked++;
+      if (c.followUp && c.status !== 'replied' && c.status !== 'skipped') {
+        s.followUps++;
+        if (now) {
+          if (c.followUp === now) s.dueToday++;
+          else if (c.followUp < now) s.overdue++;
+        }
+      }
+    }
+    var reachable = s.total - s.blocked;
+    s.repliedRate = reachable > 0 ? Math.round((s.replied / reachable) * 1000) / 10 : 0;
+    s.ready = s.total - s.blocked;
+    return s;
+  }
+
+  function csvCell(value) {
+    var s = value == null ? '' : String(value);
+    if (/[",\n\r]/.test(s)) return '"' + s.replace(/"/g, '""') + '"';
+    return s;
+  }
+
+  function exportCSV(contacts) {
+    var headers = ['name', 'company', 'phone', 'phone_original', 'country', 'email',
+      'status', 'follow_up', 'sent_at', 'memo', 'duplicate_of'];
+    var lines = [headers.join(',')];
+    for (var i = 0; i < contacts.length; i++) {
+      var c = contacts[i];
+      lines.push([
+        csvCell(c.name), csvCell(c.company), csvCell(c.phone), csvCell(c.phoneRaw),
+        csvCell(c.phoneCountry), csvCell(c.email), csvCell(c.status), csvCell(c.followUp),
+        csvCell(c.sentAt), csvCell(c.memo), csvCell(c.duplicateOf)
+      ].join(','));
+    }
+    return lines.join('\r\n') + '\r\n';
+  }
+
+  function backupJSON(campaign) {
+    return JSON.stringify({
+      format: 'local-outreach-queue/backup',
+      version: VERSION,
+      exportedAt: '',
+      campaign: campaign
+    }, null, 2);
+  }
+
+  function followUpReport(contacts, opts) {
+    var options = opts || {};
+    var today = options.today || '';
+    var title = options.campaign || 'Campaign';
+    var s = summarize(contacts, today);
+    var out = [];
+    out.push('# Follow-up report — ' + title);
+    out.push('');
+    if (today) out.push('As of ' + today + '.');
+    out.push('');
+    out.push('| | count |');
+    out.push('| --- | --- |');
+    out.push('| contacts | ' + s.total + ' |');
+    out.push('| queued | ' + s.queued + ' |');
+    out.push('| sent, no answer | ' + s.sent + ' |');
+    out.push('| replied | ' + s.replied + ' (' + s.repliedRate + '% of reachable) |');
+    out.push('| skipped | ' + s.skipped + ' |');
+    out.push('| unreachable | ' + s.blocked + ' |');
+    out.push('| follow-ups due today | ' + s.dueToday + ' |');
+    out.push('| follow-ups overdue | ' + s.overdue + ' |');
+    out.push('');
+    var overdue = [], due = [], sent = [];
+    for (var i = 0; i < contacts.length; i++) {
+      var c = contacts[i];
+      if (c.status === 'replied' || c.status === 'skipped') continue;
+      if (c.followUp && today && c.followUp < today) overdue.push(c);
+      else if (c.followUp && c.followUp === today) due.push(c);
+      else if (c.status === 'sent') sent.push(c);
+    }
+    function line(c) {
+      return '- ' + (c.name || '(no name)') + (c.company ? ' · ' + c.company : '') +
+        ' — ' + (c.phone || c.email || 'no contact') +
+        (c.followUp ? ' · follow-up ' + c.followUp : '') +
+        (c.memo ? ' · ' + c.memo : '');
+    }
+    if (overdue.length) { out.push('## Overdue'); out.push(''); overdue.forEach(function (c) { out.push(line(c)); }); out.push(''); }
+    if (due.length) { out.push('## Due today'); out.push(''); due.forEach(function (c) { out.push(line(c)); }); out.push(''); }
+    if (sent.length) { out.push('## Sent, waiting for an answer'); out.push(''); sent.forEach(function (c) { out.push(line(c)); }); out.push(''); }
+    return out.join('\n');
+  }
+
+  /* ---------- samples ---------- */
+
+  var SAMPLE_CSV = [
+    'Name,Company,Phone,Email,Last order,Memo',
+    '김민지,민지네일 강남,010-2345-6789,minji@minjinaill.kr,2026-11-02,2월 예약 후 재방문 없음',
+    'James Carter,Carter Roofing,+1 (415) 555-2671,james@carterroofing.com,2026-11-18,quote sent 3 weeks ago',
+    '박서준,서준 커피로스터스,010 3456 7890,seojun@seojuncoffee.kr,2026-12-01,wholesale 5kg/month',
+    'Aisha Rahman,Rahman Tailoring,+44 7911 123456,aisha@rahman-tailoring.co.uk,2026-10-22,wants a pickup service',
+    '이하늘,하늘 플라워,82-10-4567-8901,,2026-11-29,wedding season regular',
+    'Marco Rossi,Trattoria Rossi,+39 320 555 0199,marco@trattoriarossi.it,2026-09-14,asked for a wine list',
+    '최유진,유진 필라테스,010.5678.9012,yujin@yujinpilates.kr,2026-12-08,trial ended, no signup',
+    'Daniel Kim,Kim Dental,010-6789-0123,daniel@kimdental.com,2026-08-30,recall due in January',
+    'Sophie Martin,Atelier Martin,+33 6 12 34 56 78,sophie@ateliermartin.fr,2026-12-05,asked about gift cards',
+    '정도윤,도윤 베이커리,010-7890-1234,010-9999-8888,2026-11-11,email column has a phone number in it'
+  ].join('\n');
+
+  var SAMPLES = {
+    customers: { label: '10 sample customers', text: SAMPLE_CSV, country: 'KR' }
+  };
+
+  return {
+    VERSION: VERSION,
+    FREE_ROW_LIMIT: FREE_ROW_LIMIT,
+    STATUSES: STATUSES,
+    STATUS_IDS: STATUS_IDS,
+    COUNTRIES: COUNTRIES,
+    FIELDS: FIELDS,
+    FIELD_ALIASES: FIELD_ALIASES,
+    SAMPLES: SAMPLES,
+    detectDelimiter: detectDelimiter,
+    parseCsvRows: parseCsvRows,
+    parseCSV: parseCSV,
+    parseJSON: parseJSON,
+    parseAny: parseAny,
+    detectMapping: detectMapping,
+    countryOf: countryOf,
+    normalizePhone: normalizePhone,
+    normalizeEmail: normalizeEmail,
+    normalizeRows: normalizeRows,
+    rebuildIssues: rebuildIssues,
+    matchStatus: matchStatus,
+    isoDate: isoDate,
+    renderTemplate: renderTemplate,
+    knownVariables: knownVariables,
+    splitName: splitName,
+    waLink: waLink,
+    mailLink: mailLink,
+    summarize: summarize,
+    exportCSV: exportCSV,
+    backupJSON: backupJSON,
+    followUpReport: followUpReport
+  };
+}));
+</script>
+<script>
+(function () {
+  'use strict';
+
+  // Set this to the Polar checkout link when the $9 pack is on sale.
+  var CHECKOUT_URL = 'https://buy.polar.sh/polar_cl_CM89LpBuIXXNmSNyRZECDeW568l6xmq66P4oj3TEW5x';
+
+  var $ = function (id) { return document.getElementById(id); };
+  var E = window.LocalOutreachQueue;
+
+  var TPL_WA = 'Hi {FirstName|there} — {Me} from {MyBusiness}. You were last in on {LastOrder|your last visit}. Is there anything you need this week? If now is a bad time, reply later and I will follow up.';
+  var TPL_SUBJECT = 'Quick check-in from {MyBusiness}';
+  var TPL_BODY = 'Hi {FirstName|there},\n\n{Me} here from {MyBusiness}. You were last in on {LastOrder|your last visit} — is there anything you need this week?\n\nIf I have the wrong address, reply "stop" and I will not write again.\n\n{Me}\n{MyBusiness}';
+
+  var STORE_KEY = 'local-outreach-queue.v1';
+  var state = load();
+  var pending = '';      // contact id waiting for "did it open?"
+  var filter = 'all';
+  var query = '';
+  var saveTimer = null;
+
+  function today() {
+    var d = new Date();
+    return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+  }
+  function pad(n) { return (String(n).length === 1 ? '0' : '') + n; }
+  function addDays(iso, days) {
+    var p = iso.split('-');
+    var d = new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]));
+    d.setDate(d.getDate() + days);
+    return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+  }
+  function esc(s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+  function slug(s) {
+    return String(s || 'campaign').toLowerCase().replace(/[^a-z0-9가-힣]+/g, '-').replace(/^-|-$/g, '') || 'campaign';
+  }
+
+  /* ---------- storage ---------- */
+
+  function blank() {
+    return {
+      campaigns: [{ id: 'c1', name: 'Campaign 1', country: 'KR', me: '', business: '',
+        template: { wa: TPL_WA, subject: TPL_SUBJECT, body: TPL_BODY },
+        fuDays: '3', contacts: [], importedAt: '', held: 0, source: '' }],
+      activeId: 'c1', country: 'KR'
+    };
+  }
+  function load() {
+    try {
+      var raw = localStorage.getItem(STORE_KEY);
+      if (!raw) return blank();
+      var s = JSON.parse(raw);
+      if (!s || !s.campaigns || !s.campaigns.length) return blank();
+      return s;
+    } catch (e) { return blank(); }
+  }
+  function save() {
+    try {
+      localStorage.setItem(STORE_KEY, JSON.stringify(state));
+      var chip = $('saveChip');
+      if (chip) {
+        chip.textContent = 'saved ' + new Date().toTimeString().slice(0, 5);
+        chip.className = 'chip good';
+      }
+    } catch (e) {
+      var chip2 = $('saveChip');
+      if (chip2) { chip2.textContent = 'this browser refused to save — export the CSV'; chip2.className = 'chip crit'; }
+    }
+  }
+  function saveSoon() {
+    if (saveTimer) clearTimeout(saveTimer);
+    saveTimer = setTimeout(save, 250);
+  }
+  function camp() {
+    for (var i = 0; i < state.campaigns.length; i++) {
+      if (state.campaigns[i].id === state.activeId) return state.campaigns[i];
+    }
+    state.activeId = state.campaigns[0].id;
+    return state.campaigns[0];
+  }
+
+  /* ---------- countries ---------- */
+
+  (function fillCountries() {
+    var sel = $('country');
+    var list = E.COUNTRIES.slice().sort(function (a, b) { return a.name.localeCompare(b.name); });
+    var html = '';
+    for (var i = 0; i < list.length; i++) {
+      html += '<option value="' + list[i].iso + '">' + esc(list[i].name) + ' (+' + list[i].dial + ')</option>';
+    }
+    sel.innerHTML = html;
+    sel.value = (camp() || {}).country || 'KR';
+    sel.addEventListener('change', function () {
+      camp().country = sel.value;
+      state.country = sel.value;
+      saveSoon();
+    });
+  }());
+
+  /* ---------- import ---------- */
+
+  function importText(text, opts) {
+    var options = opts || {};
+    if (!text || !String(text).trim()) {
+      setImport('nothing to import yet', '', '');
+      return;
+    }
+    var parsed;
+    try {
+      parsed = E.parseAny(text);
+    } catch (err) {
+      setImport('that file did not parse', 'crit', err.message);
+      return;
+    }
+    if (!parsed.rows.length) {
+      setImport('no rows found', 'warn', 'The file parsed, but every row was empty.');
+      return;
+    }
+    var map = E.detectMapping(parsed.headers);
+    if (!map.phone && !map.email && !map.name) {
+      setImport('no name, phone or email column', 'crit',
+        'Headers seen: ' + parsed.headers.join(', ') + '. Rename a column to Name / Phone / Email, or export it again with a header row.');
+      return;
+    }
+    var c = camp();
+    if (c.contacts && c.contacts.length && !options.replace) {
+      var ok = window.confirm('Replace the ' + c.contacts.length + ' contact(s) in “' + c.name + '”?\n\n' +
+        'Re-importing the queue CSV you exported keeps each person\'s status, memo and follow-up date.\n' +
+        'A fresh list starts everyone at Queued.');
+      if (!ok) { setImport('import cancelled', '', 'The queue in this campaign was left as it was.'); return; }
+    }
+    var all = E.normalizeRows(parsed.rows, map, {
+      defaultCountry: options.country || c.country || 'KR', keepStatus: true
+    });
+    var limit = E.FREE_ROW_LIMIT;
+    c.contacts = all.slice(0, limit);
+    c.held = Math.max(0, all.length - limit);
+    c.mapping = map;
+    c.importedAt = today();
+    c.source = options.source || 'pasted';
+    c.headers = parsed.headers;
+    pending = '';
+    filter = 'all';
+    save();
+    renderAll();
+    setImport(all.length + ' rows read', 'good', describeImport(parsed, map, all, c));
+  }
+
+  function describeImport(parsed, map, all, c) {
+    var bits = [];
+    bits.push('columns: ' + Object.keys(map).map(function (k) { return k + ' ← "' + map[k] + '"'; }).join(', '));
+    if (parsed.headerless) bits.push('no header row, so the columns are named column 1…n — rename them to Name/Phone/Email for a cleaner map');
+    var s = E.summarize(all, today());
+    if (s.phoneFixed) bits.push(s.phoneFixed + ' number(s) rewritten to E.164');
+    if (s.duplicates) bits.push(s.duplicates + ' duplicate(s) marked');
+    if (c.held) bits.push(c.held + ' row(s) held back: the free queue is ' + E.FREE_ROW_LIMIT + ' per campaign');
+    return bits.join(' · ');
+  }
+
+  function setImport(label, cls, note) {
+    var chip = $('importChip');
+    chip.textContent = label;
+    chip.className = 'chip' + (cls ? ' ' + cls : '');
+    $('importStatus').textContent = note || '';
+    $('importStatus').className = 'note' + (cls === 'crit' ? ' crit' : cls === 'warn' ? ' warn' : '');
+  }
+
+  $('sampleBtn').addEventListener('click', function () {
+    var s = E.SAMPLES.customers;
+    $('input').value = s.text;
+    $('country').value = s.country;
+    camp().country = s.country;
+    importText(s.text, { source: '10 sample customers', country: s.country });
+  });
+  $('importBtn').addEventListener('click', function () {
+    importText($('input').value, { source: 'pasted list' });
+  });
+  $('pasteBtn').addEventListener('click', function () {
+    if (!navigator.clipboard || !navigator.clipboard.readText) {
+      $('input').focus();
+      setImport('paste with Ctrl/⌘+V', '', 'This browser does not let the page read the clipboard. Click the box and paste.');
+      return;
+    }
+    navigator.clipboard.readText().then(function (t) {
+      $('input').value = t;
+      importText(t, { source: 'clipboard' });
+    }).catch(function () {
+      $('input').focus();
+      setImport('paste with Ctrl/⌘+V', 'warn', 'The browser blocked clipboard access.');
+    });
+  });
+  $('file').addEventListener('change', function (ev) {
+    var f = ev.target.files && ev.target.files[0];
+    if (!f) return;
+    var reader = new FileReader();
+    reader.onload = function () {
+      $('input').value = String(reader.result || '');
+      importText(String(reader.result || ''), { source: f.name });
+    };
+    reader.readAsText(f, 'utf-8');
+    ev.target.value = '';
+  });
+
+  /* ---------- render ---------- */
+
+  function renderAll() {
+    var c = camp();
+    c.contacts.forEach(function (x) { E.rebuildIssues(x); });
+    var has = c.contacts && c.contacts.length;
+    $('workspace').classList.toggle('hidden', !has);
+    if (!has) { $('campNote').textContent = ''; return; }
+    $('campName').value = c.name;
+    renderCampaignPicker();
+    $('meName').value = c.me || '';
+    $('myBiz').value = c.business || '';
+    $('tplWa').value = c.template.wa;
+    $('tplSubject').value = c.template.subject;
+    $('tplBody').value = c.template.body;
+    $('fuDays').value = c.fuDays;
+    $('country').value = c.country;
+    renderTiles();
+    renderVars();
+    renderPreview();
+    renderFix();
+    renderQueue();
+  }
+
+  function renderCampaignPicker() {
+    var sel = $('campPick');
+    var html = '';
+    for (var i = 0; i < state.campaigns.length; i++) {
+      var x = state.campaigns[i];
+      html += '<option value="' + x.id + '"' + (x.id === state.activeId ? ' selected' : '') + '>' +
+        esc(x.name) + ' (' + (x.contacts.length) + ')' + '</option>';
+    }
+    sel.innerHTML = html;
+  }
+
+  function renderTiles() {
+    var c = camp();
+    var s = E.summarize(c.contacts, today());
+    var errs = c.contacts.filter(function (x) { return hasError(x); }).length;
+    $('tiles').innerHTML =
+      tile('rows', s.total, c.held ? c.held + ' held back' : 'in this campaign', '') +
+      tile('ready to send', s.ready, 'with a usable phone or email', 'good') +
+      tile('need fixing', errs, errs ? 'phone or email unusable' : 'nothing blocking', errs ? 'crit' : '') +
+      tile('E.164 rewritten', s.phoneFixed, 'from the number as you had it', '') +
+      tile('duplicates', s.duplicates, 'same phone or email twice', s.duplicates ? 'warn' : '') +
+      tile('follow-ups due', s.dueToday + s.overdue, (s.overdue ? s.overdue + ' overdue · ' : '') + 'today', (s.overdue ? 'warn' : ''));
+    var t = [];
+    if (c.held) t.push('The free queue keeps ' + E.FREE_ROW_LIMIT + ' contacts per campaign; ' + c.held + ' more were in the file and are not in this queue.');
+    t.push('Imported ' + (c.importedAt || 'earlier') + ' from ' + (c.source || 'a list') + '. Nothing was uploaded.');
+    $('tilesNote').textContent = t.join(' ');
+    $('tilesNote').className = 'note' + (c.held ? ' warn' : '');
+  }
+  function tile(k, v, n, cls) {
+    return '<div class="tile ' + (cls || '') + '"><div class="k">' + k + '</div><div class="v">' + v +
+      '</div><div class="n">' + esc(n) + '</div></div>';
+  }
+
+  function hasError(c) {
+    for (var i = 0; i < c.issues.length; i++) if (c.issues[i].level === 'error') return true;
+    return false;
+  }
+  function hasWarn(c) {
+    for (var i = 0; i < c.issues.length; i++) if (c.issues[i].level === 'warn' && c.issues[i].code !== 'phone-missing') return true;
+    return false;
+  }
+
+  function renderVars() {
+    var c = camp();
+    var base = ['FirstName', 'Name', 'Company', 'Phone', 'Email', 'LastOrder', 'Note', 'Me', 'MyBusiness'];
+    var extra = [];
+    var headers = c.headers || [];
+    for (var i = 0; i < headers.length; i++) {
+      var k = String(headers[i]).replace(/[{}|]/g, '').trim();
+      if (!k) continue;
+      if (base.map(function (b) { return b.toLowerCase(); }).indexOf(k.toLowerCase()) !== -1) continue;
+      extra.push(k);
+    }
+    var html = '';
+    base.concat(extra).slice(0, 20).forEach(function (v) {
+      html += '<button type="button" data-var="' + esc(v) + '">' + esc('{' + v + '}') + '</button>';
+    });
+    $('vars').innerHTML = html;
+  }
+
+  function renderPreview() {
+    var c = camp();
+    var first = pickPreviewContact();
+    if (!first) { $('prevWa').textContent = ''; $('prevMail').textContent = ''; return; }
+    var extra = { me: c.me || '', mybusiness: c.business || '' };
+    var wa = E.renderTemplate(c.template.wa, first, { extra: extra });
+    var body = E.renderTemplate(c.template.body, first, { extra: extra });
+    var subject = E.renderTemplate(c.template.subject, first, { extra: extra });
+    $('prevWho').textContent = 'Preview — ' + (first.name || 'row ' + first.row) + (first.company ? ' · ' + first.company : '');
+    $('prevWa').textContent = wa.text;
+    $('prevMail').textContent = 'Subject: ' + subject.text + '\n\n' + body.text;
+    var notes = [];
+    if (wa.unknown.length) notes.push('Not a column of yours: ' + wa.unknown.join(', ') + ' — those braces stay as written.');
+    var emptyAll = {};
+    wa.empty.concat(body.empty).forEach(function (k) { emptyAll[k] = true; });
+    var emptyList = Object.keys(emptyAll);
+    if (emptyList.length) notes.push('Empty on this row and no fallback given: ' + emptyList.join(', '));
+    if (!c.me) notes.push('Add your name above: {Me} is what tells the person who is writing.');
+    if (wa.text.length && wa.text.length < 40) notes.push('Under 40 characters: people answer messages that say who you are and why.');
+    $('prevNote').textContent = notes.join(' ');
+    $('prevNote').className = 'note' + (wa.unknown.length ? ' warn' : '');
+    $('waNote').textContent = wa.text.length + ' characters · ' + (c.template.wa.match(/\{[^}]+\}/g) || []).length + ' variable(s)';
+    $('mailNote').textContent = subject.text.length + ' char subject · ' + body.text.length + ' char body' +
+      (body.text.length > 1800 ? ' — mailto links get cut around 2,000 characters' : '');
+    $('mailNote').className = 'note' + (body.text.length > 1800 ? ' warn' : '');
+  }
+  function pickPreviewContact() {
+    var c = camp();
+    for (var i = 0; i < c.contacts.length; i++) {
+      if (c.contacts[i].status === 'queued' && !hasError(c.contacts[i])) return c.contacts[i];
+    }
+    return c.contacts[0] || null;
+  }
+
+  function contactById(id) {
+    var c = camp();
+    for (var i = 0; i < c.contacts.length; i++) if (c.contacts[i].id === id) return c.contacts[i];
+    return null;
+  }
+
+  function renderFix() {
+    var c = camp();
+    var rows = c.contacts.filter(hasError);
+    $('fixPanel').classList.toggle('hidden', !rows.length);
+    if (!rows.length) { $('fixList').innerHTML = ''; return; }
+    var html = '';
+    rows.forEach(function (x) {
+      html += '<div class="fix">';
+      html += '<div class="what"><b>row ' + x.row + ' · ' + esc(x.name || '(no name)') + '</b> — ' +
+        x.issues.filter(function (i) { return i.level === 'error'; }).map(function (i) { return esc(i.message); }).join(' · ') + '</div>';
+      if (!x.phoneValid) {
+        html += '<div class="ctrls" data-fixrow="' + x.id + '">' +
+          '<input type="text" data-fix="phone" data-id="' + x.id + '" value="' + esc(x.phoneRaw) + '" placeholder="number, or +countrycode number" />' +
+          '<select data-fixcc="' + x.id + '" aria-label="Country for this row">' + countryOptions(x.phoneCountry || c.country) + '</select>' +
+          '<button class="btn sm primary" type="button" data-apply="phone" data-id="' + x.id + '">Fix number</button>' +
+          '</div>';
+      }
+      if (!x.emailValid) {
+        html += '<div class="ctrls" style="margin-top:6px">' +
+          '<input type="text" data-fix="email" data-id="' + x.id + '" value="' + esc(x.emailRaw) + '" placeholder="email address" />' +
+          '<button class="btn sm primary" type="button" data-apply="email" data-id="' + x.id + '">Fix email</button>' +
+          '<button class="btn sm" type="button" data-skiprow="' + x.id + '">Skip this person</button>' +
+          '</div>';
+      }
+      html += '</div>';
+    });
+    $('fixList').innerHTML = html;
+  }
+
+  function countryOptions(selected) {
+    var list = E.COUNTRIES.slice().sort(function (a, b) { return a.name.localeCompare(b.name); });
+    var html = '';
+    for (var i = 0; i < list.length; i++) {
+      html += '<option value="' + list[i].iso + '"' + (list[i].iso === selected ? ' selected' : '') + '>' +
+        esc(list[i].iso + ' +' + list[i].dial) + '</option>';
+    }
+    return html;
+  }
+
+  function renderQueue() {
+    var c = camp();
+    var list = c.contacts.filter(matchFilter).filter(matchQuery);
+    var sentToday = c.contacts.filter(function (x) { return x.status === 'sent' && x.sentAt === today(); }).length;
+    $('sentChip').textContent = 'sent today: ' + sentToday;
+    $('sentChip').className = 'chip' + (sentToday >= 20 ? ' warn' : '');
+    if (!list.length) {
+      $('queue').innerHTML = '<div class="note">Nothing in this view.</div>';
+      return;
+    }
+    var html = '';
+    list.forEach(function (x) { html += rowHtml(x, c); });
+    $('queue').innerHTML = html;
+    $('queueNote').textContent = queueNote(c, sentToday);
+    $('queueNote').className = 'note' + (sentToday >= 20 ? ' warn' : '');
+  }
+
+  function matchFilter(x) {
+    if (filter === 'all') return true;
+    if (filter === 'due') return isDue(x);
+    if (filter === 'bad') return hasError(x);
+    return x.status === filter;
+  }
+  function matchQuery(x) {
+    if (!query) return true;
+    var q = query.toLowerCase();
+    return (x.name + ' ' + x.company + ' ' + x.phone + ' ' + x.email + ' ' + x.memo).toLowerCase().indexOf(q) !== -1;
+  }
+  function isDue(x) {
+    if (!x.followUp) return false;
+    if (x.status === 'replied' || x.status === 'skipped') return false;
+    return x.followUp <= today();
+  }
+
+  function rowHtml(x, c) {
+    var cls = 'qrow';
+    if (x.status === 'sent') cls += ' done';
+    if (x.status === 'replied') cls += ' replied';
+    if (x.status === 'skipped') cls += ' skipped';
+    if (hasError(x)) cls += ' bad';
+    var extra = { me: c.me || '', mybusiness: c.business || '' };
+    var wa = E.renderTemplate(c.template.wa, x, { extra: extra });
+    var body = E.renderTemplate(c.template.body, x, { extra: extra });
+    var subject = E.renderTemplate(c.template.subject, x, { extra: extra });
+    var waUrl = x.phoneValid ? E.waLink(x.phone, wa.text) : '';
+    var mailUrl = x.emailValid ? E.mailLink(x.email, subject.text, body.text) : '';
+
+    var contact = '';
+    if (x.phoneRaw || x.phone) {
+      contact += '<span class="' + (x.phoneValid ? 'ok' : 'no') + '">' + esc(x.phone || x.phoneRaw) + '</span>';
+      if (x.phoneFixed) contact += ' <span class="fixd">(was ' + esc(x.phoneRaw) + ')</span>';
+    } else {
+      contact += '<span class="no">no phone</span>';
+    }
+    if (x.email) contact += ' · ' + esc(x.email);
+    var warn = x.issues.filter(function (i) { return i.level === 'warn' && i.code !== 'phone-missing'; })
+      .map(function (i) { return esc(i.message); }).join(' ');
+
+    var h = '';
+    h += '<div class="' + cls + '" data-row="' + x.id + '">';
+    h += '<div><div class="qname">' + esc(x.name || '(no name)') +
+      (x.company ? ' <span class="qco">· ' + esc(x.company) + '</span>' : '') + '</div>' +
+      '<div class="qmeta">' + contact + '</div>' +
+      (x.duplicateOf ? '<div class="qmeta fixd">duplicate of row ' + esc(String(x.duplicateOf).split(':')[1]) + '</div>' : '') +
+      (warn ? '<div class="qmeta fixd">' + warn + '</div>' : '') +
+      '</div>';
+    h += '<div><select data-status="' + x.id + '" aria-label="Status for ' + esc(x.name || ('row ' + x.row)) + '">' +
+      E.STATUSES.map(function (s) {
+        return '<option value="' + s.id + '"' + (x.status === s.id ? ' selected' : '') + '>' + s.label + '</option>';
+      }).join('') + '</select>' +
+      (x.sentAt ? '<div class="qsent">sent ' + esc(x.sentAt) + '</div>' : '') + '</div>';
+    h += '<div><input type="date" data-fu="' + x.id + '" value="' + esc(x.followUp) + '" aria-label="Follow-up date" />' +
+      (isDue(x) ? '<div class="qsent" style="color:#e5b45a">' + (x.followUp < today() ? 'overdue' : 'due today') + '</div>' : '') + '</div>';
+    h += '<div class="qact">';
+    if (waUrl) {
+      h += '<a class="btn sm primary" data-send="wa" data-id="' + x.id + '" href="' + esc(waUrl) +
+        '" target="_blank" rel="noopener">WhatsApp</a>';
+    } else {
+      h += '<button class="btn sm" type="button" disabled>WhatsApp</button>';
+    }
+    if (mailUrl) {
+      h += '<a class="btn sm" data-send="mail" data-id="' + x.id + '" href="' + esc(mailUrl) + '">Email</a>';
+    } else {
+      h += '<button class="btn sm" type="button" disabled>Email</button>';
+    }
+    h += '<button class="btn sm" type="button" data-copy="' + x.id + '">Copy text</button>';
+    h += '</div>';
+    if (pending === x.id) {
+      h += '<div class="confirm"><b>Did the ' + (x.lastChannel === 'mail' ? 'email window' : 'chat') + ' open?</b> ' +
+        'Nothing is marked until you say so. <span class="row" style="margin-top:6px">' +
+        '<button class="btn sm primary" type="button" data-mark="' + x.id + '">Mark sent</button>' +
+        '<button class="btn sm" type="button" data-unmark="' + x.id + '">Not yet</button>' +
+        '<button class="btn sm" type="button" data-skiprow="' + x.id + '">Skip this person</button></span></div>';
+    }
+    h += '<div class="qmemo"><input type="text" data-memo="' + x.id + '" value="' + esc(x.memo || '') +
+      '" placeholder="what they said / what you promised" aria-label="Memo" /></div>';
+    h += '</div>';
+    return h;
+  }
+
+  function queueNote(c, sentToday) {
+    var s = E.summarize(c.contacts, today());
+    var bits = [s.queued + ' to send', s.sent + ' waiting on an answer', s.replied + ' replied', s.skipped + ' skipped'];
+    if (s.overdue) bits.push(s.overdue + ' follow-up(s) overdue');
+    if (sentToday >= 20) bits.push('20+ in one day from a new number is how WhatsApp starts asking questions — spread it out');
+    return bits.join(' · ');
+  }
+
+  /* ---------- queue interactions ---------- */
+
+  $('queue').addEventListener('click', function (ev) {
+    var t = ev.target;
+    var send = t.getAttribute && (t.getAttribute('data-send'));
+    if (send) {
+      var id = t.getAttribute('data-id');
+      var x = contactById(id);
+      if (x) x.lastChannel = send;
+      pending = id;
+      saveSoon();
+      // Let the anchor open the chat first; re-rendering inside the click can
+      // swallow the navigation it is meant to trigger.
+      setTimeout(function () { if (pending === id) renderQueue(); }, 0);
+      return;
+    }
+    var copy = t.getAttribute && t.getAttribute('data-copy');
+    if (copy) {
+      var c2 = contactById(copy);
+      if (!c2) return;
+      var extra = { me: camp().me || '', mybusiness: camp().business || '' };
+      copyText(E.renderTemplate(camp().template.wa, c2, { extra: extra }).text, 'WhatsApp text copied');
+      return;
+    }
+    var mark = t.getAttribute && t.getAttribute('data-mark');
+    if (mark) { markSent(mark); return; }
+    var un = t.getAttribute && t.getAttribute('data-unmark');
+    if (un) { pending = ''; saveSoon(); renderQueue(); return; }
+    var skip = t.getAttribute && t.getAttribute('data-skiprow');
+    if (skip) {
+      var s = contactById(skip);
+      if (s) { s.status = 'skipped'; s.followUp = ''; }
+      pending = '';
+      save();
+      renderAll();
+      return;
+    }
+    var apply = t.getAttribute && t.getAttribute('data-apply');
+    if (apply) { applyFix(t.getAttribute('data-id'), apply); return; }
+  });
+
+  $('queue').addEventListener('change', function (ev) {
+    var t = ev.target;
+    var st = t.getAttribute && t.getAttribute('data-status');
+    if (st) {
+      var x = contactById(st);
+      if (!x) return;
+      x.status = t.value;
+      if (t.value === 'sent' && !x.sentAt) x.sentAt = today();
+      if (t.value === 'replied' || t.value === 'skipped') x.followUp = '';
+      save();
+      renderTiles();
+      renderQueue();
+      return;
+    }
+    var fu = t.getAttribute && t.getAttribute('data-fu');
+    if (fu) {
+      var y = contactById(fu);
+      if (!y) return;
+      y.followUp = t.value || '';
+      save();
+      renderTiles();
+      renderQueue();
+      return;
+    }
+  });
+
+  $('queue').addEventListener('input', function (ev) {
+    var t = ev.target;
+    var memo = t.getAttribute && t.getAttribute('data-memo');
+    if (!memo) return;
+    var x = contactById(memo);
+    if (!x) return;
+    x.memo = t.value.slice(0, 400);
+    saveSoon();
+  });
+
+  $('fixList').addEventListener('click', function (ev) {
+    var apply = ev.target.getAttribute && ev.target.getAttribute('data-apply');
+    if (apply) { applyFix(ev.target.getAttribute('data-id'), apply); }
+  });
+
+  function applyFix(id, field) {
+    var x = contactById(id);
+    if (!x) return;
+    var c = camp();
+    var input = document.querySelector('[data-fix="' + field + '"][data-id="' + id + '"]');
+    var value = input ? input.value : '';
+    if (field === 'phone') {
+      var ccSel = document.querySelector('[data-fixcc="' + id + '"]');
+      var cc = ccSel ? ccSel.value : c.country;
+      var p = E.normalizePhone(value, cc);
+      x.phoneRaw = value;
+      x.phone = p.valid ? p.e164 : '';
+      x.phoneCountry = p.country;
+      x.phoneValid = !!p.valid;
+      x.phoneFixed = !!p.fixed && !!p.valid;
+      x.phoneError = p.valid ? '' : p.reason;
+      x.phoneWarning = p.warning || '';
+    } else {
+      var em = E.normalizeEmail(value);
+      x.emailRaw = value;
+      x.email = em.valid ? em.email : '';
+      x.emailValid = !!em.valid;
+      x.emailError = em.valid ? '' : em.reason;
+    }
+    E.rebuildIssues(x);
+    save();
+    renderAll();
+  }
+
+  function markSent(id) {
+    var x = contactById(id);
+    if (!x) return;
+    var c = camp();
+    x.status = 'sent';
+    x.sentAt = today();
+    if (!x.followUp && c.fuDays && c.fuDays !== '0') x.followUp = addDays(today(), Number(c.fuDays));
+    pending = '';
+    save();
+    renderAll();
+  }
+
+  /* ---------- templates ---------- */
+
+  $('tplWa').addEventListener('input', function () {
+    camp().template.wa = $('tplWa').value;
+    saveSoon();
+    renderPreview();
+    renderQueue();
+  });
+  $('tplSubject').addEventListener('input', function () {
+    camp().template.subject = $('tplSubject').value;
+    saveSoon();
+    renderPreview();
+    renderQueue();
+  });
+  $('tplBody').addEventListener('input', function () {
+    camp().template.body = $('tplBody').value;
+    saveSoon();
+    renderPreview();
+    renderQueue();
+  });
+  $('meName').addEventListener('input', function () {
+    camp().me = $('meName').value;
+    saveSoon();
+    renderPreview();
+    renderQueue();
+  });
+  $('myBiz').addEventListener('input', function () {
+    camp().business = $('myBiz').value;
+    saveSoon();
+    renderPreview();
+    renderQueue();
+  });
+  $('fuDays').addEventListener('change', function () {
+    camp().fuDays = $('fuDays').value;
+    save();
+  });
+  $('campName').addEventListener('input', function () {
+    camp().name = $('campName').value;
+    saveSoon();
+    renderCampaignPicker();
+  });
+  $('campPick').addEventListener('change', function () {
+    state.activeId = $('campPick').value;
+    pending = '';
+    save();
+    renderAll();
+  });
+  $('newCampBtn').addEventListener('click', function () {
+    if (state.campaigns.length >= 1) {
+      $('campNote').textContent = 'The free queue is one campaign. A second one — with its own list, template ' +
+        'and reply history — is what the $9 pack is for: it splits one file into campaigns by a column ' +
+        '(city, last order month, product) and keeps a state CSV per chunk.';
+      $('campNote').className = 'note warn';
+      document.getElementById('pro').scrollIntoView({ behavior: 'smooth' });
+      return;
+    }
+  });
+
+  $('vars').addEventListener('click', function (ev) {
+    var v = ev.target.getAttribute && ev.target.getAttribute('data-var');
+    if (!v) return;
+    var el = document.activeElement === $('tplWa') ? $('tplWa')
+      : document.activeElement === $('tplBody') ? $('tplBody')
+        : document.activeElement === $('tplSubject') ? $('tplSubject') : $('tplWa');
+    var token = '{' + v + '}';
+    var start = el.selectionStart == null ? el.value.length : el.selectionStart;
+    el.value = el.value.slice(0, start) + token + el.value.slice(el.selectionEnd == null ? start : el.selectionEnd);
+    el.dispatchEvent(new Event('input', { bubbles: true }));
+    el.focus();
+  });
+
+  $('filters').addEventListener('click', function (ev) {
+    var f = ev.target.getAttribute && ev.target.getAttribute('data-filter');
+    if (!f) return;
+    filter = f;
+    var buttons = $('filters').querySelectorAll('button');
+    for (var i = 0; i < buttons.length; i++) {
+      buttons[i].className = 'btn sm' + (buttons[i].getAttribute('data-filter') === f ? ' on' : '');
+    }
+    renderQueue();
+  });
+  $('q').addEventListener('input', function () {
+    query = $('q').value.trim();
+    renderQueue();
+  });
+
+  /* ---------- exports ---------- */
+
+  function download(name, text, mime) {
+    var blob = new Blob([text], { type: mime || 'text/plain;charset=utf-8' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = name;
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function () { URL.revokeObjectURL(url); a.remove(); }, 0);
+  }
+  function copyText(text, label) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () {
+        $('saveChip').textContent = label || 'copied';
+      }).catch(function () { fallbackCopy(text, label); });
+    } else { fallbackCopy(text, label); }
+  }
+  function fallbackCopy(text, label) {
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand('copy'); } catch (e) {}
+    ta.remove();
+    $('saveChip').textContent = label || 'copied';
+  }
+
+  $('exportBtn').addEventListener('click', function () {
+    var c = camp();
+    download('local-outreach-' + slug(c.name) + '-' + today() + '.csv', E.exportCSV(c.contacts), 'text/csv;charset=utf-8');
+  });
+  $('copyFuBtn').addEventListener('click', function () {
+    var c = camp();
+    copyText(E.followUpReport(c.contacts, { today: today(), campaign: c.name }), 'follow-up list copied');
+  });
+
+  /* ---------- CTA ---------- */
+
+  if (CHECKOUT_URL && CHECKOUT_URL.indexOf('__') !== 0) {
+    $('buyBtn').href = CHECKOUT_URL;
+    $('buyBtn2').href = CHECKOUT_URL;
+  } else {
+    $('buyBtn').removeAttribute('href');
+    $('buyBtn2').removeAttribute('href');
+    $('proNote').textContent = 'Checkout link is being set up.';
+  }
+
+  /* ---------- boot ---------- */
+
+  renderAll();
+  if (camp().contacts.length) setImport('campaign loaded', 'good', 'Restored from this browser: ' + camp().contacts.length + ' contact(s), saved ' + (camp().importedAt || 'earlier') + '.');
+  window.addEventListener('beforeunload', save);
+}());
+</script>
+</body>
+</html>
