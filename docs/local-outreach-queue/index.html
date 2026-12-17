@@ -1729,6 +1729,9 @@ Or paste JSON: [{"Name":"...","Phone":"..."}, ...].  Nothing is sent anywhere.">
       if (!x) return;
       x.status = t.value;
       if (t.value === 'sent' && !x.sentAt) x.sentAt = today();
+      if (t.value === 'sent' && !x.followUp && camp().fuDays && camp().fuDays !== '0') {
+        x.followUp = addDays(today(), Number(camp().fuDays));
+      }
       if (t.value === 'replied' || t.value === 'skipped') x.followUp = '';
       save();
       renderTiles();
