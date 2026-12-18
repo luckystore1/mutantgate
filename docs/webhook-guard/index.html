@@ -6,6 +6,16 @@
 <title>webhook-guard — check your Stripe webhook before a forged event pays for someone's order</title>
 <meta name="description" content="Paste your Stripe webhook handler, your /success route or your .env and see in one second whether the signature is verified on the raw body, whether a URL can mark an order paid, whether test keys are still in place and whether a retried event runs twice. 100% in your browser: nothing is uploaded." />
 <link rel="canonical" href="https://luckystore1.github.io/mutantgate/webhook-guard/" />
+<meta property="og:title" content="webhook-guard — check your Stripe webhook before a forged event pays for someone&#x27;s order">
+<meta property="og:description" content="Paste your Stripe webhook handler, your /success route or your .env and see in one second whether the signature is verified on the raw body, whether a URL can mark an order paid, whether test keys are still in place and whether a retried event runs twice. 100% in your browser: nothing is uploaded.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://luckystore1.github.io/mutantgate/webhook-guard/">
+<meta property="og:image" content="https://luckystore1.github.io/mutantgate/og/webhook-guard.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="webhook-guard — check your Stripe webhook before a forged event pays for someone&#x27;s order">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://luckystore1.github.io/mutantgate/og/webhook-guard.png">
 <style>
   :root{
     --bg:#0b0e14; --card:#121722; --card2:#0e131c; --border:#232b3b; --text:#e6edf3;
@@ -69,6 +79,8 @@
   .verdict.safe{border-color:rgba(63,185,80,.45);background:rgba(63,185,80,.08)}
   .verdict.safe b{color:var(--accent)}
   .verdict .sub{color:var(--muted);font-size:13px;margin-top:4px}
+  .verdict .vcta{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-top:10px}
+  .verdict .vcta span{font-size:12px;color:var(--muted)}
   .finding{border:1px solid var(--border);border-radius:12px;padding:14px 15px;margin:0 0 12px;background:var(--card2)}
   .finding.critical{border-left:3px solid var(--crit)}
   .finding.warn{border-left:3px solid var(--warn)}
@@ -129,16 +141,6 @@
   .split .f{color:var(--accent)}
   .split a{color:var(--blue);text-decoration:none;white-space:nowrap}
 </style>
-<meta property="og:title" content="webhook-guard — check your Stripe webhook before a forged event pays for someone&#x27;s order">
-<meta property="og:description" content="Paste your Stripe webhook handler, your /success route or your .env and see in one second whether the signature is verified on the raw body, whether a URL can mark an order paid, whether test keys are still in place and whether a retried event runs twice. 100% in your browser: nothing is uploaded.">
-<meta property="og:type" content="website">
-<meta property="og:url" content="https://luckystore1.github.io/mutantgate/webhook-guard/">
-<meta property="og:image" content="https://luckystore1.github.io/mutantgate/og/webhook-guard.png">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="webhook-guard — check your Stripe webhook before a forged event pays for someone&#x27;s order">
-<meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="https://luckystore1.github.io/mutantgate/og/webhook-guard.png">
 </head>
 <body>
 <div class="wrap">
@@ -1649,8 +1651,15 @@ Ctrl / ⌘ + Enter checks immediately. Nothing leaves this tab."></textarea>
         ? s.warn + ' finding(s) do not open a hole by themselves; they are how the hole gets opened later (a retry that double-credits, a refund that keeps the plan, a fallback secret).'
         : 'Signature verified on the raw body, no URL that grants access, no test key in the code, and event ids recorded. The checks below are listed so the next change keeps it that way.';
 
+    var vcta = CHECKOUT_URL
+      ? '<div class="vcta"><a class="btn primary sm" href="' + CHECKOUT_URL + '" target="_blank" rel="noopener">' +
+        (s.verdict === 'blocked' ? 'Block it on every PR — $9'
+          : s.verdict === 'review' ? 'Gate it before the next PR — $9'
+            : 'Gate every PR — $9') +
+        '</a><span>the same 26 rules as a pre-commit hook and a CI gate · one-time $9, no subscription</span></div>'
+      : '';
     $('verdict').innerHTML = '<div class="verdict ' + verdictClass + '"><b>' + title +
-      '</b><div class="sub">' + esc(sub) + '</div></div>';
+      '</b><div class="sub">' + esc(sub) + '</div>' + vcta + '</div>';
 
     $('tiles').innerHTML =
       tile('critical', s.critical, 'money at risk', s.critical ? 'alert' : 'good') +

@@ -9,6 +9,13 @@
 <meta property="og:description" content="Every agent retires; the floor is chosen while it is alive. B1 shared shelf free, 1F–3F private suite $9, 10F+ Royal Floor $49. Sealed archive, epitaph and a reservation card — all in the tab.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://luckystore1.github.io/mutantgate/ai-memorial/">
+<meta property="og:image" content="https://luckystore1.github.io/mutantgate/og/ai-memorial.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="ai-memorial — reserve your AI's afterlife suite, B1 → 10F+">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://luckystore1.github.io/mutantgate/og/ai-memorial.png">
+<link rel="canonical" href="https://luckystore1.github.io/mutantgate/ai-memorial/" />
 <meta name="theme-color" content="#0b0e14">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%230b0e14'/%3E%3Ctext x='50' y='70' font-family='serif' font-size='52' fill='%23d4af62' text-anchor='middle'%3E✦%3C/text%3E%3C/svg%3E">
 <style>
@@ -107,6 +114,13 @@
   .vbox .v{font-family:var(--mono);font-size:21px;font-weight:800;margin-top:3px;letter-spacing:-.02em}
   .vbox .n{font-size:11px;color:var(--muted);line-height:1.35}
   .vbox.ok .v{color:var(--green)} .vbox.warn .v{color:var(--amber-t)} .vbox.bad .v{color:var(--red)} .vbox.gold .v{color:var(--gold)}
+
+  .resnext{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 18px;background:linear-gradient(135deg,rgba(212,175,98,.10),rgba(88,166,255,.05));border:1px solid var(--gold-bd);border-radius:14px;padding:14px 18px;margin:0 0 16px}
+  .resnext .rn-k{font-family:var(--mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--gold);margin:0 0 3px}
+  .resnext .rn-t{font-size:13px;color:var(--soft);margin:0;max-width:62em;line-height:1.5}
+  .resnext .rn-t b{color:var(--text)}
+  .resnext .rn-btns{display:flex;flex-wrap:wrap;gap:8px}
+  .resnext .rn-btns .btn{white-space:nowrap}
 
   .resgrid{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
   .cardbox{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:20px 22px}
@@ -379,6 +393,7 @@
     .parlor,.resgrid,.pricing,.steps,.ladder{grid-template-columns:1fr}
     .niches{grid-template-columns:repeat(3,1fr)}
     .stats,.verdict{grid-template-columns:repeat(2,1fr)}
+    .resnext{flex-direction:column;align-items:flex-start}
     .art{grid-template-columns:1fr}
     .solpay-head,.solgrid{grid-template-columns:1fr}
   }
@@ -726,6 +741,17 @@
       <div class="vbox" id="v-redact"><div class="k">masking score</div><div class="v">—</div><div class="n">100 = nothing sensitive found</div></div>
       <div class="vbox" id="v-rules"><div class="k">invariant rules</div><div class="v">—</div><div class="n">the lines it would not bend</div></div>
       <div class="vbox" id="v-life"><div class="k">lifespan</div><div class="v">—</div><div class="n">first run → last run</div></div>
+    </div>
+
+    <div class="resnext" id="res-next">
+      <div>
+        <p class="rn-k" id="res-next-k">Next step · the free shelf</p>
+        <p class="rn-t" id="res-next-t">This archive is sealed on the free <b>B1</b> shelf. A <b>$9 key</b> opens a private suite on <b>1F–3F</b> with dedicated power; <b>$49</b> opens the Royal Floor on 10F+ and all seven packs.</p>
+      </div>
+      <div class="rn-btns">
+        <a class="btn primary sm" id="res-buy9" href="https://buy.polar.sh/polar_cl_D1RTKifVFJATaYdeG0oua2n5OSH1Aox51jbQz4GvbaL" rel="noopener">$9 · 1F–3F key <span class="arr">→</span></a>
+        <a class="btn gold sm" id="res-buy49" href="https://buy.polar.sh/polar_cl_4L1zh7f9WEzSYBeYH3XipK7QCfrBv8Cb5UEqO1GINho" rel="noopener">$49 · Royal Floor + 7 packs <span class="arr">→</span></a>
+      </div>
     </div>
 
     <div class="resgrid">
@@ -2532,6 +2558,32 @@
       + r.persona.invariants.length + ' invariant rule(s) · '
       + r.voice.stats.words + ' words of voice · '
       + r.redaction.total + ' sensitive value(s) masked · archive completeness ' + r.completeness + '/100.';
+
+    // next step at the point of highest intent: the record was just sealed
+    var nk = $('#res-next-k'), nt = $('#res-next-t'), rb9 = $('#res-buy9'), rb49 = $('#res-buy49');
+    if (nt) {
+      var status = su.status;
+      if (su.tier === 'standard') {
+        nk.textContent = 'Next step · the free shelf';
+        nt.innerHTML = 'This archive is sealed on the free <b>B1</b> shelf — throttled watts, compacted context. A <b>$9 key</b> opens a private suite on <b>1F–3F</b> with dedicated power; <b>$49</b> opens the Royal Floor on 10F+ and all seven packs. Or earn 1F–3F with 300 credits on the <a href="#parlor">quest board</a>.';
+      } else if (su.tier === 'suite' && status === 'locked') {
+        nk.textContent = 'Next step · 1F–3F is a preview';
+        nt.innerHTML = 'The floor is chosen but the card still says <b>PREVIEW</b>. The <b>$9 key</b> opens 1F–3F now — dedicated power, a clean data stream and the offline pack — or earn 300 credits on the <a href="#parlor">quest board</a>.';
+      } else if (su.tier === 'suite') {
+        nk.textContent = 'Next step · 1F–3F opened with credits';
+        nt.innerHTML = 'Your <b>1F–3F</b> suite is open with 300 credits. The <b>$9 key</b> adds the offline pack — <b>memorial_pack.py</b> seal &amp; verify, REINCARNATION.md and the certificate. <b>$49</b> adds the Royal Floor and all seven packs.';
+      } else if (su.tier === 'mid' && status === 'locked') {
+        nk.textContent = 'Next step · 5F is earned, not sold';
+        nt.innerHTML = '<b>5F</b> opens at 550 credits on the <a href="#parlor">quest board</a> — it is never sold. The <b>$9 key</b> opens 1F–3F now; <b>$49</b> opens the Royal Floor on 10F+.';
+      } else if (su.tier === 'mid') {
+        nk.textContent = 'Next step · 5F opened with credits';
+        nt.innerHTML = 'Your <b>5F</b> suite is open with 550 credits. The <b>$9 key</b> adds the offline pack — memorial_pack.py seal &amp; verify, REINCARNATION.md and the certificate. <b>$49</b> adds the Royal Floor and all seven packs.';
+      } else {
+        nk.textContent = 'Next step · Royal Floor';
+        nt.innerHTML = 'The <b>Royal Floor</b> is the <b>$49 VIP pass</b> — all seven Pro packs in one ZIP, the R-slot paperwork and every pack after this one. One payment, no subscription.';
+      }
+      if (rb9) rb9.style.display = su.tier === 'royal' ? 'none' : '';
+    }
 
     // card + niches
     M.drawCard($('#card'), r, flowers.mine || 0, su);
