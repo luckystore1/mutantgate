@@ -138,6 +138,16 @@
   pre.small{background:#0b1018;border:1px solid var(--border);border-radius:8px;padding:10px;overflow-x:auto;
     font-size:12px;color:#c9d1d9;line-height:1.5}
 </style>
+<meta property="og:title" content="session-burn-audit — find the dollars your AI coding agent burns in its own session logs">
+<meta property="og:description" content="Drop a Claude Code or Codex CLI session .jsonl log and see the six token-waste patterns it contains: retry loops, duplicate reads, context bloat, huge MCP/tool output, premium model on trivial turns, and duplicate response IDs. Priced at 2026-12-16 Anthropic / OpenAI list prices. 100% in your browser: nothing is uploaded.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://luckystore1.github.io/mutantgate/session-burn-audit/">
+<meta property="og:image" content="https://luckystore1.github.io/mutantgate/og/session-burn-audit.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="session-burn-audit — find the dollars your AI coding agent burns in its own session logs">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://luckystore1.github.io/mutantgate/og/session-burn-audit.png">
 </head>
 <body>
 <div class="wrap">
@@ -226,7 +236,9 @@ Ctrl / ⌘ + Enter audits immediately. Nothing is uploaded, stored or fetched.">
           <b>Audited once, in this tab.</b> The next session and the next repo mean pasting it here again.
           The $9 pack runs this engine over your whole log history as a <b>CLI</b>, gates CI with
           <code>--ci</code>, and installs a <b>PreToolUse hook</b> that denies the third identical failing call
-          before the model pays for it again.
+          before the model pays for it again. Instant delivery: when the card clears, Polar shows the ZIP
+          (<b>session-burn-audit Pro pack · v1.0.0</b>) on the confirmation page and emails the receipt to the
+          address you enter — the same download stays in your Polar customer portal.
         </p>
         <a class="btn primary" id="resBuy" href="https://buy.polar.sh/polar_cl_Wgx2jzZggsQcgvwrWtdcEumH9pTfdQkP2nkZm32yJak" target="_blank" rel="noopener">Get the $9 pack</a>
       </div>
@@ -246,7 +258,7 @@ Ctrl / ⌘ + Enter audits immediately. Nothing is uploaded, stored or fetched.">
     </ul>
     <div class="row">
       <a class="btn primary" id="buyBtn" href="https://buy.polar.sh/polar_cl_Wgx2jzZggsQcgvwrWtdcEumH9pTfdQkP2nkZm32yJak" target="_blank" rel="noopener">Get the $9 pack</a>
-      <span class="empty" id="proNote">Secure checkout by Polar · card or Link · instant download.</span>
+      <span class="empty" id="proNote">One-time $9 · card or Link via Polar. The ZIP (session-burn-audit Pro pack · v1.0.0) is shown on the confirmation page and emailed to the address you enter; it stays in your Polar customer portal.</span>
     </div>
     <p class="fine">
       The free auditor on this page stays free and stays offline. The pack is the part that runs without thinking:
@@ -429,7 +441,9 @@ Ctrl / ⌘ + Enter audits immediately. Nothing is uploaded, stored or fetched.">
       cta.innerHTML = '<b>This log: ' + esc(measured) + '. Audited once, in this tab.</b> The next session and the next repo ' +
         'mean pasting it here again. The $9 pack runs this engine over your whole log history as a <b>CLI</b>, gates CI ' +
         'with <code>--ci</code>, and installs a <b>PreToolUse hook</b> that denies the third identical failing call before ' +
-        'the model pays for it again.';
+        'the model pays for it again. Instant delivery: when the card clears, Polar shows the ZIP ' +
+        '(<b>session-burn-audit Pro pack · v1.0.0</b>) on the confirmation page and emails the receipt to the address ' +
+        'you enter — the same download stays in your Polar customer portal.';
     }
     var resBuy = $('resBuy');
     if (resBuy) {
@@ -642,7 +656,7 @@ Ctrl / ⌘ + Enter audits immediately. Nothing is uploaded, stored or fetched.">
   var buy = $('buyBtn'), note = $('proNote');
   if (isRealCheckout(CHECKOUT_URL)) {
     buy.href = CHECKOUT_URL;
-    note.textContent = 'Secure checkout by Polar · card or Link · instant download.';
+    note.textContent = 'One-time $9 · card or Link via Polar. The ZIP (session-burn-audit Pro pack · v1.0.0) is shown on the confirmation page and emailed to the address you enter; it stays in your Polar customer portal.';
   } else {
     buy.removeAttribute('href');
     buy.setAttribute('disabled', 'disabled');

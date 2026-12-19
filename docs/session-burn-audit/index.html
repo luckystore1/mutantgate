@@ -236,7 +236,9 @@ Ctrl / ⌘ + Enter audits immediately. Nothing is uploaded, stored or fetched.">
           <b>Audited once, in this tab.</b> The next session and the next repo mean pasting it here again.
           The $9 pack runs this engine over your whole log history as a <b>CLI</b>, gates CI with
           <code>--ci</code>, and installs a <b>PreToolUse hook</b> that denies the third identical failing call
-          before the model pays for it again.
+          before the model pays for it again. Instant delivery: when the card clears, Polar shows the ZIP
+          (<b>session-burn-audit Pro pack · v1.0.0</b>) on the confirmation page and emails the receipt to the
+          address you enter — the same download stays in your Polar customer portal.
         </p>
         <a class="btn primary" id="resBuy" href="https://buy.polar.sh/polar_cl_Wgx2jzZggsQcgvwrWtdcEumH9pTfdQkP2nkZm32yJak" target="_blank" rel="noopener">Get the $9 pack</a>
       </div>
@@ -256,7 +258,7 @@ Ctrl / ⌘ + Enter audits immediately. Nothing is uploaded, stored or fetched.">
     </ul>
     <div class="row">
       <a class="btn primary" id="buyBtn" href="https://buy.polar.sh/polar_cl_Wgx2jzZggsQcgvwrWtdcEumH9pTfdQkP2nkZm32yJak" target="_blank" rel="noopener">Get the $9 pack</a>
-      <span class="empty" id="proNote">Secure checkout by Polar · card or Link · instant download.</span>
+      <span class="empty" id="proNote">One-time $9 · card or Link via Polar. The ZIP (session-burn-audit Pro pack · v1.0.0) is shown on the confirmation page and emailed to the address you enter; it stays in your Polar customer portal.</span>
     </div>
     <p class="fine">
       The free auditor on this page stays free and stays offline. The pack is the part that runs without thinking:
@@ -1917,7 +1919,9 @@ Ctrl / ⌘ + Enter audits immediately. Nothing is uploaded, stored or fetched.">
       cta.innerHTML = '<b>This log: ' + esc(measured) + '. Audited once, in this tab.</b> The next session and the next repo ' +
         'mean pasting it here again. The $9 pack runs this engine over your whole log history as a <b>CLI</b>, gates CI ' +
         'with <code>--ci</code>, and installs a <b>PreToolUse hook</b> that denies the third identical failing call before ' +
-        'the model pays for it again.';
+        'the model pays for it again. Instant delivery: when the card clears, Polar shows the ZIP ' +
+        '(<b>session-burn-audit Pro pack · v1.0.0</b>) on the confirmation page and emails the receipt to the address ' +
+        'you enter — the same download stays in your Polar customer portal.';
     }
     var resBuy = $('resBuy');
     if (resBuy) {
@@ -2130,7 +2134,7 @@ Ctrl / ⌘ + Enter audits immediately. Nothing is uploaded, stored or fetched.">
   var buy = $('buyBtn'), note = $('proNote');
   if (isRealCheckout(CHECKOUT_URL)) {
     buy.href = CHECKOUT_URL;
-    note.textContent = 'Secure checkout by Polar · card or Link · instant download.';
+    note.textContent = 'One-time $9 · card or Link via Polar. The ZIP (session-burn-audit Pro pack · v1.0.0) is shown on the confirmation page and emailed to the address you enter; it stays in your Polar customer portal.';
   } else {
     buy.removeAttribute('href');
     buy.setAttribute('disabled', 'disabled');
