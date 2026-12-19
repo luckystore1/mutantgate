@@ -2548,10 +2548,16 @@
     // json preview
     $('#json-preview').textContent = state.archiveText;
 
-    // hash
-    $('#hash-line').textContent = state.hash
-      ? 'payload sha256 ' + state.hash.slice(0, 32) + '… · the $9 pack refuses the file if one byte changed.'
-      : '';
+    // hash — the mention of the $9 pack is a live checkout link at the point of proof
+    var hl = $('#hash-line');
+    var buy9 = 'https://buy.polar.sh/polar_cl_D1RTKifVFJATaYdeG0oua2n5OSH1Aox51jbQz4GvbaL';
+    if (!state.hash) {
+      hl.textContent = '';
+    } else if (buy9.indexOf('PLACEHOLDER') === -1) {
+      hl.innerHTML = 'payload sha256 ' + esc(state.hash.slice(0, 32)) + '… · the <a href="' + buy9 + '" rel="noopener">$9 pack</a> refuses the file if one byte changed.';
+    } else {
+      hl.textContent = 'payload sha256 ' + state.hash.slice(0, 32) + '… · the $9 pack refuses the file if one byte changed.';
+    }
 
     // summary line
     $('#result-summary').textContent = s.name + ' · ' + su.floor + ' · ' + su.line + ' · '
