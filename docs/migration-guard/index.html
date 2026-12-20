@@ -130,6 +130,10 @@
   .result-cta p{margin:0;font-size:13px;color:#c9d1d9;flex:1 1 460px;max-width:720px}
   .result-cta b{color:#fff}
   .result-cta .btn{flex:0 0 auto}
+  .vnext{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:0 0 14px;padding:11px 13px;
+    border:1px solid rgba(63,185,80,.32);border-radius:10px;background:rgba(63,185,80,.05)}
+  .vnext p{margin:0;font-size:12.5px;color:var(--muted);flex:1 1 260px;min-width:0;overflow-wrap:anywhere}
+  .vnext p b{color:#c9d1d9;font-size:inherit}
 </style>
 <meta property="og:title" content="migration-guard — catch the migration that takes production down">
 <meta property="og:description" content="Paste a SQL, Prisma or Drizzle migration (or the git diff) and see in one second which statement will drop a column, rename a field, lock the table or edit a migration that already ran. 100% in your browser: nothing is uploaded.">
@@ -206,6 +210,10 @@ Ctrl / ⌘ + Enter checks immediately. Nothing leaves this tab."></textarea>
   <div id="results" class="hidden">
     <div class="panel" style="padding:16px">
       <div id="verdict"></div>
+      <div class="vnext" id="resProCta">
+        <a class="btn primary sm" id="buyBtn3" href="https://buy.polar.sh/polar_cl_R9MzwixZlxejkeb1ElkwLPsi9qojM6fOu67fZ1rKev8" target="_blank" rel="noopener">Get the $9 Pro pack — migration fix prompts</a>
+        <p><b>Fix it before the commit:</b> the pack gives your agent the migration rules (CLAUDE.md · .cursorrules · AGENTS.md) that stop it editing an applied migration or emitting DROP COLUMN unasked, the same 19 rules as a CLI, a pre-commit hook and a GitHub Actions gate, and 14 expand-and-contract recipes to paste instead. Instant delivery: when the card clears, Polar shows the ZIP (<b>migration-guard Pro pack · v1.0.0</b>) on the confirmation page and emails the receipt to the address you enter — the same download stays in your Polar customer portal.</p>
+      </div>
       <div class="tiles" id="tiles"></div>
       <div class="filters" id="filters">
         <button class="btn sm on" type="button" data-filter="all">All</button>
@@ -1618,6 +1626,9 @@ Ctrl / ⌘ + Enter checks immediately. Nothing leaves this tab."></textarea>
     var resBuy = $('resBuy');
     if (resBuy && CHECKOUT_URL) resBuy.href = CHECKOUT_URL;
     if (resBuy && !CHECKOUT_URL) resBuy.removeAttribute('href');
+    var resBuy3 = $('buyBtn3');
+    if (resBuy3 && CHECKOUT_URL) resBuy3.href = CHECKOUT_URL;
+    if (resBuy3 && !CHECKOUT_URL) { resBuy3.removeAttribute('href'); resBuy3.setAttribute('disabled', 'disabled'); }
 
   }
 
@@ -1730,13 +1741,15 @@ Ctrl / ⌘ + Enter checks immediately. Nothing leaves this tab."></textarea>
   });
 
   // Pro checkout
-  var buy = $('buyBtn'), note = $('proNote');
+  var buy = $('buyBtn'), buy3 = $('buyBtn3'), note = $('proNote');
   if (CHECKOUT_URL) {
     buy.href = CHECKOUT_URL;
+    if (buy3) buy3.href = CHECKOUT_URL;
     note.textContent = 'Secure checkout by Polar · card or Link · instant download.';
   } else {
     buy.removeAttribute('href');
     buy.setAttribute('disabled', 'disabled');
+    if (buy3) { buy3.removeAttribute('href'); buy3.setAttribute('disabled', 'disabled'); }
     note.textContent = 'Checkout is being connected — the free checker above stays free.';
   }
 
