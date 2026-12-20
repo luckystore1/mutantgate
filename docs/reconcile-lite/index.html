@@ -122,6 +122,10 @@
   .result-cta p{margin:0;font-size:13px;color:#c9d1d9;flex:1 1 460px;max-width:720px}
   .result-cta b{color:#fff}
   .result-cta .btn{flex:0 0 auto}
+  .vnext{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:0 0 14px;padding:11px 13px;
+    border:1px solid rgba(63,185,80,.32);border-radius:10px;background:rgba(63,185,80,.05)}
+  .vnext p{margin:0;font-size:12.5px;color:var(--muted);flex:1 1 260px;min-width:0;overflow-wrap:anywhere}
+  .vnext p b{color:#c9d1d9;font-size:inherit}
 </style>
 <meta property="og:title" content="reconcile-lite — match invoices to bank &amp; Stripe receipts in your browser">
 <meta property="og:description" content="Drop your invoice CSV and your bank or Stripe export. Get paid, partly paid, unpaid, combined and duplicate receipts back in seconds, plus a markdown report for your accountant. 100% in your browser: nothing is uploaded.">
@@ -1630,6 +1634,18 @@
     res.warnings.forEach(function (w) {
       panel.appendChild(el('div', 'notice' + (w.code === 'duplicates' ? ' bad' : ''), w.text));
     });
+
+    // Pro CTA on the first screen of the result: what the $9 pack does that
+    // this tab cannot, and how the ZIP arrives after checkout.
+    var resPro = el('div', 'vnext');
+    resPro.id = 'resProCta';
+    resPro.innerHTML =
+      '<a class="btn primary sm" id="buyBtn3" target="_blank" rel="noopener" href="' + (CHECKOUT_URL || '#pro') + '">Get the $9 Pro pack — reconciliation CLI</a>' +
+      '<p><b>Next month without pasting again:</b> the pack is the same engine as a local CLI — a whole folder of monthly exports in one headless run, ' +
+      'your own FX table and withholding rate, client aliases and matching rules in a config file, and the report written next to your books. ' +
+      'Instant delivery: when the card clears, Polar shows the ZIP (<b>reconcile-lite Pro pack · v1.0.0</b>) on the confirmation page and emails ' +
+      'the receipt to the address you enter — the same download stays in your Polar customer portal.</p>';
+    panel.appendChild(resPro);
 
     // Needs attention
     var open = res.invoices.filter(function (i) {
