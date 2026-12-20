@@ -255,7 +255,7 @@ with tempfile.TemporaryDirectory() as tmp:
     ok("page has no iframe", "<iframe" not in page)
     ok("page has no fetch", "fetch(" not in page)
     ok("page has no href=\"#\"", 'href="#"' not in page)
-    check("checkout appears in all three CTAs", page.count(FAKE_CHECKOUT), 3)
+    check("checkout appears in all four CTAs", page.count(FAKE_CHECKOUT), 4)
     check("engine inlined exactly once", page.count("local-outreach-queue engine v1.0.0"), 1)
     ok("page is big enough to be the app", len(page) > 60000)
     ok("page keeps the free limit", "FREE_ROW_LIMIT" in page)
