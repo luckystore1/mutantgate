@@ -81,6 +81,10 @@
   .verdict .sub{color:var(--muted);font-size:13px;margin-top:4px}
   .verdict .vcta{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-top:10px}
   .verdict .vcta span{font-size:12px;color:var(--muted)}
+  .vnext{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:0 0 14px;padding:11px 13px;
+    border:1px solid rgba(63,185,80,.32);border-radius:10px;background:rgba(63,185,80,.05)}
+  .vnext p{margin:0;font-size:12.5px;color:var(--muted);flex:1 1 260px;min-width:0;overflow-wrap:anywhere}
+  .vnext p b{color:#c9d1d9;font-size:inherit}
   .finding{border:1px solid var(--border);border-radius:12px;padding:14px 15px;margin:0 0 12px;background:var(--card2)}
   .finding.critical{border-left:3px solid var(--crit)}
   .finding.warn{border-left:3px solid var(--warn)}
@@ -217,6 +221,10 @@ Ctrl / ⌘ + Enter checks immediately. Nothing leaves this tab."></textarea>
   <div id="results" class="hidden">
     <div class="panel" style="padding:16px">
       <div id="verdict"></div>
+      <div class="vnext" id="resProCta">
+        <a class="btn primary sm" id="buyBtn3" href="https://buy.polar.sh/polar_cl_F8R3zAWPukqsd6ZVeodc3o8JNpuCDPeuDmYH40FZFlY" target="_blank" rel="noopener">Get the $9 Pro pack — auto-fix prompt</a>
+        <p><b>Fix it without hand-editing:</b> the pack gives your agent the Stripe webhook fix prompt (CLAUDE.md · .cursorrules · AGENTS.md), the same 26 rules as a CLI, pre-commit hook and CI gate, and five verified handlers to paste instead. Instant delivery: when the card clears, Polar shows the ZIP (<b>webhook-guard Pro pack · v1.0.0</b>) on the confirmation page and emails the receipt to the address you enter — the same download stays in your Polar customer portal.</p>
+      </div>
       <div class="tiles" id="tiles"></div>
       <div class="filters" id="filters">
         <button class="btn sm on" type="button" data-filter="all">All</button>
@@ -1832,15 +1840,17 @@ Ctrl / ⌘ + Enter checks immediately. Nothing leaves this tab."></textarea>
   });
 
   // Pro checkout
-  var buy = $('buyBtn'), buy2 = $('buyBtn2'), note = $('proNote');
+  var buy = $('buyBtn'), buy2 = $('buyBtn2'), buy3 = $('buyBtn3'), note = $('proNote');
   if (CHECKOUT_URL) {
     buy.href = CHECKOUT_URL;
     if (buy2) buy2.href = CHECKOUT_URL;
+    if (buy3) buy3.href = CHECKOUT_URL;
     note.textContent = 'Secure checkout by Polar · card or Link · instant download.';
   } else {
     buy.removeAttribute('href');
     buy.setAttribute('disabled', 'disabled');
     if (buy2) { buy2.removeAttribute('href'); buy2.setAttribute('disabled', 'disabled'); }
+    if (buy3) { buy3.removeAttribute('href'); buy3.setAttribute('disabled', 'disabled'); }
     note.textContent = 'Checkout is being connected — the scanner above stays free.';
   }
 
