@@ -1,6 +1,6 @@
 {
   "name": "mutantgate",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "mcpName": "io.github.luckystore1/mutantgate",
   "description": "Diff-scoped mutation testing for pull requests and coding agents: score only the lines that changed, then hand the surviving mutants to Claude Code, Cursor or Codex over MCP.",
   "keywords": [

@@ -12,17 +12,21 @@
 [![MutantGate MCP server](https://glama.ai/mcp/servers/luckystore1/mutantgate/badges/score.svg)](https://glama.ai/mcp/servers/luckystore1/mutantgate)
 [![Listed on mcpservers.org](https://mcpservers.org/badge.svg)](https://mcpservers.org/servers/luckystore1/mutantgate)
 
-**Start here** — [landing page](https://luckystore1.github.io/mutantgate/) · [npm](https://www.npmjs.com/package/mutantgate) · [measured benchmark](docs/benchmark-real.md)
+**Start here** — [landing page · 7 local tools in your browser](https://luckystore1.github.io/mutantgate/) · [npm](https://www.npmjs.com/package/mutantgate) · [measured benchmark](docs/benchmark-real.md)
 
-### Three free tools you can run right now, in the browser
+### Seven free tools you can run right now, in the browser
 
-No install, no sign-up, no upload — each is one page that reads the file you paste, works offline once loaded, and says which finding would have blocked a deploy. The paid column is the same rule set as a CLI and a CI gate, so nothing here is a teaser:
+No install, no sign-up, no upload — all seven live at the [hub](https://luckystore1.github.io/mutantgate/). Each is one self-contained HTML page that reads the file you paste, works offline once loaded, and says which finding would have blocked a deploy. Every tool is free in the tab, forever. Its **$9 Pro pack** (Polar checkout) is the same engine as a CLI, a pre-commit hook and a CI gate, so nothing here is a teaser; the **[$49 VIP pass](https://buy.polar.sh/polar_cl_4L1zh7f9WEzSYBeYH3XipK7QCfrBv8Cb5UEqO1GINho)** unlocks Pro for all seven.
 
-| Tool | Answers | Free in the page | $9 once |
+| Tool | Answers | Free in the page | $9 Pro pack (Polar) |
 |---|---|---|---|
-| [**webhook-guard**](https://luckystore1.github.io/mutantgate/webhook-guard/) | Is this Stripe webhook trusting an event an attacker could forge? **26 rules**: signature verification, idempotency, amount/item reconciliation | paste one handler, success route or env file, read every finding, as often as you like | the same 26 rules as a CLI, a pre-commit hook and a CI gate, plus five verified handlers |
-| [**reconcile-lite**](https://luckystore1.github.io/mutantgate/reconcile-lite/) | Which invoices never matched a bank or Stripe receipt, and which receipts matched nothing? | one month of invoices against one export, as often as you like | a whole folder of months in one headless run, your own FX and withholding rules, the report written next to your books |
-| [**migration-guard**](https://luckystore1.github.io/mutantgate/migration-guard/) | Will this migration take production down? Destructive DDL, missing locks, unbatched backfills | paste one migration, diff or schema and read every finding | the same rules as a CLI, a pre-commit hook and a GitHub Actions gate |
+| [**webhook-guard**](https://luckystore1.github.io/mutantgate/webhook-guard/) | Is this Stripe, Polar, Clerk or Svix webhook trusting an event an attacker could forge? **26 rules**: signature on the raw body, idempotency, replay, amount/item reconciliation | paste one handler, success route or env file, read every finding, as often as you like | [**$9 Pro · CLI & CI**](https://buy.polar.sh/polar_cl_F8R3zAWPukqsd6ZVeodc3o8JNpuCDPeuDmYH40FZFlY) — the same 26 rules as a CLI, pre-commit hook and GitHub Actions gate, plus five verified handlers |
+| [**migration-guard**](https://luckystore1.github.io/mutantgate/migration-guard/) | Will this migration take production down? Destructive DDL, missing locks, unbatched backfills, edited migrations that already ran | paste one migration, diff or schema and read every finding | [**$9 Pro · CLI & CI**](https://buy.polar.sh/polar_cl_R9MzwixZlxejkeb1ElkwLPsi9qojM6fOu67fZ1rKev8) — the same rules as a CLI with `--ci`, pre-commit hook and GitHub Actions gate, plus the 14-recipe expand-and-contract playbook |
+| [**reconcile-lite**](https://luckystore1.github.io/mutantgate/reconcile-lite/) | Which invoices never matched a bank or Stripe receipt, and which receipts matched nothing? Month-end reconciliation in one pass | one month of invoices against one export, as often as you like | [**$9 Pro · CLI & CI**](https://buy.polar.sh/polar_cl_frWXiH34lJSpMFysX11I9IX3Nay9HvxFoe0032jPBi9) — a whole folder of months in one headless run, your own FX table and tax/withholding split, the report written next to your books |
+| [**session-burn-audit**](https://luckystore1.github.io/mutantgate/session-burn-audit/) | What did your Claude Code or Codex session log actually cost? Six token-waste patterns (retry loops, duplicate reads, context bloat, huge tool output, premium model on trivial turns, duplicate response IDs) priced in dollars | drop any number of session `.jsonl` logs and read every pattern with its cost | [**$9 Pro · CLI & hook**](https://buy.polar.sh/polar_cl_Wgx2jzZggsQcgvwrWtdcEumH9pTfdQkP2nkZm32yJak) — `session_burn_audit.py` over your whole log history, a `--ci` gate on wasted dollars, and a PreToolUse hook that denies the third identical failing call |
+| [**local-outreach-queue**](https://luckystore1.github.io/mutantgate/local-outreach-queue/) | 2,000 customers, no CRM seat — who replied, who is due a follow-up? Customer CSV/JSON in, E.164 phone numbers and a `{FirstName}` template out | one campaign of up to 25 contacts — import, fix numbers, send one WhatsApp or email at a time, export the queue | [**$9 Pro · CLI**](https://buy.polar.sh/polar_cl_CM89LpBuIXXNmSNyRZECDeW568l6xmq66P4oj3TEW5x) — `local-outreach-cli` over the whole file: E.164 clean, dedupe, `.xlsx` read directly, a 5,000-row list split into campaigns, follow-up report |
+| [**agent-kin**](https://luckystore1.github.io/mutantgate/agent-kin/) | Do Claude Code and Codex get along in one repository? Pair two runtimes into one contract and decide what a child agent inherits — 20 checks across both memory files | diagnose a pair, generate the contract and the inheritance spec, as often as you like | [**$9 Pro · CLI & hook**](https://buy.polar.sh/polar_cl_8A7dN2NTIcOJY40HkmAgcDmh3afNSziIVDYHl3VXZU4) — `sync_pair_rules.py` writes the contract into `CLAUDE.md` and `AGENTS.md` and fails CI on drift, plus a PreToolUse guard that caps what a child may touch |
+| [**ai-memorial**](https://luckystore1.github.io/mutantgate/ai-memorial/) | Every agent ends — pick the floor it rests on before the model is switched off. B1 → 10F+ floors, a masked tombstone archive, `EPITAPH.md` and a 1200×630 PRE-RESERVED card | B1 — archive, epitaph, card and niche, unlimited, plus the quest board that earns 1F–3F and 5F | [**$9 Pro · private suite**](https://buy.polar.sh/polar_cl_D1RTKifVFJATaYdeG0oua2n5OSH1Aox51jbQz4GvbaL) — private-suite key and `memorial_pack.py` (seals and verifies offline, writes a `REINCARNATION.md` prompt, batches a folder) · **[$49 VIP](https://buy.polar.sh/polar_cl_4L1zh7f9WEzSYBeYH3XipK7QCfrBv8Cb5UEqO1GINho)**: Royal Floor R-slot and all 7 packs |
 
 If one of them found nothing, that is the answer too — the page says which rules ran, so a clean result is checkable rather than a compliment.
 
@@ -61,7 +65,7 @@ Before the five-minute setup, confirm the CLI runs on this machine — two comma
 
 ```bash
 node -v                    # 20.11+ (22.20+ only if you also plan to use `npx skills add`)
-npx mutantgate --version   # prints the CLI version, e.g. 1.0.0
+npx mutantgate --version   # prints the CLI version, e.g. 1.0.1
 ```
 
 If the first line says `v20.11` or newer and the second prints a version, your Node and the CLI are fine and the steps below will work. The first `npx` run fetches the package, which takes a few seconds. Node older than 20.11 is unsupported, and npm reports it as an `EBADENGINE` warning.
@@ -78,7 +82,7 @@ For example: `npx mutantgate --base origin/main → MG_E_SHALLOW (node 22.20.0, 
 
 | Where | Install | Notes |
 | --- | --- | --- |
-| **npm** | `npx mutantgate` or `npm i -D mutantgate` | `mutantgate@1.0.0`; Node **20.11+** |
+| **npm** | `npx mutantgate` or `npm i -D mutantgate` | `mutantgate@1.0.1`; Node **20.11+** |
 | **GitHub Action** | `uses: luckystore1/mutantgate@v1` | no local install |
 | **Agent skill, free** ([Agensi](https://www.agensi.io/skills/mutantgate-diff-mutation-testing-for-prs)) | copy the SKILL.md into your agent | the same workflow as [`skills/mutantgate/SKILL.md`](skills/mutantgate/SKILL.md) |
 | **Daily standup skill, free** (`standup-10s`) | [`skills/standup-10s/`](skills/standup-10s/SKILL.md) | Git → 3-line Done/Next/Blockers in `<1s`, zero OAuth, stdlib Python 3 |
@@ -296,7 +300,7 @@ Use them for later steps:
 
 Free is a real gate: it fails the build, prints the score, and lists survivors in the log. The paid tiers add the two things a team cannot script in an afternoon — the comment a reviewer reads without opening logs, and the prompt that makes the agent fix its own tests.
 
-> **Where to buy today.** The paid *software* tiers above are not on sale yet (Polar checkout is still being set up), so there is no licence button to press. What is for sale now are the Agensi **template packs** in [Get it](#get-it) — the Survivor Pack ($12) and the $9 MCP security pack. They are Markdown, YAML and config; none of them includes or needs a MutantGate licence key, and the free CLI is not limited by buying or not buying them.
+> **Where to buy today.** The **7 local browser tools** are on sale now via Polar: **$9 Pro** once per tool (links in the table at the top) or the **[$49 VIP pass](https://buy.polar.sh/polar_cl_4L1zh7f9WEzSYBeYH3XipK7QCfrBv8Cb5UEqO1GINho)** for all seven, at the [hub](https://luckystore1.github.io/mutantgate/). The paid *software* tiers above (Solo Pro / Team / Self-hosted for the CLI and Action) are not on sale yet — there is no licence button for them to press. Also for sale are the Agensi **template packs** in [Get it](#get-it) — the Survivor Pack ($12) and the $9 MCP security pack. They are Markdown, YAML and config; none of them includes or needs a MutantGate licence key, and the free CLI is not limited by buying or not buying them.
 
 ## Configuration file
 

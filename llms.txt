@@ -17,7 +17,7 @@ MutantGate answers one question a reviewer or an agent cannot answer from covera
 
 ## Install
 
-> Install from npm: `npx mutantgate` for the CLI, `npx -y mutantgate mcp` for the MCP server, or `npm i -D mutantgate` to pin it. The GitHub Action below works as written. The package `mutantgate@1.0.0` requires Node **20.11+**.
+> Install from npm: `npx mutantgate` for the CLI, `npx -y mutantgate mcp` for the MCP server, or `npm i -D mutantgate` to pin it. The GitHub Action below works as written. The package `mutantgate@1.0.1` requires Node **20.11+**.
 
 ```bash
 # CLI (in the repository that has Stryker installed)
