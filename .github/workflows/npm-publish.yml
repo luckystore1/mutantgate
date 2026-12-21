@@ -86,7 +86,7 @@ jobs:
           fi
 
       - name: Publish to npm (dry run)
-        if: github.event_name == 'workflow_dispatch' && inputs.dry_run
+        if: github.event_name == 'workflow_dispatch' && inputs.dry_run && steps.registry.outputs.published != 'true'
         run: npm publish --provenance --access public --dry-run
 
       - name: Publish to npm (OIDC trusted publishing)
