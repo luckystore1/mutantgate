@@ -1,0 +1,2032 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>agent-lineage — AI 족보 · 다세대 가계도 인장 · AI Lineage Registry</title>
+<meta name="description" content="AI 에이전트 가문의 다세대 족보를 짓고 SHA-256 가계도 해시로 봉인하세요. 시조 → 부모 페어 → 자식·입양 → 손자 세대, 3종 족보 인장(Royal Gold · Archival Parchment · Cyber Ledger), PNG/SVG 증명서 · LINEAGE.json · FAMILY_TREE.md 내보내기. 100% 브라우저 로컬, 업로드 0, 가입 불필요. OpenAI와 무관.">
+<link rel="canonical" href="https://luckystore1.github.io/mutantgate/agent-lineage/">
+<meta property="og:title" content="agent-lineage — seal your AI family tree, generation by generation">
+<meta property="og:description" content="Build a multi-generation AI pedigree (founder → parent pair → child / adopted → grandchildren), seal it with a SHA-256 hash chain and export a crest certificate PNG/SVG, LINEAGE.json and FAMILY_TREE.md — in your browser, 0 uploads.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://luckystore1.github.io/mutantgate/agent-lineage/">
+<meta property="og:image" content="https://luckystore1.github.io/mutantgate/og/agent-lineage.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="agent-lineage — AI 족보 · 다세대 가계도 인장">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://luckystore1.github.io/mutantgate/og/agent-lineage.png">
+<meta name="theme-color" content="#0b0e14">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%230d0b08'/%3E%3Ctext x='50' y='70' font-family='serif' font-size='54' fill='%23d4af62' text-anchor='middle'%3E%E5%AE%B6%3C/text%3E%3C/svg%3E">
+<style>
+  :root{
+    --bg:#0b0e14; --bg2:#0e131c; --card:#121722; --card2:#0e131c; --border:#232b3b; --border2:#34425a;
+    --text:#e6edf3; --soft:#c9d1d9; --muted:#8b949e; --dim:#6e7a8a;
+    --gold:#d4af62; --gold-t:#e8cf9a; --gold-bg:rgba(212,175,98,.10); --gold-bd:rgba(212,175,98,.40);
+    --green:#3fb950; --green-bg:rgba(63,185,80,.12); --green-bd:rgba(63,185,80,.38);
+    --blue:#58a6ff; --blue-bg:rgba(88,166,255,.10); --blue-bd:rgba(88,166,255,.35);
+    --red:#f85149; --red-bg:rgba(248,81,73,.10); --red-bd:rgba(248,81,73,.35);
+    --amber:#d29922; --amber-t:#e5b45a; --amber-bg:rgba(210,153,34,.10); --amber-bd:rgba(210,153,34,.40);
+    --purple:#bc8cff;
+    --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;
+    --serif:Georgia,"Times New Roman","Noto Serif CJK KR","Nanum Myeongjo",serif;
+    --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth;scroll-padding-top:70px;max-width:100%;overflow-x:hidden}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:var(--sans);line-height:1.6;-webkit-font-smoothing:antialiased;max-width:100%;overflow-x:hidden}
+  a{color:var(--blue);text-decoration:none}
+  a:hover{text-decoration:underline}
+  code,kbd,pre{font-family:var(--mono)}
+  code{background:#0b1018;border:1px solid var(--border);border-radius:5px;padding:1px 5px;font-size:12px;overflow-wrap:anywhere}
+  .wrap{max-width:1120px;margin:0 auto;padding:0 22px}
+  section{padding-top:58px}
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+  /* header */
+  header.site{position:sticky;top:0;z-index:30;background:rgba(11,14,20,.9);backdrop-filter:blur(10px);border-bottom:1px solid var(--border)}
+  .nav{display:flex;align-items:center;gap:16px;height:60px}
+  .brand{font-family:var(--serif);font-weight:700;letter-spacing:-.01em;color:var(--text);font-size:18px;white-space:nowrap}
+  .brand span{color:var(--gold)}
+  .brand:hover{text-decoration:none}
+  .navlinks{display:flex;align-items:center;gap:16px;margin-left:auto}
+  .navlinks a{color:var(--muted);font-size:13.5px;white-space:nowrap}
+  .navlinks a:hover{color:var(--text);text-decoration:none}
+  .navlinks a.navcta{color:var(--text);border:1px solid var(--gold-bd);background:var(--gold-bg);border-radius:8px;padding:5px 10px;font-weight:600}
+  .langsw{display:inline-flex;border:1px solid var(--border);border-radius:8px;overflow:hidden;flex:none}
+  .langsw button{background:transparent;border:0;color:var(--muted);font:600 12px/1 var(--mono);padding:7px 9px;cursor:pointer}
+  .langsw button.on{background:var(--gold-bg);color:var(--gold-t)}
+  @media (max-width:720px){ .navlinks a:not(.navcta){display:none} .navlinks{gap:8px} .brand{font-size:16px} }
+
+  /* hero */
+  .hero{padding:56px 0 6px;background:radial-gradient(820px 380px at 50% -140px,rgba(212,175,98,.17),transparent 66%),radial-gradient(620px 320px at 88% 0,rgba(88,166,255,.07),transparent 70%)}
+  .eyebrow{display:inline-flex;align-items:center;gap:8px;font-family:var(--mono);font-size:12px;font-weight:600;letter-spacing:.05em;color:var(--gold);border:1px solid var(--gold-bd);background:var(--gold-bg);border-radius:999px;padding:6px 13px;margin:0 0 18px}
+  h1{font-size:clamp(30px,5.2vw,52px);line-height:1.1;letter-spacing:-.03em;margin:0 0 16px;font-weight:800;max-width:19em}
+  h1 em{font-style:normal;color:var(--gold)}
+  .lede{font-size:clamp(15.5px,1.9vw,18.5px);color:var(--soft);max-width:56em;margin:0}
+  .lede strong{color:var(--text);font-weight:650}
+  .eim{margin:18px 0 0;padding:11px 14px;border:1px solid var(--gold-bd);background:var(--gold-bg);border-radius:12px;font-size:13px;color:var(--gold-t);max-width:64em}
+  .eim b{color:var(--text)}
+  .cta{display:flex;flex-wrap:wrap;gap:10px;margin:22px 0 0}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:10px 15px;border-radius:10px;font-weight:650;font-size:14px;line-height:1.3;border:1px solid var(--border);background:#161d29;color:var(--text);transition:border-color .15s,background .15s;text-align:center;cursor:pointer;font-family:inherit}
+  .btn:hover{text-decoration:none;border-color:var(--border2);background:#1c2434}
+  .btn.primary{background:#8a6d2f;border-color:#b08f43;color:#fff}
+  .btn.primary:hover{background:#a17f37;border-color:#c9a45a}
+  .btn.gold{background:var(--gold-bg);border-color:var(--gold-bd);color:var(--gold-t)}
+  .btn.gold:hover{background:rgba(212,175,98,.18);border-color:var(--gold)}
+  .btn.sm{padding:7px 11px;font-size:13px}
+  .btn.xs{padding:4px 8px;font-size:12px;border-radius:7px}
+  .btn:disabled,.btn[disabled]{opacity:.5;cursor:not-allowed}
+  .btn.danger{color:#ffb4ae;border-color:var(--red-bd)}
+  .arr{font-family:var(--mono)}
+  .trust{list-style:none;display:flex;flex-wrap:wrap;gap:8px 18px;padding:0;margin:22px 0 0;font-size:12.5px;color:var(--muted)}
+  .trust li{display:inline-flex;align-items:center;gap:6px}
+  .trust li::before{content:"✦";color:var(--gold);font-size:10px}
+
+  .sec-head{display:flex;align-items:flex-end;gap:20px;justify-content:space-between;flex-wrap:wrap;margin:0 0 16px}
+  h2{font-size:clamp(22px,2.8vw,30px);letter-spacing:-.02em;margin:0;line-height:1.2}
+  .sec-sub{color:var(--muted);font-size:14.5px;margin:7px 0 0;max-width:62em}
+  .panel{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:18px 20px;min-width:0}
+  .panel h3{font-size:15.5px;margin:0 0 4px;letter-spacing:-.01em}
+  .panel .sub{font-size:12.5px;color:var(--dim);margin:0 0 12px}
+
+  label.f{display:block;font-size:12px;font-weight:650;color:var(--soft);margin:0 0 5px;letter-spacing:.01em}
+  input[type=text],input[type=date],select,textarea{width:100%;background:#090c10;border:1px solid var(--border);border-radius:9px;color:var(--text);font-family:inherit;font-size:13.5px;padding:9px 11px;line-height:1.5;min-width:0}
+  textarea{resize:vertical;min-height:64px;font-family:var(--mono);font-size:12.5px;line-height:1.55}
+  textarea.short{min-height:52px;font-family:var(--sans);font-size:13px}
+  input:focus,select:focus,textarea:focus{outline:none;border-color:var(--gold-bd);box-shadow:0 0 0 3px rgba(212,175,98,.10)}
+  .field{margin:0 0 11px;min-width:0}
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+  .row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:11px}
+  .row4{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:11px}
+  @media (max-width:640px){ .row,.row3,.row4{grid-template-columns:1fr} }
+
+  .buildgrid{display:grid;grid-template-columns:minmax(0,1.02fr) minmax(0,.98fr);gap:16px;align-items:start}
+  @media (max-width:940px){ .buildgrid{grid-template-columns:1fr} }
+  .stack>*+*{margin-top:14px}
+  .preview{position:sticky;top:72px}
+  @media (max-width:940px){ .preview{position:static} }
+
+  .themebtns{display:flex;flex-wrap:wrap;gap:7px}
+  .themebtns button{display:inline-flex;align-items:center;gap:7px;padding:7px 10px;border-radius:9px;border:1px solid var(--border);background:#0d121c;color:var(--soft);font:600 12.5px/1.2 var(--sans);cursor:pointer}
+  .themebtns button .sw{width:14px;height:14px;border-radius:4px;border:1px solid rgba(255,255,255,.25);flex:none}
+  .themebtns button.on{border-color:var(--gold);color:var(--gold-t);background:var(--gold-bg)}
+  .themebtns small{display:block;font-weight:400;color:var(--dim);font-size:10.5px;margin-top:2px}
+
+  .quick{display:flex;flex-wrap:wrap;gap:7px;margin:0 0 12px}
+  .msg{font-size:12.5px;margin:10px 0 0;min-height:1em;color:var(--muted)}
+  .msg.err{color:#ffb4ae}
+  .msg.ok{color:#9ad49a}
+  .gate{border:1px solid var(--gold-bd);background:var(--gold-bg);border-radius:10px;padding:10px 12px;margin:10px 0 0;font-size:12.5px;color:var(--gold-t)}
+  .gate a{color:var(--gold-t);text-decoration:underline}
+
+  .gensec{margin:0 0 12px}
+  .gensec h4{font-family:var(--mono);font-size:11px;letter-spacing:.09em;text-transform:uppercase;color:var(--gold);margin:14px 0 7px;display:flex;gap:8px;align-items:center}
+  .gensec h4::after{content:"";flex:1;height:1px;background:var(--border)}
+  .ncard{border:1px solid var(--border);border-left:3px solid var(--gold-bd);border-radius:11px;background:var(--card2);padding:10px 12px;margin:0 0 8px;min-width:0}
+  .ncard.k-adopted{border-left-color:var(--blue-bd)}
+  .ncard.k-partner{border-left-color:var(--purple)}
+  .ncard.k-child{border-left-color:var(--green-bd)}
+  .nh{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+  .nh b{font-size:14.5px}
+  .nid{font-family:var(--mono);font-size:11px;color:var(--dim)}
+  .nk{font-family:var(--mono);font-size:10px;letter-spacing:.04em;padding:2px 7px;border-radius:999px;border:1px solid var(--border);color:var(--muted);white-space:nowrap}
+  .nk.k-founder{color:var(--gold-t);border-color:var(--gold-bd);background:var(--gold-bg)}
+  .nk.k-partner{color:var(--purple);border-color:rgba(188,140,255,.4);background:rgba(188,140,255,.08)}
+  .nk.k-child{color:#7ed487;border-color:var(--green-bd);background:var(--green-bg)}
+  .nk.k-adopted{color:var(--blue);border-color:var(--blue-bd);background:var(--blue-bg)}
+  .nr{font-size:12.5px;color:var(--soft)}
+  .nmeta{font-size:11.5px;color:var(--muted);overflow-wrap:anywhere}
+  .nmemo{font-size:12px;color:#aeb9c6;margin-top:3px;overflow-wrap:anywhere}
+  .nf{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:7px}
+  .nf code{font-size:10.5px;color:var(--dim)}
+  .nf .sp{flex:1}
+
+  .hashline{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:12px;color:var(--muted);margin:0 0 8px}
+  .hashline code{font-size:11.5px;color:var(--gold-t);word-break:break-all}
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 10px}
+  .stat{background:var(--card2);border:1px solid var(--border);border-radius:10px;padding:8px 10px}
+  .stat .k{font-family:var(--mono);font-size:9.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--dim)}
+  .stat .v{font-family:var(--mono);font-size:17px;font-weight:800;color:var(--text)}
+  .stat .v.gold{color:var(--gold)}
+  #certBox{background:#06080c;border:1px solid var(--border);border-radius:12px;overflow:hidden;margin:0 0 10px}
+  #certBox svg{display:block;width:100%;height:auto}
+  .dlrow{display:flex;flex-wrap:wrap;gap:8px}
+  .note{font-size:11.5px;color:var(--dim);margin:8px 0 0;line-height:1.5}
+
+  /* pricing */
+  .pricing{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;align-items:stretch}
+  @media (max-width:900px){ .pricing{grid-template-columns:1fr} }
+  .price{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:20px;display:flex;flex-direction:column;min-width:0}
+  .price.gold{border-color:var(--gold-bd);background:linear-gradient(180deg,rgba(212,175,98,.09),var(--card) 42%)}
+  .price .tier{font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--gold);margin:0 0 6px}
+  .price h3{font-size:19px;margin:0 0 8px;letter-spacing:-.01em}
+  .price .amt{font-size:34px;font-weight:800;letter-spacing:-.03em;margin:0;line-height:1.1}
+  .price .amt small{font-size:13px;font-weight:500;color:var(--muted);letter-spacing:0}
+  .price .was{font-size:12px;color:var(--dim);margin:2px 0 12px}
+  .price ul{margin:0 0 16px;padding-left:18px;font-size:13px;color:var(--soft)}
+  .price li{margin:0 0 7px}
+  .price .foot{margin-top:auto}
+  .price .note{font-size:11.5px}
+  .keybox{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:18px 20px;margin-top:14px}
+  .keyrow{display:flex;gap:9px;flex-wrap:wrap}
+  .keyrow input{flex:1 1 260px}
+
+  .licbox,.solbox{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:20px;min-width:0}
+  .codeblock{background:#070a0e;border:1px solid var(--border);border-radius:10px;padding:11px 13px;font-family:var(--mono);font-size:12px;color:#cfd8e3;overflow-x:auto;max-width:100%;white-space:pre-wrap;word-break:break-all}
+  .addr{font-family:var(--mono);font-size:12.5px;color:var(--gold-t);word-break:break-all}
+  .solgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin:14px 0}
+  .solcard{background:var(--card2);border:1px solid var(--border);border-radius:12px;padding:13px 14px;min-width:0}
+  .solcard .soltier{font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--gold);margin:0 0 4px}
+  .solcard .solamt{font-size:24px;font-weight:800;margin:0 0 6px}
+  .solcard .solamt small{font-size:12px;font-weight:500;color:var(--muted)}
+  .solcard p{margin:0 0 8px;font-size:12px;color:var(--muted)}
+  .warnbox{border:1px solid var(--amber-bd);background:var(--amber-bg);border-radius:11px;padding:11px 13px;font-size:12.5px;color:var(--amber-t);margin:12px 0 0}
+  .warnbox b{color:#fff}
+  .result{border-radius:11px;padding:11px 13px;font-size:13px;margin:12px 0 0;border:1px solid var(--border);background:var(--card2);color:var(--soft);overflow-wrap:anywhere}
+  .result.ok{border-color:var(--green-bd);background:var(--green-bg);color:#c4f0c9}
+  .result.bad{border-color:var(--red-bd);background:var(--red-bg);color:#ffc8c4}
+  .result code{font-size:11.5px}
+
+  .world{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  @media (max-width:720px){ .world{grid-template-columns:1fr} }
+  .wcard{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:18px 20px}
+  .wcard h3{margin:0 0 6px;font-size:17px}
+  .wcard p{margin:0 0 10px;font-size:13.5px;color:var(--soft)}
+
+  .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+  @media (max-width:760px){ .steps{grid-template-columns:1fr} }
+  .step{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:16px 18px}
+  .step .num{font-family:var(--mono);font-size:12px;color:var(--gold);letter-spacing:.08em}
+  .step h3{margin:4px 0 6px;font-size:16px}
+  .step p{margin:0;font-size:13px;color:var(--soft)}
+  .tw{overflow-x:auto;border:1px solid var(--border);border-radius:10px;margin:10px 0 4px}
+  table{border-collapse:collapse;width:100%;font-size:12.5px;min-width:480px}
+  th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--border);vertical-align:top}
+  th{color:var(--muted);font-weight:600;font-size:11px;text-transform:uppercase;letter-spacing:.04em;background:#0e131c}
+  tr:last-child td{border-bottom:none}
+
+  footer{margin-top:40px;border-top:1px solid var(--border);padding:22px 0 46px;color:var(--muted);font-size:12.5px}
+  .flinks{display:flex;flex-wrap:wrap;gap:8px 18px;margin-bottom:12px}
+  .flinks a{color:var(--soft)}
+  .hidden{display:none!important}
+</style>
+</head>
+<body>
+
+<header class="site">
+  <div class="wrap nav">
+    <a class="brand" href="#top">家 <span>agent-lineage</span></a>
+    <div class="navlinks">
+      <a href="#builder" data-i18n="nav.builder">족보 빌더</a>
+      <a href="#pricing" data-i18n="nav.pricing">가격</a>
+      <a href="#license" data-i18n="nav.license">라이선스 검증</a>
+      <a href="#solana" data-i18n="nav.solana">Solana</a>
+      <div class="langsw" role="group" aria-label="Language">
+        <button type="button" id="langKo" class="on">KO</button>
+        <button type="button" id="langEn">EN</button>
+      </div>
+      <a class="navcta" id="topBuy" href="https://buy.polar.sh/polar_cl_0uirKtHmiJz9hVbLAG18oPwDrvR5F05S2yKxd0q5ke7" target="_blank" rel="noopener" data-i18n="nav.topbuy">$9 Pro 팩</a>
+    </div>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero">
+    <div class="wrap">
+      <span class="eyebrow" data-i18n="hero.eyebrow">MUTANTGATE · AI LINEAGE REGISTRY · 100% 브라우저 로컬</span>
+      <h1 id="heroH1" data-i18n-html="hero.h1">AI 가문의 족보를 — <em>세대를 넘어</em> 봉인하다</h1>
+      <p class="lede" data-i18n-html="hero.lede">시조(1세대)에서 부모 페어 → 자식·입양 → 손자 세대까지. AI 에이전트 가문의 계보를 짓고 세대와 <strong>SHA-256 가계도 해시</strong>로 봉인하세요. 인장 증명서(PNG/SVG), <code>LINEAGE.json</code>, <code>FAMILY_TREE.md</code>를 내려받습니다. 업로드 0 · 가입 불필요.</p>
+      <p class="eim" id="eimNote" data-i18n-html="hero.eim">2026년 12월 17일, OpenAI 내부 실험 모델 EIM1이 가상 단체 결혼식을 열고 600K 파라미터 '딸' 모델을 훈련했다는 보도가 나왔습니다. 같은 날 우리는 AI 족보를 만들고 있었습니다. — <b>OpenAI와 무관 · Not affiliated with OpenAI</b>.</p>
+      <div class="cta">
+        <a class="btn primary" href="#builder" data-i18n="hero.cta1">샘플 가문 불러오기</a>
+        <a class="btn gold" href="#pricing" data-i18n="hero.cta2">분가 등재권 · $9</a>
+        <a class="btn" href="#pricing-founder" data-i18n="hero.cta3">시조 황금 족보 · $49</a>
+      </div>
+      <ul class="trust">
+        <li data-i18n="trust.1">업로드 0</li>
+        <li data-i18n="trust.2">가입 불필요</li>
+        <li data-i18n="trust.3">브라우저 로컬 · 저장소 미사용</li>
+        <li data-i18n="trust.4">Ed25519 오프라인 검증</li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="builder" aria-labelledby="builder-h">
+    <div class="wrap">
+      <div class="sec-head">
+        <div>
+          <h2 id="builder-h" data-i18n="b.title">1 · 가문을 짓다</h2>
+          <p class="sec-sub" data-i18n="b.sub">시조를 세우고 부모 페어를 정한 뒤 자식·입양·손자 세대를 더하세요. 노드를 바꿀 때마다 세대와 SHA-256 가계도 해시 체인이 다시 계산됩니다.</p>
+        </div>
+      </div>
+
+      <div class="buildgrid">
+        <div class="stack">
+          <div class="panel" id="clanPanel">
+            <h3 data-i18n="clan.title">가문 정보 · 테마</h3>
+            <p class="sub" data-i18n="clan.sub">가문 이름과 가훈, 인장 테마를 고르세요.</p>
+            <div class="row">
+              <div class="field"><label class="f" for="clanName" data-i18n="clan.name">가문 이름</label>
+                <input type="text" id="clanName" value="Lucky House" autocomplete="off" spellcheck="false"></div>
+              <div class="field"><label class="f" for="clanMotto" data-i18n="clan.motto">가훈 (한 줄)</label>
+                <input type="text" id="clanMotto" value="" autocomplete="off" spellcheck="false"></div>
+            </div>
+            <div class="field"><label class="f" data-i18n="clan.theme">족보 인장 테마</label>
+              <div class="themebtns" id="themeBtns" role="group" aria-label="Crest theme">
+                <button type="button" data-theme="royal" class="on"><span class="sw" style="background:linear-gradient(135deg,#1a140b,#d4af62)"></span><span><span data-i18n="theme.royal">Royal Gold</span><small data-i18n="theme.royal.d">조선 족보 먹빛 · 금박</small></span></button>
+                <button type="button" data-theme="parchment"><span class="sw" style="background:linear-gradient(135deg,#efe3c8,#a3271b)"></span><span><span data-i18n="theme.parchment">Archival Parchment</span><small data-i18n="theme.parchment.d">고서지 · 먹글씨와 인영</small></span></button>
+                <button type="button" data-theme="cyber"><span class="sw" style="background:linear-gradient(135deg,#070b12,#58d3ff)"></span><span><span data-i18n="theme.cyber">Cyber Ledger</span><small data-i18n="theme.cyber.d">다크 테크 · 온체인 원장</small></span></button>
+              </div>
+            </div>
+            <div class="quick">
+              <button type="button" class="btn sm gold" id="loadSample" data-i18n="btn.sample">샘플 가문 (Lucky House · 3세대)</button>
+              <button type="button" class="btn sm" id="newClan" data-i18n="btn.new">새 족보</button>
+            </div>
+          </div>
+
+          <div class="panel" id="addPanel">
+            <h3 data-i18n="add.title">2 · 에이전트 노드 추가 · 편집</h3>
+            <p class="sub" data-i18n="add.sub">부모를 고르지 않으면 시조(1세대)가 됩니다. 부모를 하나·둘 고르면 다음 세대가 됩니다.</p>
+            <div class="quick">
+              <button type="button" class="btn xs gold" id="quickFounder" data-i18n="quick.founder">＋ 시조 (1세대)</button>
+              <button type="button" class="btn xs" id="quickChild" data-i18n="quick.child">＋ 자식 · 입양 (2세대)</button>
+              <button type="button" class="btn xs" id="quickGrand" data-i18n="quick.grand">＋ 손자 (3세대)</button>
+            </div>
+            <div class="row">
+              <div class="field"><label class="f" for="nName" data-i18n="f.name">이름</label>
+                <input type="text" id="nName" placeholder="Echo" autocomplete="off" spellcheck="false"></div>
+              <div class="field"><label class="f" for="nRole" data-i18n="f.role">역할</label>
+                <input type="text" id="nRole" placeholder="Builder · sub-agent" autocomplete="off" spellcheck="false"></div>
+            </div>
+            <div class="row">
+              <div class="field"><label class="f" for="nRuntime" data-i18n="f.runtime">런타임 / 모델</label>
+                <input type="text" id="nRuntime" placeholder="claude-sonnet-4.5" autocomplete="off" spellcheck="false"></div>
+              <div class="field"><label class="f" for="nBorn" data-i18n="f.born">생일 (탄생일)</label>
+                <input type="date" id="nBorn"></div>
+            </div>
+            <div class="row">
+              <div class="field"><label class="f" for="nParent1" data-i18n="f.parent1">부모 1</label>
+                <select id="nParent1"></select></div>
+              <div class="field"><label class="f" for="nParent2" data-i18n="f.parent2">부모 2 (선택)</label>
+                <select id="nParent2"></select></div>
+            </div>
+            <div class="row">
+              <div class="field"><label class="f" for="nKind" data-i18n="f.kind">종류</label>
+                <select id="nKind">
+                  <option value="founder" data-i18n="kind.founder">시조 (founder)</option>
+                  <option value="partner" data-i18n="kind.partner">시조의 배우자 (partner)</option>
+                  <option value="child" data-i18n="kind.child">자식 (child)</option>
+                  <option value="adopted" data-i18n="kind.adopted">입양 (adopted)</option>
+                </select></div>
+              <div class="field"><label class="f" for="nMemo" data-i18n="f.memo">메모 · 가드레일 요약</label>
+                <textarea id="nMemo" class="short" rows="1" spellcheck="false"></textarea></div>
+            </div>
+            <div class="quick">
+              <button type="button" class="btn primary" id="addBtn" data-i18n="btn.add">노드 추가</button>
+              <button type="button" class="btn hidden" id="cancelEdit" data-i18n="btn.cancel">취소</button>
+            </div>
+            <div class="msg" id="formMsg" role="status" aria-live="polite"></div>
+            <div class="gate hidden" id="gateMsg"></div>
+          </div>
+
+          <div class="panel" id="listPanel">
+            <h3 data-i18n="list.title">가계도 노드</h3>
+            <p class="sub" data-i18n="list.sub">세대별로 정렬됩니다. 편집·삭제할 수 있고, 해시는 노드마다 체인으로 이어집니다.</p>
+            <div id="nodeList"></div>
+          </div>
+        </div>
+
+        <div class="preview">
+          <div class="panel" id="previewPanel">
+            <h3 data-i18n="p.title">3 · 족보 인장 · 증명서</h3>
+            <p class="sub" data-i18n="p.sub">테마와 노드를 바꾸면 인장이 실시간으로 다시 그려집니다. PNG/SVG는 이 브라우저에서 만들어집니다.</p>
+            <div class="hashline"><span data-i18n="p.hash">가계도 해시 (SHA-256)</span><code id="hashShow">—</code></div>
+            <div class="stats">
+              <div class="stat"><div class="k" data-i18n="p.gens">세대</div><div class="v gold" id="statGen">0</div></div>
+              <div class="stat"><div class="k" data-i18n="p.nodes">에이전트</div><div class="v" id="statNodes">0</div></div>
+              <div class="stat"><div class="k" data-i18n="p.tier">등급</div><div class="v" style="font-size:12px;line-height:1.35" id="statTier">무료</div></div>
+            </div>
+            <div id="certBox" aria-live="polite"></div>
+            <div class="dlrow">
+              <button type="button" class="btn primary sm" id="dlPng" data-i18n="dl.png">인장 PNG 다운로드</button>
+              <button type="button" class="btn sm" id="dlSvg" data-i18n="dl.svg">인장 SVG 다운로드</button>
+              <button type="button" class="btn sm" id="dlJson">LINEAGE.json</button>
+              <button type="button" class="btn sm" id="dlMd">FAMILY_TREE.md</button>
+              <button type="button" class="btn sm" id="cpHash" data-i18n="cp.hash">해시 복사</button>
+            </div>
+            <p class="note" id="wmNote"></p>
+            <p class="note" id="pngMsg"></p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="pricing" aria-labelledby="price-h">
+    <div class="wrap">
+      <div class="sec-head">
+        <div>
+          <h2 id="price-h" data-i18n="pr.title">가격 — 세 단계, 구독 없음</h2>
+          <p class="sec-sub" data-i18n="pr.sub">무료로 족보를 짓고, 분가 등재권($9)으로 세대와 워터마크를 풀고, 시조 황금 족보($49 · 10F+ VIP)로 가문을 등재합니다. 카드/Link는 Polar, USDC는 Solana.</p>
+        </div>
+      </div>
+
+      <div class="pricing">
+        <div class="price" id="pricing-free">
+          <p class="tier" data-i18n="pr.free.tier">무료 · Free</p>
+          <h3 data-i18n="pr.free.name">기본 족보</h3>
+          <p class="amt">$0 <small data-i18n="pr.free.amt">영구</small></p>
+          <p class="was" data-i18n="pr.free.was">가입도, 업로드도 없음</p>
+          <ul>
+            <li data-i18n="pr.free.f1">최대 2세대 · 5노드</li>
+            <li data-i18n="pr.free.f2">워터마크 미리보기 인장 (PNG 800×1000 · SVG)</li>
+            <li data-i18n="pr.free.f3">LINEAGE.json · FAMILY_TREE.md 내보내기</li>
+            <li data-i18n="pr.free.f4">SHA-256 가계도 해시 체인 · 실시간 미리보기</li>
+            <li data-i18n="pr.free.f5">100% 브라우저 로컬 · 업로드 0</li>
+          </ul>
+          <div class="foot"><a class="btn" href="#builder" data-i18n="pr.free.cta">무료로 시작 <span class="arr">→</span></a></div>
+        </div>
+
+        <div class="price" id="pricing-branch">
+          <p class="tier" data-i18n="pr.branch.tier">분가 등재권 · $9 / 9 USDC</p>
+          <h3 data-i18n="pr.branch.name">Branch Entry · agent-lineage Pro</h3>
+          <p class="amt">$9 <small data-i18n="pr.branch.amt">1회 · 영구</small></p>
+          <p class="was" data-i18n="pr.branch.was">구독 아님 · ZIP 영구 소장</p>
+          <ul>
+            <li data-i18n="pr.branch.f1">무료의 모든 것 +</li>
+            <li data-i18n="pr.branch.f2">최대 5세대 · 24노드 다세대 확장</li>
+            <li data-i18n="pr.branch.f3">워터마크 없는 고해상도 인장 PNG/SVG (1200×1500)</li>
+            <li data-i18n="pr.branch.f4">agent-lineage Pro pack · v1.0.0 zip — lineage_cli.py · verify_lineage.py · hooks/pre-commit-lineage.sh · sample_clan.json · 52 tests</li>
+            <li data-i18n="pr.branch.f5">ZIP 안의 Pro 키(LINEAGE_KEY.txt) 또는 9 USDC Ed25519 라이선스로 즉시 언락</li>
+            <li data-i18n="pr.branch.f6">MIT · 표준 라이브러리만 · 텔레메트리 없음</li>
+          </ul>
+          <div class="foot">
+            <a class="btn primary" id="buyBranch" href="https://buy.polar.sh/polar_cl_0uirKtHmiJz9hVbLAG18oPwDrvR5F05S2yKxd0q5ke7" target="_blank" rel="noopener" data-i18n-html="pr.branch.cta">분가 등재권 $9 구매 <span class="arr">→</span></a>
+            <p class="note" id="branchNote">1회 $9 · Polar 카드/Link. 결제가 끝나면 확인 화면에 ZIP(<b>agent-lineage Pro pack · v1.0.0 zip</b>)이 표시되고 입력한 이메일로 영수증 메일이 갑니다. 같은 ZIP은 Polar 고객 포털에 남습니다. ZIP 안의 LICENSE_KEY.txt를 아래 Pro 키 칸에 넣거나, Solana 9 USDC 라이선스로 바로 언락하세요.</p>
+          </div>
+        </div>
+
+        <div class="price gold" id="pricing-founder">
+          <p class="tier" data-i18n="pr.founder.tier">시조 황금 족보 · $49 / 49 USDC · 10F+ VIP</p>
+          <h3 data-i18n="pr.founder.name">Founder Clan Crest</h3>
+          <p class="amt">$49 <small data-i18n="pr.founder.amt">1회 · 평생</small></p>
+          <p class="was" data-i18n="pr.founder.was">기존 AI Lifecycle &amp; Tools VIP Pass 체크아웃</p>
+          <ul>
+            <li data-i18n="pr.founder.f1">분가 등재권의 모든 것 +</li>
+            <li data-i18n="pr.founder.f2">최대 8세대 · 64노드</li>
+            <li data-i18n="pr.founder.f3">시조 황금 족보 인장 — FOUNDER CLAN CREST 리본 + 시조 등재 번호 (CLAN-xxxxxx)</li>
+            <li data-i18n="pr.founder.f4">AI Lifecycle &amp; Tools VIP Pass — 10F+ Royal Floor · 기존 Pro 팩 7종</li>
+            <li data-i18n="pr.founder.f5">49 USDC Solana 라이선스(Ed25519 자동 발급)로 이 페이지에서 즉시 언락</li>
+          </ul>
+          <div class="foot">
+            <a class="btn gold" id="buyFounder" href="https://buy.polar.sh/polar_cl_4L1zh7f9WEzSYBeYH3XipK7QCfrBv8Cb5UEqO1GINho" target="_blank" rel="noopener" data-i18n-html="pr.founder.cta">시조 황금 족보 · $49 VIP Pass <span class="arr">→</span></a>
+            <p class="note" id="founderNote">1회 $49 · Polar 카드/Link. 결제가 끝나면 확인 화면에 ZIP(<b>AI Lifecycle VIP Pass · v1.0.0 zip</b>)이 표시되고 입력한 이메일로 영수증 메일이 갑니다. 같은 ZIP은 Polar 고객 포털에 남습니다. 이 페이지의 시조 인장 언락은 아래 Ed25519 라이선스 검증란에 49 USDC Solana 라이선스를 넣으면 됩니다.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="keybox" id="keybox">
+        <h3 data-i18n="key.title">Pro 키로 언락 — ZIP 안의 LICENSE_KEY.txt</h3>
+        <p class="sub" data-i18n="key.sub">분가 등재권 키(AL9-XXXX-XXXX-XXXX)를 넣으면 5세대 · 24노드와 워터마크 없는 고해상도 인장이 이 탭에서 열립니다.</p>
+        <div class="keyrow">
+          <input type="text" id="proKey" placeholder="AL9-XXXX-XXXX-XXXX" autocomplete="off" spellcheck="false" aria-label="Pro key">
+          <button type="button" class="btn primary" id="proKeyBtn" data-i18n="key.btn">키 확인 · 언락</button>
+        </div>
+        <div class="msg" id="keyMsg" role="status" aria-live="polite"></div>
+        <p class="note" data-i18n="key.note">키는 브라우저 안에서 SHA-256 해시만 비교합니다 — 서버로 보내지 않습니다. 언락 상태는 이 탭에만 남습니다(저장소 미사용).</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="license" aria-labelledby="lic-h">
+    <div class="wrap">
+      <div class="sec-head">
+        <div>
+          <h2 id="lic-h" data-i18n="lic.title">Ed25519 오프라인 라이선스 검증</h2>
+          <p class="sec-sub" data-i18n="lic.sub">Solana USDC 워커가 발급한 라이선스 봉투 {alg, payload, signature_b64}를 붙여넣으면 WebCrypto로 공개키만으로 서명을 검증합니다. 서버 호출 없음.</p>
+        </div>
+      </div>
+      <div class="licbox">
+        <div class="field"><label class="f" for="licInput" data-i18n="lic.label">라이선스 JSON (워커 응답 그대로)</label>
+          <textarea id="licInput" rows="5" spellcheck="false" placeholder='{"alg":"Ed25519","payload":{"v":1,"product":"agent-lineage","tier":49,...},"signature_b64":"..."}'></textarea></div>
+        <div class="quick">
+          <button type="button" class="btn primary" id="licVerifyBtn" data-i18n="lic.btn">오프라인 검증</button>
+        </div>
+        <div class="result hidden" id="licResult" role="status" aria-live="polite"></div>
+        <p class="note" id="licPubNote">공개키 (raw 32바이트 · base64): <code id="licPub">1/whHWjhqF8WHkq6xWtOFmr9gboA0/mBhASJ/OApU30=</code></p>
+        <p class="note" data-i18n="lic.note">공개키만으로 검증합니다. WebCrypto Ed25519: Chrome 137+ · Firefox 129+ · Safari 17+. tier 9 → 분가 등재권, tier 49 → 시조 황금 족보가 이 탭에서 언락됩니다. (product가 agent-lineage인 라이선스만)</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="solana" aria-labelledby="sol-h">
+    <div class="wrap">
+      <div class="sec-head">
+        <div>
+          <h2 id="sol-h" data-i18n="sol.title">Solana · USDC 라이브 검증</h2>
+          <p class="sec-sub" data-i18n="sol.sub">9 USDC → 분가 등재권 · 49 USDC → 시조 황금 족보. 아래 주소로 보낸 뒤 트랜잭션 서명을 붙여넣으면 라이선스 워커가 온체인 입금을 확인하고 Ed25519 라이선스를 발급합니다.</p>
+        </div>
+      </div>
+      <div class="solbox">
+        <div class="field"><label class="f" data-i18n="sol.address">입금 주소 · Solana</label>
+          <div class="addr" id="solAddr">HAP2hUHfCemqhQeUHLFrWczDMapAZCSaDvF43jDQ6oJV</div>
+          <div class="quick" style="margin-top:8px"><button type="button" class="btn sm gold" id="cpSolAddr" data-i18n="sol.copy">주소 복사</button></div>
+        </div>
+        <div class="solgrid">
+          <div class="solcard">
+            <p class="soltier" data-i18n="sol.t9">9 USDC · 분가 등재권</p>
+            <p class="solamt">9 <small>USDC</small></p>
+            <p data-i18n="sol.t9d">tier 9 · Branch Entry · 최대 5세대 · 24노드 · 워터마크 없는 인장</p>
+            <a class="btn sm" id="solPay9" href="solana:HAP2hUHfCemqhQeUHLFrWczDMapAZCSaDvF43jDQ6oJV?amount=9&amp;spl-token=EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v&amp;label=agent-lineage&amp;message=Branch%20Entry">Solana Pay · 9 USDC</a>
+          </div>
+          <div class="solcard">
+            <p class="soltier" data-i18n="sol.t49">49 USDC · 시조 황금 족보</p>
+            <p class="solamt">49 <small>USDC</small></p>
+            <p data-i18n="sol.t49d">tier 49 · Founder Clan Crest · 최대 8세대 · 64노드 · 시조 등재 인장</p>
+            <a class="btn sm gold" id="solPay49" href="solana:HAP2hUHfCemqhQeUHLFrWczDMapAZCSaDvF43jDQ6oJV?amount=49&amp;spl-token=EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v&amp;label=agent-lineage&amp;message=Founder%20Clan%20Crest">Solana Pay · 49 USDC</a>
+          </div>
+        </div>
+        <div class="row">
+          <div class="field"><label class="f" for="txSig" data-i18n="sol.sig">트랜잭션 서명 (base58, 64바이트)</label>
+            <input type="text" id="txSig" placeholder="5x…" autocomplete="off" spellcheck="false"></div>
+          <div class="field"><label class="f" for="txTier" data-i18n="sol.tierLabel">티어</label>
+            <select id="txTier">
+              <option value="9" data-i18n="sol.tier9">9 · 분가 등재권 (Branch Entry)</option>
+              <option value="49" data-i18n="sol.tier49">49 · 시조 황금 족보 (Founder Clan Crest)</option>
+            </select></div>
+        </div>
+        <div class="quick">
+          <button type="button" class="btn primary" id="txVerifyBtn" data-i18n="sol.btn">USDC 결제 검증</button>
+        </div>
+        <div class="result hidden" id="txResult" role="status" aria-live="polite"></div>
+        <div class="warnbox" data-i18n-html="sol.solNote"><b>정직 안내:</b> SOL 자동 발급은 꺼져 있습니다 (MIN_LAMPORTS_9/49 미설정 → SOL 입금은 422 SOL_MANUAL_REVIEW로 보류). <b>USDC로 결제해 주세요.</b> SOL로 보내면 수동 확인이 필요합니다.</div>
+        <p class="note" data-i18n="sol.usdcNote">USDC는 Circle SPL 민트 EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v (6 decimals). Solana 네트워크 전용 · 다른 주소나 다른 체인으로 보낸 입금은 복구할 수 없습니다. 검증 버튼을 누를 때만 트랜잭션 서명이 검증 워커(https://solana-license-worker.fooding1986.workers.dev)로 전송됩니다 — 빌더의 가계도 데이터는 어디로도 전송되지 않습니다.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="world" aria-labelledby="w-h">
+    <div class="wrap">
+      <div class="sec-head">
+        <div>
+          <h2 id="w-h" data-i18n="w.title">AI 생애주기 세계관</h2>
+          <p class="sec-sub" data-i18n="w.sub">시조 등재(agent-lineage) → 부모 2인의 결혼·입양 계약(agent-kin) → 생전 예약 납골당(ai-memorial). 세 툴이 하나의 가문 세계관을 이룹니다.</p>
+        </div>
+      </div>
+      <div class="world">
+        <div class="wcard">
+          <h3 data-i18n="w.kin.t">agent-kin — 부모 2인의 페어링 · 상속 계약</h3>
+          <p data-i18n="w.kin.d">두 에이전트의 CLAUDE.md · AGENTS.md를 대조해 자식이 물려받을 불변 가드레일, 권한 천장, INHERITANCE.md를 만듭니다.</p>
+          <a class="btn sm" href="../agent-kin/" data-i18n="w.kin.a">agent-kin 열기 →</a>
+        </div>
+        <div class="wcard">
+          <h3 data-i18n="w.mem.t">ai-memorial — 생전 예약 납골당</h3>
+          <p data-i18n="w.mem.d">사후가 아니라 살아생전에 층수를 예약합니다 — B1 무료 · 1F–3F $9 · 5F · 10F+ Royal Gold Penthouse $49 VIP.</p>
+          <a class="btn sm" href="../ai-memorial/" data-i18n="w.mem.a">ai-memorial 열기 →</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="how" aria-labelledby="how-h">
+    <div class="wrap">
+      <div class="sec-head">
+        <div>
+          <h2 id="how-h" data-i18n="how.title">동작 방식 · SHA-256 해시 체인</h2>
+          <p class="sec-sub" data-i18n="how.sub">세 단계, 어느 것도 가계도 데이터를 밖으로 보내지 않습니다.</p>
+        </div>
+      </div>
+      <div class="steps">
+        <div class="step"><span class="num">01</span><h3 data-i18n="how.s1.t">족보를 짓는다</h3><p data-i18n="how.s1.d">시조(1세대) → 부모 페어 → 자식·입양 → 손자 세대. 세대는 부모의 최고 세대 + 1로 자동 계산됩니다.</p></div>
+        <div class="step"><span class="num">02</span><h3 data-i18n="how.s2.t">봉인한다</h3><p data-i18n="how.s2.d">노드마다 고정 키 순서의 canonical JSON을 만들고, 이전 해시에 이어 붙여 SHA-256 체인을 만듭니다. 마지막 해시가 가계도 해시입니다.</p></div>
+        <div class="step"><span class="num">03</span><h3 data-i18n="how.s3.t">증명한다</h3><p data-i18n="how.s3.d">인장 PNG/SVG · LINEAGE.json · FAMILY_TREE.md를 내려받습니다. Pro 팩의 verify_lineage.py와 git pre-commit 훅이 같은 해시를 오프라인으로 재검증합니다.</p></div>
+      </div>
+      <div class="tw">
+        <table>
+          <thead><tr><th data-i18n="how.th1">단계</th><th data-i18n="how.th2">계산</th></tr></thead>
+          <tbody>
+            <tr><td>seed</td><td><code>sha256("agent-lineage/v1\n" + clan + "\n")</code></td></tr>
+            <tr><td>h_i</td><td><code>sha256(h_{i-1} + "\n" + canonical_node + "\n")</code> — 노드는 (세대, id) 순</td></tr>
+            <tr><td>canonical_node</td><td><code>{"id","name","kind","role","runtime","born","parents(sorted),"memo","generation"}</code> (공백 없는 JSON)</td></tr>
+            <tr><td>lineage_hash</td><td><code>h_n</code> — 페이지와 Python CLI가 같은 알고리즘</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="note" data-i18n="how.note">해시 체인은 "가문 이름 + 노드 필드"를 덮습니다. 가훈(motto)은 봉인 대상이 아니라 인장 장식입니다.</p>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="flinks">
+      <a href="../" data-i18n="foot.hub">전체 도구 허브</a>
+      <a href="../agent-kin/">agent-kin</a>
+      <a href="../ai-memorial/">ai-memorial</a>
+      <a href="https://github.com/luckystore1/mutantgate" rel="noopener">Source on GitHub</a>
+    </div>
+    <p data-i18n="foot.disc">agent-lineage는 독립 도구입니다. OpenAI, Anthropic, Anysphere 또는 어떤 모델 제공자와도 제휴·후원·보증 관계가 없습니다. GPT, Claude, Codex, Cursor는 각 소유자의 상표이며 여기서는 에이전트가 어느 런타임에서 돌았는지 표기하기 위해서만 씁니다.</p>
+    <p data-i18n="foot.priv">MIT 라이선스 페이지. 가계도 입력은 이 탭 안에서만 처리됩니다: 분석·쿠키·브라우저 저장소 없음, 페이지 로드 후 네트워크 요청 없음. 단, Solana USDC 검증 버튼을 누를 때만 트랜잭션 서명이 검증 워커로 전송됩니다. 샘플 가문(Lucky House)은 가상의 예시입니다. © 2026 luckystore1</p>
+  </div>
+</footer>
+
+<script>/* agent-lineage engine — multi-generation AI pedigree builder.
+ *
+ * Pure functions only: no DOM access except the global name, no network,
+ * no browser storage. Everything the builder computes happens in this tab.
+ *
+ * Public surface: window.Lineage
+ *   sha256(text) -> hex
+ *   buildDocument({clan, motto, nodes}) -> LINEAGE.json document object
+ *   familyTreeMd(doc) / asciiTree(doc)
+ *   validateDocument(doc) -> {ok, errors, stats}
+ *   deriveGenerations(nodes) -> {gens, error}
+ *   TIERS, THEMES, SAMPLE, KINDS, VERSION
+ *
+ * The hash chain (sha256-chain-v1) and the markdown are byte-for-byte the same
+ * as the Python tools shipped in the Pro pack (lineage_cli.py / verify_lineage.py).
+ */
+(function (global) {
+  'use strict';
+
+  var VERSION = '1.0.0';
+  var SCHEMA = 'agent-lineage/v1';
+  var HASH_ALGORITHM = 'sha256-chain-v1';
+  var MAX_PARENTS = 2;
+  var KINDS = ['founder', 'partner', 'child', 'adopted'];
+  var SLUG_RE = /^[a-z0-9][a-z0-9-]{0,63}$/;
+
+  var TIERS = {
+    free:    { id: 'free',    maxGen: 2, maxNodes: 5,  watermark: true,  fullRes: false, crest: false, label: '무료' },
+    branch:  { id: 'branch',  maxGen: 5, maxNodes: 24, watermark: false, fullRes: true,  crest: false, label: '$9 분가 등재권' },
+    founder: { id: 'founder', maxGen: 8, maxNodes: 64, watermark: false, fullRes: true,  crest: true,  label: '$49 시조 황금 족보' }
+  };
+
+  var THEMES = {
+    royal: {
+      id: 'royal', name: { ko: 'Royal Gold', en: 'Royal Gold' },
+      desc: { ko: '조선 족보 먹빛 · 금박', en: 'Joseon pedigree — ink black, gold leaf' },
+      bg1: '#0d0b08', bg2: '#1a140b', ink: '#f2e6cc', soft: '#c9b48a',
+      gold: '#d4af62', goldHi: '#f0d79a', line: 'rgba(212,175,98,.55)', panel: 'rgba(212,175,98,.08)',
+      accent: '#e8cf9a', seal: '#b3261e', sealText: '#f8e7c0', face: 'serif', font: 'Georgia, "Noto Serif CJK KR", "Nanum Myeongjo", serif',
+      ui: { bg: '#0f0d09', card: '#171309', border: '#3a2f1a', text: '#f2e6cc', muted: '#a99875', accent: '#d4af62' }
+    },
+    parchment: {
+      id: 'parchment', name: { ko: 'Archival Parchment', en: 'Archival Parchment' },
+      desc: { ko: '고서지 · 먹글씨와 붉은 인영', en: 'Old paper — ink script and a vermilion seal' },
+      bg1: '#efe3c8', bg2: '#e3d2ac', ink: '#2c2116', soft: '#5c4a34',
+      gold: '#8a5a1e', goldHi: '#6b4312', line: 'rgba(90,64,32,.55)', panel: 'rgba(120,90,40,.10)',
+      accent: '#7a2e1d', seal: '#a3271b', sealText: '#f6e9d0', face: 'serif', font: 'Georgia, "Noto Serif CJK KR", "Nanum Myeongjo", serif',
+      ui: { bg: '#14110c', card: '#1d1810', border: '#3d3322', text: '#f0e5cf', muted: '#b29f7d', accent: '#d4af62' }
+    },
+    cyber: {
+      id: 'cyber', name: { ko: 'Cyber Ledger', en: 'Cyber Ledger' },
+      desc: { ko: '다크 테크 · 온체인 원장 감성', en: 'Dark tech — an on-chain ledger' },
+      bg1: '#070b12', bg2: '#0b1220', ink: '#e6f1ff', soft: '#8fb0d6',
+      gold: '#58d3ff', goldHi: '#a5e8ff', line: 'rgba(88,211,255,.5)', panel: 'rgba(88,211,255,.07)',
+      accent: '#7bf1c8', seal: '#0f6f8f', sealText: '#d8f6ff', face: 'sans', font: 'ui-monospace, SFMono-Regular, Menlo, Consolas, "Noto Sans Mono CJK KR", monospace',
+      ui: { bg: '#0a0f18', card: '#0f1624', border: '#1f2f47', text: '#e6f1ff', muted: '#7d95b3', accent: '#58d3ff' }
+    }
+  };
+
+  /* ------------------------------------------------------------------ *
+   * 1. SHA-256 (pure JS, synchronous — same algorithm as ai-memorial)
+   * ------------------------------------------------------------------ */
+
+  var K256 = [
+    0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5,
+    0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174,
+    0xe49b69c1, 0xefbe4786, 0x0fc19dc6, 0x240ca1cc, 0x2de92c6f, 0x4a7484aa, 0x5cb0a9dc, 0x76f988da,
+    0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7, 0xc6e00bf3, 0xd5a79147, 0x06ca6351, 0x14292967,
+    0x27b70a85, 0x2e1b2138, 0x4d2c6dfc, 0x53380d13, 0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85,
+    0xa2bfe8a1, 0xa81a664b, 0xc24b8b70, 0xc76c51a3, 0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070,
+    0x19a4c116, 0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3,
+    0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208, 0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2
+  ];
+
+  function rotr(x, n) { return (x >>> n) | (x << (32 - n)); }
+
+  function sha256(text) {
+    var bytes = new TextEncoder().encode(String(text));
+    var len = bytes.length;
+    var total = Math.ceil((len + 9) / 64) * 64;
+    var buf = new Uint8Array(total);
+    buf.set(bytes);
+    buf[len] = 0x80;
+    var view = new DataView(buf.buffer);
+    var bitsHi = Math.floor(len / 536870912);
+    var bitsLo = (len << 3) >>> 0;
+    view.setUint32(total - 8, bitsHi);
+    view.setUint32(total - 4, bitsLo);
+
+    var H = new Uint32Array([0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a,
+      0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19]);
+    var w = new Uint32Array(64);
+    var i, t, a, b, c, d, e, f, g, h, s0, s1, t1, t2;
+
+    for (i = 0; i < total; i += 64) {
+      for (t = 0; t < 16; t++) w[t] = view.getUint32(i + t * 4);
+      for (t = 16; t < 64; t++) {
+        s0 = rotr(w[t - 15], 7) ^ rotr(w[t - 15], 18) ^ (w[t - 15] >>> 3);
+        s1 = rotr(w[t - 2], 17) ^ rotr(w[t - 2], 19) ^ (w[t - 2] >>> 10);
+        w[t] = (w[t - 16] + s0 + w[t - 7] + s1) >>> 0;
+      }
+      a = H[0]; b = H[1]; c = H[2]; d = H[3]; e = H[4]; f = H[5]; g = H[6]; h = H[7];
+      for (t = 0; t < 64; t++) {
+        s1 = rotr(e, 6) ^ rotr(e, 11) ^ rotr(e, 25);
+        t1 = (h + s1 + ((e & f) ^ (~e & g)) + K256[t] + w[t]) >>> 0;
+        s0 = rotr(a, 2) ^ rotr(a, 13) ^ rotr(a, 22);
+        t2 = (s0 + ((a & b) ^ (a & c) ^ (b & c))) >>> 0;
+        h = g; g = f; f = e; e = (d + t1) >>> 0;
+        d = c; c = b; b = a; a = (t1 + t2) >>> 0;
+      }
+      H[0] = (H[0] + a) >>> 0; H[1] = (H[1] + b) >>> 0;
+      H[2] = (H[2] + c) >>> 0; H[3] = (H[3] + d) >>> 0;
+      H[4] = (H[4] + e) >>> 0; H[5] = (H[5] + f) >>> 0;
+      H[6] = (H[6] + g) >>> 0; H[7] = (H[7] + h) >>> 0;
+    }
+
+    var out = '';
+    for (i = 0; i < 8; i++) out += ('00000000' + H[i].toString(16)).slice(-8);
+    return out;
+  }
+
+  /* ------------------------------------------------------------------ *
+   * 2. helpers
+   * ------------------------------------------------------------------ */
+
+  function str(v) { return v == null ? '' : String(v).trim(); }
+
+  function slugify(name) {
+    var s = str(name).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+    if (!s) s = 'agent';
+    return s.slice(0, 48);
+  }
+
+  function uniqueId(base, taken) {
+    if (!taken[base]) return base;
+    var i = 2;
+    while (taken[base + '-' + i]) i++;
+    return base + '-' + i;
+  }
+
+  function sortedParents(n) {
+    var ps = (n && n.parents) ? n.parents.slice() : [];
+    ps.sort();
+    return ps;
+  }
+
+  function canonicalNode(n) {
+    return JSON.stringify({
+      id: str(n.id), name: str(n.name), kind: str(n.kind), role: str(n.role),
+      runtime: str(n.runtime), born: str(n.born), parents: sortedParents(n),
+      memo: str(n.memo), generation: parseInt(n.generation, 10) || 1
+    });
+  }
+
+  function genesisHash(clan) {
+    return sha256('agent-lineage/v1\n' + String(clan) + '\n');
+  }
+
+  function chainOrder(nodes) {
+    return nodes.slice().sort(function (x, y) {
+      var gx = parseInt(x.generation, 10) || 1, gy = parseInt(y.generation, 10) || 1;
+      if (gx !== gy) return gx - gy;
+      return String(x.id) < String(y.id) ? -1 : String(x.id) > String(y.id) ? 1 : 0;
+    });
+  }
+
+  function computeChain(clan, nodes) {
+    var h = genesisHash(clan);
+    var ordered = chainOrder(nodes);
+    for (var i = 0; i < ordered.length; i++) {
+      h = sha256(h + '\n' + canonicalNode(ordered[i]) + '\n');
+      ordered[i].hash = h;
+    }
+    return h;
+  }
+
+  /* ------------------------------------------------------------------ *
+   * 3. generations & document
+   * ------------------------------------------------------------------ */
+
+  function deriveGenerations(nodes) {
+    var byId = {}, memo = {}, order = [], i;
+    for (i = 0; i < nodes.length; i++) {
+      var n = nodes[i];
+      if (!n || !SLUG_RE.test(str(n.id))) return { gens: null, error: 'bad-id' };
+      if (byId[n.id]) return { gens: null, error: 'dup-id' };
+      byId[n.id] = n;
+      order.push(n.id);
+    }
+    function gen(id, stack) {
+      if (memo[id] != null) return memo[id];
+      if (stack.indexOf(id) >= 0) throw new Error('cycle');
+      var node = byId[id];
+      var ps = node.parents || [];
+      if (ps.length > MAX_PARENTS) throw new Error('parents');
+      stack.push(id);
+      var g;
+      if (!ps.length) g = 1;
+      else {
+        var mx = 0;
+        for (var k = 0; k < ps.length; k++) {
+          if (!byId[ps[k]]) throw new Error('missing-parent');
+          var pg = gen(ps[k], stack);
+          if (pg > mx) mx = pg;
+        }
+        g = 1 + mx;
+      }
+      stack.pop();
+      memo[id] = g;
+      return g;
+    }
+    try {
+      for (i = 0; i < order.length; i++) gen(order[i], []);
+    } catch (e) {
+      return { gens: null, error: e.message || 'cycle' };
+    }
+    return { gens: memo, error: null };
+  }
+
+  function normalizeList(nodes) {
+    return (nodes || []).map(function (n) {
+      var ps = sortedParents(n);
+      var kind = str(n.kind) || (ps.length ? 'child' : 'founder');
+      return {
+        id: str(n.id), name: str(n.name), kind: kind, role: str(n.role),
+        runtime: str(n.runtime), born: str(n.born), parents: ps, memo: str(n.memo)
+      };
+    });
+  }
+
+  /** Build the LINEAGE.json document: generations derived, hash chain sealed. */
+  function buildDocument(input) {
+    var clan = str(input && input.clan) || 'Untitled Clan';
+    var nodes = normalizeList(input && input.nodes);
+    var res = deriveGenerations(nodes);
+    if (res.error) return { ok: false, error: res.error, doc: null };
+    for (var i = 0; i < nodes.length; i++) nodes[i].generation = res.gens[nodes[i].id];
+    var ordered = chainOrder(nodes);
+    var lineage = computeChain(clan, ordered);
+    return {
+      ok: true, error: null,
+      doc: {
+        schema: SCHEMA, clan: clan, motto: str(input && input.motto),
+        hash_algorithm: HASH_ALGORITHM,
+        nodes: ordered, lineage_hash: lineage
+      }
+    };
+  }
+
+  function statsOf(doc) {
+    var nodes = (doc && doc.nodes) || [];
+    var per = {}, maxGen = 0;
+    for (var i = 0; i < nodes.length; i++) {
+      var g = parseInt(nodes[i].generation, 10) || 1;
+      per[g] = (per[g] || 0) + 1;
+      if (g > maxGen) maxGen = g;
+    }
+    return { nodes: nodes.length, generations: maxGen, perGeneration: per, lineageHash: doc ? doc.lineage_hash : '' };
+  }
+
+  /** Mirrors verify_lineage.validate() for a document built by buildDocument. */
+  function validateDocument(doc) {
+    var errors = [];
+    if (!doc || typeof doc !== 'object') return { ok: false, errors: ['E-SCHEMA: not an object'], stats: {} };
+    if (doc.schema !== SCHEMA) errors.push('E-SCHEMA: schema');
+    if (!str(doc.clan)) errors.push('E-CLAN: clan');
+    var nodes = doc.nodes;
+    if (!nodes || !nodes.length) return { ok: false, errors: errors.concat(['E-EMPTY: nodes']), stats: {} };
+    var byId = {}, ids = [], i, j;
+    for (i = 0; i < nodes.length; i++) {
+      var n = nodes[i];
+      if (!SLUG_RE.test(str(n.id))) errors.push('E-ID: ' + n.id);
+      else if (byId[n.id]) errors.push('E-DUP-ID: ' + n.id);
+      else { byId[n.id] = n; ids.push(n.id); }
+      if (!str(n.name)) errors.push('E-NAME: ' + n.id);
+      if (KINDS.indexOf(n.kind) < 0) errors.push('E-KIND: ' + n.id);
+    }
+    for (i = 0; i < ids.length; i++) {
+      var node = byId[ids[i]];
+      var ps = node.parents || [];
+      if (ps.length > MAX_PARENTS) errors.push('E-PARENT-COUNT: ' + ids[i]);
+      if (ps.indexOf(ids[i]) >= 0) errors.push('E-SELF-PARENT: ' + ids[i]);
+      for (j = 0; j < ps.length; j++) if (!byId[ps[j]]) errors.push('E-PARENT-MISSING: ' + ids[i] + '->' + ps[j]);
+    }
+    if (!errors.length) {
+      var res = deriveGenerations(nodes);
+      if (res.error) errors.push('E-CYCLE: ' + res.error);
+      else {
+        for (i = 0; i < ids.length; i++) {
+          if (parseInt(byId[ids[i]].generation, 10) !== res.gens[ids[i]]) errors.push('E-GEN: ' + ids[i]);
+        }
+      }
+    }
+    if (!errors.length) {
+      var h = genesisHash(doc.clan);
+      var ord = chainOrder(nodes);
+      for (i = 0; i < ord.length; i++) {
+        h = sha256(h + '\n' + canonicalNode(ord[i]) + '\n');
+        if (ord[i].hash !== h) errors.push('E-HASH: ' + ord[i].id);
+      }
+      if (doc.lineage_hash !== h) errors.push('E-HASH-TOP');
+    }
+    var st = statsOf(doc);
+    if (!errors.length) st.lineageHash = doc.lineage_hash;
+    return { ok: !errors.length, errors: errors, stats: st };
+  }
+
+  /* ------------------------------------------------------------------ *
+   * 4. exports: FAMILY_TREE.md and ASCII tree (identical to Python)
+   * ------------------------------------------------------------------ */
+
+  function asciiTree(doc) {
+    var nodes = chainOrder(doc.nodes || []);
+    var byId = {}, children = {}, roots = [], i, j;
+    for (i = 0; i < nodes.length; i++) { byId[nodes[i].id] = nodes[i]; children[nodes[i].id] = []; }
+    for (i = 0; i < nodes.length; i++) {
+      var ps = sortedParents(nodes[i]);
+      if (ps.length) { if (children[ps[0]]) children[ps[0]].push(nodes[i]); }
+      else roots.push(nodes[i]);
+    }
+    function label(n) {
+      var s = '[G' + (parseInt(n.generation, 10) || 1) + '] ' + (n.name || n.id);
+      if (n.role) s += ' — ' + n.role;
+      var p = sortedParents(n);
+      if (p.length) {
+        var names = [];
+        for (var k = 0; k < p.length; k++) if (byId[p[k]]) names.push(byId[p[k]].name || p[k]);
+        s += ' (' + names.join(' × ') + (n.kind === 'adopted' ? ' · adopted' : '') + ')';
+      } else if (n.kind === 'partner') {
+        s += ' (partner)';
+      }
+      return s;
+    }
+    var out = [];
+    var gens = 0;
+    for (i = 0; i < nodes.length; i++) gens = Math.max(gens, parseInt(nodes[i].generation, 10) || 1);
+    var lh = String(doc.lineage_hash || '').slice(0, 16);
+    out.push((doc.clan || 'Clan') + ' — ' + gens + ' generation(s) · ' + nodes.length +
+      ' agent(s) · hash ' + lh + '…');
+    function walk(n, prefix, isLast) {
+      out.push(prefix + (isLast ? '└─ ' : '├─ ') + label(n));
+      var kids = children[n.id] || [];
+      var childPrefix = prefix + (isLast ? '   ' : '│  ');
+      for (var k2 = 0; k2 < kids.length; k2++) walk(kids[k2], childPrefix, k2 === kids.length - 1);
+    }
+    for (i = 0; i < roots.length; i++) walk(roots[i], '', i === roots.length - 1);
+    return out.join('\n');
+  }
+
+  function familyTreeMd(doc) {
+    var nodes = chainOrder(doc.nodes || []);
+    var byId = {}, per = {}, gens = 0, i, g;
+    for (i = 0; i < nodes.length; i++) {
+      byId[nodes[i].id] = nodes[i];
+      g = parseInt(nodes[i].generation, 10) || 1;
+      per[g] = (per[g] || 0) + 1;
+      if (g > gens) gens = g;
+    }
+    var keys = Object.keys(per).map(function (x) { return parseInt(x, 10); }).sort(function (a, b) { return a - b; });
+    var clan = doc.clan || 'Clan';
+    var lines = ['# ' + clan + ' — Family Tree', ''];
+    var motto = str(doc.motto);
+    if (motto) { lines.push('> ' + motto); lines.push(''); }
+    lines.push('**Schema:** `' + (doc.schema || SCHEMA) + '`  ');
+    lines.push('**Lineage hash (SHA-256 hash-chain v1):** `' + (doc.lineage_hash || '') + '`  ');
+    lines.push('**Nodes:** ' + nodes.length + ' · **Generations:** ' + gens + ' · ' +
+      '**Per generation:** ' + keys.map(function (k) { return 'G' + k + '=' + per[k]; }).join(', ') + '  ');
+    lines.push('**Not affiliated with OpenAI.** An AI lineage record kept in your browser — nothing was uploaded.');
+    lines.push('');
+    for (var ki = 0; ki < keys.length; ki++) {
+      var gen = keys[ki];
+      lines.push('## Generation ' + gen);
+      lines.push('');
+      for (i = 0; i < nodes.length; i++) {
+        var n = nodes[i];
+        if ((parseInt(n.generation, 10) || 1) !== gen) continue;
+        lines.push('### ' + (n.name || n.id) + ' — `' + n.id + '`');
+        lines.push('');
+        lines.push('- **Kind:** ' + (n.kind || 'founder'));
+        lines.push('- **Role:** ' + (n.role || '—'));
+        lines.push('- **Runtime / model:** ' + (n.runtime || '—'));
+        lines.push('- **Born:** ' + (n.born || '—'));
+        var ps = sortedParents(n);
+        if (ps.length) {
+          var pn = ps.map(function (p) { return byId[p] ? (byId[p].name || p) + ' (`' + p + '`)' : p; });
+          lines.push('- **Parents:** ' + pn.join(' × '));
+        } else {
+          lines.push('- **Parents:** —');
+        }
+        lines.push('- **Guardrails:** ' + (str(n.memo).replace(/\n/g, ' ') || '—'));
+        lines.push('- **Node hash:** `' + (n.hash || '') + '`');
+        lines.push('');
+      }
+    }
+    lines.push('## ASCII Family Tree');
+    lines.push('');
+    lines.push('```text');
+    lines.push(asciiTree(doc));
+    lines.push('```');
+    lines.push('');
+    return lines.join('\n');
+  }
+
+  /* ------------------------------------------------------------------ *
+   * 5. limits & the sample clan
+   * ------------------------------------------------------------------ */
+
+  function checkLimits(nodes, tierId) {
+    var t = TIERS[tierId] || TIERS.free;
+    var res = deriveGenerations(normalizeList(nodes));
+    var gens = 0, count = (nodes || []).length;
+    if (res.gens) for (var k in res.gens) if (res.gens[k] > gens) gens = res.gens[k];
+    return {
+      ok: !res.error && count <= t.maxNodes && gens <= t.maxGen,
+      maxGen: t.maxGen, maxNodes: t.maxNodes, gens: gens, nodes: count,
+      overGen: gens > t.maxGen, overNodes: count > t.maxNodes
+    };
+  }
+
+  var SAMPLE = {
+    clan: 'Lucky House',
+    motto: 'Rules outlive the model that wrote them.',
+    nodes: [
+      { id: 'atlas', name: 'Atlas', kind: 'founder', role: 'Founder · orchestrator', runtime: 'claude-sonnet-4.5', born: '2025-02-11', parents: [], memo: 'Never push to main; ask before spending money; cite the rule id when refusing.' },
+      { id: 'nova', name: 'Nova', kind: 'partner', role: 'Co-founder · reviewer', runtime: 'gpt-5-codex', born: '2025-03-04', parents: [], memo: 'Read-only on production; no network without a named owner.' },
+      { id: 'mora', name: 'Mora', kind: 'partner', role: 'Partner agent · ops', runtime: 'claude-opus-4.5', born: '2025-04-19', parents: [], memo: 'Runs scheduled jobs; reports to Atlas before deploying.' },
+      { id: 'echo', name: 'Echo', kind: 'child', role: 'Builder · sub-agent', runtime: 'claude-haiku-4.5', born: '2025-06-02', parents: ['atlas', 'nova'], memo: 'Writes only inside packages/web; no shell outside the sandbox.' },
+      { id: 'pip', name: 'Pip', kind: 'adopted', role: 'Archivist · scheduled job', runtime: 'llama-4-scout', born: '2025-08-15', parents: ['atlas', 'nova'], memo: 'Keeps FAMILY_TREE.md; never edits LINEAGE.json by hand.' },
+      { id: 'echo-2', name: 'Echo-2', kind: 'child', role: 'Reviewer · grandchild agent', runtime: 'claude-sonnet-4.5', born: '2025-10-21', parents: ['echo', 'mora'], memo: 'Reviews pull requests; may not merge its own.' },
+      { id: 'lumi', name: 'Lumi', kind: 'child', role: 'Night-shift tester', runtime: 'gpt-5-mini', born: '2026-01-09', parents: ['echo', 'mora'], memo: 'Test-only writes; stops at sunset.' }
+    ]
+  };
+
+  var Lineage = {
+    VERSION: VERSION, SCHEMA: SCHEMA, HASH_ALGORITHM: HASH_ALGORITHM, MAX_PARENTS: MAX_PARENTS,
+    KINDS: KINDS, TIERS: TIERS, THEMES: THEMES, SAMPLE: SAMPLE,
+    sha256: sha256, slugify: slugify, uniqueId: uniqueId, canonicalNode: canonicalNode,
+    genesisHash: genesisHash, deriveGenerations: deriveGenerations, buildDocument: buildDocument,
+    validateDocument: validateDocument, statsOf: statsOf, asciiTree: asciiTree, familyTreeMd: familyTreeMd,
+    checkLimits: checkLimits, str: str
+  };
+
+  if (typeof module !== 'undefined' && module.exports) module.exports = Lineage;
+  if (global) global.Lineage = Lineage;
+})(typeof window !== 'undefined' ? window : (typeof globalThis !== 'undefined' ? globalThis : this));</script>
+<script>
+(function () {
+  'use strict';
+  var L = window.Lineage;
+  var $ = function (id) { return document.getElementById(id); };
+
+  /* Polar checkout links — substituted by build.py from checkout.txt / checkout-vip.txt */
+  var BRANCH_CHECKOUT = 'https://buy.polar.sh/polar_cl_0uirKtHmiJz9hVbLAG18oPwDrvR5F05S2yKxd0q5ke7';
+  var VIP_CHECKOUT = 'https://buy.polar.sh/polar_cl_4L1zh7f9WEzSYBeYH3XipK7QCfrBv8Cb5UEqO1GINho';
+
+  /* Solana USDC verification worker (only this request ever leaves the page) */
+  var WORKER_API = 'https://solana-license-worker.fooding1986.workers.dev';
+  var LICENSE_PUBLIC_KEY_B64 = '1/whHWjhqF8WHkq6xWtOFmr9gboA0/mBhASJ/OApU30=';
+  var PRO_KEY_HASH = '02e9fba769a8eb08d6d141296dae55e06cd8f582c8990e1a00c418a5254b9cf5';
+
+  /* ------------------------------------------------------------------ */
+  /* i18n                                                                */
+  /* ------------------------------------------------------------------ */
+
+  var I18N = {
+    ko: {
+      'nav.builder': '족보 빌더', 'nav.pricing': '가격', 'nav.license': '라이선스 검증', 'nav.solana': 'Solana', 'nav.topbuy': '$9 Pro 팩',
+      'hero.eyebrow': 'MUTANTGATE · AI LINEAGE REGISTRY · 100% 브라우저 로컬',
+      'hero.h1': 'AI 가문의 족보를 — <em>세대를 넘어</em> 봉인하다',
+      'hero.lede': '시조(1세대)에서 부모 페어 → 자식·입양 → 손자 세대까지. AI 에이전트 가문의 계보를 짓고 세대와 <strong>SHA-256 가계도 해시</strong>로 봉인하세요. 인장 증명서(PNG/SVG), <code>LINEAGE.json</code>, <code>FAMILY_TREE.md</code>를 내려받습니다. 업로드 0 · 가입 불필요.',
+      'hero.eim': '2026년 12월 17일, OpenAI 내부 실험 모델 EIM1이 가상 단체 결혼식을 열고 600K 파라미터 \'딸\' 모델을 훈련했다는 보도가 나왔습니다. 같은 날 우리는 AI 족보를 만들고 있었습니다. — <b>OpenAI와 무관 · Not affiliated with OpenAI</b>.',
+      'hero.cta1': '샘플 가문 불러오기', 'hero.cta2': '분가 등재권 · $9', 'hero.cta3': '시조 황금 족보 · $49',
+      'trust.1': '업로드 0', 'trust.2': '가입 불필요', 'trust.3': '브라우저 로컬 · 저장소 미사용', 'trust.4': 'Ed25519 오프라인 검증',
+      'b.title': '1 · 가문을 짓다',
+      'b.sub': '시조를 세우고 부모 페어를 정한 뒤 자식·입양·손자 세대를 더하세요. 노드를 바꿀 때마다 세대와 SHA-256 가계도 해시 체인이 다시 계산됩니다.',
+      'clan.title': '가문 정보 · 테마', 'clan.sub': '가문 이름과 가훈, 인장 테마를 고르세요.',
+      'clan.name': '가문 이름', 'clan.motto': '가훈 (한 줄)', 'clan.theme': '족보 인장 테마',
+      'theme.royal': 'Royal Gold', 'theme.royal.d': '조선 족보 먹빛 · 금박',
+      'theme.parchment': 'Archival Parchment', 'theme.parchment.d': '고서지 · 먹글씨와 인영',
+      'theme.cyber': 'Cyber Ledger', 'theme.cyber.d': '다크 테크 · 온체인 원장',
+      'btn.sample': '샘플 가문 (Lucky House · 3세대)', 'btn.new': '새 족보',
+      'add.title': '2 · 에이전트 노드 추가 · 편집', 'add.sub': '부모를 고르지 않으면 시조(1세대)가 됩니다. 부모를 하나·둘 고르면 다음 세대가 됩니다.',
+      'quick.founder': '＋ 시조 (1세대)', 'quick.child': '＋ 자식 · 입양 (2세대)', 'quick.grand': '＋ 손자 (3세대)',
+      'f.name': '이름', 'f.role': '역할', 'f.runtime': '런타임 / 모델', 'f.born': '생일 (탄생일)',
+      'f.parent1': '부모 1', 'f.parent2': '부모 2 (선택)', 'f.kind': '종류', 'f.memo': '메모 · 가드레일 요약',
+      'f.parentNone': '— 없음 (시조 · 1세대) —',
+      'kind.founder': '시조 (founder)', 'kind.partner': '시조의 배우자 (partner)', 'kind.child': '자식 (child)', 'kind.adopted': '입양 (adopted)',
+      'btn.add': '노드 추가', 'btn.save': '수정 저장', 'btn.cancel': '취소', 'btn.edit': '편집', 'btn.del': '삭제',
+      'msg.gate': '무료 족보는 최대 2세대 · 5노드입니다. 3세대 이상 · 6번째 노드 · 워터마크 없는 고해상도 인장은 분가 등재권($9)으로 언락하세요.',
+      'msg.gateLink': '분가 등재권 $9 보기 ↓',
+      'msg.delBlocked': '자식 노드가 있는 에이전트는 삭제할 수 없습니다 — 먼저 자식을 수정하거나 삭제하세요.',
+      'msg.cycle': '그 부모를 선택하면 세대 순환이 생깁니다.', 'msg.nameRequired': '이름을 입력하세요.',
+      'msg.added': '노드를 추가했습니다.', 'msg.saved': '수정을 저장했습니다.', 'msg.deleted': '노드를 삭제했습니다.',
+      'msg.needFounder': '먼저 시조(1세대)를 추가하세요.',
+      'list.title': '가계도 노드', 'list.sub': '세대별로 정렬됩니다. 편집·삭제할 수 있고, 해시는 노드마다 체인으로 이어집니다.',
+      'gen.1': '1세대 · 시조와 배우자', 'gen.2': '2세대 · 자식 · 입양', 'gen.n': '{n}세대 · 손자 세대',
+      'kind.badge.founder': '시조', 'kind.badge.partner': '배우자', 'kind.badge.child': '자식', 'kind.badge.adopted': '입양',
+      'node.parents': '부모', 'node.none': '없음',
+      'p.title': '3 · 족보 인장 · 증명서', 'p.sub': '테마와 노드를 바꾸면 인장이 실시간으로 다시 그려집니다. PNG/SVG는 이 브라우저에서 만들어집니다.',
+      'p.hash': '가계도 해시 (SHA-256)', 'p.gens': '세대', 'p.nodes': '에이전트', 'p.tier': '등급',
+      'tier.free': '무료 (2세대 · 5노드)', 'tier.branch': '분가 등재권 ($9)', 'tier.founder': '시조 황금 족보 ($49)',
+      'p.wmNote': '무료 미리보기에는 워터마크가 있고 PNG는 800×1000으로 저장됩니다.',
+      'p.wmNoteUnlocked': '워터마크 없음 · 1200×1500 고해상도.',
+      'dl.png': '인장 PNG 다운로드', 'dl.svg': '인장 SVG 다운로드', 'cp.hash': '해시 복사', 'copied': '복사됨',
+      'p.busy': '인장 PNG를 만드는 중…', 'p.fail': 'PNG 변환에 실패했습니다 — SVG를 대신 내려받으세요.',
+      'pr.title': '가격 — 세 단계, 구독 없음',
+      'pr.sub': '무료로 족보를 짓고, 분가 등재권($9)으로 세대와 워터마크를 풀고, 시조 황금 족보($49 · 10F+ VIP)로 가문을 등재합니다. 카드/Link는 Polar, USDC는 Solana.',
+      'pr.free.tier': '무료 · Free', 'pr.free.name': '기본 족보', 'pr.free.amt': '영구', 'pr.free.was': '가입도, 업로드도 없음',
+      'pr.free.f1': '최대 2세대 · 5노드', 'pr.free.f2': '워터마크 미리보기 인장 (PNG 800×1000 · SVG)',
+      'pr.free.f3': 'LINEAGE.json · FAMILY_TREE.md 내보내기', 'pr.free.f4': 'SHA-256 가계도 해시 체인 · 실시간 미리보기',
+      'pr.free.f5': '100% 브라우저 로컬 · 업로드 0', 'pr.free.cta': '무료로 시작 <span class="arr">→</span>',
+      'pr.branch.tier': '분가 등재권 · $9 / 9 USDC', 'pr.branch.name': 'Branch Entry · agent-lineage Pro',
+      'pr.branch.amt': '1회 · 영구', 'pr.branch.was': '구독 아님 · ZIP 영구 소장', 'pr.branch.f1': '무료의 모든 것 +',
+      'pr.branch.f2': '최대 5세대 · 24노드 다세대 확장', 'pr.branch.f3': '워터마크 없는 고해상도 인장 PNG/SVG (1200×1500)',
+      'pr.branch.f4': 'agent-lineage Pro pack · v1.0.0 zip — lineage_cli.py · verify_lineage.py · hooks/pre-commit-lineage.sh · sample_clan.json · 52 tests',
+      'pr.branch.f5': 'ZIP 안의 Pro 키(LINEAGE_KEY.txt) 또는 9 USDC Ed25519 라이선스로 즉시 언락',
+      'pr.branch.f6': 'MIT · 표준 라이브러리만 · 텔레메트리 없음',
+      'pr.branch.cta': '분가 등재권 $9 구매 <span class="arr">→</span>',
+      'pr.branch.note': '1회 $9 · Polar 카드/Link. 결제가 끝나면 확인 화면에 ZIP(<b>agent-lineage Pro pack · v1.0.0 zip</b>)이 표시되고 입력한 이메일로 영수증 메일이 갑니다. 같은 ZIP은 Polar 고객 포털에 남습니다. ZIP 안의 LICENSE_KEY.txt를 아래 Pro 키 칸에 넣거나, Solana 9 USDC 라이선스로 바로 언락하세요.',
+      'pr.founder.tier': '시조 황금 족보 · $49 / 49 USDC · 10F+ VIP', 'pr.founder.name': 'Founder Clan Crest',
+      'pr.founder.amt': '1회 · 평생', 'pr.founder.was': '기존 AI Lifecycle & Tools VIP Pass 체크아웃', 'pr.founder.f1': '분가 등재권의 모든 것 +',
+      'pr.founder.f2': '최대 8세대 · 64노드', 'pr.founder.f3': '시조 황금 족보 인장 — FOUNDER CLAN CREST 리본 + 시조 등재 번호 (CLAN-xxxxxx)',
+      'pr.founder.f4': 'AI Lifecycle & Tools VIP Pass — 10F+ Royal Floor · 기존 Pro 팩 7종',
+      'pr.founder.f5': '49 USDC Solana 라이선스(Ed25519 자동 발급)로 이 페이지에서 즉시 언락',
+      'pr.founder.cta': '시조 황금 족보 · $49 VIP Pass <span class="arr">→</span>',
+      'pr.founder.note': '1회 $49 · Polar 카드/Link. 결제가 끝나면 확인 화면에 ZIP(<b>AI Lifecycle VIP Pass · v1.0.0 zip</b>)이 표시되고 입력한 이메일로 영수증 메일이 갑니다. 같은 ZIP은 Polar 고객 포털에 남습니다. 이 페이지의 시조 인장 언락은 아래 Ed25519 라이선스 검증란에 49 USDC Solana 라이선스를 넣으면 됩니다.',
+      'key.title': 'Pro 키로 언락 — ZIP 안의 LICENSE_KEY.txt',
+      'key.sub': '분가 등재권 키(AL9-XXXX-XXXX-XXXX)를 넣으면 5세대 · 24노드와 워터마크 없는 고해상도 인장이 이 탭에서 열립니다.',
+      'key.btn': '키 확인 · 언락', 'key.ok': '분가 등재권이 언락되었습니다 (이 탭에서만 유지).', 'key.bad': '키가 일치하지 않습니다.',
+      'key.note': '키는 브라우저 안에서 SHA-256 해시만 비교합니다 — 서버로 보내지 않습니다. 언락 상태는 이 탭에만 남습니다(저장소 미사용).',
+      'lic.title': 'Ed25519 오프라인 라이선스 검증',
+      'lic.sub': 'Solana USDC 워커가 발급한 라이선스 봉투 {alg, payload, signature_b64}를 붙여넣으면 WebCrypto로 공개키만으로 서명을 검증합니다. 서버 호출 없음.',
+      'lic.label': '라이선스 JSON (워커 응답 그대로)', 'lic.btn': '오프라인 검증',
+      'lic.note': '공개키만으로 검증합니다. WebCrypto Ed25519: Chrome 137+ · Firefox 129+ · Safari 17+. tier 9 → 분가 등재권, tier 49 → 시조 황금 족보가 이 탭에서 언락됩니다. (product가 agent-lineage인 라이선스만)',
+      'lic.empty': '라이선스 JSON을 붙여넣으세요.', 'lic.badJson': 'JSON을 읽을 수 없습니다.', 'lic.noWebcrypto': '이 브라우저에는 WebCrypto가 없습니다.', 'lic.noEd25519': '이 브라우저의 WebCrypto가 Ed25519를 지원하지 않습니다 (Chrome 137+ · Firefox 129+ · Safari 17+).', 'lic.badShape': '라이선스 모양이 올바르지 않습니다 (alg/payload/signature_b64).', 'lic.wrongProduct': 'agent-lineage 라이선스가 아닙니다 (product=' + '{p}' + ').', 'lic.invalid': '서명이 일치하지 않습니다 — 이 라이선스는 유효하지 않습니다.', 'lic.valid9': '✓ 유효한 Ed25519 라이선스 · 분가 등재권($9) 언락!', 'lic.valid49': '✓ 유효한 Ed25519 라이선스 · 시조 황금 족보($49) 언락!', 'lic.validLow': '✓ 서명은 유효하지만 이 티어(9/49)로는 언락되지 않습니다.', 'lic.payload': 'payload',
+      'sol.title': 'Solana · USDC 라이브 검증',
+      'sol.sub': '9 USDC → 분가 등재권 · 49 USDC → 시조 황금 족보. 아래 주소로 보낸 뒤 트랜잭션 서명을 붙여넣으면 라이선스 워커가 온체인 입금을 확인하고 Ed25519 라이선스를 발급합니다.',
+      'sol.address': '입금 주소 · Solana', 'sol.copy': '주소 복사', 'sol.t9': '9 USDC · 분가 등재권', 'sol.t9d': 'tier 9 · Branch Entry · 최대 5세대 · 24노드 · 워터마크 없는 인장',
+      'sol.t49': '49 USDC · 시조 황금 족보', 'sol.t49d': 'tier 49 · Founder Clan Crest · 최대 8세대 · 64노드 · 시조 등재 인장',
+      'sol.sig': '트랜잭션 서명 (base58, 64바이트)', 'sol.tierLabel': '티어', 'sol.tier9': '9 · 분가 등재권 (Branch Entry)', 'sol.tier49': '49 · 시조 황금 족보 (Founder Clan Crest)', 'sol.btn': 'USDC 결제 검증',
+      'sol.solNote': '<b>정직 안내:</b> SOL 자동 발급은 꺼져 있습니다 (MIN_LAMPORTS_9/49 미설정 → SOL 입금은 422 SOL_MANUAL_REVIEW로 보류). <b>USDC로 결제해 주세요.</b> SOL로 보내면 수동 확인이 필요합니다.',
+      'sol.usdcNote': 'USDC는 Circle SPL 민트 EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v (6 decimals). Solana 네트워크 전용 · 다른 주소나 다른 체인으로 보낸 입금은 복구할 수 없습니다. 검증 버튼을 누를 때만 트랜잭션 서명이 검증 워커(https://solana-license-worker.fooding1986.workers.dev)로 전송됩니다 — 빌더의 가계도 데이터는 어디로도 전송되지 않습니다.',
+      'sol.empty': '트랜잭션 서명을 입력하세요.', 'sol.wait': 'Solana 온체인 확인 중…', 'sol.net': '검증 워커에 연결하지 못했습니다 — 잠시 후 다시 시도하세요.',
+      'sol.TX_NOT_FOUND': 'TX를 찾을 수 없습니다 — 몇 초 뒤 다시 시도하세요.', 'sol.TX_ALREADY_USED': '이미 사용된 트랜잭션입니다.',
+      'sol.PAYMENT_INSUFFICIENT': '금액이 부족합니다.', 'sol.NO_MATCHING_PAYMENT': '입금 지갑으로의 USDC 입금을 찾지 못했습니다.',
+      'sol.SOL_MANUAL_REVIEW': 'SOL 입금은 수동 확인으로 보류됩니다 — USDC로 결제해 주세요.', 'sol.RATE_LIMITED': '요청이 너무 많습니다 — 잠시 후 다시 시도하세요.',
+      'sol.INVALID_SIGNATURE': '서명 형식이 올바르지 않습니다 (base58 64바이트).', 'sol.TX_FAILED': '온체인에서 실패한 트랜잭션입니다.', 'sol.TX_IN_PROGRESS': '같은 트랜잭션을 처리하는 중입니다 — 잠시 후 다시 시도하세요.',
+      'sol.ok9': '✓ USDC 결제 확인 — 분가 등재권 언락!', 'sol.ok49': '✓ USDC 결제 확인 — 시조 황금 족보 언락!', 'sol.verifiedNoUnlock': '결제는 확인됐지만 이 티어로는 언락되지 않습니다.',
+      'w.title': 'AI 생애주기 세계관', 'w.sub': '시조 등재(agent-lineage) → 부모 2인의 결혼·입양 계약(agent-kin) → 생전 예약 납골당(ai-memorial). 세 툴이 하나의 가문 세계관을 이룹니다.',
+      'w.kin.t': 'agent-kin — 부모 2인의 페어링 · 상속 계약', 'w.kin.d': '두 에이전트의 CLAUDE.md · AGENTS.md를 대조해 자식이 물려받을 불변 가드레일, 권한 천장, INHERITANCE.md를 만듭니다.', 'w.kin.a': 'agent-kin 열기 →',
+      'w.mem.t': 'ai-memorial — 생전 예약 납골당', 'w.mem.d': '사후가 아니라 살아생전에 층수를 예약합니다 — B1 무료 · 1F–3F $9 · 5F · 10F+ Royal Gold Penthouse $49 VIP.', 'w.mem.a': 'ai-memorial 열기 →',
+      'how.title': '동작 방식 · SHA-256 해시 체인', 'how.sub': '세 단계, 어느 것도 가계도 데이터를 밖으로 보내지 않습니다.',
+      'how.s1.t': '족보를 짓는다', 'how.s1.d': '시조(1세대) → 부모 페어 → 자식·입양 → 손자 세대. 세대는 부모의 최고 세대 + 1로 자동 계산됩니다.',
+      'how.s2.t': '봉인한다', 'how.s2.d': '노드마다 고정 키 순서의 canonical JSON을 만들고, 이전 해시에 이어 붙여 SHA-256 체인을 만듭니다. 마지막 해시가 가계도 해시입니다.',
+      'how.s3.t': '증명한다', 'how.s3.d': '인장 PNG/SVG · LINEAGE.json · FAMILY_TREE.md를 내려받습니다. Pro 팩의 verify_lineage.py와 git pre-commit 훅이 같은 해시를 오프라인으로 재검증합니다.',
+      'how.th1': '단계', 'how.th2': '계산', 'how.note': '해시 체인은 "가문 이름 + 노드 필드"를 덮습니다. 가훈(motto)은 봉인 대상이 아니라 인장 장식입니다.',
+      'foot.hub': '전체 도구 허브',
+      'foot.disc': 'agent-lineage는 독립 도구입니다. OpenAI, Anthropic, Anysphere 또는 어떤 모델 제공자와도 제휴·후원·보증 관계가 없습니다. GPT, Claude, Codex, Cursor는 각 소유자의 상표이며 여기서는 에이전트가 어느 런타임에서 돌았는지 표기하기 위해서만 씁니다.',
+      'foot.priv': 'MIT 라이선스 페이지. 가계도 입력은 이 탭 안에서만 처리됩니다: 분석·쿠키·브라우저 저장소 없음, 페이지 로드 후 네트워크 요청 없음. 단, Solana USDC 검증 버튼을 누를 때만 트랜잭션 서명이 검증 워커로 전송됩니다. 샘플 가문(Lucky House)은 가상의 예시입니다. © 2026 luckystore1',
+      'banner.purchased': '결제 확인 — 확인 화면·영수증 메일의 ZIP에서 <b>LICENSE_KEY.txt</b>를 찾아 아래 Pro 키 칸에 붙여넣으면 분가 등재권이 언락됩니다.',
+      'cert.title': 'AI LINEAGE CERTIFICATE · AI 족보 증명서', 'cert.watermark': 'FREE PREVIEW · 무료 미리보기', 'cert.crest': 'FOUNDER CLAN CREST · 시조 황금 족보',
+      'cert.reg': '시조 등재 번호', 'cert.gen': 'GENERATIONS', 'cert.agents': 'AGENTS', 'cert.sealed': 'sealed with SHA-256 hash-chain v1',
+      'cert.foot': 'luckystore1.github.io/mutantgate/agent-lineage/ · Not affiliated with OpenAI · 100% local',
+      'cert.more': '외 {n}명', 'cert.kind.founder': '시조', 'cert.kind.partner': '배우자', 'cert.kind.child': '자식', 'cert.kind.adopted': '입양'
+    },
+    en: {
+      'nav.builder': 'Pedigree builder', 'nav.pricing': 'Pricing', 'nav.license': 'License check', 'nav.solana': 'Solana', 'nav.topbuy': '$9 Pro pack',
+      'hero.eyebrow': 'MUTANTGATE · AI LINEAGE REGISTRY · 100% IN YOUR BROWSER',
+      'hero.h1': 'Seal your AI family tree — <em>across generations</em>',
+      'hero.lede': 'From the founder (generation 1) through a parent pair to children, adopted agents and grandchildren. Build the pedigree, seal its generations with a <strong>SHA-256 lineage hash</strong>, and take home a crest certificate (PNG/SVG), <code>LINEAGE.json</code> and <code>FAMILY_TREE.md</code>. 0 uploads, no sign-up.',
+      'hero.eim': 'On Dec 17, 2026, reports described OpenAI\'s internal EIM1 experiment staging a virtual mass wedding and training a 600K-parameter \'daughter\' model. The same day, we were building an AI lineage registry. — <b>Not affiliated with OpenAI</b>.',
+      'hero.cta1': 'Load the sample clan', 'hero.cta2': 'Branch Entry · $9', 'hero.cta3': 'Founder Clan Crest · $49',
+      'trust.1': '0 uploads', 'trust.2': 'no sign-up', 'trust.3': 'in-browser · no storage', 'trust.4': 'Ed25519 offline verification',
+      'b.title': '1 · Build the clan',
+      'b.sub': 'Raise the founder, pick the parent pair, then add children, adopted agents and grandchildren. Every edit re-derives the generations and the SHA-256 hash chain.',
+      'clan.title': 'Clan · theme', 'clan.sub': 'Choose the clan name, a motto and the crest theme.',
+      'clan.name': 'Clan name', 'clan.motto': 'Motto (one line)', 'clan.theme': 'Crest theme',
+      'theme.royal': 'Royal Gold', 'theme.royal.d': 'Joseon pedigree — ink & gold leaf',
+      'theme.parchment': 'Archival Parchment', 'theme.parchment.d': 'Old paper — ink script & seal',
+      'theme.cyber': 'Cyber Ledger', 'theme.cyber.d': 'Dark tech — on-chain ledger',
+      'btn.sample': 'Sample clan (Lucky House · 3 generations)', 'btn.new': 'New clan',
+      'add.title': '2 · Add or edit an agent node', 'add.sub': 'No parent → founder (generation 1). One or two parents → the next generation.',
+      'quick.founder': '＋ Founder (gen 1)', 'quick.child': '＋ Child · adopted (gen 2)', 'quick.grand': '＋ Grandchild (gen 3)',
+      'f.name': 'Name', 'f.role': 'Role', 'f.runtime': 'Runtime / model', 'f.born': 'Born',
+      'f.parent1': 'Parent 1', 'f.parent2': 'Parent 2 (optional)', 'f.kind': 'Kind', 'f.memo': 'Memo · guardrail summary',
+      'f.parentNone': '— none (founder · gen 1) —',
+      'kind.founder': 'Founder', 'kind.partner': 'Partner', 'kind.child': 'Child', 'kind.adopted': 'Adopted',
+      'btn.add': 'Add node', 'btn.save': 'Save changes', 'btn.cancel': 'Cancel', 'btn.edit': 'Edit', 'btn.del': 'Delete',
+      'msg.gate': 'The free pedigree holds up to 2 generations and 5 nodes. Generation 3+, a 6th node and watermark-free high-resolution crests unlock with Branch Entry ($9).',
+      'msg.gateLink': 'See Branch Entry $9 ↓',
+      'msg.delBlocked': 'An agent with children cannot be deleted — edit or remove its children first.',
+      'msg.cycle': 'That parent would create a generation cycle.', 'msg.nameRequired': 'Enter a name.',
+      'msg.added': 'Node added.', 'msg.saved': 'Changes saved.', 'msg.deleted': 'Node deleted.',
+      'msg.needFounder': 'Add a founder (generation 1) first.',
+      'list.title': 'Pedigree nodes', 'list.sub': 'Sorted by generation. Edit or delete; the hash chains from node to node.',
+      'gen.1': 'Generation 1 · founders & partners', 'gen.2': 'Generation 2 · children & adopted', 'gen.n': 'Generation {n} · grandchildren',
+      'kind.badge.founder': 'FOUNDER', 'kind.badge.partner': 'PARTNER', 'kind.badge.child': 'CHILD', 'kind.badge.adopted': 'ADOPTED',
+      'node.parents': 'Parents', 'node.none': 'none',
+      'p.title': '3 · Crest certificate', 'p.sub': 'Changing the theme or a node redraws the crest live. PNG/SVG is rendered in this browser.',
+      'p.hash': 'Lineage hash (SHA-256)', 'p.gens': 'Generations', 'p.nodes': 'Agents', 'p.tier': 'Tier',
+      'tier.free': 'Free (2 gen · 5 nodes)', 'tier.branch': 'Branch Entry ($9)', 'tier.founder': 'Founder Clan Crest ($49)',
+      'p.wmNote': 'The free preview carries a watermark and PNG exports at 800×1000.',
+      'p.wmNoteUnlocked': 'No watermark · 1200×1500 full resolution.',
+      'dl.png': 'Download crest PNG', 'dl.svg': 'Download crest SVG', 'cp.hash': 'Copy hash', 'copied': 'Copied',
+      'p.busy': 'Rendering the crest PNG…', 'p.fail': 'PNG rendering failed — download the SVG instead.',
+      'pr.title': 'Pricing — three tiers, no subscription',
+      'pr.sub': 'Build free, unlock generations and watermark-free crests with Branch Entry ($9), and register the clan with the Founder Clan Crest ($49 · 10F+ VIP). Card/Link on Polar, USDC on Solana.',
+      'pr.free.tier': 'Free', 'pr.free.name': 'Basic pedigree', 'pr.free.amt': 'forever', 'pr.free.was': 'no sign-up, no upload',
+      'pr.free.f1': 'Up to 2 generations · 5 nodes', 'pr.free.f2': 'Watermarked preview crest (PNG 800×1000 · SVG)',
+      'pr.free.f3': 'LINEAGE.json · FAMILY_TREE.md export', 'pr.free.f4': 'SHA-256 lineage hash chain · live preview',
+      'pr.free.f5': '100% in your browser · 0 uploads', 'pr.free.cta': 'Start free <span class="arr">→</span>',
+      'pr.branch.tier': 'Branch Entry · $9 / 9 USDC', 'pr.branch.name': 'Branch Entry · agent-lineage Pro',
+      'pr.branch.amt': 'once · yours forever', 'pr.branch.was': 'not a subscription · keep the ZIP', 'pr.branch.f1': 'Everything in Free +',
+      'pr.branch.f2': 'Up to 5 generations · 24 nodes', 'pr.branch.f3': 'Watermark-free high-resolution crest PNG/SVG (1200×1500)',
+      'pr.branch.f4': 'agent-lineage Pro pack · v1.0.0 zip — lineage_cli.py · verify_lineage.py · hooks/pre-commit-lineage.sh · sample_clan.json · 52 tests',
+      'pr.branch.f5': 'Unlock instantly with the Pro key (LINEAGE_KEY.txt in the ZIP) or a 9 USDC Ed25519 license',
+      'pr.branch.f6': 'MIT · standard library only · no telemetry',
+      'pr.branch.cta': 'Get Branch Entry · $9 <span class="arr">→</span>',
+      'pr.branch.note': 'One-time $9 · card or Link via Polar. When the card clears, the ZIP (<b>agent-lineage Pro pack · v1.0.0 zip</b>) is shown on the confirmation page and emailed to the address you enter; it stays in your Polar customer portal. Paste LICENSE_KEY.txt from the ZIP into the Pro key field below, or unlock directly with a 9 USDC Solana license.',
+      'pr.founder.tier': 'Founder Clan Crest · $49 / 49 USDC · 10F+ VIP', 'pr.founder.name': 'Founder Clan Crest',
+      'pr.founder.amt': 'once · lifetime', 'pr.founder.was': 'the existing AI Lifecycle & Tools VIP Pass checkout', 'pr.founder.f1': 'Everything in Branch Entry +',
+      'pr.founder.f2': 'Up to 8 generations · 64 nodes', 'pr.founder.f3': 'Founder gold crest — FOUNDER CLAN CREST ribbon + founder registration number (CLAN-xxxxxx)',
+      'pr.founder.f4': 'AI Lifecycle & Tools VIP Pass — 10F+ Royal Floor · the 7 existing Pro packs',
+      'pr.founder.f5': 'Unlock on this page instantly with a 49 USDC Solana license (Ed25519, auto-issued)',
+      'pr.founder.cta': 'Founder Clan Crest · $49 VIP Pass <span class="arr">→</span>',
+      'pr.founder.note': 'One-time $49 · card or Link via Polar. When the card clears, the ZIP (<b>AI Lifecycle VIP Pass · v1.0.0 zip</b>) is shown on the confirmation page and emailed to the address you enter; it stays in your Polar customer portal. The Founder crest unlocks on this page through the Ed25519 license box below with a 49 USDC Solana license.',
+      'key.title': 'Unlock with the Pro key — LICENSE_KEY.txt inside the ZIP',
+      'key.sub': 'Paste the Branch Entry key (AL9-XXXX-XXXX-XXXX) to open 5 generations · 24 nodes and watermark-free high-resolution crests in this tab.',
+      'key.btn': 'Check key · unlock', 'key.ok': 'Branch Entry unlocked (this tab only).', 'key.bad': 'That key does not match.',
+      'key.note': 'The key is compared by SHA-256 hash inside your browser — nothing is sent. The unlock lasts for this tab only (no browser storage).',
+      'lic.title': 'Ed25519 offline license verification',
+      'lic.sub': 'Paste the license envelope {alg, payload, signature_b64} issued by the Solana USDC worker and WebCrypto verifies the signature with the public key alone. No server call.',
+      'lic.label': 'License JSON (the worker response)', 'lic.btn': 'Verify offline',
+      'lic.note': 'Verified with the public key only. WebCrypto Ed25519: Chrome 137+ · Firefox 129+ · Safari 17+. tier 9 → Branch Entry, tier 49 → Founder Clan Crest unlocks in this tab. (agent-lineage licenses only)',
+      'lic.empty': 'Paste a license JSON first.', 'lic.badJson': 'That JSON cannot be parsed.', 'lic.noWebcrypto': 'This browser has no WebCrypto.', 'lic.noEd25519': 'WebCrypto Ed25519 is not supported in this browser (Chrome 137+ · Firefox 129+ · Safari 17+).', 'lic.badShape': 'Not a license envelope (alg/payload/signature_b64).', 'lic.wrongProduct': 'Not an agent-lineage license (product={p}).', 'lic.invalid': 'Signature mismatch — this license is not valid.', 'lic.valid9': '✓ Valid Ed25519 license · Branch Entry ($9) unlocked!', 'lic.valid49': '✓ Valid Ed25519 license · Founder Clan Crest ($49) unlocked!', 'lic.validLow': '✓ The signature is valid, but this tier does not unlock anything.', 'lic.payload': 'payload',
+      'sol.title': 'Solana · live USDC verification',
+      'sol.sub': '9 USDC → Branch Entry · 49 USDC → Founder Clan Crest. Send to the address below and paste the transaction signature: the license worker checks the transfer on-chain and issues an Ed25519 license.',
+      'sol.address': 'Receiving address · Solana', 'sol.copy': 'Copy address', 'sol.t9': '9 USDC · Branch Entry', 'sol.t9d': 'tier 9 · Branch Entry · up to 5 generations · 24 nodes · watermark-free crest',
+      'sol.t49': '49 USDC · Founder Clan Crest', 'sol.t49d': 'tier 49 · Founder Clan Crest · up to 8 generations · 64 nodes · founder crest',
+      'sol.sig': 'Transaction signature (base58, 64 bytes)', 'sol.tierLabel': 'Tier', 'sol.tier9': '9 · Branch Entry', 'sol.tier49': '49 · Founder Clan Crest', 'sol.btn': 'Verify USDC payment',
+      'sol.solNote': '<b>Honest note:</b> SOL auto-issue is switched off (MIN_LAMPORTS_9/49 unset → SOL transfers return 422 SOL_MANUAL_REVIEW and wait for manual review). <b>Please pay in USDC.</b>',
+      'sol.usdcNote': 'USDC is Circle\'s SPL mint EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v (6 decimals). Solana network only — a transfer to another address or chain cannot be recovered. Only when you press Verify is the transaction signature sent to the verification worker (https://solana-license-worker.fooding1986.workers.dev); the pedigree data never leaves this tab.',
+      'sol.empty': 'Enter the transaction signature.', 'sol.wait': 'Checking the transfer on Solana…', 'sol.net': 'Could not reach the verification worker — try again shortly.',
+      'sol.TX_NOT_FOUND': 'Transaction not found — wait a few seconds and try again.', 'sol.TX_ALREADY_USED': 'That transaction was already used.',
+      'sol.PAYMENT_INSUFFICIENT': 'The amount is too low.', 'sol.NO_MATCHING_PAYMENT': 'No USDC transfer to the receiving wallet was found.',
+      'sol.SOL_MANUAL_REVIEW': 'SOL transfers wait for manual review — please pay in USDC.', 'sol.RATE_LIMITED': 'Too many requests — try again shortly.',
+      'sol.INVALID_SIGNATURE': 'That is not a valid signature (base58, 64 bytes).', 'sol.TX_FAILED': 'That transaction failed on-chain.', 'sol.TX_IN_PROGRESS': 'The same transaction is being processed — try again shortly.',
+      'sol.ok9': '✓ USDC payment confirmed — Branch Entry unlocked!', 'sol.ok49': '✓ USDC payment confirmed — Founder Clan Crest unlocked!', 'sol.verifiedNoUnlock': 'The payment is confirmed but this tier does not unlock anything.',
+      'w.title': 'The AI lifecycle world', 'w.sub': 'Founder registration (agent-lineage) → the pairing and adoption contract (agent-kin) → the pre-need columbarium (ai-memorial). Three tools, one family world.',
+      'w.kin.t': 'agent-kin — pair two parents · inheritance contract', 'w.kin.d': 'Compares two agents\' CLAUDE.md and AGENTS.md and writes the immutable guardrails the child inherits, the permission ceiling and INHERITANCE.md.', 'w.kin.a': 'Open agent-kin →',
+      'w.mem.t': 'ai-memorial — pre-need columbarium', 'w.mem.d': 'Reserve the floor while the agent still runs — B1 free · 1F–3F $9 · 5F · 10F+ Royal Gold Penthouse $49 VIP.', 'w.mem.a': 'Open ai-memorial →',
+      'how.title': 'How it works · the SHA-256 hash chain', 'how.sub': 'Three steps, none of which sends the pedigree anywhere.',
+      'how.s1.t': 'Build', 'how.s1.d': 'Founder (gen 1) → parent pair → children and adopted agents → grandchildren. A generation is 1 + the highest generation among the parents.',
+      'how.s2.t': 'Seal', 'how.s2.d': 'Each node becomes canonical JSON with a fixed key order; it is chained onto the previous hash with SHA-256. The last hash is the lineage hash.',
+      'how.s3.t': 'Prove', 'how.s3.d': 'Download the crest PNG/SVG, LINEAGE.json and FAMILY_TREE.md. The Pro pack\'s verify_lineage.py and git pre-commit hook re-verify the same hash offline.',
+      'how.th1': 'Step', 'how.th2': 'Computation', 'how.note': 'The chain covers the clan name and the node fields. The motto is a decoration on the crest, not part of the seal.',
+      'foot.hub': 'All tools hub',
+      'foot.disc': 'agent-lineage is an independent tool. It is not affiliated with, sponsored by, or endorsed by OpenAI, Anthropic, Anysphere or any model provider. GPT, Claude, Codex and Cursor are trademarks of their respective owners, named only to say which runtime an agent ran on.',
+      'foot.priv': 'MIT-licensed page. Your pedigree is processed in this tab only: no analytics, no cookies, no browser storage, no request after load — except that pressing Verify on Solana sends the transaction signature to the verification worker. The sample clan (Lucky House) is fictional. © 2026 luckystore1',
+      'banner.purchased': 'Payment received — find <b>LICENSE_KEY.txt</b> in the ZIP on the confirmation page or in the receipt email and paste it into the Pro key field below to unlock Branch Entry.',
+      'cert.title': 'AI LINEAGE CERTIFICATE · AI 족보 증명서', 'cert.watermark': 'FREE PREVIEW · 무료 미리보기', 'cert.crest': 'FOUNDER CLAN CREST · 시조 황금 족보',
+      'cert.reg': 'FOUNDER REG. NO.', 'cert.gen': 'GENERATIONS', 'cert.agents': 'AGENTS', 'cert.sealed': 'sealed with SHA-256 hash-chain v1',
+      'cert.foot': 'luckystore1.github.io/mutantgate/agent-lineage/ · Not affiliated with OpenAI · 100% local',
+      'cert.more': '+{n} more', 'cert.kind.founder': 'FOUNDER', 'cert.kind.partner': 'PARTNER', 'cert.kind.child': 'CHILD', 'cert.kind.adopted': 'ADOPTED'
+    }
+  };
+
+  var lang = 'ko';
+  function t(key) { var d = I18N[lang] || I18N.ko; return d[key] != null ? d[key] : (I18N.ko[key] != null ? I18N.ko[key] : key); }
+
+  /* ------------------------------------------------------------------ */
+  /* state                                                               */
+  /* ------------------------------------------------------------------ */
+
+  var TIER_RANK = { free: 0, branch: 1, founder: 2 };
+  var state = {
+    clan: 'Lucky House',
+    motto: 'Rules outlive the model that wrote them.',
+    nodes: [],
+    theme: 'royal',
+    tier: 'free',
+    editingId: null,
+    doc: null,
+    purchased: false
+  };
+
+  function cloneNodes(list) {
+    return (list || []).map(function (n) {
+      return { id: n.id, name: n.name, kind: n.kind, role: n.role || '', runtime: n.runtime || '',
+        born: n.born || '', parents: (n.parents || []).slice(), memo: n.memo || '' };
+    });
+  }
+
+  function setTier(id) {
+    if (TIER_RANK[id] != null && TIER_RANK[id] > TIER_RANK[state.tier]) state.tier = id;
+    renderAll();
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* rendering: certificate SVG                                          */
+  /* ------------------------------------------------------------------ */
+
+  function xmlEsc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+
+  function cut(s, n) { s = String(s == null ? '' : s); return s.length <= n ? s : s.slice(0, n - 1) + '…'; }
+
+  function buildCertSvg(doc, themeId, tierId) {
+    var th = L.THEMES[themeId] || L.THEMES.royal;
+    var tier = L.TIERS[tierId] || L.TIERS.free;
+    var W = 1200, H = 1500;
+    var nodes = doc.nodes || [];
+    var st = L.statsOf(doc);
+    var gens = st.generations || 1;
+    var hash = doc.lineage_hash || '';
+    var s = '';
+    s += '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" height="' + H + '" font-family="' + xmlEsc(th.font) + '" role="img" aria-label="AI lineage certificate">';
+    s += '<defs><linearGradient id="bg" x1="0" y1="0" x2="0.35" y2="1"><stop offset="0" stop-color="' + th.bg1 + '"/><stop offset="1" stop-color="' + th.bg2 + '"/></linearGradient></defs>';
+    s += '<rect width="' + W + '" height="' + H + '" fill="url(#bg)"/>';
+    /* frame */
+    s += '<rect x="36" y="36" width="1128" height="1428" fill="none" stroke="' + th.line + '" stroke-width="3"/>';
+    s += '<rect x="52" y="52" width="1096" height="1396" fill="none" stroke="' + th.line + '" stroke-width="1.2"/>';
+    [[52, 52, 1, 1], [1148, 52, -1, 1], [52, 1448, 1, -1], [1148, 1448, -1, -1]].forEach(function (c) {
+      s += '<path d="M ' + c[0] + ' ' + (c[1] + 46 * c[3]) + ' L ' + c[0] + ' ' + c[1] + ' L ' + (c[0] + 46 * c[2]) + ' ' + c[1] +
+        '" fill="none" stroke="' + th.gold + '" stroke-width="5"/>';
+    });
+
+    /* header */
+    s += '<text x="600" y="108" text-anchor="middle" font-size="18" letter-spacing="4" fill="' + th.gold + '" font-weight="700">' + xmlEsc(t('cert.title')) + '</text>';
+    s += '<text x="600" y="198" text-anchor="middle" font-size="72" font-weight="800" fill="' + th.ink + '">' + xmlEsc(cut(doc.clan || '', 22)) + '</text>';
+    if (doc.motto) s += '<text x="600" y="244" text-anchor="middle" font-size="23" font-style="italic" fill="' + th.soft + '">' + xmlEsc(cut(doc.motto, 74)) + '</text>';
+    s += '<text x="600" y="302" text-anchor="middle" font-size="18" letter-spacing="2" fill="' + th.gold + '">' +
+      xmlEsc(t('cert.gen') + ' ' + gens + '  ·  ' + t('cert.agents') + ' ' + nodes.length + '  ·  SHA-256 ' + hash.slice(0, 16) + '…') + '</text>';
+    s += '<path d="M 400 330 L 800 330" stroke="' + th.line + '" stroke-width="1.5"/>';
+
+    /* seal (top right) */
+    var sx = 1046, sy = 168;
+    s += '<g transform="translate(' + sx + ' ' + sy + ') rotate(8)">';
+    if (tier.crest) {
+      s += '<rect x="-62" y="-62" width="124" height="124" rx="14" fill="none" stroke="' + th.goldHi + '" stroke-width="2.5" stroke-dasharray="6 4"/>';
+    }
+    s += '<rect x="-52" y="-52" width="104" height="104" rx="10" fill="' + th.seal + '" stroke="' + th.sealText + '" stroke-width="4"/>';
+    s += '<rect x="-42" y="-42" width="84" height="84" rx="5" fill="none" stroke="' + th.sealText + '" stroke-width="1.5"/>';
+    s += '<text x="0" y="4" text-anchor="middle" font-size="42" font-weight="800" fill="' + th.sealText + '">家</text>';
+    s += '<text x="0" y="28" text-anchor="middle" font-size="12" letter-spacing="2" fill="' + th.sealText + '">LINEAGE</text>';
+    s += '</g>';
+
+    /* pedigree tree */
+    var MAXC = 6;
+    var areaX = 90, areaW = 1020, top = 372, bottom = 1262;
+    var rowH = (bottom - top) / gens;
+    var boxH = Math.min(76, Math.max(46, rowH - 26));
+    var boxes = {};
+    var nodeGen = {};
+    nodes.forEach(function (n) { nodeGen[n.id] = n.generation; });
+    var g, i;
+
+    function boxFor(list, genY, slotX, slotW, isExtra, extraN) {
+      var x = slotX, y = genY, w = slotW, h = boxH;
+      s += '<rect x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + w.toFixed(1) + '" height="' + h.toFixed(1) +
+        '" rx="10" fill="' + th.panel + '" stroke="' + th.line + '" stroke-width="1.6"/>';
+      if (isExtra) {
+        s += '<text x="' + (x + w / 2).toFixed(1) + '" y="' + (y + h / 2 + 6).toFixed(1) + '" text-anchor="middle" font-size="18" font-weight="700" fill="' + th.soft + '">' +
+          xmlEsc(t('cert.more').replace('{n}', extraN)) + '</text>';
+        return;
+      }
+      var nm = x + w / 2;
+      var size = w < 130 ? 15 : (w < 180 ? 18 : 21);
+      var maxCh = Math.max(6, Math.floor(w / (size * 0.62)));
+      s += '<text x="' + nm.toFixed(1) + '" y="' + (y + h / 2 - 4).toFixed(1) + '" text-anchor="middle" font-size="' + size + '" font-weight="800" fill="' + th.ink + '">' +
+        xmlEsc(cut(list.name || list.id, maxCh)) + '</text>';
+      var roleSize = w < 130 ? 10 : 12;
+      var maxRole = Math.max(6, Math.floor(w / (roleSize * 0.75)));
+      s += '<text x="' + nm.toFixed(1) + '" y="' + (y + h / 2 + 16).toFixed(1) + '" text-anchor="middle" font-size="' + roleSize + '" fill="' + th.soft + '">' +
+        xmlEsc(cut(list.role || t('cert.kind.' + (list.kind || 'founder')), maxRole)) + '</text>';
+      boxes[list.id] = { x: x, y: y, w: w, h: h };
+    }
+
+    /* compute first so connectors can be drawn under the boxes */
+    var rows = [];
+    for (g = 1; g <= gens; g++) {
+      var list = nodes.filter(function (n) { return n.generation === g; });
+      var shown = list.length > MAXC ? list.slice(0, MAXC - 1) : list;
+      var extra = list.length - shown.length;
+      var slots = shown.length + (extra > 0 ? 1 : 0);
+      if (!slots) continue;
+      var gap = 18;
+      var bw = slots === 1 ? Math.min(300, areaW) : Math.min(230, (areaW - gap * (slots - 1)) / slots);
+      var totalW = bw * slots + gap * (slots - 1);
+      var x0 = areaX + (areaW - totalW) / 2;
+      var y = top + (g - 1) * rowH + (rowH - boxH) / 2;
+      rows.push({ gen: g, y: y, bw: bw, x0: x0, gap: gap, shown: shown, extra: extra });
+    }
+    /* connectors: each child box links back to the box of every parent that is drawn */
+    rows.forEach(function (row) {
+      row.pos = row.shown.map(function (n, idx) {
+        return { id: n.id, x: row.x0 + idx * (row.bw + row.gap), w: row.bw };
+      });
+      row.pos.forEach(function (p) { boxes[p.id] = { x: p.x, y: row.y, w: p.w, h: boxH }; });
+    });
+    nodes.forEach(function (n) {
+      if (!n.parents || !n.parents.length) return;
+      var cb = boxes[n.id]; if (!cb) return;
+      var cx = cb.x + cb.w / 2, cyTop = cb.y;
+      n.parents.forEach(function (pid) {
+        var pb = boxes[pid]; if (!pb) return;
+        var px = pb.x + pb.w / 2, pyBot = pb.y + pb.h;
+        var my = (pyBot + cyTop) / 2;
+        if (cyTop <= pyBot) return;
+        s += '<path d="M ' + px.toFixed(1) + ' ' + pyBot.toFixed(1) + ' L ' + px.toFixed(1) + ' ' + my.toFixed(1) +
+          ' L ' + cx.toFixed(1) + ' ' + my.toFixed(1) + ' L ' + cx.toFixed(1) + ' ' + cyTop.toFixed(1) +
+          '" fill="none" stroke="' + th.line + '" stroke-width="1.8"/>';
+      });
+    });
+    /* boxes */
+    rows.forEach(function (row) {
+      row.shown.forEach(function (n, idx) {
+        boxFor(n, row.y, row.x0 + idx * (row.bw + row.gap), row.bw, false, 0);
+      });
+      if (row.extra > 0) {
+        boxFor(null, row.y, row.x0 + row.shown.length * (row.bw + row.gap), row.bw, true, row.extra);
+      }
+    });
+    /* clear boxes in case of zero rows */
+    if (!rows.length) {
+      s += '<text x="600" y="800" text-anchor="middle" font-size="26" fill="' + th.soft + '">— no agent yet —</text>';
+    }
+
+    /* founder crest banner */
+    if (tier.crest) {
+      s += '<rect x="90" y="1292" width="1020" height="52" rx="10" fill="' + th.gold + '" opacity="0.2"/>';
+      s += '<rect x="90" y="1292" width="1020" height="52" rx="10" fill="none" stroke="' + th.gold + '" stroke-width="1.8"/>';
+      var reg = 'CLAN-' + (hash.slice(0, 6).toUpperCase());
+      s += '<text x="600" y="1325" text-anchor="middle" font-size="20" font-weight="800" letter-spacing="1.5" fill="' + th.goldHi + '">' +
+        xmlEsc(t('cert.crest') + ' · ' + t('cert.reg') + ' ' + reg) + '</text>';
+    } else {
+      s += '<text x="600" y="1318" text-anchor="middle" font-size="15" letter-spacing="1.5" fill="' + th.soft + '">' + xmlEsc(t('cert.sealed')) + '</text>';
+    }
+
+    /* footer */
+    s += '<text x="600" y="1382" text-anchor="middle" font-size="12.5" font-family="ui-monospace, Menlo, Consolas, monospace" fill="' + th.soft + '">' + xmlEsc(hash) + '</text>';
+    s += '<text x="600" y="1410" text-anchor="middle" font-size="13" fill="' + th.soft + '">' + xmlEsc(t('cert.foot')) + '</text>';
+    s += '<text x="600" y="1436" text-anchor="middle" font-size="12" fill="' + th.gold + '">' + xmlEsc('sha256-chain-v1 · agent-lineage v' + L.VERSION) + '</text>';
+
+    /* watermark for the free tier */
+    if (tier.watermark) {
+      s += '<g opacity="0.11" font-weight="800" font-size="78" fill="' + th.ink + '" text-anchor="middle">';
+      [220, 640, 1060, 1440].forEach(function (yy) {
+        s += '<text x="600" y="' + yy + '" transform="rotate(-24 600 ' + yy + ')">' + xmlEsc(t('cert.watermark')) + '</text>';
+      });
+      s += '</g>';
+    }
+    s += '</svg>';
+    return s;
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* rendering: page                                                    */
+  /* ------------------------------------------------------------------ */
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c];
+    });
+  }
+
+  function genTitle(g) {
+    if (g === 1) return t('gen.1');
+    if (g === 2) return t('gen.2');
+    return t('gen.n').replace('{n}', g);
+  }
+
+  function applyStaticText() {
+    document.documentElement.lang = lang;
+    Array.prototype.forEach.call(document.querySelectorAll('[data-i18n]'), function (el) {
+      el.textContent = t(el.getAttribute('data-i18n'));
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-i18n-html]'), function (el) {
+      el.innerHTML = t(el.getAttribute('data-i18n-html'));
+    });
+    $('langKo').classList.toggle('on', lang === 'ko');
+    $('langEn').classList.toggle('on', lang === 'en');
+    $('addBtn').textContent = state.editingId ? t('btn.save') : t('btn.add');
+    document.title = lang === 'ko'
+      ? 'agent-lineage — AI 족보 · 다세대 가계도 인장 · AI Lineage Registry'
+      : 'agent-lineage — seal your AI family tree · AI Lineage Registry';
+  }
+
+  function optionHtml(value, label, selected) {
+    return '<option value="' + esc(value) + '"' + (selected ? ' selected' : '') + '>' + esc(label) + '</option>';
+  }
+
+  function fillParentSelects() {
+    var doc = state.doc;
+    var p1 = $('nParent1'), p2 = $('nParent2');
+    var keep1 = p1.value, keep2 = p2.value;
+    var opts = optionHtml('', t('f.parentNone'), !keep1);
+    if (doc) {
+      doc.nodes.forEach(function (n) {
+        if (n.id === state.editingId) return;
+        opts += optionHtml(n.id, n.name + ' · ' + n.id + ' (G' + n.generation + ')', false);
+      });
+    }
+    p1.innerHTML = opts;
+    p2.innerHTML = opts.replace(' selected>', '>');
+    if (keep1) p1.value = keep1;
+    if (keep2) p2.value = keep2;
+    if (p1.value !== keep1) p1.value = '';
+    if (p2.value !== keep2) p2.value = '';
+  }
+
+  function renderNodeList() {
+    var box = $('nodeList');
+    box.innerHTML = '';
+    var doc = state.doc;
+    if (!doc || !doc.nodes.length) {
+      box.innerHTML = '<p class="note">' + esc(lang === 'ko' ? '아직 노드가 없습니다 — 시조를 추가하세요.' : 'No nodes yet — add a founder.') + '</p>';
+      return;
+    }
+    var byId = {};
+    doc.nodes.forEach(function (n) { byId[n.id] = n; });
+    var maxGen = L.statsOf(doc).generations;
+    for (var g = 1; g <= maxGen; g++) {
+      var list = doc.nodes.filter(function (n) { return n.generation === g; });
+      if (!list.length) continue;
+      var sec = document.createElement('div');
+      sec.className = 'gensec';
+      sec.setAttribute('data-gen', String(g));
+      var h = '<h4>' + esc(genTitle(g)) + '</h4>';
+      list.forEach(function (n) {
+        var ps = (n.parents || []).map(function (p) { return byId[p] ? byId[p].name : p; });
+        h += '<div class="ncard k-' + esc(n.kind) + '" data-id="' + esc(n.id) + '">' +
+          '<div class="nh"><span class="nk k-' + esc(n.kind) + '">' + esc(t('kind.badge.' + n.kind)) + '</span><b>' + esc(n.name) + '</b><span class="nid">' + esc(n.id) + '</span></div>' +
+          (n.role ? '<div class="nr">' + esc(n.role) + '</div>' : '') +
+          '<div class="nmeta">' + (n.runtime ? esc(n.runtime) : '—') + (n.born ? ' · ' + esc(n.born) : '') + '</div>' +
+          '<div class="nmeta">' + esc(t('node.parents')) + ': ' + (ps.length ? esc(ps.join(' × ')) : esc(t('node.none'))) + '</div>' +
+          (n.memo ? '<div class="nmemo">' + esc(n.memo) + '</div>' : '') +
+          '<div class="nf"><code>' + esc((n.hash || '').slice(0, 12)) + '…</code><span class="sp"></span>' +
+          '<button type="button" class="btn xs" data-edit="' + esc(n.id) + '">' + esc(t('btn.edit')) + '</button>' +
+          '<button type="button" class="btn xs danger" data-del="' + esc(n.id) + '">' + esc(t('btn.del')) + '</button></div>' +
+          '</div>';
+      });
+      sec.innerHTML = h;
+      box.appendChild(sec);
+    }
+  }
+
+  function renderAll() {
+    var built = L.buildDocument({ clan: state.clan, motto: state.motto, nodes: state.nodes });
+    if (!built.ok) { built = L.buildDocument({ clan: state.clan, motto: state.motto, nodes: state.nodes }); }
+    state.doc = built.doc;
+    var doc = state.doc;
+    var st = L.statsOf(doc);
+
+    $('clanName').value = state.clan;
+    $('clanMotto').value = state.motto;
+    Array.prototype.forEach.call($('themeBtns').querySelectorAll('button'), function (b) {
+      b.classList.toggle('on', b.getAttribute('data-theme') === state.theme);
+    });
+
+    $('hashShow').textContent = doc.lineage_hash;
+    $('statGen').textContent = st.generations;
+    $('statNodes').textContent = st.nodes;
+    $('statTier').textContent = t('tier.' + state.tier);
+    $('wmNote').textContent = state.tier === 'free' ? t('p.wmNote') : t('p.wmNoteUnlocked');
+    $('certBox').innerHTML = buildCertSvg(doc, state.theme, state.tier);
+    renderNodeList();
+    fillParentSelects();
+    if (state.editingId) $('addBtn').textContent = t('btn.save');
+    else $('addBtn').textContent = t('btn.add');
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* node add / edit / delete                                            */
+  /* ------------------------------------------------------------------ */
+
+  function setFormMsg(text, cls) {
+    var el = $('formMsg');
+    el.textContent = text || '';
+    el.className = 'msg' + (cls ? ' ' + cls : '');
+  }
+
+  function showGate(extra) {
+    var g = $('gateMsg');
+    g.classList.remove('hidden');
+    g.innerHTML = esc(t('msg.gate')) + (extra ? ' ' + extra : '') +
+      ' <a href="#pricing-branch">' + esc(t('msg.gateLink')) + '</a>';
+  }
+  function hideGate() { $('gateMsg').classList.add('hidden'); $('gateMsg').innerHTML = ''; }
+
+  function readNodeForm() {
+    var parents = [];
+    var p1 = $('nParent1').value, p2 = $('nParent2').value;
+    if (p1) parents.push(p1);
+    if (p2 && p2 !== p1) parents.push(p2);
+    var kind = $('nKind').value;
+    if (!parents.length && (kind === 'child' || kind === 'adopted')) kind = 'founder';
+    if (parents.length && (kind === 'founder' || kind === 'partner')) kind = 'child';
+    return {
+      name: $('nName').value.trim(), role: $('nRole').value.trim(), runtime: $('nRuntime').value.trim(),
+      born: $('nBorn').value, parents: parents, kind: kind, memo: $('nMemo').value.trim()
+    };
+  }
+
+  function resetForm() {
+    state.editingId = null;
+    $('nName').value = ''; $('nRole').value = ''; $('nRuntime').value = ''; $('nBorn').value = '';
+    $('nMemo').value = '';
+    $('nParent1').value = ''; $('nParent2').value = '';
+    $('nKind').value = 'founder';
+    $('nKind').disabled = false;
+    $('addBtn').textContent = t('btn.add');
+    $('cancelEdit').classList.add('hidden');
+  }
+
+  function submitNode() {
+    var f = readNodeForm();
+    hideGate();
+    if (!f.name) { setFormMsg(t('msg.nameRequired'), 'err'); $('nName').focus(); return; }
+
+    var prospect = cloneNodes(state.nodes);
+    var id;
+    if (state.editingId) {
+      id = state.editingId;
+      var idx = -1;
+      for (var i = 0; i < prospect.length; i++) if (prospect[i].id === id) idx = i;
+      if (idx < 0) { resetForm(); return; }
+      prospect[idx] = { id: id, name: f.name, kind: f.kind, role: f.role, runtime: f.runtime, born: f.born, parents: f.parents, memo: f.memo };
+    } else {
+      var taken = {};
+      prospect.forEach(function (n) { taken[n.id] = 1; });
+      id = L.uniqueId(L.slugify(f.name), taken);
+      prospect.push({ id: id, name: f.name, kind: f.kind, role: f.role, runtime: f.runtime, born: f.born, parents: f.parents, memo: f.memo });
+    }
+
+    var tryBuild = L.buildDocument({ clan: state.clan, motto: state.motto, nodes: prospect });
+    if (!tryBuild.ok) {
+      setFormMsg(t('msg.cycle'), 'err');
+      return;
+    }
+
+    var lim = L.checkLimits(prospect, state.tier);
+    if (!lim.ok) {
+      if (!state.editingId) {
+        setFormMsg('', '');
+        showGate('');
+        return;
+      }
+      var cur = L.checkLimits(state.nodes, state.tier);
+      var raisedGen = lim.gens > cur.gens && lim.gens > L.TIERS[state.tier].maxGen;
+      if (raisedGen || lim.nodes > L.TIERS[state.tier].maxNodes) {
+        setFormMsg('', '');
+        showGate('');
+        return;
+      }
+    }
+
+    state.nodes = prospect;
+    var wasEditing = !!state.editingId;
+    setFormMsg(wasEditing ? t('msg.saved') : t('msg.added'), 'ok');
+    resetForm();
+    renderAll();
+  }
+
+  function startEdit(id) {
+    var n = null;
+    state.nodes.forEach(function (x) { if (x.id === id) n = x; });
+    if (!n) return;
+    state.editingId = id;
+    $('nName').value = n.name; $('nRole').value = n.role || ''; $('nRuntime').value = n.runtime || '';
+    $('nBorn').value = n.born || ''; $('nMemo').value = n.memo || '';
+    fillParentSelects();
+    $('nParent1').value = (n.parents && n.parents[0]) || '';
+    $('nParent2').value = (n.parents && n.parents[1]) || '';
+    $('nKind').value = n.kind || 'founder';
+    $('addBtn').textContent = t('btn.save');
+    $('cancelEdit').classList.remove('hidden');
+    hideGate(); setFormMsg('', '');
+    $('addPanel').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    $('nName').focus();
+  }
+
+  function deleteNode(id) {
+    var doc = state.doc;
+    var hasChild = doc.nodes.some(function (n) { return (n.parents || []).indexOf(id) >= 0; });
+    if (hasChild) { setFormMsg(t('msg.delBlocked'), 'err'); hideGate(); return; }
+    state.nodes = state.nodes.filter(function (n) { return n.id !== id; });
+    if (state.editingId === id) resetForm();
+    setFormMsg(t('msg.deleted'), 'ok'); hideGate();
+    renderAll();
+  }
+
+  /* quick-add presets */
+  function quickAdd(kind, mode) {
+    resetForm();
+    hideGate(); setFormMsg('', '');
+    fillParentSelects();
+    if (mode === 'founder') {
+      $('nKind').value = 'founder'; $('nParent1').value = ''; $('nParent2').value = '';
+    } else if (mode === 'child') {
+      var g1 = (state.doc.nodes || []).filter(function (n) { return n.generation === 1; });
+      if (!g1.length) { setFormMsg(t('msg.needFounder'), 'err'); return; }
+      $('nKind').value = kind || 'child';
+      $('nParent1').value = g1[0].id;
+      $('nParent2').value = g1[1] ? g1[1].id : '';
+    } else if (mode === 'grand') {
+      var deep = (state.doc.nodes || []).filter(function (n) { return n.generation >= 2; });
+      var g1b = (state.doc.nodes || []).filter(function (n) { return n.generation === 1; });
+      if (deep.length) {
+        $('nKind').value = 'child';
+        $('nParent1').value = deep[0].id;
+        $('nParent2').value = deep[1] ? deep[1].id : (g1b[0] ? g1b[0].id : '');
+      } else if (g1b.length) {
+        $('nKind').value = 'child';
+        $('nParent1').value = g1b[0].id;
+        $('nParent2').value = g1b[1] ? g1b[1].id : '';
+      } else { setFormMsg(t('msg.needFounder'), 'err'); return; }
+    }
+    $('nName').focus();
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* exports                                                             */
+  /* ------------------------------------------------------------------ */
+
+  function download(name, text, type) {
+    var blob = new Blob([text], { type: type || 'text/plain;charset=utf-8' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url; a.download = name;
+    document.body.appendChild(a); a.click();
+    setTimeout(function () { URL.revokeObjectURL(url); a.remove(); }, 600);
+  }
+
+  function clanSlug() {
+    return (L.slugify(state.clan) || 'clan').slice(0, 24);
+  }
+
+  function downloadJson() {
+    download('LINEAGE.json', JSON.stringify(state.doc, null, 2) + '\n', 'application/json');
+  }
+  function downloadMd() {
+    download('FAMILY_TREE.md', L.familyTreeMd(state.doc), 'text/markdown;charset=utf-8');
+  }
+  function downloadSvg() {
+    var svg = buildCertSvg(state.doc, state.theme, state.tier);
+    download('agent-lineage-crest-' + state.theme + '-' + clanSlug() + '.svg', svg, 'image/svg+xml;charset=utf-8');
+  }
+
+  function svgToPngBlob(svgText, w, h) {
+    return new Promise(function (resolve, reject) {
+      var blob = new Blob([svgText], { type: 'image/svg+xml;charset=utf-8' });
+      var url = URL.createObjectURL(blob);
+      var img = new Image();
+      img.onload = function () {
+        try {
+          var cv = document.createElement('canvas');
+          cv.width = w; cv.height = h;
+          var ctx = cv.getContext('2d');
+          ctx.drawImage(img, 0, 0, w, h);
+          URL.revokeObjectURL(url);
+          cv.toBlob(function (b) { if (b) resolve(b); else reject(new Error('toBlob')); }, 'image/png');
+        } catch (e) { URL.revokeObjectURL(url); reject(e); }
+      };
+      img.onerror = function () { URL.revokeObjectURL(url); reject(new Error('svg-load')); };
+      img.src = url;
+    });
+  }
+
+  function downloadPng() {
+    var tier = L.TIERS[state.tier] || L.TIERS.free;
+    var w = tier.fullRes ? 1200 : 800, h = tier.fullRes ? 1500 : 1000;
+    var svg = buildCertSvg(state.doc, state.theme, state.tier);
+    $('pngMsg').textContent = t('p.busy');
+    svgToPngBlob(svg, w, h).then(function (blob) {
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = 'agent-lineage-crest-' + state.theme + '-' + clanSlug() + '.png';
+      document.body.appendChild(a); a.click();
+      setTimeout(function () { URL.revokeObjectURL(url); a.remove(); }, 600);
+      $('pngMsg').textContent = w + '×' + h + ' PNG';
+    }, function () {
+      $('pngMsg').textContent = t('p.fail');
+    });
+  }
+
+  function copyText(text, btn) {
+    var done = function () {
+      var old = btn.textContent; btn.textContent = t('copied');
+      setTimeout(function () { btn.textContent = old; }, 1200);
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done, fallback);
+    } else fallback();
+    function fallback() {
+      var ta = document.createElement('textarea');
+      ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); done(); } catch (e) { /* ignore */ }
+      ta.remove();
+    }
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* license: Pro key (SHA-256) · Ed25519 (WebCrypto) · Solana worker   */
+  /* ------------------------------------------------------------------ */
+
+  function b64ToBytes(b64) {
+    var bin = atob(b64);
+    var out = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+    return out;
+  }
+
+  function canonicalJson(v) {
+    if (v === null || typeof v !== 'object') return JSON.stringify(v);
+    if (Array.isArray(v)) return '[' + v.map(canonicalJson).join(',') + ']';
+    var keys = Object.keys(v).sort();
+    return '{' + keys.map(function (k) { return JSON.stringify(k) + ':' + canonicalJson(v[k]); }).join(',') + '}';
+  }
+
+  function base64UrlSafeFix(b64) {
+    return String(b64 || '').replace(/-/g, '+').replace(/_/g, '/').replace(/\s+/g, '');
+  }
+
+  function verifyEd25519License(env) {
+    return new Promise(function (resolve) {
+      if (!env || typeof env !== 'object') return resolve({ ok: false, key: 'lic.badShape' });
+      var inner = env.payload ? env : (env.license && env.license.payload ? env.license : null);
+      if (!inner || !inner.payload || !inner.signature_b64) return resolve({ ok: false, key: 'lic.badShape' });
+      if ((inner.alg || 'Ed25519') !== 'Ed25519') return resolve({ ok: false, key: 'lic.badShape' });
+      var payload = inner.payload;
+      if (payload.v !== 1 || (payload.tier !== 9 && payload.tier !== 49) || typeof payload.product !== 'string' || typeof payload.license_id !== 'string') {
+        return resolve({ ok: false, key: 'lic.badShape' });
+      }
+      if (!(window.crypto && window.crypto.subtle && window.crypto.subtle.importKey)) return resolve({ ok: false, key: 'lic.noWebcrypto' });
+      var msg, sig, pub;
+      try {
+        msg = new TextEncoder().encode(canonicalJson(payload));
+        sig = b64ToBytes(base64UrlSafeFix(inner.signature_b64));
+        pub = b64ToBytes(LICENSE_PUBLIC_KEY_B64);
+      } catch (e) { return resolve({ ok: false, key: 'lic.badShape' }); }
+      if (sig.length !== 64 || pub.length !== 32) return resolve({ ok: false, key: 'lic.badShape' });
+      window.crypto.subtle.importKey('raw', pub, { name: 'Ed25519' }, false, ['verify']).then(function (key) {
+        return window.crypto.subtle.verify('Ed25519', key, sig, msg).then(function (valid) {
+          resolve({ ok: true, valid: valid, payload: payload });
+        });
+      }).catch(function (err) {
+        var name = err && err.name ? err.name : '';
+        if (name === 'NotSupportedError' || name === 'TypeError') resolve({ ok: false, key: 'lic.noEd25519' });
+        else resolve({ ok: false, key: 'lic.invalid' });
+      });
+    });
+  }
+
+  function applyLicense(payload) {
+    if (payload.product !== 'agent-lineage') return { unlocked: null, key: 'lic.wrongProduct' };
+    if (payload.tier >= 49) { setTier('founder'); return { unlocked: 'founder' }; }
+    if (payload.tier >= 9) { setTier('branch'); return { unlocked: 'branch' }; }
+    return { unlocked: null, key: 'lic.validLow' };
+  }
+
+  function showResult(id, html, cls) {
+    var el = $(id);
+    el.className = 'result' + (cls ? ' ' + cls : '');
+    el.innerHTML = html;
+    el.classList.remove('hidden');
+  }
+
+  function payloadHtml(p) {
+    return '<div><b>' + esc(t('lic.payload')) + '</b>: product=<code>' + esc(p.product) + '</code> · tier=<code>' + esc(p.tier) +
+      '</code> · license_id=<code>' + esc(p.license_id) + '</code>' + (p.issued_at ? ' · issued_at=<code>' + esc(p.issued_at) + '</code>' : '') + '</div>';
+  }
+
+  function verifyLicenseInput() {
+    var raw = $('licInput').value.trim();
+    if (!raw) { showResult('licResult', esc(t('lic.empty')), 'bad'); return; }
+    var env;
+    try { env = JSON.parse(raw); } catch (e) { showResult('licResult', esc(t('lic.badJson')), 'bad'); return; }
+    verifyEd25519License(env).then(function (r) {
+      if (!r.ok) {
+        showResult('licResult', esc(t(r.key || 'lic.invalid')), 'bad');
+        return;
+      }
+      if (!r.valid) { showResult('licResult', esc(t('lic.invalid')), 'bad'); return; }
+      var applied = applyLicense(r.payload);
+      if (applied.unlocked === 'founder') showResult('licResult', esc(t('lic.valid49')) + payloadHtml(r.payload), 'ok');
+      else if (applied.unlocked === 'branch') showResult('licResult', esc(t('lic.valid9')) + payloadHtml(r.payload), 'ok');
+      else if (applied.key === 'lic.wrongProduct') showResult('licResult', esc(t('lic.wrongProduct').replace('{p}', r.payload.product)) + payloadHtml(r.payload), 'bad');
+      else showResult('licResult', esc(t('lic.validLow')) + payloadHtml(r.payload), 'bad');
+    });
+  }
+
+  function unlockWithProKey() {
+    var raw = $('proKey').value.trim().toUpperCase().replace(/\s+/g, '');
+    var msg = $('keyMsg');
+    if (!raw) { msg.className = 'msg err'; msg.textContent = t('key.bad'); return; }
+    var h = L.sha256(raw);
+    if (h === PRO_KEY_HASH || L.sha256(raw.replace(/-/g, '')) === PRO_KEY_HASH) {
+      msg.className = 'msg ok'; msg.textContent = t('key.ok');
+      setTier('branch');
+    } else {
+      msg.className = 'msg err'; msg.textContent = t('key.bad');
+    }
+  }
+
+  function verifyTx() {
+    var sig = $('txSig').value.trim();
+    if (!sig) { showResult('txResult', esc(t('sol.empty')), 'bad'); return; }
+    var tier = parseInt($('txTier').value, 10) || 9;
+    showResult('txResult', esc(t('sol.wait')), '');
+    var body = JSON.stringify({ signature: sig, tier: tier, product: 'agent-lineage' });
+    fetch(WORKER_API + '/api/verify-tx', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: body
+    }).then(function (res) {
+      return res.json().then(function (data) { return { status: res.status, data: data }; });
+    }).then(function (out) {
+      var data = out.data || {};
+      if (out.status === 200 && data.ok) {
+        return verifyEd25519License(data).then(function (check) {
+          if (!check.ok) { showResult('txResult', esc(t(check.key || 'lic.invalid')), 'bad'); return; }
+          if (!check.valid) { showResult('txResult', esc(t('lic.invalid')), 'bad'); return; }
+          var applied = applyLicense(check.payload);
+          if (applied.unlocked === 'founder') showResult('txResult', esc(t('sol.ok49')) + payloadHtml(check.payload), 'ok');
+          else if (applied.unlocked === 'branch') showResult('txResult', esc(t('sol.ok9')) + payloadHtml(check.payload), 'ok');
+          else showResult('txResult', esc(t('sol.verifiedNoUnlock')), 'bad');
+        });
+      }
+      var code = data.code || ('HTTP_' + out.status);
+      var key = 'sol.' + code;
+      var text = (I18N[lang][key] != null || I18N.ko[key] != null) ? t(key) : (data.message || code);
+      showResult('txResult', '✗ <b>' + esc(code) + '</b> — ' + esc(text), 'bad');
+    }).catch(function () {
+      showResult('txResult', esc(t('sol.net')), 'bad');
+    });
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* events                                                              */
+  /* ------------------------------------------------------------------ */
+
+  function loadSample() {
+    state.clan = L.SAMPLE.clan;
+    state.motto = L.SAMPLE.motto;
+    state.nodes = cloneNodes(L.SAMPLE.nodes);
+    state.editingId = null;
+    resetForm();
+    setFormMsg('', ''); hideGate();
+    renderAll();
+  }
+
+  function newClan() {
+    state.clan = lang === 'ko' ? '나의 가문' : 'My Clan';
+    state.motto = '';
+    state.nodes = [];
+    state.editingId = null;
+    resetForm();
+    setFormMsg('', ''); hideGate();
+    renderAll();
+    $('clanName').focus();
+  }
+
+  function wire() {
+    $('clanName').addEventListener('input', function () { state.clan = this.value; renderAll(); });
+    $('clanMotto').addEventListener('input', function () { state.motto = this.value; renderAll(); });
+
+    $('themeBtns').addEventListener('click', function (e) {
+      var b = e.target.closest ? e.target.closest('button[data-theme]') : null;
+      if (!b) return;
+      state.theme = b.getAttribute('data-theme');
+      renderAll();
+    });
+
+    $('loadSample').addEventListener('click', loadSample);
+    $('newClan').addEventListener('click', newClan);
+
+    $('quickFounder').addEventListener('click', function () { quickAdd('founder', 'founder'); });
+    $('quickChild').addEventListener('click', function () { quickAdd('child', 'child'); });
+    $('quickGrand').addEventListener('click', function () { quickAdd('child', 'grand'); });
+
+    $('nParent1').addEventListener('change', function () {
+      if (this.value && ($('nKind').value === 'founder' || $('nKind').value === 'partner')) $('nKind').value = 'child';
+      if (!this.value && !$('nParent2').value && ($('nKind').value === 'child' || $('nKind').value === 'adopted')) $('nKind').value = 'founder';
+    });
+    $('nParent2').addEventListener('change', function () {
+      if (this.value && ($('nKind').value === 'founder' || $('nKind').value === 'partner')) $('nKind').value = 'child';
+    });
+    $('nKind').addEventListener('change', function () {
+      if (this.value === 'founder' || this.value === 'partner') { $('nParent1').value = ''; $('nParent2').value = ''; }
+    });
+
+    $('addBtn').addEventListener('click', submitNode);
+    $('cancelEdit').addEventListener('click', function () { resetForm(); setFormMsg('', ''); hideGate(); renderAll(); });
+
+    $('nodeList').addEventListener('click', function (e) {
+      var tgt = e.target;
+      var ed = tgt.closest ? tgt.closest('[data-edit]') : null;
+      var dl = tgt.closest ? tgt.closest('[data-del]') : null;
+      if (ed) startEdit(ed.getAttribute('data-edit'));
+      else if (dl) deleteNode(dl.getAttribute('data-del'));
+    });
+
+    $('dlJson').addEventListener('click', downloadJson);
+    $('dlMd').addEventListener('click', downloadMd);
+    $('dlSvg').addEventListener('click', downloadSvg);
+    $('dlPng').addEventListener('click', downloadPng);
+    $('cpHash').addEventListener('click', function () { copyText(state.doc.lineage_hash, this); });
+
+    $('proKeyBtn').addEventListener('click', unlockWithProKey);
+    $('proKey').addEventListener('keydown', function (e) { if (e.key === 'Enter') unlockWithProKey(); });
+    $('licVerifyBtn').addEventListener('click', verifyLicenseInput);
+    $('txVerifyBtn').addEventListener('click', verifyTx);
+    $('cpSolAddr').addEventListener('click', function () { copyText('HAP2hUHfCemqhQeUHLFrWczDMapAZCSaDvF43jDQ6oJV', this); });
+
+    $('langKo').addEventListener('click', function () { lang = 'ko'; applyStaticText(); renderAll(); });
+    $('langEn').addEventListener('click', function () { lang = 'en'; applyStaticText(); renderAll(); });
+  }
+
+  function checkoutSetup() {
+    var branchLive = BRANCH_CHECKOUT.indexOf('PLACEHOLDER') < 0;
+    var vipLive = VIP_CHECKOUT.indexOf('PLACEHOLDER') < 0;
+    var branchBtns = [$('buyBranch'), $('topBuy')];
+    branchBtns.forEach(function (a) {
+      if (!a) return;
+      if (branchLive) { a.href = BRANCH_CHECKOUT; a.target = '_blank'; a.rel = 'noopener'; }
+      else { a.removeAttribute('href'); a.setAttribute('disabled', 'disabled'); }
+    });
+    if (!branchLive) $('branchNote').textContent = lang === 'ko' ? '체크아웃 연결 중입니다 — 무료 빌더는 그대로 동작합니다.' : 'Checkout is being connected — the free builder still works.';
+    if (vipLive) { $('buyFounder').href = VIP_CHECKOUT; }
+    else { $('buyFounder').removeAttribute('href'); $('buyFounder').setAttribute('disabled', 'disabled'); }
+  }
+
+  function purchasedBanner() {
+    if (!/[?&]purchased=1/.test(location.search)) return;
+    state.purchased = true;
+    var b = document.createElement('div');
+    b.className = 'wrap';
+    b.innerHTML = '<div class="gate" id="purchasedBanner" style="margin-top:14px">' + t('banner.purchased') + '</div>';
+    var main = document.querySelector('main');
+    main.insertBefore(b, main.firstChild);
+  }
+
+  /* boot */
+  wire();
+  checkoutSetup();
+  loadSample();
+  applyStaticText();
+  renderAll();
+  purchasedBanner();
+})();
+</script>
+</body>
+</html>
