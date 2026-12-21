@@ -327,7 +327,7 @@
     </ul>
     <div class="row">
       <a class="btn primary" id="buyBtn" href="https://buy.polar.sh/polar_cl_8A7dN2NTIcOJY40HkmAgcDmh3afNSziIVDYHl3VXZU4" target="_blank" rel="noopener">Get the $9 pack</a>
-      <span class="empty" id="proNote">Secure checkout by Polar · card or Link · instant download.</span>
+      <span class="empty" id="proNote">One-time $9 · card or Link via Polar. The ZIP (agent-kin Pro pack · v1.0.0) is shown on the confirmation page and emailed to the address you enter; it stays in your Polar customer portal.</span>
     </div>
     <p class="fine">The checker on this page stays free and stays offline. The pack is the part that runs when you are not looking: in the hook, in the commit, and in the file the child is told to read.</p>
   </div>
@@ -1433,7 +1433,7 @@
   var live = CHECKOUT_URL.indexOf('PLACEHOLDER') < 0;
   if (live) {
     [buy, buy2, $('topBuy'), $('footBuy')].forEach(function (a) { if (a) a.href = CHECKOUT_URL; });
-    if (note) note.textContent = 'Secure checkout by Polar · card or Link · instant download.';
+    if (note) note.textContent = 'One-time $9 · card or Link via Polar. The ZIP (agent-kin Pro pack · v1.0.0) is shown on the confirmation page and emailed to the address you enter; it stays in your Polar customer portal.';
   } else {
     [buy, buy2, $('topBuy'), $('footBuy')].forEach(function (a) {
       if (!a) return;
