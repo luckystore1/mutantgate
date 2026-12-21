@@ -1,0 +1,94 @@
+name: Publish to npm
+
+# Publishes mutantgate to npm with OIDC Trusted Publishing (no npm token).
+# Setup once on npmjs.com: mutantgate -> Settings -> Trusted Publisher:
+#   GitHub Actions: luckystore1 / mutantgate / npm-publish.yml (no environment),
+#   "Allow npm publish" checked.
+# The trusted publisher must match this filename exactly; it cannot be edited later.
+
+on:
+  release:
+    types: [published]
+  push:
+    tags:
+      - 'v*.*.*'
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'Build, test and run npm publish with --dry-run (no upload)'
+        required: false
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: npm-publish-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    name: build, test & publish (npm OIDC)
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+
+      - name: Guarantee npm >= 11.5.1 (required for OIDC trusted publishing)
+        run: |
+          npm install -g npm@latest
+          node --version
+          npm --version
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Build
+        run: npm run build
+
+      - name: Test
+        run: npm test
+
+      - name: Verify tag matches package.json version
+        if: github.event_name == 'push' || github.event_name == 'release'
+        run: |
+          PKG_VERSION="$(node -p "require('./package.json').version")"
+          TAG="${GITHUB_REF_NAME#v}"
+          echo "package.json version: ${PKG_VERSION} / tag: ${GITHUB_REF_NAME}"
+          if [ "${PKG_VERSION}" != "${TAG}" ]; then
+            echo "::error::Tag ${GITHUB_REF_NAME} does not match package.json version ${PKG_VERSION}"
+            exit 1
+          fi
+
+      - name: Check whether this version is already published
+        id: registry
+        run: |
+          PKG_VERSION="$(node -p "require('./package.json').version")"
+          if npm view "mutantgate@${PKG_VERSION}" version >/dev/null 2>&1; then
+            echo "published=true" >> "${GITHUB_OUTPUT}"
+            echo "mutantgate@${PKG_VERSION} is already on npm; the publish step will be skipped."
+          else
+            echo "published=false" >> "${GITHUB_OUTPUT}"
+          fi
+
+      - name: Publish to npm (dry run)
+        if: github.event_name == 'workflow_dispatch' && inputs.dry_run
+        run: npm publish --provenance --access public --dry-run
+
+      - name: Publish to npm (OIDC trusted publishing)
+        if: (github.event_name != 'workflow_dispatch' || !inputs.dry_run) && steps.registry.outputs.published != 'true'
+        run: npm publish --provenance --access public
