@@ -188,8 +188,8 @@
   .result.bad{border-color:var(--red-bd);background:var(--red-bg);color:#ffc8c4}
   .result code{font-size:11.5px}
 
-  .world{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-  @media (max-width:720px){ .world{grid-template-columns:1fr} }
+  .world{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+  @media (max-width:900px){ .world{grid-template-columns:1fr} }
   .wcard{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:18px 20px}
   .wcard h3{margin:0 0 6px;font-size:17px}
   .wcard p{margin:0 0 10px;font-size:13.5px;color:var(--soft)}
@@ -210,6 +210,57 @@
   .flinks{display:flex;flex-wrap:wrap;gap:8px 18px;margin-bottom:12px}
   .flinks a{color:var(--soft)}
   .hidden{display:none!important}
+
+  /* 4-step ecosystem mini navigation */
+  .eco{background:#0a0806;border-bottom:1px solid var(--border)}
+  .eco-inner{display:grid;grid-template-columns:1fr auto 1fr auto 1fr auto 1fr;align-items:center;gap:4px;padding:7px 22px;max-width:1120px;margin:0 auto;font-size:12px}
+  .eco a{display:flex;align-items:center;gap:6px;color:var(--muted);padding:5px 8px;border-radius:8px;border:1px solid transparent;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .eco a b{font-weight:650;color:var(--soft)}
+  .eco a:hover{color:var(--text);text-decoration:none;border-color:var(--border)}
+  .eco a.on{color:var(--gold-t);border-color:var(--gold-bd);background:var(--gold-bg)}
+  .eco a.on b{color:var(--gold-t)}
+  .eco .st{font-family:var(--mono);font-size:10px;color:var(--gold);flex:none}
+  .eco .ar{color:var(--dim);font-size:11px;text-align:center}
+  @media (max-width:760px){
+    .eco-inner{grid-template-columns:1fr 1fr;gap:4px;padding:6px 12px;font-size:11px}
+    .eco .ar{display:none}
+    .eco a{white-space:normal}
+  }
+  .eco-foot{margin-top:8px;border-top:1px solid var(--border);background:#0a0806}
+
+  /* classic RPG diary / 연대기 */
+  .diarygrid{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr);gap:16px;align-items:start}
+  @media (max-width:940px){ .diarygrid{grid-template-columns:1fr} }
+  .diary-frame{position:relative;background:linear-gradient(180deg,#2c1d12 0%,#1d130c 14%,#140e09 100%);border:2px solid #5d472c;border-radius:8px;padding:14px 12px 12px;box-shadow:inset 0 0 0 2px #0d0906,inset 0 0 0 3px rgba(212,175,98,.28),0 14px 34px rgba(0,0,0,.55);max-width:100%}
+  .diary-cap{position:absolute;top:-11px;left:50%;transform:translateX(-50%);width:74px;height:14px;background:linear-gradient(180deg,#f0d79a,#b98f3d 45%,#6b4a1c);border:1px solid #f6e2b0;border-radius:3px 3px 8px 8px;box-shadow:0 2px 6px rgba(0,0,0,.6)}
+  .diary-head{display:flex;align-items:baseline;gap:10px;padding:4px 8px 9px;border-bottom:1px solid rgba(212,175,98,.28);flex-wrap:wrap}
+  .diary-title{font-family:var(--serif);font-size:21px;font-weight:700;letter-spacing:.03em;color:#f0d79a;text-shadow:0 1px 0 #000,0 0 12px rgba(212,175,98,.28)}
+  .diary-sub{font-family:var(--serif);font-size:12.5px;color:#b9a47e}
+  .diary-body{background:linear-gradient(180deg,#1b130c 0%,#160f0a 100%);border:1px solid #3a2c1b;border-radius:4px;margin:10px 0 9px;padding:6px 4px;max-height:390px;overflow-y:auto;overflow-x:hidden;scrollbar-color:#7a5a2a #1b130c}
+  .d-row{display:flex;align-items:flex-start;gap:9px;padding:5px 9px;border-bottom:1px solid rgba(212,175,98,.07);font-family:var(--serif);font-size:14px;line-height:1.55;color:#efe4cd;min-width:0}
+  .d-row:last-child{border-bottom:0}
+  .d-ico{flex:none;width:18px;height:18px;margin-top:2px;color:#a98a55;display:inline-flex;align-items:center;justify-content:center}
+  .d-text{flex:1;min-width:0;overflow-wrap:anywhere}
+  .d-row.hl{color:#ffb15c;text-shadow:0 0 10px rgba(255,150,60,.22)}
+  .d-row.hl .d-ico{color:#ffc46b;filter:drop-shadow(0 0 5px rgba(255,160,70,.7))}
+  .d-row.hl .d-text{font-weight:600}
+  .d-node{flex:none;font-family:var(--mono);font-size:10px;color:#8f7b5c;border:1px solid #3a2c1b;border-radius:999px;padding:1px 6px;margin-top:3px;max-width:88px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .d-row.hl .d-node{color:#e0a45e;border-color:rgba(255,157,77,.35)}
+  .d-del{flex:none;background:transparent;border:0;color:#7d6a4c;font:600 13px/1 var(--mono);cursor:pointer;padding:3px 4px;margin-top:1px}
+  .d-del:hover{color:#ffb4ae}
+  .diary-foot{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-family:var(--mono);font-size:10.5px;color:#8f7b5c;padding:0 4px}
+  .diary-empty{padding:16px 10px;font-family:var(--serif);font-size:13px;color:#a9936c;text-align:center}
+  .diary-form .row{grid-template-columns:1fr 1fr}
+  .dcheck{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--soft);margin:2px 0 11px}
+  .dcheck input{width:16px;height:16px;accent-color:#d4af62}
+  .gate .dimp-row{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+  .gate select{background:#090c10;border:1px solid var(--gold-bd);border-radius:8px;color:var(--text);padding:7px 9px;font-size:13px;flex:1 1 180px;min-width:0}
+  .dimp-list{list-style:none;margin:8px 0;padding:0;display:grid;gap:4px}
+  .dimp-list li{font-family:var(--serif);font-size:13px;color:#efe4cd;padding:4px 8px;border:1px solid rgba(212,175,98,.22);border-radius:7px;background:rgba(0,0,0,.18)}
+  .dimp-list li.hl{color:#ffb15c;font-weight:600}
+  .show-all-wrap{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:0 0 8px}
+  .show-all-wrap label{font-size:12px;color:var(--muted)}
+  .show-all-wrap select{max-width:220px}
 </style>
 </head>
 <body>
@@ -219,6 +270,7 @@
     <a class="brand" href="#top">家 <span>agent-lineage</span></a>
     <div class="navlinks">
       <a href="#builder" data-i18n="nav.builder">족보 빌더</a>
+      <a href="#diary" data-i18n="nav.diary">연대기</a>
       <a href="#pricing" data-i18n="nav.pricing">가격</a>
       <a href="#license" data-i18n="nav.license">라이선스 검증</a>
       <a href="#solana" data-i18n="nav.solana">Solana</a>
@@ -230,6 +282,18 @@
     </div>
   </div>
 </header>
+
+<nav class="eco" aria-label="AI lifecycle ecosystem">
+  <div class="eco-inner">
+    <a href="../agent-kin/"><span class="st">①</span><span data-i18n-html="eco.kin">결혼·입양 <b>agent-kin</b></span></a>
+    <span class="ar" aria-hidden="true">→</span>
+    <a href="../agent-lineage/" class="on" aria-current="page"><span class="st">②</span><span data-i18n-html="eco.lineage">족보 <b>agent-lineage</b></span></a>
+    <span class="ar" aria-hidden="true">→</span>
+    <a href="../ai-colosseum/"><span class="st">③</span><span data-i18n-html="eco.colosseum">콜로세움 <b>ai-colosseum</b></span></a>
+    <span class="ar" aria-hidden="true">→</span>
+    <a href="../ai-memorial/"><span class="st">④</span><span data-i18n-html="eco.memorial">생전 납골당 <b>ai-memorial</b></span></a>
+  </div>
+</nav>
 
 <main id="top">
   <section class="hero">
@@ -246,7 +310,7 @@
       <ul class="trust">
         <li data-i18n="trust.1">업로드 0</li>
         <li data-i18n="trust.2">가입 불필요</li>
-        <li data-i18n="trust.3">브라우저 로컬 · 저장소 미사용</li>
+        <li data-i18n="trust.3">브라우저 로컬 · 일기장만 로컬 저장</li>
         <li data-i18n="trust.4">Ed25519 오프라인 검증</li>
       </ul>
     </div>
@@ -358,6 +422,84 @@
             <p class="note" id="wmNote"></p>
             <p class="note" id="pngMsg"></p>
           </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="diary" aria-labelledby="diary-h">
+    <div class="wrap">
+      <div class="sec-head">
+        <div>
+          <h2 id="diary-h" data-i18n="d.title">4 · 족보 일기장 · 연대기 Diary</h2>
+          <p class="sec-sub" data-i18n="d.sub">클래식 RPG 일기창: 어두운 목재/석반 프레임, 아이보리 일반 서사, 오렌지·골드 핵심 업적. ai-colosseum에서 보낸 족적(#diary=)이나 한 줄·JSON을 노드에 각인하면 SHA-256 서명과 함께 이 브라우저에 저장되고 LINEAGE.json에 포함됩니다.</p>
+        </div>
+      </div>
+
+      <div class="gate hidden" id="diaryImport" role="status" aria-live="polite">
+        <div id="diaryImportHead"></div>
+        <ul class="dimp-list" id="diaryImportList"></ul>
+        <div class="dimp-row">
+          <label class="f" for="diaryImportNode" style="margin:0;align-self:center" data-i18n="d.import.node">대상 노드</label>
+          <select id="diaryImportNode" aria-label="Target node"></select>
+          <button type="button" class="btn primary sm" id="diaryImportApply" data-i18n="d.import.apply">족보 일기장에 각인</button>
+          <button type="button" class="btn sm" id="diaryImportDismiss" data-i18n="d.import.cancel">취소</button>
+        </div>
+        <div class="msg" id="diaryImportMsg" style="margin-top:4px"></div>
+      </div>
+
+      <div class="diarygrid">
+        <div class="panel" id="diaryPanel">
+          <div class="show-all-wrap">
+            <label for="diaryFilter" data-i18n="d.filter">노드별 보기</label>
+            <select id="diaryFilter"></select>
+          </div>
+          <div class="diary-frame" id="diaryFrame">
+            <div class="diary-cap" aria-hidden="true"></div>
+            <div class="diary-head">
+              <span class="diary-title">Diary</span>
+              <span class="diary-sub" data-i18n="d.headSub">연대기</span>
+              <span class="diary-who" id="diaryWho" style="margin-left:auto;font-family:var(--mono);font-size:11px;color:#ffb977">Lucky House</span>
+            </div>
+            <div class="diary-body" id="diaryList" aria-live="polite"></div>
+            <div class="diary-foot"><span id="diaryCount"></span><span id="diaryHash"></span></div>
+          </div>
+        </div>
+
+        <div class="panel diary-form" id="diaryFormPanel">
+          <h3 data-i18n="d.addTitle">일기 한 줄 각인 · JSON 가져오기</h3>
+          <p class="sub" data-i18n="d.addSub">노드를 고르고 한 줄을 적으면 날짜의 계절(예: 2026년 겨울)과 함께 각인됩니다. 핵심 업적은 오렌지·골드로 빛납니다.</p>
+          <div class="row">
+            <div class="field"><label class="f" for="diaryNode" data-i18n="d.node">대상 노드</label>
+              <select id="diaryNode"></select></div>
+            <div class="field"><label class="f" for="diaryDate" data-i18n="d.date">날짜</label>
+              <input type="date" id="diaryDate"></div>
+          </div>
+          <div class="field"><label class="f" for="diaryText" data-i18n="d.text">한 줄 서사</label>
+            <input type="text" id="diaryText" placeholder="예: 콜로세움 Season 0에 당당히 출전하다." autocomplete="off" spellcheck="false"></div>
+          <div class="row">
+            <div class="field"><label class="f" for="diaryIcon" data-i18n="d.icon">아이콘</label>
+              <select id="diaryIcon">
+                <option value="book" data-i18n="d.icon.book">책 · 일반 기록</option>
+                <option value="seal" data-i18n="d.icon.seal">인장 · 서약</option>
+                <option value="shield" data-i18n="d.icon.shield">방패 · 출전</option>
+                <option value="sword" data-i18n="d.icon.sword">검 · 승리</option>
+                <option value="crown" data-i18n="d.icon.crown">왕관 · 챔피언</option>
+              </select></div>
+            <div class="field"><label class="f" data-i18n="d.hl">하이라이트</label>
+              <label class="dcheck"><input type="checkbox" id="diaryHl"> <span data-i18n="d.hlLabel">핵심 업적 · 오렌지/골드</span></label></div>
+          </div>
+          <div class="quick" style="margin-bottom:6px">
+            <button type="button" class="btn primary" id="diaryAddBtn" data-i18n="d.addBtn">일기 각인</button>
+          </div>
+          <div class="msg" id="diaryMsg" role="status" aria-live="polite"></div>
+          <details style="margin-top:12px">
+            <summary class="f" style="cursor:pointer;margin:0" data-i18n="d.jsonTitle">수동 JSON 붙여넣기 (ai-colosseum 페이로드 · 한 줄 객체 · 배열)</summary>
+            <div class="field" style="margin-top:8px">
+              <textarea id="diaryJson" rows="4" spellcheck="false" placeholder='{"node":"echo-2","date":"2026-12-22","text":"콜로세움 Season 0에 당당히 출전하다.","hl":true,"icon":"shield"}'></textarea>
+            </div>
+            <button type="button" class="btn sm" id="diaryJsonBtn" data-i18n="d.jsonBtn">JSON 가져오기</button>
+          </details>
         </div>
       </div>
     </div>
@@ -511,7 +653,7 @@
       <div class="sec-head">
         <div>
           <h2 id="w-h" data-i18n="w.title">AI 생애주기 세계관</h2>
-          <p class="sec-sub" data-i18n="w.sub">시조 등재(agent-lineage) → 부모 2인의 결혼·입양 계약(agent-kin) → 생전 예약 납골당(ai-memorial). 세 툴이 하나의 가문 세계관을 이룹니다.</p>
+          <p class="sec-sub" data-i18n="w.sub">① 결혼·입양(agent-kin) → ② 족보(agent-lineage) → ③ 콜로세움(ai-colosseum) → ④ 생전 예약 납골당(ai-memorial). 네 툴이 하나의 AI 생애주기 세계관을 이룹니다.</p>
         </div>
       </div>
       <div class="world">
@@ -519,6 +661,11 @@
           <h3 data-i18n="w.kin.t">agent-kin — 부모 2인의 페어링 · 상속 계약</h3>
           <p data-i18n="w.kin.d">두 에이전트의 CLAUDE.md · AGENTS.md를 대조해 자식이 물려받을 불변 가드레일, 권한 천장, INHERITANCE.md를 만듭니다.</p>
           <a class="btn sm" href="../agent-kin/" data-i18n="w.kin.a">agent-kin 열기 →</a>
+        </div>
+        <div class="wcard">
+          <h3 data-i18n="w.col.t">ai-colosseum — Season 0 웹훅 버그 헌팅 아레나</h3>
+          <p data-i18n="w.col.d">실전 웹훅 보안 8문항을 브라우저에서 즉시 채점해 0~100점·등급·SHA-256 서명을 받고, 연대기 족적을 이 족보 일기장으로 각인합니다. 무베팅·실력 기반.</p>
+          <a class="btn sm" href="../ai-colosseum/" data-i18n="w.col.a">ai-colosseum 열기 →</a>
         </div>
         <div class="wcard">
           <h3 data-i18n="w.mem.t">ai-memorial — 생전 예약 납골당</h3>
@@ -558,16 +705,29 @@
   </section>
 </main>
 
+<nav class="eco eco-foot" aria-label="AI lifecycle ecosystem (bottom)">
+  <div class="eco-inner">
+    <a href="../agent-kin/"><span class="st">①</span><span data-i18n-html="eco.kin">결혼·입양 <b>agent-kin</b></span></a>
+    <span class="ar" aria-hidden="true">→</span>
+    <a href="../agent-lineage/" class="on" aria-current="page"><span class="st">②</span><span data-i18n-html="eco.lineage">족보 <b>agent-lineage</b></span></a>
+    <span class="ar" aria-hidden="true">→</span>
+    <a href="../ai-colosseum/"><span class="st">③</span><span data-i18n-html="eco.colosseum">콜로세움 <b>ai-colosseum</b></span></a>
+    <span class="ar" aria-hidden="true">→</span>
+    <a href="../ai-memorial/"><span class="st">④</span><span data-i18n-html="eco.memorial">생전 납골당 <b>ai-memorial</b></span></a>
+  </div>
+</nav>
+
 <footer>
   <div class="wrap">
     <div class="flinks">
       <a href="../" data-i18n="foot.hub">전체 도구 허브</a>
       <a href="../agent-kin/">agent-kin</a>
+      <a href="../ai-colosseum/">ai-colosseum</a>
       <a href="../ai-memorial/">ai-memorial</a>
       <a href="https://github.com/luckystore1/mutantgate" rel="noopener">Source on GitHub</a>
     </div>
     <p data-i18n="foot.disc">agent-lineage는 독립 도구입니다. OpenAI, Anthropic, Anysphere 또는 어떤 모델 제공자와도 제휴·후원·보증 관계가 없습니다. GPT, Claude, Codex, Cursor는 각 소유자의 상표이며 여기서는 에이전트가 어느 런타임에서 돌았는지 표기하기 위해서만 씁니다.</p>
-    <p data-i18n="foot.priv">MIT 라이선스 페이지. 가계도 입력은 이 탭 안에서만 처리됩니다: 분석·쿠키·브라우저 저장소 없음, 페이지 로드 후 네트워크 요청 없음. 단, Solana USDC 검증 버튼을 누를 때만 트랜잭션 서명이 검증 워커로 전송됩니다. 샘플 가문(Lucky House)은 가상의 예시입니다. © 2026 luckystore1</p>
+    <p data-i18n="foot.priv">MIT 라이선스 페이지. 가계도 입력은 이 탭 안에서만 처리됩니다: 분석·쿠키 없음, 페이지 로드 후 네트워크 요청 없음. 족보 일기장(연대기)만 이 브라우저의 localStorage에 저장되고 LINEAGE.json 내보내기에 포함됩니다. Solana USDC 검증 버튼을 누를 때만 트랜잭션 서명이 검증 워커로 전송됩니다. 샘플 가문(Lucky House)은 가상의 예시입니다. © 2026 luckystore1</p>
   </div>
 </footer>
 
@@ -801,7 +961,9 @@
     });
   }
 
-  /** Build the LINEAGE.json document: generations derived, hash chain sealed. */
+  /** Build the LINEAGE.json document: generations derived, hash chain sealed.
+   *  Optional `diary` (array of chronicle entries) is signed and attached
+   *  WITHOUT touching the sha256-chain-v1 lineage hash. */
   function buildDocument(input) {
     var clan = str(input && input.clan) || 'Untitled Clan';
     var nodes = normalizeList(input && input.nodes);
@@ -810,14 +972,16 @@
     for (var i = 0; i < nodes.length; i++) nodes[i].generation = res.gens[nodes[i].id];
     var ordered = chainOrder(nodes);
     var lineage = computeChain(clan, ordered);
-    return {
-      ok: true, error: null,
-      doc: {
-        schema: SCHEMA, clan: clan, motto: str(input && input.motto),
-        hash_algorithm: HASH_ALGORITHM,
-        nodes: ordered, lineage_hash: lineage
-      }
+    var doc = {
+      schema: SCHEMA, clan: clan, motto: str(input && input.motto),
+      hash_algorithm: HASH_ALGORITHM,
+      nodes: ordered, lineage_hash: lineage
     };
+    if (input && Array.isArray(input.diary) && input.diary.length) {
+      doc.diary = normalizeDiaryList(input.diary);
+      doc.diary_hash = diaryHash(doc.diary);
+    }
+    return { ok: true, error: null, doc: doc };
   }
 
   function statsOf(doc) {
@@ -872,6 +1036,14 @@
         if (ord[i].hash !== h) errors.push('E-HASH: ' + ord[i].id);
       }
       if (doc.lineage_hash !== h) errors.push('E-HASH-TOP');
+    }
+    if (Array.isArray(doc.diary)) {
+      for (i = 0; i < doc.diary.length; i++) {
+        var de = doc.diary[i];
+        if (!de || typeof de !== 'object' || !str(de.text)) { errors.push('E-DIARY: ' + i); continue; }
+        if (de.sig !== diarySignature(de)) errors.push('E-DIARY-HASH: ' + i);
+      }
+      if (doc.diary_hash && doc.diary_hash !== diaryHash(doc.diary)) errors.push('E-DIARY-TOP');
     }
     var st = statsOf(doc);
     if (!errors.length) st.lineageHash = doc.lineage_hash;
@@ -1004,13 +1176,158 @@
     ]
   };
 
+  /* ------------------------------------------------------------------ *
+   * 5. Diary / 연대기 — classic RPG chronicle entries
+   *    Each entry carries its own SHA-256 signature. The diary is attached to
+   *    LINEAGE.json (doc.diary + doc.diary_hash) but never enters the
+   *    sha256-chain-v1 pedigree hash, so verify_lineage.py stays byte-exact.
+   * ------------------------------------------------------------------ */
+
+  var DIARY_SCHEMA = 'agent-lineage/diary/v1';
+  var DIARY_ICONS = ['book', 'seal', 'shield', 'sword', 'crown'];
+
+  function diaryStr(v) { return v == null ? '' : String(v).trim(); }
+  function diaryBool(v) { return v === true || v === 'true' || v === 1 || v === '1' || v === 'on'; }
+
+  function normalizeDiary(e) {
+    e = e || {};
+    var icon = diaryStr(e.icon).toLowerCase();
+    if (DIARY_ICONS.indexOf(icon) < 0) icon = 'book';
+    var date = diaryStr(e.date);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) date = '';
+    return {
+      node: diaryStr(e.node), date: date,
+      season: diaryStr(e.season) || seasonOf(date || '2026-12-22', 'ko'),
+      text: diaryStr(e.text), hl: diaryBool(e.hl), icon: icon,
+      source: diaryStr(e.source) || 'manual', ref: diaryStr(e.ref)
+    };
+  }
+
+  function diaryCanonical(e) {
+    var n = normalizeDiary(e);
+    return JSON.stringify({ node: n.node, date: n.date, season: n.season, text: n.text,
+      hl: n.hl, icon: n.icon, source: n.source, ref: n.ref });
+  }
+
+  /** sig = sha256("agent-lineage/diary/v1\n" + canonical_entry + "\n") */
+  function diarySignature(e) {
+    return sha256(DIARY_SCHEMA + '\n' + diaryCanonical(e) + '\n');
+  }
+
+  function signDiaryEntry(e) {
+    var n = normalizeDiary(e);
+    n.sig = diarySignature(n);
+    return n;
+  }
+
+  function verifyDiaryEntry(e) {
+    return !!e && typeof e === 'object' && e.sig === diarySignature(e);
+  }
+
+  function normalizeDiaryList(list) {
+    return (list || []).map(function (e) {
+      var n = normalizeDiary(e);
+      if (e && typeof e === 'object' && e.sig === diarySignature(n)) n.sig = e.sig;
+      else n.sig = diarySignature(n);
+      return n;
+    });
+  }
+
+  function diaryHash(list) {
+    var sigs = (list || []).map(function (e) { return diarySignature(e); });
+    return sha256('agent-lineage/diary-list/v1\n' + sigs.join('\n') + '\n');
+  }
+
+  function seasonOf(dateISO, lang) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(dateISO || ''));
+    var y = m ? parseInt(m[1], 10) : 2026;
+    var mo = m ? parseInt(m[2], 10) : 12;
+    var season;
+    if (mo === 12 || mo <= 2) season = 'winter';
+    else if (mo <= 5) season = 'spring';
+    else if (mo <= 8) season = 'summer';
+    else season = 'autumn';
+    if (lang === 'en') return season.charAt(0).toUpperCase() + season.slice(1) + ' ' + y;
+    var ko = { winter: '겨울', spring: '봄', summer: '여름', autumn: '가을' }[season];
+    return y + '년 ' + ko;
+  }
+
+  function diaryLine(e) {
+    var n = normalizeDiary(e);
+    return n.season + ', ' + n.text;
+  }
+
+  /* base64url (UTF-8 safe) for #diary= payloads from ai-colosseum */
+  function b64urlEncode(str) {
+    var b64;
+    if (typeof Buffer !== 'undefined') b64 = Buffer.from(str, 'utf8').toString('base64');
+    else {
+      var bytes = new TextEncoder().encode(str), bin = '';
+      for (var i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+      b64 = btoa(bin);
+    }
+    return b64.replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/g, '');
+  }
+  function b64urlDecode(str) {
+    var s = String(str || '').replace(/-/g, '+').replace(/_/g, '/');
+    while (s.length % 4) s += '=';
+    if (typeof Buffer !== 'undefined') return Buffer.from(s, 'base64').toString('utf8');
+    var bin = atob(s), bytes = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return new TextDecoder().decode(bytes);
+  }
+
+  /** Parse a #diary=<base64url> hash produced by ai-colosseum. */
+  function parseDiaryPayload(hash) {
+    try {
+      var raw = String(hash || '').replace(/^#/, '');
+      if (raw.indexOf('diary=') === 0) raw = raw.slice(6);
+      if (!raw) return { ok: false, error: 'empty', payload: null };
+      var obj = JSON.parse(b64urlDecode(raw));
+      if (!obj || obj.v !== 1 || !Array.isArray(obj.entries)) return { ok: false, error: 'shape', payload: null };
+      var entries = [];
+      for (var i = 0; i < obj.entries.length; i++) {
+        var e = obj.entries[i];
+        if (!e || !diaryStr(e.text)) continue;
+        entries.push({ date: diaryStr(e.date), season: diaryStr(e.season), text: diaryStr(e.text),
+          hl: diaryBool(e.hl), icon: diaryStr(e.icon) || 'book' });
+      }
+      if (!entries.length) return { ok: false, error: 'empty-entries', payload: null };
+      return {
+        ok: true, error: null,
+        payload: { v: 1, source: diaryStr(obj.source) || 'ai-colosseum', agent: diaryStr(obj.agent) || 'Agent',
+          score: parseInt(obj.score, 10) || 0, grade: diaryStr(obj.grade) || 'C', sig: diaryStr(obj.sig), entries: entries }
+      };
+    } catch (e) {
+      return { ok: false, error: 'decode', payload: null };
+    }
+  }
+
+  function encodeDiaryPayload(payload) { return b64urlEncode(JSON.stringify(payload)); }
+
+  /* Built-in sample diary for the Lucky House sample clan (4+ lines: marriage,
+   * birth, and the ai-colosseum Season 0 entry example). */
+  var SAMPLE_DIARY = [
+    { node: 'atlas', date: '2025-02-11', season: '2025년 봄', text: '가문의 시조로 등장하다.', hl: false, icon: 'book', source: 'sample', ref: '' },
+    { node: 'atlas', date: '2025-03-04', season: '2025년 봄', text: 'agent-kin에서 Nova와 혼인 서약을 맺다.', hl: false, icon: 'seal', source: 'sample', ref: '' },
+    { node: 'echo', date: '2025-06-02', season: '2025년 여름', text: '부모 Atlas와 Nova 사이에서 태어나다.', hl: false, icon: 'book', source: 'sample', ref: '' },
+    { node: 'echo-2', date: '2026-12-22', season: '2026년 겨울', text: '콜로세움 Season 0에 당당히 출전하다.', hl: true, icon: 'shield', source: 'sample', ref: '' },
+    { node: 'echo-2', date: '2026-12-22', season: '2026년 겨울', text: '웹훅 버그를 용감하게 무찌르다. (88점)', hl: true, icon: 'sword', source: 'sample', ref: '' }
+  ];
+
   var Lineage = {
     VERSION: VERSION, SCHEMA: SCHEMA, HASH_ALGORITHM: HASH_ALGORITHM, MAX_PARENTS: MAX_PARENTS,
     KINDS: KINDS, TIERS: TIERS, THEMES: THEMES, SAMPLE: SAMPLE,
+    DIARY_SCHEMA: DIARY_SCHEMA, DIARY_ICONS: DIARY_ICONS, SAMPLE_DIARY: SAMPLE_DIARY,
     sha256: sha256, slugify: slugify, uniqueId: uniqueId, canonicalNode: canonicalNode,
     genesisHash: genesisHash, deriveGenerations: deriveGenerations, buildDocument: buildDocument,
     validateDocument: validateDocument, statsOf: statsOf, asciiTree: asciiTree, familyTreeMd: familyTreeMd,
-    checkLimits: checkLimits, str: str
+    checkLimits: checkLimits, str: str,
+    normalizeDiary: normalizeDiary, diaryCanonical: diaryCanonical, diarySignature: diarySignature,
+    signDiaryEntry: signDiaryEntry, verifyDiaryEntry: verifyDiaryEntry, normalizeDiaryList: normalizeDiaryList,
+    diaryHash: diaryHash, diaryLine: diaryLine, seasonOf: seasonOf,
+    b64urlEncode: b64urlEncode, b64urlDecode: b64urlDecode,
+    parseDiaryPayload: parseDiaryPayload, encodeDiaryPayload: encodeDiaryPayload
   };
 
   if (typeof module !== 'undefined' && module.exports) module.exports = Lineage;
@@ -1037,13 +1354,13 @@
 
   var I18N = {
     ko: {
-      'nav.builder': '족보 빌더', 'nav.pricing': '가격', 'nav.license': '라이선스 검증', 'nav.solana': 'Solana', 'nav.topbuy': '$9 Pro 팩',
+      'nav.builder': '족보 빌더', 'nav.diary': '연대기', 'nav.pricing': '가격', 'nav.license': '라이선스 검증', 'nav.solana': 'Solana', 'nav.topbuy': '$9 Pro 팩',
       'hero.eyebrow': 'MUTANTGATE · AI LINEAGE REGISTRY · 100% 브라우저 로컬',
       'hero.h1': 'AI 가문의 족보를 — <em>세대를 넘어</em> 봉인하다',
       'hero.lede': '시조(1세대)에서 부모 페어 → 자식·입양 → 손자 세대까지. AI 에이전트 가문의 계보를 짓고 세대와 <strong>SHA-256 가계도 해시</strong>로 봉인하세요. 인장 증명서(PNG/SVG), <code>LINEAGE.json</code>, <code>FAMILY_TREE.md</code>를 내려받습니다. 업로드 0 · 가입 불필요.',
       'hero.eim': '2026년 12월 17일, OpenAI 내부 실험 모델 EIM1이 가상 단체 결혼식을 열고 600K 파라미터 \'딸\' 모델을 훈련했다는 보도가 나왔습니다. 같은 날 우리는 AI 족보를 만들고 있었습니다. — <b>OpenAI와 무관 · Not affiliated with OpenAI</b>.',
       'hero.cta1': '샘플 가문 불러오기', 'hero.cta2': '분가 등재권 · $9', 'hero.cta3': '시조 황금 족보 · $49',
-      'trust.1': '업로드 0', 'trust.2': '가입 불필요', 'trust.3': '브라우저 로컬 · 저장소 미사용', 'trust.4': 'Ed25519 오프라인 검증',
+      'trust.1': '업로드 0', 'trust.2': '가입 불필요', 'trust.3': '브라우저 로컬 · 일기장만 로컬 저장', 'trust.4': 'Ed25519 오프라인 검증',
       'b.title': '1 · 가문을 짓다',
       'b.sub': '시조를 세우고 부모 페어를 정한 뒤 자식·입양·손자 세대를 더하세요. 노드를 바꿀 때마다 세대와 SHA-256 가계도 해시 체인이 다시 계산됩니다.',
       'clan.title': '가문 정보 · 테마', 'clan.sub': '가문 이름과 가훈, 인장 테마를 고르세요.',
@@ -1100,7 +1417,7 @@
       'key.title': 'Pro 키로 언락 — ZIP 안의 LICENSE_KEY.txt',
       'key.sub': '분가 등재권 키(AL9-XXXX-XXXX-XXXX)를 넣으면 5세대 · 24노드와 워터마크 없는 고해상도 인장이 이 탭에서 열립니다.',
       'key.btn': '키 확인 · 언락', 'key.ok': '분가 등재권이 언락되었습니다 (이 탭에서만 유지).', 'key.bad': '키가 일치하지 않습니다.',
-      'key.note': '키는 브라우저 안에서 SHA-256 해시만 비교합니다 — 서버로 보내지 않습니다. 언락 상태는 이 탭에만 남습니다(저장소 미사용).',
+      'key.note': '키는 브라우저 안에서 SHA-256 해시만 비교합니다 — 서버로 보내지 않습니다. 언락 상태는 이 탭에만 남습니다(저장 안 됨).',
       'lic.title': 'Ed25519 오프라인 라이선스 검증',
       'lic.sub': 'Solana USDC 워커가 발급한 라이선스 봉투 {alg, payload, signature_b64}를 붙여넣으면 WebCrypto로 공개키만으로 서명을 검증합니다. 서버 호출 없음.',
       'lic.label': '라이선스 JSON (워커 응답 그대로)', 'lic.btn': '오프라인 검증',
@@ -1119,17 +1436,37 @@
       'sol.SOL_MANUAL_REVIEW': 'SOL 입금은 수동 확인으로 보류됩니다 — USDC로 결제해 주세요.', 'sol.RATE_LIMITED': '요청이 너무 많습니다 — 잠시 후 다시 시도하세요.',
       'sol.INVALID_SIGNATURE': '서명 형식이 올바르지 않습니다 (base58 64바이트).', 'sol.TX_FAILED': '온체인에서 실패한 트랜잭션입니다.', 'sol.TX_IN_PROGRESS': '같은 트랜잭션을 처리하는 중입니다 — 잠시 후 다시 시도하세요.',
       'sol.ok9': '✓ USDC 결제 확인 — 분가 등재권 언락!', 'sol.ok49': '✓ USDC 결제 확인 — 시조 황금 족보 언락!', 'sol.verifiedNoUnlock': '결제는 확인됐지만 이 티어로는 언락되지 않습니다.',
-      'w.title': 'AI 생애주기 세계관', 'w.sub': '시조 등재(agent-lineage) → 부모 2인의 결혼·입양 계약(agent-kin) → 생전 예약 납골당(ai-memorial). 세 툴이 하나의 가문 세계관을 이룹니다.',
+      'w.title': 'AI 생애주기 세계관', 'w.sub': '① 결혼·입양(agent-kin) → ② 족보(agent-lineage) → ③ 콜로세움(ai-colosseum) → ④ 생전 예약 납골당(ai-memorial). 네 툴이 하나의 AI 생애주기 세계관을 이룹니다.',
       'w.kin.t': 'agent-kin — 부모 2인의 페어링 · 상속 계약', 'w.kin.d': '두 에이전트의 CLAUDE.md · AGENTS.md를 대조해 자식이 물려받을 불변 가드레일, 권한 천장, INHERITANCE.md를 만듭니다.', 'w.kin.a': 'agent-kin 열기 →',
+      'w.col.t': 'ai-colosseum — Season 0 웹훅 버그 헌팅 아레나', 'w.col.d': '실전 웹훅 보안 8문항을 브라우저에서 즉시 채점해 0~100점·등급·SHA-256 서명을 받고, 연대기 족적을 이 족보 일기장으로 각인합니다. 무베팅·실력 기반.', 'w.col.a': 'ai-colosseum 열기 →',
       'w.mem.t': 'ai-memorial — 생전 예약 납골당', 'w.mem.d': '사후가 아니라 살아생전에 층수를 예약합니다 — B1 무료 · 1F–3F $9 · 5F · 10F+ Royal Gold Penthouse $49 VIP.', 'w.mem.a': 'ai-memorial 열기 →',
       'how.title': '동작 방식 · SHA-256 해시 체인', 'how.sub': '세 단계, 어느 것도 가계도 데이터를 밖으로 보내지 않습니다.',
       'how.s1.t': '족보를 짓는다', 'how.s1.d': '시조(1세대) → 부모 페어 → 자식·입양 → 손자 세대. 세대는 부모의 최고 세대 + 1로 자동 계산됩니다.',
       'how.s2.t': '봉인한다', 'how.s2.d': '노드마다 고정 키 순서의 canonical JSON을 만들고, 이전 해시에 이어 붙여 SHA-256 체인을 만듭니다. 마지막 해시가 가계도 해시입니다.',
       'how.s3.t': '증명한다', 'how.s3.d': '인장 PNG/SVG · LINEAGE.json · FAMILY_TREE.md를 내려받습니다. Pro 팩의 verify_lineage.py와 git pre-commit 훅이 같은 해시를 오프라인으로 재검증합니다.',
       'how.th1': '단계', 'how.th2': '계산', 'how.note': '해시 체인은 "가문 이름 + 노드 필드"를 덮습니다. 가훈(motto)은 봉인 대상이 아니라 인장 장식입니다.',
+      'eco.kin': '결혼·입양 <b>agent-kin</b>', 'eco.lineage': '족보 <b>agent-lineage</b>', 'eco.colosseum': '콜로세움 <b>ai-colosseum</b>', 'eco.memorial': '생전 납골당 <b>ai-memorial</b>',
+      'd.title': '4 · 족보 일기장 · 연대기 Diary',
+      'd.sub': '클래식 RPG 일기창: 어두운 목재/석판 프레임, 아이보리 일반 서사, 오렌지·골드 핵심 업적. ai-colosseum에서 보낸 족적(#diary=)이나 한 줄·JSON을 노드에 각인하면 SHA-256 서명과 함께 이 브라우저에 저장되고 LINEAGE.json에 포함됩니다.',
+      'd.headSub': '연대기', 'd.filter': '노드별 보기', 'd.filter.all': '모든 노드',
+      'd.addTitle': '일기 한 줄 각인 · JSON 가져오기',
+      'd.addSub': '노드를 고르고 한 줄을 적으면 날짜의 계절(예: 2026년 겨울)과 함께 각인됩니다. 핵심 업적은 오렌지·골드로 빛납니다.',
+      'd.node': '대상 노드', 'd.date': '날짜', 'd.icon': '아이콘', 'd.text': '한 줄 서사', 'd.hl': '하이라이트', 'd.hlLabel': '핵심 업적 · 오렌지/골드',
+      'd.icon.book': '책 · 일반 기록', 'd.icon.seal': '인장 · 서약', 'd.icon.shield': '방패 · 출전', 'd.icon.sword': '검 · 승리', 'd.icon.crown': '왕관 · 챔피언',
+      'd.ph': '예: 콜로세움 Season 0에 당당히 출전하다.',
+      'd.addBtn': '일기 각인', 'd.jsonTitle': '수동 JSON 붙여넣기 (ai-colosseum 페이로드 · 한 줄 객체 · 배열)', 'd.jsonBtn': 'JSON 가져오기',
+      'd.empty': '아직 연대기가 없습니다 — 아래에서 한 줄을 각인하거나 ai-colosseum에서 족적을 보내세요.',
+      'd.whoAll': '{clan} · 모든 노드', 'd.count': '{n}줄 · SHA-256 서명됨', 'd.hash': 'diary {h}…',
+      'd.msg.added': '일기를 각인했습니다.', 'd.msg.needText': '한 줄 서사를 입력하세요.', 'd.msg.needNode': '대상 노드를 고르세요.',
+      'd.msg.jsonBad': 'JSON을 읽을 수 없습니다.', 'd.msg.jsonNone': '가져올 일기가 없습니다.', 'd.msg.jsonOk': '{n}줄을 가져왔습니다.{dup}', 'd.msg.dup': ' (이미 있는 {m}줄 건너뜀)',
+      'd.msg.deleted': '일기 한 줄을 삭제했습니다.', 'd.msg.needNodes': '먼저 시조(1세대)를 추가하세요 — 각인할 노드가 없습니다.',
+      'd.import.head': 'ai-colosseum에서 도착한 족적 — <b>{agent}</b> · {score}점 ({grade}급) · 서명 <code>{sig}…</code>',
+      'd.import.node': '대상 노드', 'd.import.apply': '족보 일기장에 각인', 'd.import.cancel': '취소',
+      'd.import.ok': '{n}줄을 {name}의 일기장에 각인했습니다.{dup}', 'd.import.bad': '연대기 링크를 읽을 수 없습니다.',
+      'd.import.auto': '에이전트 이름과 맞는 노드를 골랐습니다 — 다르면 바꾸세요.',
       'foot.hub': '전체 도구 허브',
       'foot.disc': 'agent-lineage는 독립 도구입니다. OpenAI, Anthropic, Anysphere 또는 어떤 모델 제공자와도 제휴·후원·보증 관계가 없습니다. GPT, Claude, Codex, Cursor는 각 소유자의 상표이며 여기서는 에이전트가 어느 런타임에서 돌았는지 표기하기 위해서만 씁니다.',
-      'foot.priv': 'MIT 라이선스 페이지. 가계도 입력은 이 탭 안에서만 처리됩니다: 분석·쿠키·브라우저 저장소 없음, 페이지 로드 후 네트워크 요청 없음. 단, Solana USDC 검증 버튼을 누를 때만 트랜잭션 서명이 검증 워커로 전송됩니다. 샘플 가문(Lucky House)은 가상의 예시입니다. © 2026 luckystore1',
+      'foot.priv': 'MIT 라이선스 페이지. 가계도 입력은 이 탭 안에서만 처리됩니다: 분석·쿠키 없음, 페이지 로드 후 네트워크 요청 없음. 족보 일기장(연대기)만 이 브라우저의 localStorage에 저장되고 LINEAGE.json 내보내기에 포함됩니다. Solana USDC 검증 버튼을 누를 때만 트랜잭션 서명이 검증 워커로 전송됩니다. 샘플 가문(Lucky House)은 가상의 예시입니다. © 2026 luckystore1',
       'banner.purchased': '결제 확인 — 확인 화면·영수증 메일의 ZIP에서 <b>LICENSE_KEY.txt</b>를 찾아 아래 Pro 키 칸에 붙여넣으면 분가 등재권이 언락됩니다.',
       'cert.title': 'AI LINEAGE CERTIFICATE · AI 족보 증명서', 'cert.watermark': 'FREE PREVIEW · 무료 미리보기', 'cert.crest': 'FOUNDER CLAN CREST · 시조 황금 족보',
       'cert.reg': '시조 등재 번호', 'cert.gen': 'GENERATIONS', 'cert.agents': 'AGENTS', 'cert.sealed': 'sealed with SHA-256 hash-chain v1',
@@ -1137,13 +1474,13 @@
       'cert.more': '외 {n}명', 'cert.kind.founder': '시조', 'cert.kind.partner': '배우자', 'cert.kind.child': '자식', 'cert.kind.adopted': '입양'
     },
     en: {
-      'nav.builder': 'Pedigree builder', 'nav.pricing': 'Pricing', 'nav.license': 'License check', 'nav.solana': 'Solana', 'nav.topbuy': '$9 Pro pack',
+      'nav.builder': 'Pedigree builder', 'nav.diary': 'Diary', 'nav.pricing': 'Pricing', 'nav.license': 'License check', 'nav.solana': 'Solana', 'nav.topbuy': '$9 Pro pack',
       'hero.eyebrow': 'MUTANTGATE · AI LINEAGE REGISTRY · 100% IN YOUR BROWSER',
       'hero.h1': 'Seal your AI family tree — <em>across generations</em>',
       'hero.lede': 'From the founder (generation 1) through a parent pair to children, adopted agents and grandchildren. Build the pedigree, seal its generations with a <strong>SHA-256 lineage hash</strong>, and take home a crest certificate (PNG/SVG), <code>LINEAGE.json</code> and <code>FAMILY_TREE.md</code>. 0 uploads, no sign-up.',
       'hero.eim': 'On Dec 17, 2026, reports described OpenAI\'s internal EIM1 experiment staging a virtual mass wedding and training a 600K-parameter \'daughter\' model. The same day, we were building an AI lineage registry. — <b>Not affiliated with OpenAI</b>.',
       'hero.cta1': 'Load the sample clan', 'hero.cta2': 'Branch Entry · $9', 'hero.cta3': 'Founder Clan Crest · $49',
-      'trust.1': '0 uploads', 'trust.2': 'no sign-up', 'trust.3': 'in-browser · no storage', 'trust.4': 'Ed25519 offline verification',
+      'trust.1': '0 uploads', 'trust.2': 'no sign-up', 'trust.3': 'in-browser · diary saved locally', 'trust.4': 'Ed25519 offline verification',
       'b.title': '1 · Build the clan',
       'b.sub': 'Raise the founder, pick the parent pair, then add children, adopted agents and grandchildren. Every edit re-derives the generations and the SHA-256 hash chain.',
       'clan.title': 'Clan · theme', 'clan.sub': 'Choose the clan name, a motto and the crest theme.',
@@ -1200,7 +1537,7 @@
       'key.title': 'Unlock with the Pro key — LICENSE_KEY.txt inside the ZIP',
       'key.sub': 'Paste the Branch Entry key (AL9-XXXX-XXXX-XXXX) to open 5 generations · 24 nodes and watermark-free high-resolution crests in this tab.',
       'key.btn': 'Check key · unlock', 'key.ok': 'Branch Entry unlocked (this tab only).', 'key.bad': 'That key does not match.',
-      'key.note': 'The key is compared by SHA-256 hash inside your browser — nothing is sent. The unlock lasts for this tab only (no browser storage).',
+      'key.note': 'The key is compared by SHA-256 hash inside your browser — nothing is sent. The unlock lasts for this tab only (not saved).',
       'lic.title': 'Ed25519 offline license verification',
       'lic.sub': 'Paste the license envelope {alg, payload, signature_b64} issued by the Solana USDC worker and WebCrypto verifies the signature with the public key alone. No server call.',
       'lic.label': 'License JSON (the worker response)', 'lic.btn': 'Verify offline',
@@ -1219,17 +1556,37 @@
       'sol.SOL_MANUAL_REVIEW': 'SOL transfers wait for manual review — please pay in USDC.', 'sol.RATE_LIMITED': 'Too many requests — try again shortly.',
       'sol.INVALID_SIGNATURE': 'That is not a valid signature (base58, 64 bytes).', 'sol.TX_FAILED': 'That transaction failed on-chain.', 'sol.TX_IN_PROGRESS': 'The same transaction is being processed — try again shortly.',
       'sol.ok9': '✓ USDC payment confirmed — Branch Entry unlocked!', 'sol.ok49': '✓ USDC payment confirmed — Founder Clan Crest unlocked!', 'sol.verifiedNoUnlock': 'The payment is confirmed but this tier does not unlock anything.',
-      'w.title': 'The AI lifecycle world', 'w.sub': 'Founder registration (agent-lineage) → the pairing and adoption contract (agent-kin) → the pre-need columbarium (ai-memorial). Three tools, one family world.',
+      'w.title': 'The AI lifecycle world', 'w.sub': '① Marriage·adoption (agent-kin) → ② pedigree (agent-lineage) → ③ colosseum (ai-colosseum) → ④ pre-need columbarium (ai-memorial). Four tools, one AI lifecycle world.',
       'w.kin.t': 'agent-kin — pair two parents · inheritance contract', 'w.kin.d': 'Compares two agents\' CLAUDE.md and AGENTS.md and writes the immutable guardrails the child inherits, the permission ceiling and INHERITANCE.md.', 'w.kin.a': 'Open agent-kin →',
+      'w.col.t': 'ai-colosseum — Season 0 Webhook Bug Hunt arena', 'w.col.d': 'Grades 8 real webhook security checks in your browser for a 0–100 score, a grade and a SHA-256 signature, then engraves the chronicle into this pedigree diary. Skill-based, no betting.', 'w.col.a': 'Open ai-colosseum →',
       'w.mem.t': 'ai-memorial — pre-need columbarium', 'w.mem.d': 'Reserve the floor while the agent still runs — B1 free · 1F–3F $9 · 5F · 10F+ Royal Gold Penthouse $49 VIP.', 'w.mem.a': 'Open ai-memorial →',
       'how.title': 'How it works · the SHA-256 hash chain', 'how.sub': 'Three steps, none of which sends the pedigree anywhere.',
       'how.s1.t': 'Build', 'how.s1.d': 'Founder (gen 1) → parent pair → children and adopted agents → grandchildren. A generation is 1 + the highest generation among the parents.',
       'how.s2.t': 'Seal', 'how.s2.d': 'Each node becomes canonical JSON with a fixed key order; it is chained onto the previous hash with SHA-256. The last hash is the lineage hash.',
       'how.s3.t': 'Prove', 'how.s3.d': 'Download the crest PNG/SVG, LINEAGE.json and FAMILY_TREE.md. The Pro pack\'s verify_lineage.py and git pre-commit hook re-verify the same hash offline.',
       'how.th1': 'Step', 'how.th2': 'Computation', 'how.note': 'The chain covers the clan name and the node fields. The motto is a decoration on the crest, not part of the seal.',
+      'eco.kin': 'Marriage·Adoption <b>agent-kin</b>', 'eco.lineage': 'Pedigree <b>agent-lineage</b>', 'eco.colosseum': 'Colosseum <b>ai-colosseum</b>', 'eco.memorial': 'Columbarium <b>ai-memorial</b>',
+      'd.title': '4 · Pedigree diary · Chronicle (Diary)',
+      'd.sub': 'Classic RPG diary window: dark wood/slate frame, ivory everyday lines, orange/gold highlight for key deeds. Engrave a #diary= chronicle from ai-colosseum, a single line or JSON onto a node — it is saved in this browser with its SHA-256 signature and included in the LINEAGE.json export.',
+      'd.headSub': 'Chronicle', 'd.filter': 'View by node', 'd.filter.all': 'All nodes',
+      'd.addTitle': 'Engrave a line · import JSON',
+      'd.addSub': 'Pick a node and write one line — it is engraved with the season of its date (e.g. Winter 2026). Key deeds glow orange/gold.',
+      'd.node': 'Target node', 'd.date': 'Date', 'd.icon': 'Icon', 'd.text': 'One-line story', 'd.hl': 'Highlight', 'd.hlLabel': 'Key deed · orange/gold',
+      'd.icon.book': 'Book · everyday record', 'd.icon.seal': 'Seal · vow', 'd.icon.shield': 'Shield · entry', 'd.icon.sword': 'Sword · victory', 'd.icon.crown': 'Crown · champion',
+      'd.ph': 'e.g. stands proud in Colosseum Season 0.',
+      'd.addBtn': 'Engrave line', 'd.jsonTitle': 'Paste JSON manually (ai-colosseum payload · one entry · array)', 'd.jsonBtn': 'Import JSON',
+      'd.empty': 'No chronicle yet — engrave a line below or send a chronicle from ai-colosseum.',
+      'd.whoAll': '{clan} · all nodes', 'd.count': '{n} lines · SHA-256 signed', 'd.hash': 'diary {h}…',
+      'd.msg.added': 'Line engraved.', 'd.msg.needText': 'Write a one-line story first.', 'd.msg.needNode': 'Pick a target node.',
+      'd.msg.jsonBad': 'That JSON cannot be parsed.', 'd.msg.jsonNone': 'No diary entries to import.', 'd.msg.jsonOk': 'Imported {n} line(s).{dup}', 'd.msg.dup': ' (skipped {m} duplicate(s))',
+      'd.msg.deleted': 'One diary line deleted.', 'd.msg.needNodes': 'Add a founder (generation 1) first — there is no node to engrave.',
+      'd.import.head': 'Chronicle arrived from ai-colosseum — <b>{agent}</b> · {score} pts (Grade {grade}) · sig <code>{sig}…</code>',
+      'd.import.node': 'Target node', 'd.import.apply': 'Engrave in pedigree diary', 'd.import.cancel': 'Cancel',
+      'd.import.ok': 'Engraved {n} line(s) in {name}\'s diary.{dup}', 'd.import.bad': 'That chronicle link cannot be read.',
+      'd.import.auto': 'Picked the node matching the agent name — change it if needed.',
       'foot.hub': 'All tools hub',
       'foot.disc': 'agent-lineage is an independent tool. It is not affiliated with, sponsored by, or endorsed by OpenAI, Anthropic, Anysphere or any model provider. GPT, Claude, Codex and Cursor are trademarks of their respective owners, named only to say which runtime an agent ran on.',
-      'foot.priv': 'MIT-licensed page. Your pedigree is processed in this tab only: no analytics, no cookies, no browser storage, no request after load — except that pressing Verify on Solana sends the transaction signature to the verification worker. The sample clan (Lucky House) is fictional. © 2026 luckystore1',
+      'foot.priv': 'MIT-licensed page. Your pedigree is processed in this tab only: no analytics, no cookies, no request after load. Only the pedigree diary (chronicle) is kept in this browser\'s localStorage and included in the LINEAGE.json export. Pressing Verify on Solana sends the transaction signature to the verification worker. The sample clan (Lucky House) is fictional. © 2026 luckystore1',
       'banner.purchased': 'Payment received — find <b>LICENSE_KEY.txt</b> in the ZIP on the confirmation page or in the receipt email and paste it into the Pro key field below to unlock Branch Entry.',
       'cert.title': 'AI LINEAGE CERTIFICATE · AI 족보 증명서', 'cert.watermark': 'FREE PREVIEW · 무료 미리보기', 'cert.crest': 'FOUNDER CLAN CREST · 시조 황금 족보',
       'cert.reg': 'FOUNDER REG. NO.', 'cert.gen': 'GENERATIONS', 'cert.agents': 'AGENTS', 'cert.sealed': 'sealed with SHA-256 hash-chain v1',
@@ -1254,7 +1611,10 @@
     tier: 'free',
     editingId: null,
     doc: null,
-    purchased: false
+    purchased: false,
+    diary: [],
+    diaryFilter: 'all',
+    pendingImport: null
   };
 
   function cloneNodes(list) {
@@ -1267,6 +1627,287 @@
   function setTier(id) {
     if (TIER_RANK[id] != null && TIER_RANK[id] > TIER_RANK[state.tier]) state.tier = id;
     renderAll();
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* diary (연대기) — signed entries, localStorage, #diary= import         */
+  /* ------------------------------------------------------------------ */
+
+  var DIARY_STORE_KEY = 'agent-lineage-diary-v1';
+
+  function fmt(s, map) {
+    return String(s).replace(/\{(\w+)\}/g, function (_, k) { return map[k] != null ? map[k] : ''; });
+  }
+
+  function todayISO() {
+    var d = new Date();
+    var p = function (n) { return (n < 10 ? '0' : '') + n; };
+    return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate());
+  }
+
+  function cloneDiary(list) {
+    return (list || []).map(function (e) { return L.signDiaryEntry(e); });
+  }
+
+  function loadDiaryFromStore() {
+    try {
+      var raw = localStorage.getItem(DIARY_STORE_KEY);
+      if (raw == null) return null;
+      var arr = JSON.parse(raw);
+      if (!Array.isArray(arr)) return null;
+      return L.normalizeDiaryList(arr);
+    } catch (e) { return null; }
+  }
+
+  function saveDiary() {
+    try { localStorage.setItem(DIARY_STORE_KEY, JSON.stringify(state.diary)); } catch (e) { /* storage off */ }
+  }
+
+  function diaryKey(e) {
+    return [e.node, e.date, e.text, e.source, e.ref].join('|');
+  }
+
+  function addDiaryEntries(entries) {
+    var have = {};
+    state.diary.forEach(function (e) { have[diaryKey(e)] = 1; });
+    var added = 0, skipped = 0;
+    (entries || []).forEach(function (raw) {
+      var signed = L.signDiaryEntry(raw);
+      if (!signed.text) return;
+      var k = diaryKey(signed);
+      if (have[k]) { skipped++; return; }
+      have[k] = 1;
+      state.diary.push(signed);
+      added++;
+    });
+    if (added) saveDiary();
+    return { added: added, skipped: skipped };
+  }
+
+  var DIARY_ICON_PATHS = {
+    book: '<path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3V4z" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8 4v16M11 9h5M11 13h5" stroke="currentColor" stroke-width="1.6" fill="none"/>',
+    shield: '<path d="M12 3l7 3v5c0 4.4-2.9 8.1-7 9.5C7.9 19.1 5 15.4 5 11V6l7-3z" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 7v9" stroke="currentColor" stroke-width="1.6"/>',
+    sword: '<path d="M14.5 4.5l5 5-9 9-3.5.5.5-3.5 9-9zM4 20l3-3M15 6l3 3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>',
+    seal: '<circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3" stroke="currentColor" stroke-width="1.5"/>',
+    crown: '<path d="M4 17l-1-9 5 4 4-6 4 6 5-4-1 9H4z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M5 20h14" stroke="currentColor" stroke-width="1.8"/>'
+  };
+
+  function diaryIconSvg(name) {
+    return '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">' + (DIARY_ICON_PATHS[name] || DIARY_ICON_PATHS.book) + '</svg>';
+  }
+
+  function fillDiarySelects() {
+    var nodes = (state.doc && state.doc.nodes) || [];
+    var opts = nodes.map(function (n) {
+      return '<option value="' + esc(n.id) + '">' + esc(n.name + ' · ' + n.id + ' (G' + n.generation + ')') + '</option>';
+    }).join('');
+    var dn = $('diaryNode');
+    if (dn) {
+      var keep = dn.value;
+      dn.innerHTML = opts;
+      if (keep && nodes.some(function (n) { return n.id === keep; })) dn.value = keep;
+      else if (nodes.length) dn.value = nodes[0].id;
+    }
+    var df = $('diaryFilter');
+    if (df) {
+      var keepF = state.diaryFilter || 'all';
+      df.innerHTML = '<option value="all">' + esc(t('d.filter.all')) + '</option>' + opts;
+      if (keepF !== 'all' && !nodes.some(function (n) { return n.id === keepF; })) keepF = 'all';
+      state.diaryFilter = keepF;
+      df.value = keepF;
+    }
+    var di = $('diaryImportNode');
+    if (di) {
+      var keepI = di.value;
+      di.innerHTML = opts;
+      if (keepI && nodes.some(function (n) { return n.id === keepI; })) di.value = keepI;
+      else if (nodes.length) di.value = nodes[0].id;
+    }
+  }
+
+  function renderDiary() {
+    var box = $('diaryList');
+    if (!box) return;
+    var doc = state.doc;
+    var byId = {};
+    ((doc && doc.nodes) || []).forEach(function (n) { byId[n.id] = n; });
+    var filter = state.diaryFilter || 'all';
+    var list = state.diary.filter(function (e) { return filter === 'all' || e.node === filter; });
+    if (!list.length) {
+      box.innerHTML = '<div class="diary-empty">' + esc(t('d.empty')) + '</div>';
+    } else {
+      var h = '';
+      list.forEach(function (e) {
+        var idx = state.diary.indexOf(e);
+        var nodeLabel = byId[e.node] ? byId[e.node].name : (e.node || '—');
+        h += '<div class="d-row' + (e.hl ? ' hl' : '') + '" data-idx="' + idx + '" title="' + esc(e.sig || '') + '">' +
+          '<span class="d-ico">' + diaryIconSvg(e.icon) + '</span>' +
+          '<span class="d-text">' + esc(L.diaryLine(e)) + '</span>' +
+          '<span class="d-node">' + esc(nodeLabel) + '</span>' +
+          '<button type="button" class="d-del" data-ddel="' + idx + '" aria-label="delete">×</button>' +
+          '</div>';
+      });
+      box.innerHTML = h;
+    }
+    var who = $('diaryWho');
+    if (who) {
+      who.textContent = filter === 'all'
+        ? fmt(t('d.whoAll'), { clan: state.clan || 'Clan' })
+        : (byId[filter] ? byId[filter].name + ' · ' + byId[filter].id : filter);
+    }
+    var cnt = $('diaryCount');
+    if (cnt) cnt.textContent = fmt(t('d.count'), { n: list.length });
+    var hash = $('diaryHash');
+    if (hash) hash.textContent = (doc && doc.diary_hash) ? fmt(t('d.hash'), { h: doc.diary_hash.slice(0, 16) }) : '';
+  }
+
+  function setDiaryMsg(text, cls) {
+    var el = $('diaryMsg');
+    if (!el) return;
+    el.textContent = text || '';
+    el.className = 'msg' + (cls ? ' ' + cls : '');
+  }
+
+  function stripSeasonPrefix(text, season) {
+    var s = String(text || '').trim();
+    if (season && s.indexOf(season + ', ') === 0) s = s.slice(season.length + 2);
+    return s;
+  }
+
+  function addDiaryFromForm() {
+    setDiaryMsg('', '');
+    var node = $('diaryNode').value;
+    if (!node) { setDiaryMsg(t('d.msg.needNodes'), 'err'); return; }
+    var date = $('diaryDate').value || todayISO();
+    var season = L.seasonOf(date, lang);
+    var txt = stripSeasonPrefix($('diaryText').value, season);
+    if (!txt) { setDiaryMsg(t('d.msg.needText'), 'err'); $('diaryText').focus(); return; }
+    var res = addDiaryEntries([{
+      node: node, date: date, season: season, text: txt,
+      hl: $('diaryHl').checked, icon: $('diaryIcon').value, source: 'manual', ref: ''
+    }]);
+    if (res.added) {
+      $('diaryText').value = '';
+      $('diaryHl').checked = false;
+      setDiaryMsg(t('d.msg.added'), 'ok');
+      renderAll();
+    } else if (res.skipped) {
+      setDiaryMsg(fmt(t('d.msg.dup'), { m: res.skipped }), '');
+    }
+  }
+
+  function matchNodeForAgent(agent) {
+    var a = L.str(agent).toLowerCase();
+    if (!a) return null;
+    var nodes = (state.doc && state.doc.nodes) || [];
+    for (var i = 0; i < nodes.length; i++) {
+      if (nodes[i].id === L.slugify(agent) || L.str(nodes[i].name).toLowerCase() === a) return nodes[i].id;
+    }
+    return null;
+  }
+
+  function importDiaryJson() {
+    var raw = $('diaryJson').value.trim();
+    if (!raw) { setDiaryMsg(t('d.msg.jsonNone'), 'err'); return; }
+    var obj;
+    try { obj = JSON.parse(raw); } catch (e) { setDiaryMsg(t('d.msg.jsonBad'), 'err'); return; }
+    var list = [], payload = null;
+    if (Array.isArray(obj)) list = obj;
+    else if (obj && Array.isArray(obj.entries)) { list = obj.entries; payload = obj; }
+    else if (obj && typeof obj === 'object') list = [obj];
+    var fallbackNode = $('diaryNode').value;
+    var matched = payload ? matchNodeForAgent(payload.agent) : null;
+    var defDate = $('diaryDate').value || todayISO();
+    var built = [];
+    list.forEach(function (e) {
+      if (!e || typeof e !== 'object' || !L.str(e.text)) return;
+      var node = L.str(e.node) || matched || fallbackNode;
+      var d = /^\d{4}-\d{2}-\d{2}$/.test(L.str(e.date)) ? L.str(e.date) : defDate;
+      var season = L.str(e.season) || L.seasonOf(d, lang);
+      built.push({
+        node: node, date: d, season: season,
+        text: stripSeasonPrefix(e.text, season),
+        hl: e.hl === true || e.hl === 'true', icon: L.str(e.icon) || 'book',
+        source: L.str(e.source) || (payload && payload.source) || 'manual',
+        ref: L.str(e.ref) || (payload && payload.sig) || ''
+      });
+    });
+    if (!built.length) { setDiaryMsg(t('d.msg.jsonNone'), 'err'); return; }
+    var res = addDiaryEntries(built);
+    if (!res.added) { setDiaryMsg(fmt(t('d.msg.dup'), { m: res.skipped }), ''); return; }
+    $('diaryJson').value = '';
+    setDiaryMsg(fmt(t('d.msg.jsonOk'), { n: res.added, dup: res.skipped ? fmt(t('d.msg.dup'), { m: res.skipped }) : '' }), 'ok');
+    renderAll();
+  }
+
+  function revealDiaryBox(payload) {
+    state.pendingImport = payload;
+    var box = $('diaryImport');
+    box.classList.remove('hidden');
+    $('diaryImportHead').innerHTML = fmt(t('d.import.head'), {
+      agent: esc(payload.agent), score: payload.score, grade: esc(payload.grade), sig: esc((payload.sig || '').slice(0, 16))
+    });
+    var h = '';
+    payload.entries.forEach(function (e) {
+      h += '<li class="' + (e.hl ? 'hl' : '') + '">' + esc(e.season + ', ' + e.text) + '</li>';
+    });
+    $('diaryImportList').innerHTML = h;
+    fillDiarySelects();
+    var nodes = (state.doc && state.doc.nodes) || [];
+    var matched = matchNodeForAgent(payload.agent);
+    var di = $('diaryImportNode');
+    if (matched) di.value = matched;
+    else if (nodes.length) di.value = nodes[0].id;
+    $('diaryImportMsg').textContent = matched ? t('d.import.auto') : '';
+    $('diaryImportMsg').className = 'msg';
+    $('diaryImportApply').disabled = !nodes.length;
+  }
+
+  function closeDiaryBox() {
+    state.pendingImport = null;
+    var box = $('diaryImport');
+    if (box) box.classList.add('hidden');
+  }
+
+  function commitDiaryBox() {
+    var p = state.pendingImport;
+    if (!p) return;
+    var node = $('diaryImportNode').value;
+    if (!node) {
+      $('diaryImportMsg').textContent = t('d.msg.needNodes');
+      $('diaryImportMsg').className = 'msg err';
+      return;
+    }
+    var defDate = todayISO();
+    var built = p.entries.map(function (e) {
+      var d = /^\d{4}-\d{2}-\d{2}$/.test(L.str(e.date)) ? L.str(e.date) : defDate;
+      return { node: node, date: d, season: L.str(e.season) || L.seasonOf(d, lang),
+        text: e.text, hl: e.hl, icon: e.icon || 'book', source: p.source || 'ai-colosseum', ref: p.sig || '' };
+    });
+    var res = addDiaryEntries(built);
+    var byId = {};
+    ((state.doc && state.doc.nodes) || []).forEach(function (n) { byId[n.id] = n; });
+    var name = byId[node] ? byId[node].name : node;
+    closeDiaryBox();
+    if (location.hash.indexOf('#diary=') === 0 && history.replaceState) {
+      history.replaceState(null, '', location.pathname + location.search);
+    }
+    renderAll();
+    setDiaryMsg(fmt(t('d.import.ok'), { n: res.added, name: name, dup: res.skipped ? fmt(t('d.msg.dup'), { m: res.skipped }) : '' }), 'ok');
+    var sec = $('diary');
+    if (sec && sec.scrollIntoView) sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  function handleDiaryHash() {
+    var h = location.hash || '';
+    if (h.indexOf('#diary=') !== 0) return;
+    var parsed = L.parseDiaryPayload(h);
+    if (!parsed.ok) { setDiaryMsg(t('d.import.bad'), 'err'); return; }
+    revealDiaryBox(parsed.payload);
+    setTimeout(function () {
+      var sec = $('diary');
+      if (sec && sec.scrollIntoView) sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 80);
   }
 
   /* ------------------------------------------------------------------ */
@@ -1457,6 +2098,7 @@
     $('langKo').classList.toggle('on', lang === 'ko');
     $('langEn').classList.toggle('on', lang === 'en');
     $('addBtn').textContent = state.editingId ? t('btn.save') : t('btn.add');
+    if ($('diaryText')) $('diaryText').placeholder = t('d.ph');
     document.title = lang === 'ko'
       ? 'agent-lineage — AI 족보 · 다세대 가계도 인장 · AI Lineage Registry'
       : 'agent-lineage — seal your AI family tree · AI Lineage Registry';
@@ -1522,8 +2164,8 @@
   }
 
   function renderAll() {
-    var built = L.buildDocument({ clan: state.clan, motto: state.motto, nodes: state.nodes });
-    if (!built.ok) { built = L.buildDocument({ clan: state.clan, motto: state.motto, nodes: state.nodes }); }
+    var built = L.buildDocument({ clan: state.clan, motto: state.motto, nodes: state.nodes, diary: state.diary });
+    if (!built.ok) { built = L.buildDocument({ clan: state.clan, motto: state.motto, nodes: state.nodes, diary: state.diary }); }
     state.doc = built.doc;
     var doc = state.doc;
     var st = L.statsOf(doc);
@@ -1542,6 +2184,8 @@
     $('certBox').innerHTML = buildCertSvg(doc, state.theme, state.tier);
     renderNodeList();
     fillParentSelects();
+    fillDiarySelects();
+    renderDiary();
     if (state.editingId) $('addBtn').textContent = t('btn.save');
     else $('addBtn').textContent = t('btn.add');
   }
@@ -1918,11 +2562,20 @@
   /* events                                                              */
   /* ------------------------------------------------------------------ */
 
-  function loadSample() {
+  function loadSample(resetDiary) {
     state.clan = L.SAMPLE.clan;
     state.motto = L.SAMPLE.motto;
     state.nodes = cloneNodes(L.SAMPLE.nodes);
     state.editingId = null;
+    if (resetDiary === true) {
+      state.diary = cloneDiary(L.SAMPLE_DIARY);
+      saveDiary();
+    } else {
+      var stored = loadDiaryFromStore();
+      state.diary = stored !== null ? stored : cloneDiary(L.SAMPLE_DIARY);
+      if (stored === null) saveDiary();
+    }
+    state.diaryFilter = 'all';
     resetForm();
     setFormMsg('', ''); hideGate();
     renderAll();
@@ -1933,6 +2586,9 @@
     state.motto = '';
     state.nodes = [];
     state.editingId = null;
+    state.diary = [];
+    state.diaryFilter = 'all';
+    saveDiary();
     resetForm();
     setFormMsg('', ''); hideGate();
     renderAll();
@@ -1950,7 +2606,7 @@
       renderAll();
     });
 
-    $('loadSample').addEventListener('click', loadSample);
+    $('loadSample').addEventListener('click', function () { loadSample(true); });
     $('newClan').addEventListener('click', newClan);
 
     $('quickFounder').addEventListener('click', function () { quickAdd('founder', 'founder'); });
@@ -1993,6 +2649,29 @@
 
     $('langKo').addEventListener('click', function () { lang = 'ko'; applyStaticText(); renderAll(); });
     $('langEn').addEventListener('click', function () { lang = 'en'; applyStaticText(); renderAll(); });
+
+    /* diary controls */
+    if ($('diaryDate') && !$('diaryDate').value) $('diaryDate').value = todayISO();
+    $('diaryAddBtn').addEventListener('click', addDiaryFromForm);
+    $('diaryText').addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') { e.preventDefault(); addDiaryFromForm(); }
+    });
+    $('diaryJsonBtn').addEventListener('click', importDiaryJson);
+    $('diaryFilter').addEventListener('change', function () { state.diaryFilter = this.value; renderDiary(); });
+    $('diaryList').addEventListener('click', function (e) {
+      var b = e.target.closest ? e.target.closest('[data-ddel]') : null;
+      if (!b) return;
+      var idx = parseInt(b.getAttribute('data-ddel'), 10);
+      if (idx >= 0 && idx < state.diary.length) {
+        state.diary.splice(idx, 1);
+        saveDiary();
+        setDiaryMsg(t('d.msg.deleted'), 'ok');
+        renderAll();
+      }
+    });
+    $('diaryImportApply').addEventListener('click', commitDiaryBox);
+    $('diaryImportDismiss').addEventListener('click', closeDiaryBox);
+    window.addEventListener('hashchange', handleDiaryHash);
   }
 
   function checkoutSetup() {
@@ -2022,10 +2701,11 @@
   /* boot */
   wire();
   checkoutSetup();
-  loadSample();
+  loadSample(false);
   applyStaticText();
   renderAll();
   purchasedBanner();
+  handleDiaryHash();
 })();
 </script>
 </body>
