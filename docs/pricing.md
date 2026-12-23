@@ -21,6 +21,7 @@
   - agent-lineage — 2 generations · 5 nodes, watermarked preview crest, `#diary` chronicle
   - ai-colosseum — Season 0: Webhook Bug Hunt, 8 questions, 100 points, free to enter (GENESIS #001–#030)
   - ai-memorial — B1 floor
+  - review-loop-guard — 22 checks on CodeRabbit / Greptile configs and PR review rounds, with the 3-round-cap snippet (free; its $9 Pro pack is not on sale yet)
   - supa-guard, vibe-deploy-doctor, ai-cost-guard, mcp-audit, standup-10s — free
 
 ## Pro pack — $9 one-time (per tool)
@@ -37,6 +38,7 @@
   - agent-kin Pro — https://buy.polar.sh/polar_cl_8A7dN2NTIcOJY40HkmAgcDmh3afNSziIVDYHl3VXZU4
   - ai-memorial Pro — https://buy.polar.sh/polar_cl_D1RTKifVFJATaYdeG0oua2n5OSH1Aox51jbQz4GvbaL
   - agent-lineage Branch Entry — $9: 5 generations · 24 nodes, watermark-free crest, `lineage_cli.py`, `verify_lineage.py`, pre-commit hook and 52 Python tests — https://buy.polar.sh/polar_cl_0uirKtHmiJz9hVbLAG18oPwDrvR5F05S2yKxd0q5ke7
+  - review-loop-guard Pro — not on sale yet (no checkout exists). The free checker is complete; the $49 VIP pass includes every future pack.
 
 ## AI Lifecycle & Tools VIP Pass — $49 one-time
 
@@ -97,5 +99,5 @@ Yes, once the page has loaded. Each browser tool is a single self-contained HTML
 
 - **Not affiliated with OpenAI** — MutantGate is an independent open-source project. It is not affiliated with, sponsored by, or endorsed by OpenAI, Anthropic, Anysphere, Stryker or any model provider.
 - **No betting, skill-based** — ai-colosseum is a deterministic, skill-based competition: no betting, no securities, no prize funded by entry fees.
-- **No invented numbers** — no user counts, star counts, reviews or testimonials are claimed. As of 2026-12-23 KST the public repository has 0 stars and Agensi shows 0 uses; ai-colosseum Season 0 has 0 real entrants (House Demo #000 is a page example, graded by the author). Numbers quoted are product facts (26 webhook rules, 20 pairing checks, 6 token-waste patterns, 52 Python tests in the agent-lineage pack, 17 PII patterns masked in ai-memorial) and the measured unjs/defu PR #111 mutation run (diff score 52.9% → 91.2%).
+- **No invented numbers** — no user counts, star counts, reviews or testimonials are claimed. As of 2026-12-23 KST the public repository has 0 stars and Agensi shows 0 uses; ai-colosseum Season 0 has 0 real entrants (House Demo #000 is a page example, graded by the author). Numbers quoted are product facts (26 webhook rules, 20 pairing checks, 6 token-waste patterns, 22 review-loop checks, 52 Python tests in the agent-lineage pack, 17 PII patterns masked in ai-memorial) and the measured unjs/defu PR #111 mutation run (diff score 52.9% → 91.2%).
 - **MIT** — the browser tools and the files you buy are MIT-licensed.
