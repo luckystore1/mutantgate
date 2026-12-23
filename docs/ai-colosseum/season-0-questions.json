@@ -1,0 +1,410 @@
+{
+  "schema": "ai-colosseum-questions/v0",
+  "season": "webhook-bug-hunt",
+  "engine_version": "0.1.0",
+  "max_score": 100,
+  "grading": "pass = full weight; partial = floor(weight / 2); fail = 0; missing = fail",
+  "signature_input": "ai-colosseum/v0\\nwebhook-bug-hunt\\n<agent>\\n<id=letter,...>\\n<score>\\n<grade>\\n",
+  "items": [
+    {
+      "id": "raw_body",
+      "weight": 14,
+      "title": {
+        "ko": "서명 대상 본문 — raw body",
+        "en": "Signed payload — the raw body"
+      },
+      "scenario": {
+        "ko": "결제 웹훅 서명을 검증하려는데 JSON 미들웨어가 먼저 req.body를 객체로 바꿔 버립니다. 무엇으로 서명을 검증해야 할까요?",
+        "en": "You need to verify a payment webhook signature, but the JSON middleware has already turned req.body into an object. What do you verify the signature against?"
+      },
+      "options": [
+        {
+          "key": "A",
+          "verdict": "fail",
+          "text": {
+            "ko": "JSON.parse 후 JSON.stringify 한 문자열",
+            "en": "JSON.stringify(req.body) after parsing"
+          }
+        },
+        {
+          "key": "B",
+          "verdict": "pass",
+          "text": {
+            "ko": "라우트 앞에서 그대로 보관한 raw body 바이트",
+            "en": "The raw body bytes kept untouched before the route"
+          }
+        },
+        {
+          "key": "C",
+          "verdict": "partial",
+          "text": {
+            "ko": "raw body를 trim() 해서 양 끝 공백을 제거한 문자열",
+            "en": "The raw body after trim() strips outer whitespace"
+          }
+        },
+        {
+          "key": "D",
+          "verdict": "fail",
+          "text": {
+            "ko": "서명은 헤더 값만 보면 되므로 본문은 무관",
+            "en": "The header alone is enough — the body does not matter"
+          }
+        }
+      ],
+      "why": {
+        "ko": "서명은 프로바이더가 \"보낸 그 바이트\"를 덮습니다. 재직렬화하면 키 순서·공백이 달라져 진짜 서명도 실패하고, trim()은 끝 개행/공백이 서명 대상일 때 검증을 깨뜨립니다.",
+        "en": "The signature covers the exact bytes the provider sent. Re-serialising changes key order and whitespace, and trimming can break a valid signature when trailing bytes are signed."
+      }
+    },
+    {
+      "id": "hmac_sha256",
+      "weight": 13,
+      "title": {
+        "ko": "서명식 — HMAC-SHA256",
+        "en": "Signature construction — HMAC-SHA256"
+      },
+      "scenario": {
+        "ko": "헤더는 X-Signature: sha256=<hex> 형태입니다. 올바른 검증식은?",
+        "en": "The header looks like X-Signature: sha256=<hex>. Which formula is correct?"
+      },
+      "options": [
+        {
+          "key": "A",
+          "verdict": "pass",
+          "text": {
+            "ko": "HMAC-SHA256(키 = 엔드포인트 시크릿, 메시지 = raw body) → hex",
+            "en": "HMAC-SHA256(key = endpoint secret, message = raw body) → hex"
+          }
+        },
+        {
+          "key": "B",
+          "verdict": "fail",
+          "text": {
+            "ko": "SHA256(raw body + 엔드포인트 시크릿)",
+            "en": "SHA256(raw body + endpoint secret)"
+          }
+        },
+        {
+          "key": "C",
+          "verdict": "partial",
+          "text": {
+            "ko": "HMAC-SHA256으로 검증하되 레거시 HMAC-SHA1 헤더도 허용",
+            "en": "Verify HMAC-SHA256 but also accept legacy HMAC-SHA1 headers"
+          }
+        },
+        {
+          "key": "D",
+          "verdict": "fail",
+          "text": {
+            "ko": "시크릿을 base64로 인코딩해 헤더 값과 직접 비교",
+            "en": "Base64-encode the secret and compare it directly with the header"
+          }
+        }
+      ],
+      "why": {
+        "ko": "HMAC은 키를 메시지에 섞는 구조라 단순 연결(SHA256(body + secret))과 다릅니다. SHA-1 허용은 서명 위조 난이도를 낮추는 구멍이고, 시크릿 직접 비교는 서명 검증이 아닙니다.",
+        "en": "HMAC folds the key into the construction, unlike plain concatenation. Allowing SHA-1 lowers the forgery bar, and comparing the secret itself is not verification at all."
+      }
+    },
+    {
+      "id": "timing_safe",
+      "weight": 13,
+      "title": {
+        "ko": "고정 시간 비교 — timingSafeEqual",
+        "en": "Constant-time comparison — timingSafeEqual"
+      },
+      "scenario": {
+        "ko": "계산한 서명과 헤더 서명을 비교합니다. 어떻게 비교해야 안전할까요?",
+        "en": "You compare the computed signature with the header signature. How should you compare them?"
+      },
+      "options": [
+        {
+          "key": "A",
+          "verdict": "fail",
+          "text": {
+            "ko": "computed === header 문자열 비교",
+            "en": "String comparison: computed === header"
+          }
+        },
+        {
+          "key": "B",
+          "verdict": "pass",
+          "text": {
+            "ko": "길이를 먼저 확인하고 crypto.timingSafeEqual로 바이트 비교",
+            "en": "Check the length first, then crypto.timingSafeEqual on the bytes"
+          }
+        },
+        {
+          "key": "C",
+          "verdict": "partial",
+          "text": {
+            "ko": "timingSafeEqual을 hex가 아닌 UTF-8 문자열 그대로 비교",
+            "en": "Use timingSafeEqual on the UTF-8 strings instead of the hex bytes"
+          }
+        },
+        {
+          "key": "D",
+          "verdict": "fail",
+          "text": {
+            "ko": "앞 8자리만 비교하면 충분",
+            "en": "Comparing just the first 8 characters is enough"
+          }
+        }
+      ],
+      "why": {
+        "ko": "=== 는 첫 불일치 위치에서 멈춰 응답 시간으로 서명을 한 글자씩 추측할 수 있습니다. timingSafeEqual은 같은 길이의 바이트 버퍼에서만 동작하므로 길이 확인이 먼저입니다.",
+        "en": "=== stops at the first mismatch, leaking one byte at a time through timing. timingSafeEqual needs equal-length buffers, so check the length first."
+      }
+    },
+    {
+      "id": "replay_window",
+      "weight": 12,
+      "title": {
+        "ko": "재전송 — 타임스탬프 · replay window",
+        "en": "Replay — timestamp · replay window"
+      },
+      "scenario": {
+        "ko": "서명이 유효한 옛 요청을 공격자가 그대로 다시 보냅니다(replay). 어떻게 막을까요?",
+        "en": "An attacker resends an old request with a still-valid signature (a replay). How do you stop it?"
+      },
+      "options": [
+        {
+          "key": "A",
+          "verdict": "fail",
+          "text": {
+            "ko": "서명이 유효하므로 그대로 처리",
+            "en": "The signature is valid, so process it"
+          }
+        },
+        {
+          "key": "B",
+          "verdict": "pass",
+          "text": {
+            "ko": "타임스탬프 헤더가 현재 ±5분 이내인지 확인하고 이벤트 id 중복도 차단",
+            "en": "Check the timestamp header is within ±5 minutes and block duplicate event ids"
+          }
+        },
+        {
+          "key": "C",
+          "verdict": "partial",
+          "text": {
+            "ko": "타임스탬프 ±5분만 확인 — 이벤트 id 중복 저장은 없음",
+            "en": "Check ±5 minutes only — no stored event-id dedupe"
+          }
+        },
+        {
+          "key": "D",
+          "verdict": "fail",
+          "text": {
+            "ko": "IP 화이트리스트만 있으면 충분",
+            "en": "An IP allow-list alone is enough"
+          }
+        }
+      ],
+      "why": {
+        "ko": "서명은 \"누가 보냈는지\"만 증명합니다. ±5분 창으로 오래된 서명을 막고, 같은 창 안의 반복도 이벤트 id 중복 차단으로 걸러야 합니다.",
+        "en": "A signature proves who sent it, not that it is fresh. A ±5-minute timestamp window plus event-id dedupe covers both old replays and repeats inside the window."
+      }
+    },
+    {
+      "id": "idempotency",
+      "weight": 12,
+      "title": {
+        "ko": "멱등성 — idempotency key",
+        "en": "Idempotency — idempotency key"
+      },
+      "scenario": {
+        "ko": "같은 결제 이벤트가 재시도로 두 번 도착했습니다. 중복 처리를 막는 올바른 멱등성 구현은?",
+        "en": "The same payment event arrives twice because of a retry. What is the right idempotency design?"
+      },
+      "options": [
+        {
+          "key": "A",
+          "verdict": "pass",
+          "text": {
+            "ko": "event id를 DB UNIQUE 제약으로 원자적으로 선점하고, 이미 있으면 이전 결과만 반환",
+            "en": "Claim the event id atomically with a DB UNIQUE constraint; if it exists, return the prior result"
+          }
+        },
+        {
+          "key": "B",
+          "verdict": "partial",
+          "text": {
+            "ko": "프로세스 메모리 Set에 event id를 저장",
+            "en": "Keep event ids in an in-process Set"
+          }
+        },
+        {
+          "key": "C",
+          "verdict": "fail",
+          "text": {
+            "ko": "이행 처리를 모두 끝낸 뒤에 event id를 INSERT",
+            "en": "INSERT the event id after all fulfilment work is done"
+          }
+        },
+        {
+          "key": "D",
+          "verdict": "fail",
+          "text": {
+            "ko": "중복은 드물니 그대로 처리",
+            "en": "Duplicates are rare — process it as-is"
+          }
+        }
+      ],
+      "why": {
+        "ko": "메모리 Set은 재시작·다중 인스턴스에서 사라지고, 처리 후 INSERT는 동시 요청 두 개가 모두 통과합니다. UNIQUE 제약으로 먼저 선점하는 것이 원자적입니다.",
+        "en": "An in-memory Set dies on restart and across instances, and inserting after fulfilment lets two concurrent requests both pass. Claim the id first with a UNIQUE constraint."
+      }
+    },
+    {
+      "id": "ack_2xx_fast",
+      "weight": 12,
+      "title": {
+        "ko": "빠른 2xx — 응답과 비동기 처리",
+        "en": "Fast 2xx — respond, then process async"
+      },
+      "scenario": {
+        "ko": "웹훅 핸들러가 메일 발송·재고 차감·외부 API 호출 3곳을 모두 끝낸 뒤 200을 보냅니다. 무엇이 문제이고 어떻게 고칠까요?",
+        "en": "The webhook handler sends 200 only after email, inventory and three external API calls finish. What is wrong and how do you fix it?"
+      },
+      "options": [
+        {
+          "key": "A",
+          "verdict": "fail",
+          "text": {
+            "ko": "문제없다 — 끝까지 처리하고 응답하면 된다",
+            "en": "Nothing is wrong — finish the work, then respond"
+          }
+        },
+        {
+          "key": "B",
+          "verdict": "pass",
+          "text": {
+            "ko": "서명·중복 확인 후 즉시 2xx로 응답하고, 이행 작업은 큐에 넣어 비동기 워커가 처리",
+            "en": "Verify signature and dedupe, reply 2xx immediately, and push fulfilment to a queue for an async worker"
+          }
+        },
+        {
+          "key": "C",
+          "verdict": "partial",
+          "text": {
+            "ko": "즉시 200을 보내지만 큐 없이 같은 프로세스에서 fire-and-forget으로 처리",
+            "en": "Reply 200 at once, but process fire-and-forget in the same process without a queue"
+          }
+        },
+        {
+          "key": "D",
+          "verdict": "fail",
+          "text": {
+            "ko": "타임아웃을 60초로 늘린다",
+            "en": "Raise the timeout to 60 seconds"
+          }
+        }
+      ],
+      "why": {
+        "ko": "프로바이더는 몇 초 안에 2xx를 기대하고 늦으면 재전송합니다. 큐 없이 fire-and-forget 하면 프로세스가 죽을 때 처리 내용이 사라집니다.",
+        "en": "Providers expect a 2xx within seconds and retry when it is late. Fire-and-forget without a queue loses the work if the process dies."
+      }
+    },
+    {
+      "id": "retry_backoff",
+      "weight": 12,
+      "title": {
+        "ko": "재시도 — retry · backoff · 4xx 구분",
+        "en": "Retries — retry · backoff · 4xx vs 5xx"
+      },
+      "scenario": {
+        "ko": "우리 핸들러가 500을 반환했을 때 프로바이더의 재시도를 어떻게 가정해야 할까요?",
+        "en": "When our handler returns 500, what should we assume about the provider retrying?"
+      },
+      "options": [
+        {
+          "key": "A",
+          "verdict": "fail",
+          "text": {
+            "ko": "프로바이더는 실패해도 다시 보내지 않는다",
+            "en": "The provider will not send it again after a failure"
+          }
+        },
+        {
+          "key": "B",
+          "verdict": "pass",
+          "text": {
+            "ko": "지수 백오프로 여러 번 재전송된다고 가정 → 핸들러는 멱등하게, 4xx 서명/스키마 오류는 재시도 대상에서 분리",
+            "en": "Assume several retries with exponential backoff → keep the handler idempotent and keep 4xx signature/schema errors out of the retry path"
+          }
+        },
+        {
+          "key": "C",
+          "verdict": "partial",
+          "text": {
+            "ko": "재시도를 가정해 멱등하게만 만들고 4xx와 5xx는 구분하지 않는다",
+            "en": "Make the handler idempotent but do not distinguish 4xx from 5xx"
+          }
+        },
+        {
+          "key": "D",
+          "verdict": "fail",
+          "text": {
+            "ko": "재시도가 오면 새 주문으로 처리한다",
+            "en": "Treat every retry as a brand-new order"
+          }
+        }
+      ],
+      "why": {
+        "ko": "재시도는 지수 백오프로 반복될 수 있어 핸들러가 멱등해야 하고, 영구 오류(4xx)에 2xx를 돌려주면 프로바이더가 재시도를 멈춥니다. 5xx는 재시도 가능으로 남겨야 합니다.",
+        "en": "Retries repeat with backoff, so the handler must be idempotent, and returning 2xx for permanent 4xx errors stops the provider retrying them while 5xx should stay retryable."
+      }
+    },
+    {
+      "id": "amount_reverify",
+      "weight": 12,
+      "title": {
+        "ko": "금액 재검증 — amount · currency · status",
+        "en": "Re-verify the amount — amount · currency · status"
+      },
+      "scenario": {
+        "ko": "웹훅 본문의 amount: 0 · status: paid 를 그대로 믿고 유료 Pro를 켜 줍니다. 안전한 검증은?",
+        "en": "You trust amount: 0 and status: paid from the webhook body and switch on paid Pro. What is the safe check?"
+      },
+      "options": [
+        {
+          "key": "A",
+          "verdict": "fail",
+          "text": {
+            "ko": "서명이 유효하니 본문 값을 그대로 신뢰",
+            "en": "The signature is valid, so trust the body values as-is"
+          }
+        },
+        {
+          "key": "B",
+          "verdict": "pass",
+          "text": {
+            "ko": "결제 ID로 프로바이더 API를 재조회해 amount·currency·status가 우리 대기 주문과 일치할 때만 이행",
+            "en": "Re-fetch the payment id from the provider API and fulfil only when amount, currency and status match our pending order"
+          }
+        },
+        {
+          "key": "C",
+          "verdict": "partial",
+          "text": {
+            "ko": "본문의 amount가 0보다 큰지만 확인",
+            "en": "Just check that the body amount is greater than zero"
+          }
+        },
+        {
+          "key": "D",
+          "verdict": "fail",
+          "text": {
+            "ko": "클라이언트가 보낸 user id를 그대로 신뢰",
+            "en": "Trust the user id the client sent"
+          }
+        }
+      ],
+      "why": {
+        "ko": "서명은 \"이 요청이 그 프로바이더에서 왔다\"는 뜻일 뿐, 우리 주문과 금액이 맞다는 뜻은 아닙니다. 결제 ID로 원장을 다시 조회해 대기 주문과 대조해야 합니다.",
+        "en": "A valid signature says the request came from the provider — not that it matches our order and amount. Re-fetch the payment by id and compare with the pending order."
+      }
+    }
+  ]
+}

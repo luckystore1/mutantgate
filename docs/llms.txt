@@ -3,6 +3,7 @@
 > Local browser tools for AI-built software. Check webhooks, database migrations, reconciliation, agent token burn and outreach before launch and month-end; then the four-stage AI lifecycle — pairing (agent-kin) → lineage and diary (agent-lineage) → arena (ai-colosseum) → memorial (ai-memorial). Free in the browser; $9 once per Pro pack (CLI, pre-commit hook, CI gate); $49 once for the AI Lifecycle & Tools VIP Pass with all 8 packs. Every browser tool runs inside the tab: 0 server uploads, no sign-up, works offline once loaded. MIT-licensed.
 
 Hub: https://luckystore1.github.io/mutantgate/
+Pricing (plain text): https://luckystore1.github.io/mutantgate/pricing.md
 Last updated: 2026-12-23 (KST)
 
 ## Narrative 1 — Ship-safe: the failures that cost money
