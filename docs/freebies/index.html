@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MutantGate Freebies — 댓글 남긴 자료, 전부 여기 있습니다 · Free archive</title>
-<meta name="description" content="댓글에서 약속한 MutantGate 무료 자료를 한 페이지에: WEBHOOK 결제 웹훅 사고 5가지 체크리스트, LINEAGE AI 가문 템플릿, REVIEW-LOOP 3라운드 캡 스니펫. 복사·다운로드·무료 진단기 링크. 제3자 제공 없음 · 업로드 0 · 문의/삭제: mutantgate.hg@gmail.com">
+<meta name="description" content="댓글에서 약속한 MutantGate 무료 자료를 한 페이지에: WEBHOOK 결제 웹훅 사고 5가지 체크리스트, LINEAGE AI 가문 템플릿, REVIEW-LOOP 3라운드 캡 스니펫, DOCKER .env·포트 유출 방어 체크리스트. 복사·다운로드·무료 진단기 링크. 제3자 제공 없음 · 업로드 0 · 문의/삭제: mutantgate.hg@gmail.com">
 <meta property="og:title" content="MutantGate Freebies — 댓글 남긴 자료, 전부 여기 있습니다">
-<meta property="og:description" content="WEBHOOK 체크리스트 · LINEAGE 템플릿 · REVIEW-LOOP 3라운드 캡 — copy, download, and open the free browser tools. 0 server uploads, no sign-up.">
+<meta property="og:description" content="WEBHOOK 체크리스트 · LINEAGE 템플릿 · REVIEW-LOOP 3라운드 캡 · DOCKER .env 방어 체크리스트 — copy, download, and open the free browser tools. 0 server uploads, no sign-up.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://luckystore1.github.io/mutantgate/freebies/">
 <link rel="canonical" href="https://luckystore1.github.io/mutantgate/freebies/">
@@ -205,7 +205,7 @@
     </div>
     <p class="privline"><b>제3자 제공 없음 · 업로드 0 · 문의/삭제: <a href="mailto:mutantgate.hg@gmail.com">mutantgate.hg@gmail.com</a></b><br><span>No third-party sharing · 0 server uploads · Contact / removal: mutantgate.hg@gmail.com</span></p>
     <div class="stats">
-      <div class="stat green"><div class="v">3</div><div class="k">댓글 약속 무료 자료 · freebies</div></div>
+      <div class="stat green"><div class="v">4</div><div class="k">댓글 약속 무료 자료 · freebies</div></div>
       <div class="stat blue"><div class="v">0 bytes</div><div class="k">서버로 올라가는 파일 · uploaded</div></div>
       <div class="stat"><div class="v">$0</div><div class="k">진단기·빌더 무료 · free in the browser</div></div>
       <div class="stat amber"><div class="v">$9 → $49</div><div class="k">Pro 팩 8종 라이브 · VIP 전 팩 포함</div></div>
@@ -218,7 +218,7 @@
     <div class="sec-head">
       <div>
         <h2 id="archive-h">댓글 무료 자료 아카이브 <span class="en">Comment freebie archive</span></h2>
-        <p class="sec-sub">댓글에 <code>WEBHOOK</code> · <code>LINEAGE</code> · <code>REVIEW-LOOP</code>을 남긴 분께 보낸 자료 그대로입니다. 복사하거나 <code>.md</code>로 내려받으세요. <span>Copy or download — no sign-up, no upload.</span></p>
+        <p class="sec-sub">댓글에 <code>WEBHOOK</code> · <code>LINEAGE</code> · <code>REVIEW-LOOP</code> · <code>DOCKER</code>을 남긴 분께 보낸 자료 그대로입니다. 복사하거나 <code>.md</code>로 내려받으세요. <span>Copy or download — no sign-up, no upload.</span></p>
       </div>
     </div>
 
@@ -397,6 +397,163 @@ reviews:
         </div>
       </article>
 
+      <article class="fb" id="freebie-docker">
+        <div class="fb-top"><span class="kw">DOCKER</span><span class="pill free">Free · 무료</span></div>
+        <h3>Docker · .env 유출 방어 체크리스트</h3>
+        <p class="fb-en">Docker &amp; .env leak defense — .dockerignore, runtime env injection, and DB ports</p>
+        <p class="fb-desc"><code>Dockerfile</code>에 <code>COPY . .</code>가 있고 루트에 <code>.dockerignore</code>가 없으면 <code>.env</code>가 이미지에 그대로 들어갑니다. 5항목 체크리스트와 복붙용 <code>.dockerignore</code> 전문입니다.</p>
+        <pre class="snip" id="snip-docker" tabindex="0" aria-label="DOCKER Docker · .env 유출 방어 체크리스트"># Docker · .env 유출 방어 체크리스트 (5항목)
+
+`shorts-03-docker-env-leak.mp4` 에서 "댓글에 DOCKER"로 약속한 무료 체크리스트입니다.
+Git은 깨끗한데 Docker 이미지나 열린 포트로 키가 새는 경우를 막는 순서입니다. 위에서부터 5분이면 확인할 수 있습니다.
+
+&gt; **이미 노출됐다면 순서가 다릅니다.** `.dockerignore`를 고치기 전에 노출된 키를 먼저 회전(재발급)하세요. 이미 푸시한 이미지와 이미 받아간 사람은 되돌릴 수 없고, 이미지 레이어에 들어간 파일은 이미지를 지워도 레이어에 남습니다.
+
+- [ ] **1. `.dockerignore`에 `.env`와 비밀 파일을 넣었나요?**
+  `Dockerfile`에 `COPY . .`가 있고 루트에 `.dockerignore`가 없으면 `.env`·`*.pem`·SSH 개인키까지 빌드 컨텍스트에 들어가 이미지로 복사됩니다. 아래 파일을 프로젝트 루트에 그대로 붙여넣으세요. (`!` 예외 규칙은 마지막에 일치하는 줄이 이깁니다. `.env.example`만 남기려면 `!.env.example`을 `.env.*` 아래에 두세요.)
+- [ ] **2. 빌드한 이미지 안에 `.env`가 없나요?**
+  `.dockerignore`를 고친 뒤에는 이미지를 새로 빌드하고 안을 직접 확인합니다. `docker run --rm app ls -la /app/.env` 가 "No such file or directory"면 통과입니다. 이미 푸시한 이미지는 태그를 지우고 새로 빌드해 올립니다.
+- [ ] **3. `.env`는 실행할 때만 주입하나요?**
+  이미지·깃에는 키 이름만 있는 `.env.example`을 두고, 실제 값은 `docker run --env-file .env`, Compose의 `env_file:`, 또는 클라우드 시크릿 매니저로 실행 시점에 넣습니다. `.gitignore`에 `.env`가 있는지도 한 번 더 확인하세요.
+- [ ] **4. 클라우드 경고 메일이 살아 있나요?**
+  예산 알림·이상 사용량 알림이 등록된 주소로 실제 도착하는지, 스팸함에 들어가지 않는지 확인합니다. 밤에 메일을 볼 수 없다면 지출 한도(하드 리밋)를 걸어 두세요. 경고 메일 한 통을 놓친 사이 사용량이 늘면 다음 날 청구액이 크게 불어납니다.
+- [ ] **5. SSH 포트만 바꾸고 끝내지 않았나요?**
+  SSH 포트를 22에서 2222로 옮겨도 DB 포트가 `0.0.0.0/0`에 열려 있으면 소용없습니다. 보안그룹·방화벽에서 5432(PostgreSQL)·3306(MySQL)·6379(Redis)·27017(MongoDB)·1433(SQL Server)이 외부에 열려 있지 않은지 확인하고, 내부망·VPC·VPN에서만 접근하게 막으세요. SSH는 포트 변경보다 키 인증, 비밀번호 로그인 금지, 접속 가능 IP 제한이 먼저입니다.
+
+---
+
+## 1. 복붙용 `.dockerignore`
+
+프로젝트 루트의 `Dockerfile` 옆에 `.dockerignore` 파일을 만들고 그대로 붙여넣으세요.
+
+```gitignore
+# .dockerignore - build context에서 비밀 파일과 로컬 찌꺼기 빼기
+
+# secrets / local env
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+id_rsa
+id_rsa.*
+id_ed25519
+id_ed25519.*
+*.crt
+
+# git / local junk
+.git
+.gitignore
+.gitattributes
+node_modules
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.DS_Store
+
+# local data / caches / logs
+*.sqlite
+*.sqlite3
+*.db
+*.log
+coverage
+.nyc_output
+.cache
+.vercel
+.netlify
+__pycache__
+*.pyc
+.venv
+venv
+```
+
+확인 명령:
+
+```bash
+# 이미지 안에 .env가 있는지 직접 확인 (없으면 "No such file or directory")
+docker run --rm --entrypoint sh &lt;이미지&gt; -c 'ls -la /app/.env'
+```
+
+## 2. `.env.example` (커밋해도 되는 파일)과 `.env` (절대 커밋 안 하는 파일)
+
+`.env.example`에는 키 이름만 두고 값은 비워 둡니다. 실제 `.env`에는 값이 들어가므로 `.gitignore`와 `.dockerignore` 둘 다에서 빼 주세요.
+
+```bash
+# .env.example - 이 파일만 커밋
+NODE_ENV=production
+PORT=3000
+DATABASE_URL=postgres://app:CHANGE_ME@db.internal:5432/app
+SESSION_SECRET=CHANGE_ME
+
+# .env - 로컬·서버에만 두는 파일 (커밋·이미지 금지)
+NODE_ENV=production
+PORT=3000
+DATABASE_URL=postgres://app:&lt;실제 비밀번호&gt;@db.internal:5432/app
+SESSION_SECRET=&lt;실제 랜덤 값&gt;
+```
+
+`.gitignore`에 최소 이 두 줄이 있는지 확인:
+
+```gitignore
+.env
+.env.*
+!.env.example
+```
+
+실행할 때 주입하는 예:
+
+```bash
+# 이미지에는 값이 없고, 실행할 때만 환경 변수를 넣습니다
+docker run --rm --env-file .env -p 127.0.0.1:3000:3000 &lt;이미지&gt;
+```
+
+Compose를 쓴다면 `environment:`에 값을 적는 대신 `env_file: .env`를 씁니다.
+
+## 3. SSH · DB 포트 확인
+
+서버에서 실제로 어느 주소에 열려 있는지 봅니다.
+
+```bash
+# 0.0.0.0이나 :: 로 들으면서 외부에 열린 포트가 있으면 점검 대상
+ss -tulpn
+
+# DB가 localhost에만 바인딩돼 있는지 (예: PostgreSQL listen_addresses, MySQL bind-address, Redis bind + protected-mode yes)
+# 외부에서 DB 포트가 열렸는지 (filtered / closed 면 통과)
+nmap -Pn -p 5432,3306,6379,27017,1433 &lt;서버IP&gt;
+
+# Docker에서 포트를 열 때는 호스트 주소를 127.0.0.1로 못 박는다
+docker run -p 127.0.0.1:5432:5432 postgres:16
+```
+
+- `docker run -p 5432:5432` 처럼 호스트 주소를 생략하면 Docker가 기본으로 모든 주소(`0.0.0.0`, `[::]`)에 포트를 엽니다. `-p 127.0.0.1:5432:5432`처럼 loopback으로 묶으면 호스트 밖에서 접근할 수 없습니다.
+- Linux에서 Docker가 연 포트는 `ufw` 규칙을 거치지 않고 NAT로 먼저 전달됩니다. "ufw를 켰으니 괜찮다"가 아니라 보안그룹·방화벽·바인딩 주소를 직접 확인하세요.
+- SSH: `PasswordAuthentication no`, `PermitRootLogin no`, 키 인증만 허용, 보안그룹의 SSH 인바운드는 내 IP·VPN·배스천에서만.
+
+## 4. 무료 점검 도구
+
+- 무료 자료 아카이브(댓글 키워드 자료 모음): &lt;https://luckystore1.github.io/mutantgate/freebies/#archive&gt;
+- 무료 브라우저 점검기 `vibe-deploy-doctor` (업로드 없이 탭에서 실행): &lt;https://luckystore1.github.io/mutantgate/vibe-deploy-doctor/&gt;. `.env.example`·파일 목록·설정을 붙여넣으면 시크릿 스캔과 localhost URL·lockfile 규칙을 1초 안에 봅니다. `.env`가 git에 추적되는지(VDD001)까지 보는 전체 6규칙 스킬은 Agensi에 무료로 공개돼 있습니다.
+- 이 체크리스트는 Docker 이미지 안의 `.env`와 보안그룹 포트를 사람이 직접 확인하는 순서이며, 자동 스캐너가 아닙니다.
+
+## 참고 (공식 문서)
+
+- Docker Docs, Build context (`.dockerignore` 문법과 `!` 예외): &lt;https://docs.docker.com/build/concepts/context/&gt;
+- Docker Docs, Port publishing and mapping (`-p` 기본이 `0.0.0.0` 바인딩, `127.0.0.1`로 제한): &lt;https://docs.docker.com/engine/network/port-publishing&gt;
+- Docker Docs, Packet filtering and firewalls (Docker와 ufw는 함께 쓰기 어려움): &lt;https://docs.docker.com/engine/network/packet-filtering-firewalls&gt;
+- 포트 번호는 기본 포트 기준입니다: PostgreSQL 5432, MySQL 3306, Redis 6379, MongoDB 27017, SQL Server 1433.</pre>
+        <div class="fb-actions">
+          <button class="btn sm primary" type="button" data-copy="docker">복사 · Copy</button>
+          <button class="btn sm" type="button" data-dl="docker">↓ .md 다운로드</button>
+          <span class="copy-status" data-status="docker" role="status" aria-live="polite"></span>
+        </div>
+        <div class="fb-links">
+          <a class="btn sm" href="../vibe-deploy-doctor/?utm_source=freebies&amp;utm_medium=archive&amp;utm_campaign=freebies_hub">무료 브라우저 점검기 · Open vibe-deploy-doctor <span class="arr">→</span></a>
+          <span class="meta">5 checks · .dockerignore · 0 uploads · MIT</span>
+        </div>
+      </article>
+
     </div>
   </div>
 </section>
@@ -416,7 +573,7 @@ reviews:
         <h3>무료 진단기 + 체크리스트</h3>
         <p class="tier-desc">브라우저 탭 안에서 전체 규칙 실행 · 가입 없음 · 서버 업로드 0 · MIT.</p>
         <ul class="checks">
-          <li>이 페이지의 체크리스트·템플릿 3종 — 복사·다운로드</li>
+          <li>이 페이지의 체크리스트·템플릿 4종 — 복사·다운로드</li>
           <li><a href="../webhook-guard/">webhook-guard</a> — 26 rules · 결제 웹훅 1초 진단</li>
           <li><a href="../review-loop-guard/">review-loop-guard</a> — 22 checks · 3라운드 캡 스니펫</li>
           <li><a href="../agent-lineage/">agent-lineage</a> — 2세대 · 5노드 · SHA-256 족보</li>
@@ -583,7 +740,8 @@ reviews:
   var SNIPPETS = {
     webhook: { el: 'snip-webhook', file: 'mutantgate-webhook-checklist-5.md' },
     lineage: { el: 'snip-lineage', file: 'mutantgate-lineage-template.md' },
-    review: { el: 'snip-review', file: 'mutantgate-review-loop-3round.md' }
+    review: { el: 'snip-review', file: 'mutantgate-review-loop-3round.md' },
+    docker: { el: 'snip-docker', file: 'mutantgate-docker-env-checklist.md' }
   };
   function snippetText(key){
     var node = document.getElementById(SNIPPETS[key].el);
