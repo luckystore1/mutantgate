@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MutantGate Freebies — 댓글 남긴 자료, 전부 여기 있습니다 · Free archive</title>
+<meta name="description" content="댓글에서 약속한 MutantGate 무료 자료를 한 페이지에: WEBHOOK 결제 웹훅 사고 5가지 체크리스트, LINEAGE AI 가문 템플릿, REVIEW-LOOP 3라운드 캡 스니펫. 복사·다운로드·무료 진단기 링크. 제3자 제공 없음 · 업로드 0 · 문의/삭제: mutantgate.hg@gmail.com">
+<meta property="og:title" content="MutantGate Freebies — 댓글 남긴 자료, 전부 여기 있습니다">
+<meta property="og:description" content="WEBHOOK 체크리스트 · LINEAGE 템플릿 · REVIEW-LOOP 3라운드 캡 — copy, download, and open the free browser tools. 0 server uploads, no sign-up.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://luckystore1.github.io/mutantgate/freebies/">
+<link rel="canonical" href="https://luckystore1.github.io/mutantgate/freebies/">
+<meta name="theme-color" content="#0b0e14">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%230b0e14'/%3E%3Ctext x='50' y='68' font-family='monospace' font-size='54' fill='%233fb950' text-anchor='middle'%3EM%3C/text%3E%3C/svg%3E">
+<style>
+  :root{
+    --bg:#0b0e14; --bg2:#0e131c; --card:#121722; --card2:#0e131c; --border:#232b3b; --border2:#34425a;
+    --text:#e6edf3; --soft:#c9d1d9; --muted:#8b949e; --dim:#6e7a8a;
+    --green:#3fb950; --green-bg:rgba(63,185,80,.12); --green-bd:rgba(63,185,80,.38);
+    --blue:#58a6ff; --blue-bg:rgba(88,166,255,.10); --blue-bd:rgba(88,166,255,.35);
+    --amber:#d29922; --amber-t:#e5b45a; --amber-bg:rgba(210,153,34,.10); --amber-bd:rgba(210,153,34,.42);
+    --red:#f85149; --purple:#bc8cff;
+    --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;
+    --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth;scroll-padding-top:76px}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:var(--sans);line-height:1.6;-webkit-font-smoothing:antialiased}
+  a{color:var(--blue);text-decoration:none}
+  a:hover{text-decoration:underline}
+  code,kbd,pre{font-family:var(--mono)}
+  .wrap{max-width:1120px;margin:0 auto;padding:0 22px}
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+  /* header */
+  header.site{position:sticky;top:0;z-index:30;background:rgba(11,14,20,.86);backdrop-filter:blur(10px);border-bottom:1px solid var(--border)}
+  .nav{display:flex;align-items:center;gap:20px;height:60px}
+  .brand{font-family:var(--mono);font-weight:800;letter-spacing:-.02em;color:var(--text);font-size:17px;white-space:nowrap}
+  .brand span{color:var(--green)}
+  .brand:hover{text-decoration:none}
+  .navlinks{display:flex;align-items:center;gap:20px;margin-left:auto}
+  .navlinks a{color:var(--muted);font-size:13.5px;white-space:nowrap}
+  .navlinks a:hover{color:var(--text);text-decoration:none}
+  .navlinks a.navcta{color:var(--text);border:1px solid var(--green-bd);background:var(--green-bg);border-radius:8px;padding:5px 11px;font-weight:600}
+  .navlinks a.navcta:hover{border-color:var(--green);text-decoration:none}
+
+  /* hero */
+  .hero{padding:64px 0 8px;background:radial-gradient(820px 380px at 50% -120px,rgba(63,185,80,.15),transparent 65%),radial-gradient(640px 320px at 85% 0,rgba(88,166,255,.08),transparent 70%)}
+  .eyebrow{display:inline-flex;align-items:center;gap:8px;font-family:var(--mono);font-size:12px;font-weight:600;letter-spacing:.05em;color:var(--green);border:1px solid var(--green-bd);background:var(--green-bg);border-radius:999px;padding:6px 13px;margin:0 0 20px}
+  h1{font-size:clamp(34px,5.8vw,58px);line-height:1.06;letter-spacing:-.035em;margin:0 0 12px;font-weight:800;max-width:18em;word-break:keep-all}
+  h1 em{font-style:normal;color:var(--green)}
+  .lede-en{font-size:clamp(15px,1.7vw,17.5px);color:var(--muted);margin:0 0 12px;font-weight:600;letter-spacing:-.01em}
+  .lede{font-size:clamp(15px,1.8vw,18px);color:var(--soft);max-width:56em;margin:0;word-break:keep-all}
+  .lede strong{color:var(--text);font-weight:650}
+  .cta{display:flex;flex-wrap:wrap;gap:10px;margin:26px 0 0}
+  .privline{display:inline-block;margin:18px 0 0;padding:10px 14px;border:1px solid var(--border);background:rgba(18,23,34,.75);border-radius:10px;font-size:12.5px;color:var(--soft);line-height:1.55}
+  .privline b{color:var(--text);font-weight:650}
+  .privline span{color:var(--muted);font-size:11.5px}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:10px 15px;border-radius:10px;font-weight:650;font-size:14px;line-height:1.3;border:1px solid var(--border);background:#161d29;color:var(--text);transition:border-color .15s,background .15s;text-align:center;cursor:pointer}
+  .btn:hover{text-decoration:none;border-color:var(--border2);background:#1c2434}
+  .btn.primary{background:#238636;border-color:#2ea043;color:#fff}
+  .btn.primary:hover{background:#2ea043;border-color:#2ea043}
+  .btn.pro{background:transparent;border-color:var(--amber-bd);color:var(--amber-t)}
+  .btn.pro:hover{background:var(--amber-bg);border-color:rgba(210,153,34,.7)}
+  .btn.sm{padding:7px 11px;font-size:13px}
+  .btn .arr{opacity:.8}
+
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:26px 0 0}
+  .stat{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:16px 18px}
+  .stat .v{font-family:var(--mono);font-size:25px;font-weight:800;letter-spacing:-.02em;line-height:1.2}
+  .stat .k{font-size:12.5px;color:var(--muted);margin-top:2px}
+  .stat.green .v{color:var(--green)} .stat.blue .v{color:var(--blue)} .stat.amber .v{color:var(--amber-t)}
+
+  /* sections */
+  section{padding:60px 0 0}
+  .sec-head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px 24px;margin:0 0 22px}
+  h2{font-size:clamp(22px,3vw,30px);letter-spacing:-.02em;line-height:1.2;margin:0}
+  h2 .en{display:block;font-family:var(--mono);font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:600;margin-top:6px}
+  .sec-sub{color:var(--muted);font-size:15px;margin:7px 0 0;max-width:60em;word-break:keep-all}
+  .sec-sub span{color:var(--dim);font-size:13px}
+
+  /* freebie cards */
+  .freebies{display:grid;gap:18px}
+  .freebies>*{min-width:0}
+  .fb{background:linear-gradient(180deg,#141b27,#10151e);border:1px solid var(--border);border-radius:18px;padding:22px}
+  .fb-top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:0 0 12px}
+  .kw{font-family:var(--mono);font-size:12.5px;font-weight:800;letter-spacing:.08em;color:var(--green);border:1px solid var(--green-bd);background:var(--green-bg);border-radius:7px;padding:4px 10px}
+  .pill{font-size:11px;font-weight:700;letter-spacing:.02em;border-radius:999px;padding:3px 9px;white-space:nowrap}
+  .pill.free{color:var(--green);border:1px solid var(--green-bd);background:var(--green-bg)}
+  .fb h3{margin:0 0 3px;font-size:21px;letter-spacing:-.02em;line-height:1.3}
+  .fb-en{margin:0 0 8px;font-size:13px;color:var(--muted);font-weight:600}
+  .fb-desc{margin:0;font-size:13.5px;color:var(--muted);line-height:1.6;word-break:keep-all}
+  .snip{background:#090c10;border:1px solid var(--border);border-radius:10px;padding:14px 16px;margin:13px 0 0;font-size:12.5px;line-height:1.65;color:var(--soft);white-space:pre-wrap;overflow-wrap:anywhere;max-height:340px;overflow-y:auto;max-width:100%}
+  .snip:focus-visible,.btn:focus-visible,.tab:focus-visible,.search input:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+  .fb-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:12px 0 0}
+  .copy-status{font-size:12.5px;color:var(--green);min-height:1.2em}
+  .fb-links{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:12px 0 0}
+  .fb-links .meta{font-family:var(--mono);font-size:11.5px;color:var(--dim)}
+
+  /* value ladder */
+  .ladder{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+  .ladder>*{min-width:0}
+  .tier{display:flex;flex-direction:column;background:var(--card);border:1px solid var(--border);border-radius:16px;padding:20px}
+  .tier.vip{border-color:var(--amber-bd);background:linear-gradient(135deg,rgba(210,153,34,.10),rgba(18,23,34,.92) 58%)}
+  .tier .price{font-family:var(--mono);font-size:34px;font-weight:800;letter-spacing:-.02em;line-height:1}
+  .tier .price small{font-family:var(--sans);font-size:11.5px;color:var(--muted);font-weight:600;letter-spacing:0;margin-left:4px}
+  .tier h3{margin:10px 0 6px;font-size:17px;line-height:1.3}
+  .tier-desc{margin:0 0 12px;font-size:13.5px;color:var(--soft);line-height:1.55;word-break:keep-all}
+  .checks{list-style:none;padding:0;margin:0 0 14px;display:grid;gap:7px}
+  .checks li{position:relative;padding-left:19px;font-size:13px;color:var(--soft);line-height:1.5;word-break:keep-all}
+  .checks li::before{content:"";position:absolute;left:1px;top:6px;width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 0 3px rgba(63,185,80,.14)}
+  .packs{list-style:none;padding:0;margin:0 0 12px;display:grid;gap:2px}
+  .packs li{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:13px;border-bottom:1px dashed rgba(35,43,59,.8);padding:6px 0}
+  .packs a{font-weight:650}
+  .packs span{color:var(--dim);font-size:11px;white-space:nowrap}
+  .tier-note{font-size:12px;color:var(--dim);line-height:1.55;margin:0 0 12px;word-break:keep-all}
+  .tier-note b{color:var(--soft);font-weight:650}
+  .tier .actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto}
+  .tnote{font-size:12.5px;color:var(--dim);margin:12px 0 0;line-height:1.55;word-break:keep-all}
+
+  /* build log */
+  .log{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+  .log li{display:grid;grid-template-columns:120px minmax(0,1fr);gap:14px;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px 16px}
+  .log time{font-family:var(--mono);font-size:12.5px;color:var(--green);padding-top:2px;white-space:nowrap}
+  .log h3{margin:0 0 3px;font-size:15px;line-height:1.4}
+  .log p{margin:0;color:var(--muted);font-size:13px;line-height:1.5;word-break:keep-all}
+
+  /* glossary */
+  .term-controls{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin:0 0 10px}
+  .tabs{display:flex;flex-wrap:wrap;gap:6px}
+  .tab{font:inherit;font-size:12.5px;cursor:pointer;color:var(--muted);background:#10151e;border:1px solid var(--border);border-radius:999px;padding:6px 12px;line-height:1.3}
+  .tab:hover{color:var(--text);border-color:var(--border2)}
+  .tab.on,.tab[aria-selected="true"]{color:var(--green);border-color:var(--green-bd);background:var(--green-bg);font-weight:650}
+  .tab span{font-family:var(--mono);font-size:11px;opacity:.8;margin-left:2px}
+  .search input{font:inherit;font-size:13px;color:var(--text);background:#0d121b;border:1px solid var(--border);border-radius:8px;padding:7px 11px;min-width:200px;max-width:100%}
+  .search input::placeholder{color:var(--dim)}
+  .term-count{margin:0 0 12px;font-size:12px;color:var(--dim);font-family:var(--mono)}
+  .terms{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+  .terms>*{min-width:0}
+  .term{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:16px 18px}
+  .term[hidden]{display:none}
+  .term-top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:0 0 8px}
+  .badge{font-size:10.5px;font-weight:700;color:var(--muted);border:1px solid var(--border);background:#0d121b;border-radius:999px;padding:2px 9px;white-space:nowrap}
+  .rid{font-size:11px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .term h3{margin:0 0 5px;font-family:var(--mono);font-size:16.5px;letter-spacing:-.01em}
+  .term p{margin:0;font-size:13.5px;color:var(--muted);line-height:1.55;word-break:keep-all}
+  .term-empty{display:none;padding:18px;border:1px dashed var(--border);border-radius:12px;color:var(--muted);font-size:13.5px;text-align:center}
+  .term-empty.show{display:block}
+
+  /* footer */
+  footer{margin-top:72px;border-top:1px solid var(--border);padding:28px 0 48px;color:var(--dim);font-size:13px}
+  footer a{color:var(--muted)}
+  .flinks{display:flex;flex-wrap:wrap;gap:16px;margin:0 0 12px}
+  footer p{margin:8px 0 0;max-width:72em}
+
+  @media (max-width:960px){
+    .ladder,.terms{grid-template-columns:1fr}
+    .stats{grid-template-columns:repeat(2,1fr)}
+  }
+  @media (max-width:700px){
+    .navlinks a.hide-m{display:none}
+    .nav{gap:12px}
+    .navlinks{gap:12px}
+    .hero{padding-top:44px}
+    section{padding-top:44px}
+    .cta .btn{flex:1 1 100%}
+    .fb{padding:17px}
+    .snip{max-height:280px;font-size:12px;padding:12px 13px}
+    .log li{grid-template-columns:1fr;gap:4px}
+    .packs li{flex-wrap:wrap}
+    footer{margin-top:52px}
+  }
+  @media (max-width:420px){
+    .stats{grid-template-columns:1fr}
+  }
+</style>
+</head>
+<body>
+
+<header class="site">
+  <div class="wrap nav">
+    <a class="brand" href="../">Mutant<span>Gate</span></a>
+    <nav class="navlinks" aria-label="Primary">
+      <a href="../">Hub</a>
+      <a href="#archive">Archive</a>
+      <a class="hide-m" href="#ladder">Free → $9 → $49</a>
+      <a class="hide-m" href="#buildlog">Build log</a>
+      <a class="hide-m" href="#glossary">Glossary</a>
+      <a class="navcta" href="https://buy.polar.sh/polar_cl_4L1zh7f9WEzSYBeYH3XipK7QCfrBv8Cb5UEqO1GINho" rel="noopener">VIP $49</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+
+<div class="hero">
+  <div class="wrap">
+    <p class="eyebrow">Freebies · Archive · 댓글 약속 자료</p>
+    <h1>댓글 남긴 자료, <em>전부 여기 있습니다</em></h1>
+    <p class="lede-en">Every free checklist and template we promised in the comments — in one place.</p>
+    <p class="lede">Shorts · Reels · Threads 댓글에서 약속한 체크리스트와 템플릿을 한 페이지에 모았습니다. 복사하거나 <code>.md</code>로 내려받고, 진단기·빌더는 브라우저 탭 안에서 바로 돌려 보세요. <strong>가입 없음, 서버 업로드 0.</strong></p>
+    <div class="cta">
+      <a class="btn primary" href="#archive">무료 자료 보기 · Open the archive <span class="arr">→</span></a>
+      <a class="btn" href="../">MutantGate Hub <span class="arr">→</span></a>
+    </div>
+    <p class="privline"><b>제3자 제공 없음 · 업로드 0 · 문의/삭제: <a href="mailto:mutantgate.hg@gmail.com">mutantgate.hg@gmail.com</a></b><br><span>No third-party sharing · 0 server uploads · Contact / removal: mutantgate.hg@gmail.com</span></p>
+    <div class="stats">
+      <div class="stat green"><div class="v">3</div><div class="k">댓글 약속 무료 자료 · freebies</div></div>
+      <div class="stat blue"><div class="v">0 bytes</div><div class="k">서버로 올라가는 파일 · uploaded</div></div>
+      <div class="stat"><div class="v">$0</div><div class="k">진단기·빌더 무료 · free in the browser</div></div>
+      <div class="stat amber"><div class="v">$9 → $49</div><div class="k">Pro 팩 8종 라이브 · VIP 전 팩 포함</div></div>
+    </div>
+  </div>
+</div>
+
+<section id="archive" aria-labelledby="archive-h">
+  <div class="wrap">
+    <div class="sec-head">
+      <div>
+        <h2 id="archive-h">댓글 무료 자료 아카이브 <span class="en">Comment freebie archive</span></h2>
+        <p class="sec-sub">댓글에 <code>WEBHOOK</code> · <code>LINEAGE</code> · <code>REVIEW-LOOP</code>을 남긴 분께 보낸 자료 그대로입니다. 복사하거나 <code>.md</code>로 내려받으세요. <span>Copy or download — no sign-up, no upload.</span></p>
+      </div>
+    </div>
+
+    <div class="freebies">
+
+      <article class="fb" id="freebie-webhook">
+        <div class="fb-top"><span class="kw">WEBHOOK</span><span class="pill free">Free · 무료</span></div>
+        <h3>결제 웹훅 사고 5가지 체크리스트</h3>
+        <p class="fb-en">5 webhook accidents — a one-minute self-check for your payment handler</p>
+        <p class="fb-desc">핸들러 코드를 열고 5줄만 확인하세요. 각 항목 뒤 괄호는 <code>webhook-guard</code> 공개 규칙 ID입니다.</p>
+        <pre class="snip" id="snip-webhook" tabindex="0" aria-label="WEBHOOK 결제 웹훅 사고 5가지 체크리스트"># 웹훅 사고 5가지 — 자가점검 체크리스트
+
+`shorts-01-webhook-guard.mp4` 에서 "댓글에 WEBHOOK"으로 약속한 무료 체크리스트입니다.
+핸들러 코드를 열고 5줄만 확인해 보세요. 각 항목 뒤 괄호는 webhook-guard 규칙 ID입니다.
+
+- [ ] **1. 서명은 원본 바이트(rawBody)로 확인했나요?** `request.json()` · `express.json()` 으로 파싱한 객체를 `constructEvent`에 넘기면 서명이 절대 맞지 않습니다. `await request.text()`(또는 `express.raw`)로 받은 그대로 넘기세요. (WG001 · WG002)
+- [ ] **2. `event.id`를 먼저 기록하나요?** 같은 이벤트가 재전송되면(Stripe는 최대 3일 재시도) 기록이 없을 때 두 번 크레딧됩니다. 이벤트 ID에 유니크 키를 걸고, 이미 처리한 ID면 바로 200을 돌려주세요. (WG005)
+- [ ] **3. 비밀 키가 코드·환경 파일에 평문으로 있나요?** `sk_test_`, `sk_live_`, `whsec_` 리터럴이 커밋된 파일에 있으면 바로 교체(로테이션)하고 호스팅 환경변수로 옮기세요. `NEXT_PUBLIC_`·`VITE_`·`REACT_APP_` 접두사는 브라우저 번들에 그대로 노출됩니다. (WG004 · WG011 · WG108)
+- [ ] **4. 실패했을 때 500을 돌려주나요?** `catch`에서 로그만 남기고 200을 돌려주면 Stripe가 재시도하지 않아 주문이 조용히 사라집니다. 처리 실패는 500, 서명 오류는 400으로 끝내세요. (WG101 · WG006)
+- [ ] **5. `/success` 페이지가 주문 상태를 쓰지 않나요?** `?payment=success` 같은 URL 파라미터만 보고 `paid`로 바꾸면 누구나 그 주소로 무료 주문을 만들 수 있습니다. 성공 페이지는 `session_id`로 Stripe 세션을 조회해 `payment_status === 'paid'`인지만 확인하세요. (WG003 · WG107)
+
+## 직접 돌려보기 (무료 · 업로드 0)
+
+```
+https://luckystore1.github.io/mutantgate/webhook-guard/?utm_source=manual&amp;utm_medium=checklist&amp;utm_campaign=h_sns_02_shorts
+```
+
+핸들러를 붙여넣으면 26개 규칙이 줄 번호와 교체 코드를 1초에 찾아줍니다. 브라우저 탭 안에서만 돌고 파일은 서버로 가지 않습니다. MIT.
+
+&gt; 참고: 위 5문항은 `webhook-guard`의 공개 규칙 ID 기준이며, Pro 팩의 15문항 체크리스트(`WEBHOOK-CHECKLIST.md`)와는 별개의 무료 요약입니다.</pre>
+        <div class="fb-actions">
+          <button class="btn sm primary" type="button" data-copy="webhook">복사 · Copy</button>
+          <button class="btn sm" type="button" data-dl="webhook">↓ .md 다운로드</button>
+          <span class="copy-status" data-status="webhook" role="status" aria-live="polite"></span>
+        </div>
+        <div class="fb-links">
+          <a class="btn sm" href="../webhook-guard/?utm_source=freebies&amp;utm_medium=archive&amp;utm_campaign=freebies_hub">무료 1초 진단기 · Open webhook-guard <span class="arr">→</span></a>
+          <span class="meta">26 rules · 0 uploads · MIT</span>
+        </div>
+      </article>
+
+      <article class="fb" id="freebie-lineage">
+        <div class="fb-top"><span class="kw">LINEAGE</span><span class="pill free">Free · 무료</span></div>
+        <h3>AI 가문·분가 기록 템플릿</h3>
+        <p class="fb-en">LINEAGE.json template — an AI family tree with a SHA-256 hash chain</p>
+        <p class="fb-desc"><code>agent-lineage/v1</code> 스키마의 마크다운 템플릿입니다. 해시는 손으로 채우지 말고 무료 빌더가 내려주는 <code>LINEAGE.json</code>을 쓰세요.</p>
+        <pre class="snip" id="snip-lineage" tabindex="0" aria-label="LINEAGE AI 가문 템플릿"># 🌳 LINEAGE JSON 템플릿 — 댓글 키워드 `LINEAGE` 배포용
+
+YouTube Shorts 2편(`shorts-02-agent-lineage.mp4`) CTA에서 약속한 템플릿입니다. 댓글에 `LINEAGE`를 남긴 분에게 그대로 복사해 보내면 됩니다.
+
+- 무료 빌더(브라우저 로컬 · 업로드 0 · 가입 없음): https://luckystore1.github.io/mutantgate/agent-lineage/?utm_source=youtube&amp;utm_medium=reply&amp;utm_campaign=h_sns_03_shorts&amp;utm_content=lineage_template
+- 라이선스 표기: OpenAI와 무관 · Not affiliated with OpenAI.
+
+---
+
+## 1. 3단계 사용법 (복사해 보낼 문구)
+
+```
+LINEAGE.json 템플릿입니다. 아래 순서대로 하시면 3분이면 돼요.
+
+1) 무료 빌더 열기 → "샘플 가문 불러오기" 말고 "새 족보"를 누릅니다.
+2) 시조(1세대) → 배우자(partner) → 자식·입양(2세대) 순서로 노드를 추가하고, 아래 JSON의 이름·역할만 바꿔 넣습니다.
+3) "인장 증명서"에서 PNG/SVG를 내려받고, "족보 일기장"에 한 줄을 적으면 날짜(예: 2026년 겨울)와 함께 SHA-256 서명이 붙어 저장됩니다.
+
+무료는 최대 2세대 · 5노드까지이고, 모든 계산은 브라우저 안에서 돌고 파일은 서버로 올라가지 않아요.
+```
+
+---
+
+## 2. LINEAGE.json 미니 템플릿 (schema `agent-lineage/v1`)
+
+`hash`는 빌더가 노드마다 자동으로 계산합니다. 손으로 채우지 말고 빌더에서 내려받은 `LINEAGE.json`을 쓰세요.
+
+```json
+{
+  "schema": "agent-lineage/v1",
+  "clan": "우리 가문",
+  "motto": "한 줄 가훈을 적으세요",
+  "hash_algorithm": "sha256-chain-v1",
+  "nodes": [
+    {
+      "id": "founder",
+      "name": "시조 에이전트 이름",
+      "kind": "founder",
+      "role": "역할 한 줄 (예: 오케스트레이터)",
+      "runtime": "모델/런타임 (예: claude-sonnet-4.5)",
+      "born": "2026-01-01",
+      "parents": [],
+      "memo": "가드레일 한 줄 (예: 돈 쓰기 전에 물어본다)",
+      "generation": 1,
+      "hash": "(빌더가 자동 계산)"
+    },
+    {
+      "id": "partner",
+      "name": "배우자 에이전트 이름",
+      "kind": "partner",
+      "role": "역할 한 줄 (예: 리뷰·검증)",
+      "runtime": "모델/런타임",
+      "born": "2026-01-01",
+      "parents": [],
+      "memo": "가드레일 한 줄",
+      "generation": 1,
+      "hash": "(빌더가 자동 계산)"
+    },
+    {
+      "id": "child",
+      "name": "자식 에이전트 이름",
+      "kind": "child",
+      "role": "역할 한 줄 (예: 서브 에이전트)",
+      "runtime": "모델/런타임",
+      "born": "2026-02-01",
+      "parents": ["founder", "partner"],
+      "memo": "상속할 가드레일 한 줄",
+      "generation": 2,
+      "hash": "(빌더가 자동 계산)"
+    }
+  ]
+}
+```
+
+### 필드 메모
+- `kind`: `founder`(시조) · `partner`(시조의 배우자) · `child`(자식) · `adopted`(입양).
+- `parents`: 부모 노드의 `id` 배열. 비우면 시조(1세대)가 됩니다.
+- `generation`: 부모가 없으면 1, 부모가 있으면 부모 세대 + 1.
+- `memo`: 그 노드가 지켜야 할 가드레일(한 줄).
+- 일기 항목은 `LINEAGE.json`과 별도로 브라우저 로컬 저장소에 쌓이고, 내려받는 파일에 함께 포함됩니다.
+
+---
+
+## 3. 더 보고 싶을 때
+
+- 무료 빌더: https://luckystore1.github.io/mutantgate/agent-lineage/
+- $9 분가 등재권: 5세대 · 24노드 · 워터마크 없는 고해상도 인장 · agent-lineage Pro pack
+- $49 VIP 8팩: 8세대 · 64노드 · agent-lineage Pro 포함 · Pro 8팩(개별 $72) → $49
+- AI 콜로세움(무료 · 무베팅 · 실력 기반 · 실제 참가자 0명에서 시작): https://luckystore1.github.io/mutantgate/ai-colosseum/</pre>
+        <div class="fb-actions">
+          <button class="btn sm primary" type="button" data-copy="lineage">복사 · Copy</button>
+          <button class="btn sm" type="button" data-dl="lineage">↓ .md 다운로드</button>
+          <span class="copy-status" data-status="lineage" role="status" aria-live="polite"></span>
+        </div>
+        <div class="fb-links">
+          <a class="btn sm" href="../agent-lineage/?utm_source=freebies&amp;utm_medium=archive&amp;utm_campaign=freebies_hub">무료 족보 빌더 · Open agent-lineage <span class="arr">→</span></a>
+          <span class="meta">2세대 · 5노드 무료 · 0 uploads · Not affiliated with OpenAI</span>
+        </div>
+      </article>
+
+      <article class="fb" id="freebie-review-loop">
+        <div class="fb-top"><span class="kw">REVIEW-LOOP</span><span class="pill free">Free · 무료</span></div>
+        <h3>AI 코드 리뷰 봇 3라운드 캡 정책 스니펫</h3>
+        <p class="fb-en">3-round cap snippet for CodeRabbit/Greptile and CLAUDE.md</p>
+        <p class="fb-desc"><code>.coderabbit.yaml</code> 핵심 3줄과 <code>CLAUDE.md</code>/<code>AGENTS.md</code>에 붙일 3라운드 캡 정책 3줄입니다. 4라운드는 사람에게 넘깁니다.</p>
+        <pre class="snip" id="snip-review" tabindex="0" aria-label="REVIEW-LOOP 3라운드 캡 스니펫"># review-loop-guard · 3-round cap (2026-12-23)
+
+## 1) .coderabbit.yaml — 핵심 3줄
+reviews:
+  profile: quiet
+  auto_review:
+    drafts: false
+    auto_pause_after_reviewed_commits: 2   # default 5 · 1-2 recommended · 0 = never pause
+
+## 2) CLAUDE.md / AGENTS.md — 핵심 3줄
+- Cap: at most 3 review rounds per pull request. After round 3, stop fixing, add the `needs-human` label, and move the remaining findings to follow-up issues.
+- Delta only: after each push, re-review only the commits added since the last reviewed commit. Keep each open finding ID stable (B1, M1, L1).
+- Ignore: skip P3, nit, style and formatting comments. Linters own style.
+
+# 무료 진단기 (22 checks, 0 uploads): https://luckystore1.github.io/mutantgate/review-loop-guard/
+# Pro $9 pack: not on sale yet — no checkout exists. Included later via the $49 VIP pass.</pre>
+        <div class="fb-actions">
+          <button class="btn sm primary" type="button" data-copy="review">복사 · Copy</button>
+          <button class="btn sm" type="button" data-dl="review">↓ .md 다운로드</button>
+          <span class="copy-status" data-status="review" role="status" aria-live="polite"></span>
+        </div>
+        <div class="fb-links">
+          <a class="btn sm" href="../review-loop-guard/?utm_source=freebies&amp;utm_medium=archive&amp;utm_campaign=freebies_hub">무료 진단기 · Open review-loop-guard <span class="arr">→</span></a>
+          <span class="meta">22 checks · $9 Pro 아직 판매 전 (not on sale yet)</span>
+        </div>
+      </article>
+
+    </div>
+  </div>
+</section>
+
+<section id="ladder" aria-labelledby="ladder-h">
+  <div class="wrap">
+    <div class="sec-head">
+      <div>
+        <h2 id="ladder-h">3단 가치 사다리 · Free → $9 → $49 <span class="en">Honest ladder — no fake checkouts</span></h2>
+        <p class="sec-sub">무료는 브라우저 탭 안의 진단기·체크리스트 전체입니다(티저 아님). Pro는 같은 엔진을 저장소·CI에 붙이는 원타임 팩이고, VIP는 8팩과 향후 신규 팩을 한 번에 묶습니다. <span>Free is the complete check; Pro wires it into your repo; the VIP pass bundles every pack.</span></p>
+      </div>
+    </div>
+
+    <div class="ladder">
+      <article class="tier">
+        <div class="price">$0 <small>free in the browser</small></div>
+        <h3>무료 진단기 + 체크리스트</h3>
+        <p class="tier-desc">브라우저 탭 안에서 전체 규칙 실행 · 가입 없음 · 서버 업로드 0 · MIT.</p>
+        <ul class="checks">
+          <li>이 페이지의 체크리스트·템플릿 3종 — 복사·다운로드</li>
+          <li><a href="../webhook-guard/">webhook-guard</a> — 26 rules · 결제 웹훅 1초 진단</li>
+          <li><a href="../review-loop-guard/">review-loop-guard</a> — 22 checks · 3라운드 캡 스니펫</li>
+          <li><a href="../agent-lineage/">agent-lineage</a> — 2세대 · 5노드 · SHA-256 족보</li>
+        </ul>
+        <div class="actions"><a class="btn sm primary" href="#archive">위 자료 보기 · See freebies <span class="arr">→</span></a></div>
+      </article>
+
+      <article class="tier">
+        <div class="price">$9 <small>once per tool</small></div>
+        <h3>단품 패치 ZIP — 라이브 8종</h3>
+        <p class="tier-desc">같은 엔진을 CLI · pre-commit 훅 · GitHub Actions 게이트로 붙인 원타임 팩. 구독 없음.</p>
+        <ul class="packs">
+        <li><a href="https://buy.polar.sh/polar_cl_F8R3zAWPukqsd6ZVeodc3o8JNpuCDPeuDmYH40FZFlY" rel="noopener">webhook-guard Pro</a> <span>26 rules · CLI · CI</span></li>
+        <li><a href="https://buy.polar.sh/polar_cl_R9MzwixZlxejkeb1ElkwLPsi9qojM6fOu67fZ1rKev8" rel="noopener">migration-guard Pro</a> <span>CRITICAL/WARN/SAFE · CLI</span></li>
+        <li><a href="https://buy.polar.sh/polar_cl_frWXiH34lJSpMFysX11I9IX3Nay9HvxFoe0032jPBi9" rel="noopener">reconcile-lite Pro</a> <span>invoice CSV · CLI</span></li>
+        <li><a href="https://buy.polar.sh/polar_cl_Wgx2jzZggsQcgvwrWtdcEumH9pTfdQkP2nkZm32yJak" rel="noopener">session-burn-audit Pro</a> <span>6 patterns · CLI</span></li>
+        <li><a href="https://buy.polar.sh/polar_cl_CM89LpBuIXXNmSNyRZECDeW568l6xmq66P4oj3TEW5x" rel="noopener">local-outreach-queue Pro</a> <span>follow-up-queue Pro</span></li>
+        <li><a href="https://buy.polar.sh/polar_cl_8A7dN2NTIcOJY40HkmAgcDmh3afNSziIVDYHl3VXZU4" rel="noopener">agent-kin Pro</a> <span>20 checks · CLI · hook</span></li>
+        <li><a href="https://buy.polar.sh/polar_cl_D1RTKifVFJATaYdeG0oua2n5OSH1Aox51jbQz4GvbaL" rel="noopener">ai-memorial Pro</a> <span>private suite · py</span></li>
+        <li><a href="https://buy.polar.sh/polar_cl_0uirKtHmiJz9hVbLAG18oPwDrvR5F05S2yKxd0q5ke7" rel="noopener">agent-lineage Branch Entry</a> <span>5세대 · 24노드 · $9</span></li>
+        </ul>
+        <p class="tier-note"><b>정직 표기:</b> review-loop-guard의 $9 Pro 팩은 아직 판매 전입니다(체크아웃 없음). 무료 진단기는 완전하며, $49 VIP Pass가 향후 신규 팩을 포함합니다.</p>
+        <div class="actions"><a class="btn sm" href="../pricing.md">Pricing 원문 보기 <span class="arr">→</span></a></div>
+      </article>
+
+      <article class="tier vip">
+        <div class="price">$49 <small>once · lifetime</small></div>
+        <h3>AI Lifecycle &amp; Tools VIP Pass · v1.1.0</h3>
+        <p class="tier-desc">8 Pro 팩 + 향후 신규 팩 전부 포함. <b>$72 → $49</b>.</p>
+        <ul class="checks">
+          <li>8팩 · <code>ai-lifecycle-vip-1.1.0.zip</code> · 262,584 B (256.4 KB) · 24파일</li>
+          <li>팩을 하나씩 사면 $72 (8 × $9) → VIP <b>$49</b></li>
+          <li>향후 신규 팩 포함 · 두 번째 결제 없음</li>
+          <li>ai-memorial Royal Floor R-slot 수동 발급 포함</li>
+        </ul>
+        <div class="actions"><a class="btn pro" href="https://buy.polar.sh/polar_cl_4L1zh7f9WEzSYBeYH3XipK7QCfrBv8Cb5UEqO1GINho" rel="noopener">Buy the VIP pass <span class="arr">→</span></a></div>
+      </article>
+    </div>
+    <p class="tnote">모든 Polar 체크아웃 링크는 <code>docs/pricing.md</code>(2026-12-23 KST)의 실제 라이브 URL만 사용했습니다. 없는 URL·할인·수량은 표기하지 않습니다. · Only live Polar URLs from pricing.md; no invented checkouts.</p>
+  </div>
+</section>
+
+<section id="buildlog" aria-labelledby="buildlog-h">
+  <div class="wrap">
+    <div class="sec-head">
+      <div>
+        <h2 id="buildlog-h">MutantGate Build Log <span class="en">결과까지 공개 · measured dates, numbers, commits only</span></h2>
+        <p class="sec-sub">실측 날짜·숫자·커밋만 적습니다. 사용자 수·별 수·후기는 주장하지 않습니다. <span>We publish outcomes, not vanity metrics.</span></p>
+      </div>
+    </div>
+    <ol class="log">
+      <li>
+        <time datetime="2026-12-23">2026-12-23</time>
+        <div><h3>review-loop-guard MVP</h3><p>22규칙 · 112/112 pass · commit <a href="https://github.com/luckystore1/mutantgate/commit/fbc418be5ffd947cbf07a7041a141f8bee55ad71" rel="noopener"><code>fbc418b</code></a></p></div>
+      </li>
+      <li>
+        <time datetime="2026-12-23">2026-12-23</time>
+        <div><h3>VIP ZIP v1.1.0 + <code>@mutantgate.hq</code> 전용 채널 개통</h3><p>8팩 · 256.4 KB (262,584 B) · 24파일 · Threads / Instagram <code>@mutantgate.hq</code></p></div>
+      </li>
+      <li>
+        <time datetime="2026-12-23">2026-12-23</time>
+        <div><h3>Hub v2 — 2서사 재편 + <code>llms.txt</code> + <code>pricing.md</code></h3><p>commit <a href="https://github.com/luckystore1/mutantgate/commit/84c4ad7" rel="noopener"><code>84c4ad7</code></a> / <a href="https://github.com/luckystore1/mutantgate/commit/66597ba" rel="noopener"><code>66597ba</code></a> · Ship-safe + AI lifecycle 두 서사</p></div>
+      </li>
+      <li>
+        <time datetime="2026-12-22">2026-12-22</time>
+        <div><h3>ai-colosseum Season 0 MVP + agent-lineage RPG 연대기 라이브</h3><p>Webhook Bug Hunt 8문항 · 100점 · S / A / B / C · 실제 참가자 0명에서 시작</p></div>
+      </li>
+      <li>
+        <time datetime="2026-12-22">2026-12-22</time>
+        <div><h3>Product Hunt — webhook-guard 무료 론칭 완료</h3><p>Product Hunt 무료 리스팅 게시 (2026-12-22 17:01 KST 시작)</p></div>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<section id="glossary" aria-labelledby="glossary-h">
+  <div class="wrap">
+    <div class="sec-head">
+      <div>
+        <h2 id="glossary-h">AI 사고 용어 한줄 사전 <span class="en">Glossary — 8 terms, one line each</span></h2>
+        <p class="sec-sub">AI로 만들다 돈이 새거나 사고가 나는 순간에 자주 나오는 용어 8선. 탭으로 분류를 고르거나 검색해 보세요. <span>Filter by category or search.</span></p>
+      </div>
+    </div>
+
+    <div class="term-controls">
+      <div class="tabs" role="tablist" aria-label="용어 분류 필터">
+        <button class="tab on" type="button" role="tab" aria-selected="true" data-filter="all">전체 All <span>8</span></button>
+        <button class="tab" type="button" role="tab" aria-selected="false" data-filter="webhook">결제·웹훅 <span>2</span></button>
+        <button class="tab" type="button" role="tab" aria-selected="false" data-filter="review">리뷰·에이전트 <span>3</span></button>
+        <button class="tab" type="button" role="tab" aria-selected="false" data-filter="security">보안·증명 <span>2</span></button>
+        <button class="tab" type="button" role="tab" aria-selected="false" data-filter="deploy">DB·배포 <span>1</span></button>
+      </div>
+      <label class="search"><span class="sr">용어 검색</span><input id="termSearch" type="search" placeholder="용어 검색 · Search" autocomplete="off"></label>
+    </div>
+    <p class="term-count" id="termCount" role="status" aria-live="polite">8개 용어 표시 중 / 8 shown</p>
+
+    <div class="terms" id="termList">
+      <article class="term" data-cat="webhook" data-search="webhook 결제·웹훅 Webhook Signature WG001 · WG002 웹훅이 정말 그 서비스가 보낸 것인지 HMAC 서명으로 확인합니다. 파싱한 객체가 아니라 원본 바이트(raw body)로요.">
+        <div class="term-top"><span class="badge">결제·웹훅</span><code class="rid">WG001 · WG002</code></div>
+        <h3>Webhook Signature</h3>
+        <p>웹훅이 정말 그 서비스가 보낸 것인지 HMAC 서명으로 확인합니다. 파싱한 객체가 아니라 원본 바이트(raw body)로요.</p>
+      </article>
+      <article class="term" data-cat="webhook" data-search="webhook 결제·웹훅 Idempotency WG005 같은 이벤트가 재전송돼도 한 번만 처리되는 성질. event.id를 먼저 기록하고, 이미 처리한 ID면 200으로 넘깁니다.">
+        <div class="term-top"><span class="badge">결제·웹훅</span><code class="rid">WG005</code></div>
+        <h3>Idempotency</h3>
+        <p>같은 이벤트가 재전송돼도 한 번만 처리되는 성질. event.id를 먼저 기록하고, 이미 처리한 ID면 200으로 넘깁니다.</p>
+      </article>
+      <article class="term" data-cat="deploy" data-search="deploy DB·배포 Migration Lock migration-guard 스키마 변경 중 테이블·인덱스를 잠가 트래픽을 멈추는 잠금. 컬럼 드롭·NOT NULL 추가 전에 확인해야 할 것입니다.">
+        <div class="term-top"><span class="badge">DB·배포</span><code class="rid">migration-guard</code></div>
+        <h3>Migration Lock</h3>
+        <p>스키마 변경 중 테이블·인덱스를 잠가 트래픽을 멈추는 잠금. 컬럼 드롭·NOT NULL 추가 전에 확인해야 할 것입니다.</p>
+      </article>
+      <article class="term" data-cat="review" data-search="review 리뷰·에이전트 Round Cap (RLG) RLG101 AI 코드 리뷰 봇 왕복을 PR당 3라운드로 제한하고, 4라운드는 사람에게 넘기는 정책.">
+        <div class="term-top"><span class="badge">리뷰·에이전트</span><code class="rid">RLG101</code></div>
+        <h3>Round Cap (RLG)</h3>
+        <p>AI 코드 리뷰 봇 왕복을 PR당 3라운드로 제한하고, 4라운드는 사람에게 넘기는 정책.</p>
+      </article>
+      <article class="term" data-cat="review" data-search="review 리뷰·에이전트 Delta Review review-loop-guard 각 푸시 뒤 마지막으로 리뷰한 커밋 이후 추가된 커밋만 다시 리뷰하는 방식. 열린 지적 ID(B1, M1, L1)는 유지합니다.">
+        <div class="term-top"><span class="badge">리뷰·에이전트</span><code class="rid">review-loop-guard</code></div>
+        <h3>Delta Review</h3>
+        <p>각 푸시 뒤 마지막으로 리뷰한 커밋 이후 추가된 커밋만 다시 리뷰하는 방식. 열린 지적 ID(B1, M1, L1)는 유지합니다.</p>
+      </article>
+      <article class="term" data-cat="security" data-search="security 보안·증명 Prompt Injection security 도구 출력·웹페이지·파일에 숨은 문장으로 에이전트의 지시를 덮어쓰려는 공격. 외부 내용은 지시가 아니라 데이터로 다룹니다.">
+        <div class="term-top"><span class="badge">보안·증명</span><code class="rid">security</code></div>
+        <h3>Prompt Injection</h3>
+        <p>도구 출력·웹페이지·파일에 숨은 문장으로 에이전트의 지시를 덮어쓰려는 공격. 외부 내용은 지시가 아니라 데이터로 다룹니다.</p>
+      </article>
+      <article class="term" data-cat="review" data-search="review 리뷰·에이전트 Context Drift agent runtime 세션이 길어지며 요약·압축 속에 원래 지시와 제약이 흐려지는 현상. 규칙 파일을 매번 다시 읽는 이유입니다.">
+        <div class="term-top"><span class="badge">리뷰·에이전트</span><code class="rid">agent runtime</code></div>
+        <h3>Context Drift</h3>
+        <p>세션이 길어지며 요약·압축 속에 원래 지시와 제약이 흐려지는 현상. 규칙 파일을 매번 다시 읽는 이유입니다.</p>
+      </article>
+      <article class="term" data-cat="security" data-search="security 보안·증명 Provenance (OIDC) npm Trusted Publishing 배포된 패키지·아티팩트가 어느 저장소·워크플로에서 만들어졌는지 OIDC 신원으로 증명하는 것. 장기 토큰 없이 씁니다.">
+        <div class="term-top"><span class="badge">보안·증명</span><code class="rid">npm Trusted Publishing</code></div>
+        <h3>Provenance (OIDC)</h3>
+        <p>배포된 패키지·아티팩트가 어느 저장소·워크플로에서 만들어졌는지 OIDC 신원으로 증명하는 것. 장기 토큰 없이 씁니다.</p>
+      </article>
+    </div>
+    <p class="term-empty" id="termEmpty">일치하는 용어가 없습니다. 다른 검색어나 분류를 선택하세요. · No matching term.</p>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="flinks">
+      <a href="../">MutantGate Hub</a>
+      <a href="./">Freebies / Archive</a>
+      <a href="https://github.com/luckystore1/mutantgate" rel="noopener">GitHub</a>
+      <a href="../llms.txt">llms.txt</a>
+      <a href="../pricing.md">Pricing (plain text)</a>
+      <a href="mailto:mutantgate.hg@gmail.com">mutantgate.hg@gmail.com</a>
+    </div>
+    <p>MutantGate is an independent open-source project. It is not affiliated with, sponsored by, or endorsed by OpenAI, Anthropic, Anysphere, Stryker or any model provider. CodeRabbit, Greptile, Stripe, Polar, Clerk and Svix are trademarks of their respective owners, named here only to say what the tools work with. ai-colosseum is a skill-based, deterministic competition with no betting and no securities.</p>
+    <p>MutantGate is MIT-licensed. © 2026 luckystore1</p>
+    <p>제3자 제공 없음 · 업로드 0 · 문의/삭제: <a href="mailto:mutantgate.hg@gmail.com">mutantgate.hg@gmail.com</a> — No user counts, star counts, reviews or testimonials are claimed. Product facts quoted here are measured in the repository (26 webhook rules · 20 pairing checks · 6 token-waste patterns · 22 review-loop checks · 52 Python tests in the agent-lineage pack · 17 PII patterns masked in ai-memorial).</p>
+  </div>
+</footer>
+
+<script>
+(function(){
+  'use strict';
+  var SNIPPETS = {
+    webhook: { el: 'snip-webhook', file: 'mutantgate-webhook-checklist-5.md' },
+    lineage: { el: 'snip-lineage', file: 'mutantgate-lineage-template.md' },
+    review: { el: 'snip-review', file: 'mutantgate-review-loop-3round.md' }
+  };
+  function snippetText(key){
+    var node = document.getElementById(SNIPPETS[key].el);
+    return node ? node.textContent.replace(/\s+$/, '') + '\n' : '';
+  }
+  function setStatus(key, msg, ok){
+    var st = document.querySelector('[data-status="' + key + '"]');
+    if (!st) return;
+    st.textContent = msg;
+    st.style.color = ok ? 'var(--green)' : 'var(--red)';
+  }
+  function copyText(text){
+    if (navigator.clipboard && window.isSecureContext) {
+      return navigator.clipboard.writeText(text).then(function(){ return true; }, function(){ return legacyCopy(text); });
+    }
+    return Promise.resolve(legacyCopy(text));
+  }
+  function legacyCopy(text){
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed';
+    ta.style.left = '-9999px';
+    ta.style.top = '0';
+    document.body.appendChild(ta);
+    ta.focus();
+    ta.select();
+    var ok = false;
+    try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+    document.body.removeChild(ta);
+    return ok;
+  }
+  Array.prototype.forEach.call(document.querySelectorAll('[data-copy]'), function(btn){
+    btn.addEventListener('click', function(){
+      var key = btn.getAttribute('data-copy');
+      var original = btn.getAttribute('data-label') || btn.textContent;
+      btn.setAttribute('data-label', original);
+      copyText(snippetText(key)).then(function(ok){
+        setStatus(key, ok ? '복사됨 ✓ Copied' : '복사 실패 — 텍스트를 선택해 복사하세요', ok);
+        btn.textContent = ok ? '복사됨 ✓' : '다시 시도';
+        clearTimeout(btn._t);
+        btn._t = setTimeout(function(){ btn.textContent = original; }, 1600);
+      });
+    });
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('[data-dl]'), function(btn){
+    btn.addEventListener('click', function(){
+      var key = btn.getAttribute('data-dl');
+      var text = snippetText(key);
+      var blob = new Blob([text], { type: 'text/markdown;charset=utf-8' });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = SNIPPETS[key].file;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(function(){ URL.revokeObjectURL(url); }, 1000);
+      setStatus(key, '다운로드 시작 · ' + SNIPPETS[key].file, true);
+    });
+  });
+
+  /* glossary filter + search */
+  var tabs = Array.prototype.slice.call(document.querySelectorAll('.tab'));
+  var terms = Array.prototype.slice.call(document.querySelectorAll('.term'));
+  var input = document.getElementById('termSearch');
+  var count = document.getElementById('termCount');
+  var empty = document.getElementById('termEmpty');
+  var activeCat = 'all';
+  function applyFilter(){
+    var q = (input.value || '').trim().toLowerCase();
+    var shown = 0;
+    terms.forEach(function(t){
+      var okCat = activeCat === 'all' || t.getAttribute('data-cat') === activeCat;
+      var hay = (t.getAttribute('data-search') + ' ' + t.textContent).toLowerCase();
+      var okQ = !q || hay.indexOf(q) !== -1;
+      var show = okCat && okQ;
+      if (show) { t.removeAttribute('hidden'); shown++; } else { t.setAttribute('hidden', ''); }
+    });
+    count.textContent = shown + '개 용어 표시 중 / ' + shown + ' shown';
+    if (empty) empty.classList.toggle('show', shown === 0);
+  }
+  tabs.forEach(function(tab){
+    tab.addEventListener('click', function(){
+      activeCat = tab.getAttribute('data-filter');
+      tabs.forEach(function(t){
+        var on = t === tab;
+        t.classList.toggle('on', on);
+        t.setAttribute('aria-selected', on ? 'true' : 'false');
+      });
+      applyFilter();
+    });
+  });
+  if (input) input.addEventListener('input', applyFilter);
+  applyFilter();
+})();
+</script>
+</body>
+</html>

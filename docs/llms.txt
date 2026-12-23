@@ -4,6 +4,7 @@
 
 Hub: https://luckystore1.github.io/mutantgate/
 Pricing (plain text): https://luckystore1.github.io/mutantgate/pricing.md
+Freebies (comments → copy/download): https://luckystore1.github.io/mutantgate/freebies/
 Last updated: 2026-12-23 (KST)
 
 ## Narrative 1 — Ship-safe: the failures that cost money
