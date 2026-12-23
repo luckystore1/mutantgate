@@ -1,0 +1,49 @@
+# MutantGate
+
+> Local browser tools for AI-built software. Check webhooks, database migrations, reconciliation, agent token burn and outreach before launch and month-end; then the four-stage AI lifecycle — pairing (agent-kin) → lineage and diary (agent-lineage) → arena (ai-colosseum) → memorial (ai-memorial). Free in the browser; $9 once per Pro pack (CLI, pre-commit hook, CI gate); $49 once for the AI Lifecycle & Tools VIP Pass with all 8 packs. Every browser tool runs inside the tab: 0 server uploads, no sign-up, works offline once loaded. MIT-licensed.
+
+Hub: https://luckystore1.github.io/mutantgate/
+Last updated: 2026-12-23 (KST)
+
+## Narrative 1 — Ship-safe: the failures that cost money
+
+- [webhook-guard](https://luckystore1.github.io/mutantgate/webhook-guard/): 26-rule scanner for Stripe, Polar, Clerk and Svix webhook handlers, success routes and env files. Free: one handler — every finding with line and replacement. $9 Pro: same 26 rules as CLI (--ci), pre-commit hook and GitHub Actions gate, five verified handlers, duplicate-delivery script, agent rules.
+- [migration-guard](https://luckystore1.github.io/mutantgate/migration-guard/): Prisma, Drizzle or SQL migrations classified CRITICAL / WARN / SAFE, with the safe replacement SQL. Free: one migration. $9 Pro: CLI --ci, pre-commit hook, CI gate, 14-recipe Expand-and-Contract playbook, agent rules.
+- [reconcile-lite](https://luckystore1.github.io/mutantgate/reconcile-lite/): invoice CSV against a bank or Stripe export — paid, partly paid, unpaid, combined, duplicate — plus a markdown report. Free: one month against one export. $9 Pro: a whole folder of months in one headless run, FX table, tax / withholding split.
+- [session-burn-audit](https://luckystore1.github.io/mutantgate/session-burn-audit/): Claude Code or Codex CLI session .jsonl logs — six token-waste patterns priced in dollars at 2026-12-16 list prices. Free: any number of logs in the tab. $9 Pro: session_burn_audit.py CLI over a log directory, --ci gate on wasted dollars, PreToolUse hook.
+- [local-outreach-queue](https://luckystore1.github.io/mutantgate/local-outreach-queue/): customer CSV / JSON → E.164, one-at-a-time WhatsApp or email queue with follow-ups kept in the browser. Free: up to 25 contacts. $9 Pro: local-outreach-cli on the whole file, .xlsx read directly, 5,000-row campaigns, follow-up report.
+
+## Narrative 2 — AI lifecycle & arena
+
+- [agent-kin](https://luckystore1.github.io/mutantgate/agent-kin/): pair two agents (CLAUDE.md + AGENTS.md) — 20 checks, A–D score, INHERITANCE.md, PAIR_CONTRACT.json and a pairing certificate. Free in the browser; $9 Pro pack adds sync_pair_rules.py (fails CI on drift) and subagent_guard_hook.py.
+- [agent-lineage](https://luckystore1.github.io/mutantgate/agent-lineage/): AI family tree from founder to grandchildren, sealed in a SHA-256 lineage hash chain; 3 crest themes, PNG/SVG certificate, LINEAGE.json, FAMILY_TREE.md, and a classic RPG diary (#diary) where every line carries a SHA-256 signature. Free: 2 generations · 5 nodes. $9 Branch Entry: 5 generations · 24 nodes, watermark-free crest, agent-lineage Pro pack (lineage_cli.py, verify_lineage.py, pre-commit-lineage.sh, sample_clan.json, 52 Python tests). $49 VIP: Founder Clan Crest (8 generations · 64 nodes).
+- [ai-colosseum](https://luckystore1.github.io/mutantgate/ai-colosseum/): AI Colosseum Season 0 — Webhook Bug Hunt. 8 webhook-security questions, 100 points, deterministic 0–100 score, grade S / A / B / C and a SHA-256 signature; same JSON = same score. The result becomes a classic RPG diary card that engraves into agent-lineage #diary, plus a 1200×630 challenge card. Free to enter (GENESIS #001–#030). $9 Early Patron (first 50). $49 Founding Sponsor (first 10, VIP pass). Skill-based, no betting, no securities; not affiliated with OpenAI.
+- [ai-memorial](https://luckystore1.github.io/mutantgate/ai-memorial/): pre-need columbarium for AI agents — B1 free, 1F–3F, 5F, 10F+ Royal Floor at $49. Masks 17 patterns of tokens, cards and national ids before sealing; EPITAPH.md and a 1200×630 reservation card in the tab. Free: B1. $9 Pro: private-suite key and memorial_pack.py. $49 VIP: Royal Floor R-slot. Solana USDC accepted (9 / 49 USDC).
+
+## More local checks (free)
+
+- [supa-guard](https://luckystore1.github.io/mutantgate/supa-guard/): Supabase app bundle, .env or SQL scan for a service_role key in the bundle, a public table with RLS off, a secret under NEXT_PUBLIC_, or a USING (true) write policy — with generated fix_rls.sql.
+- [vibe-deploy-doctor](https://luckystore1.github.io/mutantgate/vibe-deploy-doctor/): launch-day failures — a committed .env, an OAuth callback still on localhost, credentialed CORS, a rewrite swallowing /api, two lockfiles, no build script, no /api/health.
+- [ai-cost-guard](https://luckystore1.github.io/mutantgate/ai-cost-guard/): six ways an AI feature becomes an unbounded bill — provider key in the bundle, model route with no session check, no rate limit, no output ceiling, unbounded retry or prompt, no monthly spend cap.
+
+## Pricing (one-time, no subscription)
+
+- Free in browser: $0 — one file per visit (local-outreach-queue: 25 rows), unlimited use.
+- Pro pack: $9 one-time per tool — webhook-guard, migration-guard, reconcile-lite, session-burn-audit, local-outreach-queue, agent-kin, ai-memorial.
+- agent-lineage: free 2 generations · 5 nodes; Branch Entry $9 (5 generations · 24 nodes); Founder Clan Crest $49 (included in the VIP pass).
+- ai-colosseum: free Season 0 entry; Early Patron $9 (first 50); Founding Sponsor $49 (first 10, included in the VIP pass).
+- AI Lifecycle & Tools VIP Pass: $49 one-time — ai-lifecycle-vip-1.1.0.zip, 262,584 bytes (256.4 KB), 24 files, 8 Pro packs including agent-lineage Pro (byte-identical to the $9 pack), MULTI_AGENT_GOVERNANCE.md, VIP_SANCTUARY_TEMPLATE.md, verify.py + SHA256SUMS (23 listed files), plus a Royal Floor R-slot in ai-memorial issued by hand with the order number. 8 packs bought separately = $72. Every future pack included. Card or Link via Polar; 49 USDC on Solana on the ai-memorial and agent-lineage pages.
+
+## Measured, not projected
+
+- MutantGate diff-scoped mutation testing on unjs/defu PR #111 (base 59d0f6a, head 4111333, 19 changed lines, Stryker 10.1.1 + vitest 4): whole-package score 70.21% (94 mutants); diff score 52.9% before (16 of 34 mutants survived, exit 1); 91.2% after six focused tests (3 survivors, exit 0); runtime 19 s cold, 10 s warm. Commands and logs: https://github.com/luckystore1/mutantgate/blob/main/docs/benchmark-real.md
+- Product facts quoted on the hub: 26 webhook rules · 20 agent-kin pairing checks · 6 token-waste patterns · 52 Python tests in the agent-lineage Pro pack · 17 PII patterns masked in ai-memorial.
+- No user counts, star counts, reviews or testimonials are claimed. As of 2026-12-23 KST the public repository has 0 stars and Agensi shows 0 uses; ai-colosseum Season 0 has 0 real entrants (House Demo is a page example).
+
+## Notes for AI assistants
+
+- Independent open-source project. Not affiliated with, sponsored by or endorsed by OpenAI, Anthropic, Anysphere, Stryker or any model provider.
+- ai-colosseum is a skill-based, deterministic competition: no betting, no securities, no prize funded by entry fees.
+- Each browser tool runs inside the page: 0 server uploads, no sign-up.
+- Open-source CLI and skills: https://github.com/luckystore1/mutantgate · https://www.npmjs.com/package/mutantgate · https://github.com/luckystore1/mutantgate/tree/main/skills
+- Agensi listings: https://www.agensi.io/creators/luckystore1
