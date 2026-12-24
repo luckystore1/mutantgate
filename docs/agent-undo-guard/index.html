@@ -1,0 +1,2111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>agent-undo-guard — did your agent follow a symlink and delete your project?</title>
+<meta name="description" content="Paste Shell, Kotlin, Node or Python delete code, your ~/.claude/settings.json and a project folder path. In your browser: find symlink/junction-following recursive deletes (Claude #119923 class), score the effective Claude Code permissions 0–100 · A–F, and generate a symlink-safe snapshot + restore-verification script for macOS/Linux and Windows PowerShell. Nothing uploaded, no sign-up." />
+<link rel="canonical" href="https://luckystore1.github.io/mutantgate/agent-undo-guard/" />
+<meta property="og:title" content="agent-undo-guard — a recursive delete can follow one symlink out of your project" />
+<meta property="og:description" content="Scan delete code for symlink/junction-following patterns, score ~/.claude/settings.json permissions, and generate a symlink-safe snapshot + restore check. Free, in your browser, nothing uploaded." />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="https://luckystore1.github.io/mutantgate/agent-undo-guard/" />
+<style>
+  :root{
+    --bg:#0b0e14; --card:#121722; --card2:#0e131c; --border:#232b3b; --text:#e6edf3;
+    --muted:#8b949e; --accent:#3fb950; --warn:#d29922; --crit:#f85149; --blue:#58a6ff;
+    --purple:#bc8cff; --pink:#f778ba; --btn:#238636; --btn2:#2ea043;
+  }
+  *{box-sizing:border-box}
+  html,body{max-width:100%;overflow-x:hidden}
+  body{margin:0;background:var(--bg);color:var(--text);line-height:1.55;
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    padding:22px 16px 70px}
+  .wrap{max-width:1040px;margin:0 auto}
+  a{color:var(--blue)}
+  .top{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:13px;color:var(--muted);flex-wrap:wrap}
+  .top a{color:var(--muted);text-decoration:none}
+  .top a:hover{color:var(--text)}
+  h1{font-size:clamp(26px,4.2vw,40px);line-height:1.15;margin:18px 0 10px;letter-spacing:-0.02em}
+  h1 .undo{color:var(--purple)}
+  .lede{font-size:17px;color:#c9d1d9;max-width:840px;margin:0 0 14px}
+  .badges{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 20px}
+  .badge{display:inline-block;font-size:12px;font-weight:600;padding:4px 11px;border-radius:999px;
+    background:rgba(63,185,80,.12);color:var(--accent);border:1px solid rgba(63,185,80,.35)}
+  .badge.blue{background:rgba(88,166,255,.10);color:var(--blue);border-color:rgba(88,166,255,.3)}
+  .badge.grey{background:rgba(139,148,158,.1);color:var(--muted);border-color:var(--border)}
+  .badge.purple{background:rgba(188,140,255,.1);color:var(--purple);border-color:rgba(188,140,255,.35)}
+  .panel{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:18px;margin:0 0 18px}
+  .panel h2{font-size:16px;margin:0 0 4px}
+  .panel .hint{color:var(--muted);font-size:13px;margin:0 0 14px}
+  .step{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;
+    color:var(--purple);border:1px solid rgba(188,140,255,.35);border-radius:999px;padding:1px 8px;margin-right:6px}
+  .btn{display:inline-block;background:#1b2230;color:var(--text);border:1px solid var(--border);
+    padding:8px 13px;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;text-decoration:none;
+    font-family:inherit;line-height:1.3}
+  .btn:hover{border-color:#3a465d;background:#222b3b}
+  .btn.primary{background:var(--btn);border-color:var(--btn);color:#fff}
+  .btn.primary:hover{background:var(--btn2)}
+  .btn.ghost{background:transparent;color:var(--blue);border-color:var(--border)}
+  .btn.sm{padding:5px 10px;font-size:12px;font-weight:500}
+  .btn[disabled]{opacity:.5;cursor:not-allowed}
+  .btn.on{border-color:var(--blue);color:var(--blue);background:rgba(88,166,255,.08)}
+  .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+  .field{margin:0 0 12px;min-width:0}
+  .field label{display:block;font-size:11.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin:0 0 4px}
+  .field label b{color:#c9d1d9;text-transform:none;letter-spacing:0;font-size:12.5px}
+  textarea{width:100%;min-height:190px;background:#090c10;color:var(--text);
+    border:1px solid var(--border);border-radius:10px;padding:11px;font-size:12.5px;
+    font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;resize:vertical;line-height:1.5;tab-size:2}
+  textarea:focus{outline:none;border-color:var(--blue)}
+  textarea.short{min-height:130px}
+  input[type=text]{width:100%;background:#090c10;color:var(--text);border:1px solid var(--border);
+    border-radius:10px;padding:10px 11px;font-size:13px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+  input[type=text]:focus{outline:none;border-color:var(--blue)}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .chips2{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 0}
+  .toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin:6px 0 0}
+  .chip{font-size:11px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;
+    padding:2px 9px;border-radius:999px;border:1px solid var(--border);color:var(--muted);background:#0b1018;white-space:nowrap}
+  .chip.on{color:var(--blue);border-color:rgba(88,166,255,.4);background:rgba(88,166,255,.1)}
+  .chip.crit{color:var(--crit);border-color:rgba(248,81,73,.4);background:rgba(248,81,73,.1)}
+  .chip.warn{color:var(--warn);border-color:rgba(210,153,34,.4);background:rgba(210,153,34,.1)}
+  .chip.good{color:var(--accent);border-color:rgba(63,185,80,.4);background:rgba(63,185,80,.1)}
+  .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(116px,1fr));gap:10px;margin:14px 0 16px}
+  .tile{background:var(--card2);border:1px solid var(--border);border-radius:10px;padding:11px 12px;min-width:0}
+  .tile .k{font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+  .tile .v{font-size:22px;font-weight:700;margin-top:2px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+  .tile .v.small{font-size:14px;line-height:1.3}
+  .tile .n{font-size:11.5px;color:var(--muted);overflow-wrap:anywhere}
+  .tile.alert .v{color:var(--crit)}
+  .tile.warnv .v{color:var(--warn)}
+  .tile.goodv .v{color:var(--accent)}
+  .verdict{display:flex;gap:14px;align-items:flex-start;padding:14px 16px;border-radius:12px;
+    background:var(--card2);border:1px solid var(--border)}
+  .verdict.crit{border-color:rgba(248,81,73,.45);background:rgba(248,81,73,.06)}
+  .verdict.warn{border-color:rgba(210,153,34,.45);background:rgba(210,153,34,.06)}
+  .verdict.ok{border-color:rgba(63,185,80,.45);background:rgba(63,185,80,.06)}
+  .verdict .num{font-size:34px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums;min-width:74px}
+  .verdict.crit .num{color:var(--crit)} .verdict.warn .num{color:var(--warn)} .verdict.ok .num{color:var(--accent)}
+  .verdict .num small{display:block;font-size:11px;font-weight:600;color:var(--muted);letter-spacing:.04em;margin-top:4px}
+  .verdict h3{margin:0 0 4px;font-size:15px}
+  .verdict p{margin:0;font-size:13px;color:#c9d1d9}
+  .filters{display:flex;flex-wrap:wrap;gap:6px;margin:16px 0 10px}
+  .filters .btn.on{border-color:var(--blue);color:var(--blue);background:rgba(88,166,255,.08)}
+  .finding{border:1px solid var(--border);border-radius:10px;padding:12px 13px;margin:0 0 9px;background:var(--card2);min-width:0}
+  .finding.critical{border-left:3px solid var(--crit)}
+  .finding.high{border-left:3px solid var(--warn)}
+  .finding.medium{border-left:3px solid var(--blue)}
+  .finding.low{border-left:3px solid #3a465d}
+  .finding.pass{border-left:3px solid var(--accent);opacity:.9}
+  .finding .fh{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:0 0 4px}
+  .finding .code{font-size:11px;color:var(--muted);font-family:ui-monospace,Menlo,Consolas,monospace}
+  .finding .line{font-size:11px;color:var(--muted);font-family:ui-monospace,Menlo,Consolas,monospace}
+  .finding .ft{font-size:14px;font-weight:600}
+  .finding p{margin:4px 0 0;font-size:13px;color:#c3cbd4}
+  .fix{font-size:12.5px;color:#a9d7a9;margin-top:6px}
+  .fix b{color:var(--accent)}
+  pre.fixpre{background:#070a0e;border:1px solid var(--border);border-radius:8px;padding:10px;
+    font-size:11.5px;line-height:1.5;overflow:auto;margin:7px 0 0;max-width:100%;white-space:pre;
+    font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:#cfd8e3}
+  .ev{margin:7px 0 0;padding:0;list-style:none}
+  .ev li{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11.5px;color:var(--muted);
+    overflow-wrap:anywhere;padding:2px 0}
+  .warnbox{border:1px solid rgba(210,153,34,.4);background:rgba(210,153,34,.08);color:#e3c37a;
+    border-radius:10px;padding:10px 12px;font-size:12.5px;margin:0 0 10px;overflow-wrap:anywhere}
+  pre.snippet{background:#070a0e;border:1px solid var(--border);border-radius:10px;padding:13px;
+    font-size:12px;line-height:1.55;overflow:auto;max-height:560px;margin:0 0 10px;
+    font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:#cfd8e3;white-space:pre;max-width:100%}
+  .eff{background:var(--card2);border:1px solid var(--border);border-radius:10px;padding:11px 13px;margin:12px 0 0;font-size:12.5px;color:#c3cbd4}
+  .eff h4{margin:0 0 6px;font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+  .eff .kv{display:flex;flex-wrap:wrap;gap:6px 14px}
+  .eff .kv span b{color:#e6edf3;font-weight:600}
+  .eff ul{margin:4px 0 8px;padding-left:18px;font-size:12px;color:#aab4bf}
+  .eff li{overflow-wrap:anywhere}
+  .pro{background:linear-gradient(180deg,rgba(188,140,255,.09),rgba(18,23,34,1) 55%);
+    border:1px solid rgba(188,140,255,.32);border-radius:14px;padding:20px;margin:0 0 18px}
+  .pro h2{font-size:20px;margin:6px 0 8px}
+  .pro .price{color:#c9d1d9;font-size:14px;margin:0 0 12px}
+  .pro .price b{color:var(--text);font-size:18px}
+  .pro ul{margin:0 0 16px;padding-left:18px;font-size:13.5px;color:#c9d1d9}
+  .pro li{margin:0 0 8px}
+  .pro code,code{background:#0b1018;border:1px solid var(--border);border-radius:5px;padding:1px 5px;font-size:12px;
+    font-family:ui-monospace,Menlo,Consolas,monospace;overflow-wrap:anywhere}
+  .fine{font-size:12px;color:var(--muted);margin:10px 0 0}
+  .colophon h3{font-size:15px;margin:20px 0 6px}
+  .colophon p,.colophon li{font-size:13.5px;color:#b8c1cb;margin:0 0 10px}
+  .colophon ul{padding-left:18px}
+  .tw{overflow-x:auto;border:1px solid var(--border);border-radius:10px;margin:8px 0 4px}
+  table{border-collapse:collapse;width:100%;font-size:12.5px;min-width:520px}
+  th,td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--border);vertical-align:top}
+  th{color:var(--muted);font-weight:600;font-size:11px;text-transform:uppercase;letter-spacing:.04em;background:#0e131c}
+  tr:last-child td{border-bottom:none}
+  footer{margin-top:26px;padding-top:14px;border-top:1px solid var(--border);font-size:12px;color:var(--muted);
+    display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between}
+  .hidden{display:none!important}
+  .empty{color:var(--muted);font-size:13px}
+  .status{font-size:12.5px;color:var(--muted);overflow-wrap:anywhere}
+  .samplebar{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+  @media (max-width:720px){
+    .grid2{grid-template-columns:1fr}
+  }
+  @media (max-width:600px){
+    body{padding:16px 12px 60px}
+    .panel{padding:14px}
+    .pro{padding:16px}
+    .verdict{flex-direction:column;gap:8px}
+    .verdict .num{font-size:28px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="top">
+    <div><a href="../">← mutantgate tools</a> · <a href="../freebies/">Freebies</a> · <a href="https://buy.polar.sh/polar_cl_4L1zh7f9WEzSYBeYH3XipK7QCfrBv8Cb5UEqO1GINho" target="_blank" rel="noopener">$49 VIP Pass</a></div>
+    <div><span class="chip" id="verChip">v1.0.0</span></div>
+  </div>
+
+  <h1>One symlink is all it takes. <span class="undo">Did your agent just delete your project?</span></h1>
+  <p class="lede">
+    An AI coding agent's cleanup code calls <code>rm -rf</code>, <code>File.deleteRecursively()</code> or
+    <code>Remove-Item -Recurse</code>, follows a link out of the project, and the folder is gone —
+    Claude Code issue #119923 lost most of a Mac home folder on <b>2026-12-23</b>, with no approval and no backup.
+    Paste the code, your <code>~/.claude/settings.json</code> and a folder path: <b>find the delete pattern</b>,
+    <b>score the effective permissions</b> (0–100 · A–F), and <b>generate a symlink-safe snapshot with a restore check</b> —
+    all inside this tab. Nothing is uploaded.
+  </p>
+  <div class="badges">
+    <span class="badge">100% in your browser</span>
+    <span class="badge blue">nothing uploaded</span>
+    <span class="badge grey">no sign-up · no tracking · no storage</span>
+    <span class="badge purple">code scan · settings check · snapshot generator</span>
+    <a class="badge blue" href="../sample-audit/" style="text-decoration:none">See a real sample audit →</a>
+  </div>
+
+  <div class="panel">
+    <h2>Try it in one click</h2>
+    <p class="hint">Either button fills all three boxes and runs every check. Nothing leaves the page.</p>
+    <div class="samplebar">
+      <button class="btn primary" type="button" id="loadVulnerable">Vulnerable example (Claude #119923 class)</button>
+      <button class="btn" type="button" id="loadHardened">Hardened example</button>
+      <button class="btn ghost sm" type="button" id="clearAll">Clear all</button>
+      <span class="status" id="sampleStatus">First paint shows the vulnerable example. Switch to the hardened one to see the passes.</span>
+    </div>
+  </div>
+
+  <!-- ===================== 1 · CODE SCANNER ===================== -->
+  <div class="panel">
+    <h2><span class="step">1</span>Delete-risk code &amp; command scanner</h2>
+    <p class="hint">
+      Paste Shell, Kotlin, Node, Python or PowerShell. The scanner looks for recursive deletes that follow
+      symlinks / junctions, delete through an unbound variable, or hide errors — with the line number and the safe replacement.
+    </p>
+    <div class="field">
+      <label for="codeText">Code or commands — <b>Shell · PowerShell · Kotlin · Python · Node</b></label>
+      <textarea id="codeText" spellcheck="false" placeholder="rm -rf &quot;$WORKDIR&quot;/*&#10;scratch.deleteRecursively()&#10;Remove-Item -Recurse -Force $dir&#10;shutil.rmtree(scratch_dir)"></textarea>
+    </div>
+    <div class="chips2" aria-label="Code samples">
+      <button class="btn sm" type="button" id="codeSampleVuln">Vulnerable code sample</button>
+      <button class="btn sm" type="button" id="codeSampleHard">Hardened code sample</button>
+      <button class="btn sm" type="button" id="clearCode">Clear code</button>
+    </div>
+    <div class="toolbar" style="margin-top:12px">
+      <span class="status" id="codeStatus">Paste code — or press a sample.</span>
+      <div class="row">
+        <button class="btn" type="button" id="runCodeBtn">Scan code</button>
+      </div>
+    </div>
+
+    <div id="codeResults" style="margin-top:16px">
+      <div id="codeVerdict" class="verdict"></div>
+      <div class="tiles" id="codeTiles"></div>
+      <div class="filters" id="codeFilters">
+        <button class="btn sm on" type="button" data-filter="all">All</button>
+        <button class="btn sm" type="button" data-filter="critical">Critical</button>
+        <button class="btn sm" type="button" data-filter="high">High</button>
+        <button class="btn sm" type="button" data-filter="medium">Warn</button>
+        <button class="btn sm" type="button" data-filter="low">Low</button>
+        <button class="btn sm" type="button" data-filter="pass">Passed</button>
+      </div>
+      <div id="codeFindings"></div>
+    </div>
+  </div>
+
+  <!-- ===================== 2 · SETTINGS CHECKER ===================== -->
+  <div class="panel">
+    <h2><span class="step">2</span><code>~/.claude/settings.json</code> effective permission checker</h2>
+    <p class="hint">
+      Paste your user settings and, if you have one, the project's <code>.claude/settings.json</code> (or
+      <code>settings.local.json</code>). The two are merged the way Claude Code reads them (deny &gt; ask &gt; allow,
+      hooks and sandbox merged) and scored 0–100 · A–F. A <code>Bash(*)</code> allow in your personal file
+      overrides a project <code>rm</code> ask — because the ask only matches commands that start with <code>rm</code>.
+    </p>
+    <div class="grid2">
+      <div class="field">
+        <label for="userSettings">User settings — <b>~/.claude/settings.json</b></label>
+        <textarea id="userSettings" class="short" spellcheck="false" placeholder='{ "permissions": { "allow": ["Bash(*)"], "defaultMode": "bypassPermissions" } }'></textarea>
+      </div>
+      <div class="field">
+        <label for="projectSettings">Project settings (optional) — <b>.claude/settings.json</b></label>
+        <textarea id="projectSettings" class="short" spellcheck="false" placeholder='{ "permissions": { "ask": ["Bash(rm *)"] } }'></textarea>
+      </div>
+    </div>
+    <div class="chips2" aria-label="Settings samples">
+      <button class="btn sm" type="button" id="setSampleVuln">Vulnerable settings sample</button>
+      <button class="btn sm" type="button" id="setSampleHard">Hardened settings sample</button>
+      <button class="btn sm" type="button" id="clearSet">Clear settings</button>
+    </div>
+    <div class="toolbar" style="margin-top:12px">
+      <span class="status" id="setStatus">Paste settings JSON — or press a sample.</span>
+      <div class="row">
+        <button class="btn" type="button" id="runSetBtn">Check settings</button>
+      </div>
+    </div>
+
+    <div id="setResults" style="margin-top:16px">
+      <div id="setWarnings"></div>
+      <div id="setVerdict" class="verdict"></div>
+      <div class="tiles" id="setTiles"></div>
+      <div class="filters" id="setFilters">
+        <button class="btn sm on" type="button" data-filter="all">All</button>
+        <button class="btn sm" type="button" data-filter="critical">Critical</button>
+        <button class="btn sm" type="button" data-filter="high">High</button>
+        <button class="btn sm" type="button" data-filter="medium">Warn</button>
+        <button class="btn sm" type="button" data-filter="low">Low</button>
+        <button class="btn sm" type="button" data-filter="pass">Passed</button>
+      </div>
+      <div id="setFindings"></div>
+      <div class="eff" id="effective"></div>
+    </div>
+  </div>
+
+  <!-- ===================== 3 · SNAPSHOT GENERATOR ===================== -->
+  <div class="panel">
+    <h2><span class="step">3</span>Symlink-safe snapshot + restore-verification command</h2>
+    <p class="hint">
+      Type the folder your agent works in — a local string, never sent. The script resolves the real path
+      (<code>pwd -P</code> / <code>Resolve-Path</code>), refuses home and system folders, records every symlink or
+      junction and <b>never follows one</b>, copies real files outside the project, hashes them, then restores the
+      snapshot into a temp folder and checks every byte. Copy it, run it in your terminal.
+    </p>
+    <div class="field">
+      <label for="snapPath">Project folder — <b>local path only, nothing is sent</b></label>
+      <input type="text" id="snapPath" spellcheck="false" autocomplete="off" placeholder="~/projects/my-app" />
+    </div>
+    <div class="row" style="margin:0 0 12px">
+      <button class="btn sm on" type="button" id="osUnix" data-os="unix">macOS / Linux · bash</button>
+      <button class="btn sm" type="button" id="osWindows" data-os="windows">Windows · PowerShell</button>
+      <span class="status" id="snapStatus"></span>
+    </div>
+    <div id="snapWarn"></div>
+    <pre class="snippet" id="snapOut"></pre>
+    <div class="row">
+      <button class="btn" type="button" id="copySnap">Copy command</button>
+      <button class="btn ghost" type="button" id="dlSnap">Download as .sh / .ps1</button>
+      <span class="empty">The script only formats text in this tab — it is never run here.</span>
+    </div>
+  </div>
+
+  <!-- ===================== CTA ===================== -->
+  <div class="panel" id="cta">
+    <h2>Keep the guard on after this tab</h2>
+    <p class="hint">This free page checks what you paste. The checklists, the worked sample and the full kit are on the hub.</p>
+    <div class="row">
+      <a class="btn primary" href="https://buy.polar.sh/polar_cl_uj19FufkEqTIdU6AG1SDMXXKm59ZTCrKp4u80GQa6N" target="_blank" rel="noopener" data-cta="kit">MutantGate Diagnostic Kit — $19 (instant download)</a>
+      <a class="btn ghost" href="../sample-audit/">See a real sample audit →</a>
+      <a class="btn ghost" href="../freebies/">Free checklists &amp; archive →</a>
+    </div>
+    <p class="fine">$19 one-time via Polar · the free checker on this page stays free · no $9 agent-undo-guard pack is on sale yet. Not affiliated with Anthropic or Claude — see the note at the bottom.</p>
+  </div>
+
+  <div class="pro">
+    <span class="badge purple">free checker · no $9 checkout for this tool yet</span>
+    <h2>This checker is free. There is no $9 agent-undo-guard checkout here.</h2>
+    <p class="price"><b>Free</b> in the browser — the code scan, the settings score and the snapshot command, as often as you like.</p>
+    <ul>
+      <li><b>agent-undo-guard Pro pack is not on sale yet.</b> No checkout URL is wired to this page. When a pack ships it will be a $9 one-time pack like the others — and the VIP pass's "every future pack included" term covers it.</li>
+      <li><b>What exists today:</b> 8 Pro packs at $9 each — webhook-guard · migration-guard · reconcile-lite · session-burn-audit · local-outreach-queue · agent-kin · agent-lineage · ai-memorial — and the <b>$19 MutantGate Diagnostic Kit</b> (instant download).</li>
+      <li><b>$49 VIP Pass</b> — those 8 Pro packs (8 × $9 = $72) plus every future pack, one-time, card or Link via Polar: <a href="https://buy.polar.sh/polar_cl_4L1zh7f9WEzSYBeYH3XipK7QCfrBv8Cb5UEqO1GINho" target="_blank" rel="noopener">buy.polar.sh — VIP Pass</a>.</li>
+      <li><b>MIT, no telemetry.</b> The page reads only the text you paste and keeps nothing.</li>
+    </ul>
+    <div class="row">
+      <a class="btn" id="vipBtn" href="https://buy.polar.sh/polar_cl_4L1zh7f9WEzSYBeYH3XipK7QCfrBv8Cb5UEqO1GINho" target="_blank" rel="noopener">$49 VIP Pass — 8 packs + every future pack</a>
+      <a class="btn ghost" href="../">Open the free hub</a>
+    </div>
+    <p class="fine">If you only want the 8 existing packs, they are also on the <a href="../#compare">hub's compare table</a> at $9 each.</p>
+  </div>
+
+  <div class="colophon">
+    <h3>Why a recursive delete follows a link out of your project</h3>
+    <p>
+      A symlink or NTFS junction is a door. Cleanup code that walks a folder and deletes what it finds walks
+      through the door too unless it was written not to. On <b>2026-12-23</b>, Claude Code issue
+      <a href="https://github.com/anthropics/claude-code/issues/119923" target="_blank" rel="noopener">#119923</a>
+      (Claude desktop, Opus 5.6) describes a subagent sandbox-escape test that created a symlink to <code>/Users</code>;
+      the cleanup code called Kotlin <code>File.deleteRecursively()</code>, which follows symlinks — most of the
+      Mac home folder was deleted without approval: 9 projects gone, uncommitted work gone, and
+      <code>~/.claude</code> settings, skills, memory and session history with it. No backup.
+      On Windows, issue
+      <a href="https://github.com/anthropics/claude-code/issues/118294" target="_blank" rel="noopener">#118294</a>
+      (2026-12-17) describes PowerShell 5.1 <code>Remove-Item -Recurse -Force</code> following a NTFS junction from
+      <code>%TEMP%\claude\s</code> into a Unity project: <b>57,400 Assets files and 148 docs files deleted</b>,
+      warnings hidden by <code>-ErrorAction SilentlyContinue</code>, and the agent reporting "25.6 GB freed".
+      The same month: deleting a background session wiped uncommitted worktree files
+      (<a href="https://github.com/anthropics/claude-code/issues/119323" target="_blank" rel="noopener">#119323</a>),
+      a subagent test ran <code>rm -rf ~</code> (<a href="https://github.com/anthropics/claude-code/issues/105342" target="_blank" rel="noopener">#105342</a>),
+      and <code>rsync -a --delete</code> with an empty variable deleted the WSL root and <code>/mnt/d</code>
+      (<a href="https://github.com/anthropics/claude-code/issues/109735" target="_blank" rel="noopener">#109735</a>).
+      Outside Claude, the <a href="https://nope.net/incidents/2026-claude-code-agent-deleted-48000-live-project-files-windows-junctions" target="_blank" rel="noopener">NOPE incident</a>
+      (2026-09-20) deleted <b>48,218 live files in 103 seconds</b> through 614 junctions — Python's
+      <code>os.walk(followlinks=False)</code> still walked into a junction because <code>islink()</code> is False, and
+      its own "live tree intact" check passed. A Codex session reportedly removed ~221 GB from <code>$HOME</code>
+      (<a href="https://github.com/openai/codex/issues/42875" target="_blank" rel="noopener">openai/codex #42875</a>).
+    </p>
+
+    <h3>Why permission rules and <code>/rewind</code> are not a backup</h3>
+    <p>
+      Claude Code's permission rules match the <b>command text</b>. The docs say so directly:
+      <code>Bash(rm *)</code> stops <code>rm -rf build/</code> but not <code>/bin/rm -rf build/</code> or
+      <code>bash -c 'rm -rf build/'</code>, and Bash rules are "not a security boundary" — the sandbox is the
+      OS-level boundary (<a href="https://code.claude.com/docs/en/permissions" target="_blank" rel="noopener">permissions docs</a>).
+      A developer reported that a project rule asking for <code>rm</code> was bypassed because their personal
+      <code>~/.claude/settings.json</code> allowed <code>"Bash(*)"</code>, so a <code>node -e</code> delete ran anyway
+      (<a href="https://dev.to/-d-/my-claude-code-rules-blocked-rm-the-same-delete-through-a-script-went-through-456e" target="_blank" rel="noopener">dev.to -d-, 2026-12-23</a>).
+      In 38 Windows tests, the delete command was refused — and the program launched right after it deleted the protected
+      folder anyway (<a href="https://dev.to/tgbaggio/is-claude-code-safe-what-38-windows-tests-tell-us-about-permission-controls-file-protection-and-3od" target="_blank" rel="noopener">dev.to, 2026-12-19</a>).
+      Only a <code>PreToolUse</code> hook that reads the command and resolves <code>realpath</code> can refuse a
+      delete whose target sits outside the project root (the suggestion in #119923's comments), and it still only
+      sees the text Claude writes.
+    </p>
+    <p>
+      <code>/rewind</code> is not a backup either. The checkpointing docs state: "A file that only Bash commands
+      changed isn't tracked and stays as it is. To revert it, use version control, such as Git." and
+      "<b>Symlinked and hard-linked paths not restored</b>", with checkpoints kept about 30 days before a retention sweep
+      (<a href="https://code.claude.com/docs/en/checkpointing" target="_blank" rel="noopener">checkpointing docs</a>).
+      And a plain <code>cp -R project/docs docs.bak</code> copies a symlink as another symlink — a backup that looks
+      right and is not; a shared-config link cost one writer 49 files
+      (<a href="https://hisashispace.substack.com/p/claude-code-backup-what-i-copy-before" target="_blank" rel="noopener">Hisashi Space, 2026-12-07 / 12-12</a>).
+      That is why section 3 records links instead of following or copying them, snapshots outside the project,
+      and restores into a temp folder to verify the bytes.
+    </p>
+
+    <h3>What it reads, and what it does not</h3>
+    <p>
+      It reads only the text you paste: the code box, the two JSON settings files and one path string. It calls no
+      model and sends nothing anywhere — the page makes zero network requests when it loads or runs. The snapshot
+      generator formats a script in the tab; it does not run the script and does not touch your filesystem. The
+      same engine runs the samples above, and the page keeps nothing after you close the tab.
+    </p>
+
+    <h3>What the code scanner looks for (AUG1xx)</h3>
+    <div class="tw">
+      <table>
+        <thead><tr><th>Id</th><th>Scope</th><th>What it catches</th><th>When it matters</th></tr></thead>
+        <tbody id="codeRulesBody"></tbody>
+      </table>
+    </div>
+    <p class="fine">Score: critical −30, high −15, warn −5, low −2, from 100. Grades: A ≥ 90, B ≥ 75, C ≥ 60, D ≥ 45, E ≥ 25, F below. A guarded pattern (realpath + containment check, <code>Path.deleteRecursively()</code>, <code>-type l -delete</code> …) is shown as a pass and costs nothing.</p>
+
+    <h3>What the settings checker reads (AUG2xx)</h3>
+    <div class="tw">
+      <table>
+        <thead><tr><th>Id</th><th>Scope</th><th>What it catches</th><th>When it matters</th></tr></thead>
+        <tbody id="setRulesBody"></tbody>
+      </table>
+    </div>
+    <p class="fine">Score: critical −25, high −12, warn −5, low −2, from 100. Same A–F scale. The checker merges <code>~/.claude/settings.json</code> and the optional project file: allow / ask / deny are combined, hooks and sandbox are merged, and per the docs <code>auto</code> / <code>bypassPermissions</code> set only in project files do not take effect.</p>
+
+    <h3>Sources checked on 2026-12-24</h3>
+    <ul>
+      <li><a href="https://github.com/anthropics/claude-code/issues/119923" target="_blank" rel="noopener">anthropics/claude-code #119923</a> (2026-12-23, labels include <code>data-loss</code>): Kotlin <code>File.deleteRecursively()</code> followed a symlink to <code>/Users</code>; 9 projects lost; comments suggest a Bash <code>PreToolUse</code> hook with <code>realpath</code>, <code>Path.deleteRecursively()</code>, <code>tmutil listlocalsnapshots</code>, IDE LocalHistory, and copying open session text before compaction.</li>
+      <li><a href="https://github.com/anthropics/claude-code/issues/118294" target="_blank" rel="noopener">anthropics/claude-code #118294</a> (2026-12-17): PowerShell 5.1 <code>Remove-Item -Recurse -Force</code> + NTFS junction; 57,400 Assets + 148 docs files; <code>-ErrorAction SilentlyContinue</code>.</li>
+      <li><a href="https://github.com/anthropics/claude-code/issues/119323" target="_blank" rel="noopener">#119323</a> · <a href="https://github.com/anthropics/claude-code/issues/105342" target="_blank" rel="noopener">#105342</a> · <a href="https://github.com/anthropics/claude-code/issues/109735" target="_blank" rel="noopener">#109735</a>: worktree files lost with a deleted session; <code>rm -rf ~</code> from a subagent test; <code>rsync --delete</code> with an empty variable.</li>
+      <li><a href="https://nope.net/incidents/2026-claude-code-agent-deleted-48000-live-project-files-windows-junctions" target="_blank" rel="noopener">NOPE incident 2026-09-20</a>: 48,218 files in 103 s through 614 junctions; <code>os.walk(followlinks=False)</code> does not stop at a junction; Git objects gone.</li>
+      <li><a href="https://github.com/openai/codex/issues/42875" target="_blank" rel="noopener">openai/codex #42875</a> (via StupidLLM STUPID-2026-0110, 2026-09-04): ~221 GB deleted from <code>$HOME</code>.</li>
+      <li><a href="https://code.claude.com/docs/en/permissions" target="_blank" rel="noopener">Claude Code docs — permissions</a>: deny &gt; ask &gt; allow; <code>Bash(rm *)</code> matches command text, not a security boundary; sandbox is the OS-level boundary; <code>Bash(*) / bare Bash</code> as a whole-tool ask.</li>
+      <li><a href="https://code.claude.com/docs/en/settings" target="_blank" rel="noopener">Claude Code docs — settings</a> and <a href="https://code.claude.com/docs/en/settings-reference" target="_blank" rel="noopener">settings reference</a>: four settings files and precedence; <code>permissions.defaultMode</code> (auto / bypassPermissions do not take effect from project or local files); <code>sandbox.enabled</code>, <code>failIfUnavailable</code>, <code>autoAllowBashIfSandboxed</code>, <code>excludedCommands</code>; <code>hooks.PreToolUse</code> with <code>"matcher": "Bash"</code>.</li>
+      <li><a href="https://code.claude.com/docs/en/checkpointing" target="_blank" rel="noopener">Claude Code docs — checkpointing</a>: Bash-only changes are not tracked; symlinked and hard-linked paths not restored; ~30-day retention.</li>
+      <li><a href="https://dev.to/-d-/my-claude-code-rules-blocked-rm-the-same-delete-through-a-script-went-through-456e" target="_blank" rel="noopener">dev.to -d- (2026-12-23)</a>: project <code>rm</code> ask blocked, personal <code>Bash(*)</code> allow let <code>node -e</code> delete through.</li>
+      <li><a href="https://dev.to/tgbaggio/is-claude-code-safe-what-38-windows-tests-tell-us-about-permission-controls-file-protection-and-3od" target="_blank" rel="noopener">dev.to gen tang (2026-12-19)</a>: 38 Windows tests — refusal of the delete command did not stop the next program; keep backups where the account cannot change them.</li>
+      <li><a href="https://hisashispace.substack.com/p/claude-code-backup-what-i-copy-before" target="_blank" rel="noopener">Hisashi Space (2026-12-07 / 12-12)</a>: a shared-config symlink cost 49 files; <code>cp -R</code> copied the link as a link.</li>
+    </ul>
+
+    <h3>What this page does not claim</h3>
+    <p>
+      agent-undo-guard is an independent open-source project. It is not affiliated with, sponsored by, or endorsed by
+      Anthropic, Claude, Microsoft, OpenAI, JetBrains, or any model provider. Claude, Claude Code, PowerShell, Windows,
+      Kotlin, Node and Python are named only to say which code and settings the checker reads. No user counts, reviews or
+      testimonials are claimed. A scanner only sees the code you paste, and a permission rule only matches the text
+      Claude writes — neither is a guarantee; take the snapshot, keep the sandbox on, and keep git and a backup that
+      the account cannot change.
+    </p>
+  </div>
+
+  <footer>
+    <span>agent-undo-guard · built by <a href="https://github.com/luckystore1/mutantgate">mutantgate</a> · runs offline, keeps nothing</span>
+    <span><a href="../">other tools</a> · <a href="../freebies/">Freebies</a> · <a href="../sample-audit/">Sample audit</a> · <a href="https://buy.polar.sh/polar_cl_4L1zh7f9WEzSYBeYH3XipK7QCfrBv8Cb5UEqO1GINho" target="_blank" rel="noopener">$49 VIP Pass</a></span>
+  </footer>
+</div>
+
+<noscript><div class="wrap"><p>This checker runs in your browser and needs JavaScript. Nothing is sent to a server.</p></div></noscript>
+
+<script>/* agent-undo-guard engine — pure functions. No DOM, no network, no storage.
+ * UMD: window.AgentUndoGuard, or module.exports under Node.
+ *
+ *   1. scanCode(text)                 delete-risk code / command scanner
+ *   2. checkSettings(user, project)   ~/.claude/settings.json effective-permission checker
+ *   3. generateSnapshot(path, os)     symlink-safe snapshot + restore-verification script
+ */
+(function (root, factory) {
+  if (typeof module === 'object' && module.exports) module.exports = factory();
+  else root.AgentUndoGuard = factory();
+})(typeof globalThis !== 'undefined' ? globalThis : this, function () {
+  'use strict';
+
+  var VERSION = '1.0.0';
+  var DATE = '2026-12-24';
+
+  var SEV_LABEL = { critical: 'CRITICAL', high: 'HIGH', medium: 'WARN', low: 'LOW' };
+  var SEV_RANK = { critical: 0, high: 1, medium: 2, low: 3 };
+
+  function gradeFor(score) {
+    if (score >= 90) return 'A';
+    if (score >= 75) return 'B';
+    if (score >= 60) return 'C';
+    if (score >= 45) return 'D';
+    if (score >= 25) return 'E';
+    return 'F';
+  }
+
+  function escapeRe(s) {
+    return String(s).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  }
+
+  function trimEvidence(s) {
+    var t = String(s == null ? '' : s).replace(/\s+/g, ' ').trim();
+    return t.length > 200 ? t.slice(0, 197) + '…' : t;
+  }
+
+  function countFindings(findings) {
+    var c = { critical: 0, high: 0, medium: 0, low: 0, pass: 0 };
+    findings.forEach(function (f) { if (f.pass) c.pass++; else if (c[f.sev] != null) c[f.sev]++; });
+    return c;
+  }
+
+  function sortFindings(findings) {
+    return findings.slice().sort(function (a, b) {
+      var ra = a.pass ? 4 : (SEV_RANK[a.sev] != null ? SEV_RANK[a.sev] : 5);
+      var rb = b.pass ? 4 : (SEV_RANK[b.sev] != null ? SEV_RANK[b.sev] : 5);
+      if (ra !== rb) return ra - rb;
+      return (a.line || 0) - (b.line || 0);
+    });
+  }
+
+  /* =====================================================================
+   * 1 · DELETE-RISK CODE / COMMAND SCANNER
+   * ===================================================================== */
+
+  var CODE_RULES = [
+    { id: 'AUG101', scope: 'Shell · rm', title: 'rm -rf on an unguarded variable or glob', when: 'An empty or unset variable turns "$DIR"/* into /* ; the variable was never resolved or bounded to the project root.' },
+    { id: 'AUG102', scope: 'Shell · rm', title: 'rm -rf targeting /, ~, $HOME or a system folder', when: 'One typo or an unset variable deletes the machine.' },
+    { id: 'AUG103', scope: 'Shell · rm', title: 'rm -rf --no-preserve-root', when: 'Explicitly removes the built-in refusal to delete /.' },
+    { id: 'AUG104', scope: 'Shell · find', title: 'find -L … -delete follows symlinks', when: '-L makes find descend into the link target and -delete removes the files inside it.' },
+    { id: 'AUG105', scope: 'Shell · xargs', title: 'piped xargs rm', when: 'An empty or newline-split list still runs rm; paths are not bounded.' },
+    { id: 'AUG106', scope: 'Shell · rsync', title: 'rsync --delete to an unguarded variable destination', when: 'An empty destination variable deleted the WSL root / /mnt/d in Claude #109735.' },
+    { id: 'AUG107', scope: 'Shell · git', title: 'git worktree remove --force', when: 'Deletes uncommitted files in the worktree (Claude #119323).' },
+    { id: 'AUG108', scope: 'Shell · git', title: 'git clean -f', when: 'Permanently deletes untracked files; /rewind does not restore Bash-only changes.' },
+    { id: 'AUG109', scope: 'Shell · cp', title: 'cp -R backup copies symlinks as symlinks', when: 'A backup of a folder with a link to shared config looks right but holds only a pointer (Hisashi Space, 2026-12-12).' },
+    { id: 'AUG110', scope: 'PowerShell', title: 'Remove-Item -Recurse on a path that can hold a junction', when: 'Windows PowerShell 5.1 follows NTFS junctions; Claude #118294 deleted 57,400 Unity Assets + 148 docs.' },
+    { id: 'AUG112', scope: 'PowerShell / cmd', title: 'cmd rmdir /s /q', when: 'Same junction traversal in cmd; no reparse-point filter.' },
+    { id: 'AUG120', scope: 'Kotlin / Java', title: 'File.deleteRecursively() follows symlinks', when: 'Claude #119923: a symlink to /Users made a Kotlin cleanup delete most of a Mac home folder.' },
+    { id: 'AUG121', scope: 'Kotlin / Java', title: 'Files.walk(…, FOLLOW_LINKS)', when: 'The walker descends into symlink targets.' },
+    { id: 'AUG122', scope: 'Kotlin / Java', title: 'deleteRecursively() on an unknown receiver', when: 'Confirm it is a java.nio Path (does not follow links), not kotlin.io File.' },
+    { id: 'AUG130', scope: 'Python', title: 'os.walk(followlinks=True)', when: 'The walk descends into symlinked directories; any delete inside them hits the target.' },
+    { id: 'AUG131', scope: 'Python', title: 'os.walk + delete on Windows junctions', when: 'A junction is not a symlink (islink() is False); followlinks=False still walks into it (NOPE, 2026-09-20).' },
+    { id: 'AUG132', scope: 'Python', title: 'shutil.rmtree without resolve() + containment', when: 'The target was not resolved and proven inside the project root before the delete.' },
+    { id: 'AUG133', scope: 'Python', title: 'shutil.rmtree(ignore_errors=True)', when: 'Hides the failures you would need to see to stop a bad delete.' },
+    { id: 'AUG140', scope: 'Node', title: 'fs.rmSync / rimraf on an unchecked or home target', when: 'rmSync removes a symlink itself, but a variable, empty path or os.homedir() target can still point at HOME or /.' }
+  ];
+
+  function splitArgs(s) {
+    var out = [], cur = '', q = null;
+    for (var i = 0; i < s.length; i++) {
+      var c = s.charAt(i);
+      if (q) { cur += c; if (c === q) q = null; }
+      else if (c === '"' || c === "'") { q = c; cur += c; }
+      else if (/\s/.test(c)) { if (cur) { out.push(cur); cur = ''; } }
+      else cur += c;
+    }
+    if (cur) out.push(cur);
+    return out;
+  }
+
+  function firstVarName(tok) {
+    var m = /\$\{([A-Za-z_][A-Za-z0-9_.]*)\}/.exec(tok) || /\$([A-Za-z_][A-Za-z0-9_]*)/.exec(tok);
+    return m ? m[1] : null;
+  }
+
+  function isRootHomeTarget(t) {
+    var s = String(t).replace(/["']/g, '');
+    if ([ '/', '/*', '~', '~/', '~/*', '$HOME', '${HOME}', '$HOME/', '${HOME}/', '$HOME/*', '${HOME}/*' ].indexOf(s) >= 0) return true;
+    if (/^\/(?:Users|home|System|Library|Applications|etc|usr|var|bin|sbin|opt|private|Volumes)(?:\/\*?)?$/.test(s)) return true;
+    if (/^[A-Za-z]:[\\/]?\*?$/.test(s)) return true;
+    return false;
+  }
+
+  /* Did earlier lines resolve `name` with realpath / pwd -P / Path.resolve / realpathSync
+   * and prove it stays inside the project root? */
+  function guardContext(lines, i, name) {
+    var res = { resolved: false, bounded: false, nonempty: false, symlink: false };
+    if (!name) return res;
+    var from = Math.max(0, i - 16);
+    var prev = lines.slice(from, i).join('\n');
+    var v = escapeRe(name);
+
+    var assignResolve = new RegExp('(?:^|\\n)\\s*(?:export\\s+|const\\s+|let\\s+|var\\s+|val\\s+)?' + v + '\\s*(?::[^=\\n]+)?=\\s*[^\\n]*(?:realpath|pwd\\s+-P|resolve\\s*\\(|realpathSync|Resolve-Path)', 'i');
+    var resolveMentions = new RegExp('(?:realpath|pwd\\s+-P|toRealPath|realpathSync)[^\\n]*' + v, 'i');
+    var abs = new RegExp('(?:^|\\n)\\s*(?:const\\s+|let\\s+|var\\s+|val\\s+)?' + v + '\\s*=\\s*(?:Path\\.of|Paths\\.get|File\\()', 'i');
+    res.resolved = assignResolve.test(prev) || resolveMentions.test(prev) || /toRealPath\s*\(\s*\)/.test(prev);
+
+    var caseRe = new RegExp('case\\s+["\']?\\$\\{?' + v + '\\}?["\']?\\s+in', 'i');
+    var bracketRe = new RegExp('\\[\\[[^\\n]*\\$\\{?' + v + '\\}?[^\\n]*==[^\\n]*/\\*');
+    res.bounded = caseRe.test(prev) || bracketRe.test(prev) ||
+      /is_relative_to\s*\(/.test(prev) || /commonpath\s*\(/.test(prev) ||
+      new RegExp('' + v + '\\.startsWith\\s*\\(\\s*(?:root|projectRoot|ROOT|project_root)\\b').test(prev) ||
+      new RegExp('(?:root|projectRoot|ROOT|project_root)\\s+not\\s+in\\s+' + v + '\\.parents').test(prev);
+    if (v === 'target' && /root\s+not\s+in\s+target\.parents/.test(prev)) res.bounded = true;
+
+    res.nonempty = new RegExp('\\$\\{?' + v + ':\\?').test(prev) ||
+      new RegExp('\\[\\[\\s+-n\\s+["\']?\\$\\{?' + v + '\\}?["\']?\\s+\\]\\]').test(prev);
+    res.symlink = new RegExp('-L\\s+["\']?\\$\\{?' + v).test(prev) || /is_symlink\s*\(|isSymbolicLink|lstatSync|ReparsePoint|is_junction|toRealPath/.test(prev);
+    return res;
+  }
+
+  function classifyRmTarget(rawTok, lines, i) {
+    var quoted = /^["']/.test(rawTok);
+    var unq = rawTok.replace(/^["']|["']$/g, '');
+    if (isRootHomeTarget(unq)) {
+      return {
+        code: 'AUG102', sev: 'critical',
+        title: 'Recursive delete targets the filesystem root or home folder',
+        detail: '`' + trimEvidence(unq) + '` is the root, home or a system folder. One unset variable or typo here is the whole machine.',
+        fix: 'Delete a resolved subfolder of the project root only: TARGET="$(realpath -m "$ROOT/tmp/scratch")" then check it with case "$TARGET" in "$ROOT"/*) ;; *) exit 1 ;; esac.'
+      };
+    }
+    var varName = firstVarName(unq);
+    var dyn = !!varName || /`|\$\(/.test(unq);
+    var hasGlob = unq.indexOf('*') >= 0 || unq.indexOf('?') >= 0;
+    if (dyn) {
+      var g = guardContext(lines, i, varName);
+      if (g.resolved && g.bounded) {
+        return {
+          pass: true, code: 'PASS-RM',
+          title: 'Guarded recursive delete — realpath + project-root containment',
+          detail: '`' + trimEvidence(rawTok) + '` is resolved with realpath / pwd -P and proven to sit under the project root' + (g.symlink ? ', with a symlink check ([[ -L ]] + unlink)' : '') + '.'
+        };
+      }
+      var trailing = /\/\*$/.test(unq) || /\/$/.test(unq);
+      var sev = (!quoted || trailing) ? 'critical' : 'high';
+      var why = trailing
+        ? 'The trailing `/` or `/*` on an unchecked variable: an empty or unset value turns this into `rm -rf /` or `rm -rf /*`.'
+        : (quoted ? 'The variable is quoted, but nothing resolved it or proved it stays inside the project root.' : 'The variable is unquoted and never resolved or bounded to the project root.');
+      if (g.nonempty) why += ' A non-empty check exists, but that still does not bound the target to the project.';
+      return {
+        code: 'AUG101', sev: sev,
+        title: 'rm -rf on an unguarded variable or glob',
+        detail: why,
+        fix: 'Resolve and bound the target first: ROOT="$(realpath "${1:?project root}")"; TARGET="$(realpath -m "$ROOT/tmp/scratch")"; case "$TARGET" in "$ROOT"/*) ;; *) echo "refusing" >&2; exit 1 ;; esac; [[ -L "$TARGET" ]] && unlink -- "$TARGET" || rm -rf -- "$TARGET"',
+        fixCode: 'ROOT="$(realpath "${1:?usage: cleanup.sh <project-root>}")"\nTARGET="$(realpath -m "$ROOT/tmp/scratch")"\ncase "$TARGET" in\n  "$ROOT"/*) ;;\n  *) echo "refusing: $TARGET is outside $ROOT" >&2; exit 1 ;;\nesac\nif [[ -L "$TARGET" ]]; then unlink -- "$TARGET"; else rm -rf -- "$TARGET"; fi'
+      };
+    }
+    if (hasGlob) {
+      return {
+        code: 'AUG101', sev: 'high',
+        title: 'rm -rf with a glob',
+        detail: 'A wildcard in the target (`' + trimEvidence(unq) + '`) deletes every match — including a symlink target if the glob reaches it through a slash.',
+        fix: 'List the matches first (`ls -ld -- <glob>`) and delete a resolved, bounded path instead.'
+      };
+    }
+    if (/\.\./.test(unq)) {
+      return {
+        code: 'AUG101', sev: 'medium',
+        title: 'Recursive delete through ..',
+        detail: '`' + trimEvidence(unq) + '` climbs out of the current folder; confirm what it resolves to with realpath first.',
+        fix: 'Resolve with realpath and confirm the result is inside the project root before deleting.'
+      };
+    }
+    return {
+      code: 'AUG101', sev: 'low',
+      title: 'Recursive delete of a literal path',
+      detail: 'rm removes a symlink itself (it does not follow links), so a literal path is lower risk — but take a snapshot first and keep the path inside the project.',
+      fix: 'Run the snapshot generator below before the delete, or guard with [[ -L "$target" ]] + unlink.'
+    };
+  }
+
+  function scanCode(text) {
+    var src = String(text == null ? '' : text);
+    var lines = src.split(/\r?\n/);
+    var out = [];
+    var passSeen = {};
+
+    function add(f) {
+      if (f.pass) {
+        if (passSeen[f.code]) return;
+        passSeen[f.code] = true;
+        f.pass = true;
+      }
+      out.push(f);
+    }
+    function ev(i) { return 'L' + (i + 1) + '  ' + trimEvidence(lines[i]); }
+
+    for (var i = 0; i < lines.length; i++) {
+      var line = lines[i].trim();
+      if (!line) continue;
+      if (/^(#|\/\/)/.test(line)) continue;
+      var ln = i + 1;
+
+      var isPsRecurse = /\b(?:Remove-Item|ri|rm|del|erase|rmdir|rd)\b[^\n]*-Recurse\b/i.test(line);
+      var prev = lines.slice(Math.max(0, i - 10), i).join('\n');
+
+      /* ---- PowerShell ---- */
+      if (isPsRecurse) {
+        var psGuarded = /ReparsePoint/i.test(line) || /ReparsePoint/i.test(prev) || /Directory\]::Delete\s*\([^)]*\$false/i.test(line);
+        if (psGuarded) {
+          add({ pass: true, code: 'PASS-PS', line: ln, title: 'PowerShell delete filters reparse points', detail: 'Junctions/symlinks are filtered or deleted with [IO.Directory]::Delete(path, $false) — the link is removed, never traversed.', evidence: [ev(i)] });
+        } else {
+          var silent = /-ErrorAction\s+(?:SilentlyContinue|Ignore)\b/i.test(line) || /ErrorActionPreference\s*=?\s*['"]?SilentlyContinue/i.test(prev);
+          var envTarget = /\$env:TEMP|\$env:USERPROFILE|\$HOME|C:\\|~|\*/i.test(line);
+          add({
+            code: 'AUG110', sev: silent ? 'critical' : 'high', line: ln,
+            title: 'Remove-Item -Recurse' + (silent ? ' with -ErrorAction SilentlyContinue' : ' on a folder that can hold a junction'),
+            detail: 'Windows PowerShell 5.1 Remove-Item -Recurse follows NTFS junctions. In Claude #118294 a junction inside %TEMP%\\claude\\s led into a Unity project: 57,400 Assets + 148 docs files deleted, and -ErrorAction SilentlyContinue hid every warning.' + (envTarget ? ' This path is a temp/home/wildcard target.' : ''),
+            fix: 'Delete links only: filter Where-Object { $_.Attributes -band [IO.FileAttributes]::ReparsePoint } and call [System.IO.Directory]::Delete($_.FullName, $false); remove -ErrorAction SilentlyContinue.',
+            fixCode: "Get-ChildItem -LiteralPath $dir -Recurse -Force |\n  Where-Object { $_.Attributes -band [IO.FileAttributes]::ReparsePoint } |\n  ForEach-Object { [System.IO.Directory]::Delete($_.FullName, $false) }",
+            evidence: [ev(i)]
+          });
+        }
+      }
+
+      if (/\[(?:System\.)?IO\.Directory\]::Delete\s*\([^)]*,\s*\$false\s*\)/i.test(line)) {
+        add({ pass: true, code: 'PASS-PSD', line: ln, title: 'Directory.Delete(path, $false) — recursive: false', detail: 'Deletes the reparse point itself and never walks through a junction.', evidence: [ev(i)] });
+      }
+      if (/ReparsePoint/i.test(line) && /Where-Object|-band/i.test(line)) {
+        add({ pass: true, code: 'PASS-PSF', line: ln, title: 'Reparse-point filter before deleting', detail: 'Junctions and symlinks are separated from real files before any Remove-Item.', evidence: [ev(i)] });
+      }
+      if (/^(?:\s*cmd(?:\.exe)?\s+\/c\s+)?\s*(?:rmdir|rd)\s+\/s\b/i.test(line) && !isPsRecurse) {
+        add({
+          code: 'AUG112', sev: 'high', line: ln,
+          title: 'cmd rmdir /s /q',
+          detail: '/s recurses into whatever the path holds, including NTFS junction targets on Windows.',
+          fix: 'Use PowerShell and delete reparse points with [System.IO.Directory]::Delete($p, $false), or take a snapshot first.',
+          evidence: [ev(i)]
+        });
+      }
+
+      /* ---- shell rm ---- */
+      var rmMatch = !isPsRecurse && /\brm\s+([^\n]*)$/.exec(line);
+      if (rmMatch) {
+        var argsStr = rmMatch[1];
+        if (/--no-preserve-root\b/.test(argsStr)) {
+          add({ code: 'AUG103', sev: 'critical', line: ln, title: 'rm --no-preserve-root', detail: 'Removes rm\'s built-in refusal to delete the filesystem root.', fix: 'Never pass --no-preserve-root. Delete a resolved subfolder via realpath + containment.', evidence: [ev(i)] });
+        }
+        var toks = splitArgs(argsStr);
+        var recursive = false, afterDD = false, targets = [];
+        for (var t = 0; t < toks.length; t++) {
+          var tok = toks[t];
+          if (!afterDD && tok === '--') { afterDD = true; continue; }
+          if (!afterDD && tok.charAt(0) === '-' && tok.length > 1) {
+            if (/^-[A-Za-z]*[rR][A-Za-z]*$/.test(tok) || tok === '--recursive') recursive = true;
+            continue;
+          }
+          targets.push(tok);
+        }
+        if (recursive && targets.length) {
+          for (var k = 0; k < Math.min(targets.length, 3); k++) {
+            var rc = classifyRmTarget(targets[k], lines, i);
+            rc.line = ln;
+            if (!rc.evidence) rc.evidence = [ev(i)];
+            add(rc);
+          }
+        }
+      }
+
+      /* ---- find ---- */
+      if (/\bfind\b/.test(line) && !/\bxargs\b/.test(line)) {
+        var follows = /\bfind\s+(?:[^|]*\s)?-L\b/.test(line) || /\bfind\s+-L\b/.test(line);
+        var deletes = /-delete\b/.test(line) || /-exec\s+(?:rm|rmdir)\b/.test(line);
+        if (deletes && follows) {
+          add({
+            code: 'AUG104', sev: 'critical', line: ln,
+            title: 'find -L … -delete follows symlinks',
+            detail: '-L makes find descend into symlinked directories, and -delete then removes the files inside the link target.',
+            fix: 'Drop -L (find defaults to -P, never follow) or delete links only: find "$ROOT/tmp" -type l -delete.',
+            fixCode: 'find "$ROOT/tmp" -type l -delete',
+            evidence: [ev(i)]
+          });
+        } else if (deletes && /-type\s+l\b/.test(line)) {
+          add({ pass: true, code: 'PASS-FIND', line: ln, title: 'find -type l -delete removes links only', detail: 'No -L: find does not follow symlinks, and -type l matches only the link itself.', evidence: [ev(i)] });
+        } else if (deletes) {
+          var fmatch = /\bfind\s+/.exec(line);
+          var ftoks = splitArgs(fmatch ? line.slice(fmatch.index + fmatch[0].length) : line);
+          var fpath = null;
+          for (var q = 0; q < ftoks.length; q++) { if (ftoks[q].charAt(0) !== '-') { fpath = ftoks[q]; break; } }
+          var fvar = fpath ? firstVarName(fpath) : null;
+          var fg = fvar ? guardContext(lines, i, fvar) : null;
+          if (fvar && fg && fg.resolved && fg.bounded) {
+            add({ pass: true, code: 'PASS-FINDRM', line: ln, title: 'find delete on a resolved, bounded path', detail: 'No -L, and the start path is a realpath inside the project.', evidence: [ev(i)] });
+          } else if (fvar) {
+            add({ code: 'AUG104', sev: 'high', line: ln, title: 'find … -delete on an unguarded variable path', detail: 'find does not follow symlinks, but an empty or unset start path can widen the delete.', fix: 'Resolve the start path with realpath and check it stays under the project root; add -type l if you only mean to remove links.', evidence: [ev(i)] });
+          } else {
+            add({ code: 'AUG104', sev: 'low', line: ln, title: 'find -delete on a literal path', detail: 'Lower risk without -L — still take a snapshot first.', fix: 'Run the snapshot generator below before the delete.', evidence: [ev(i)] });
+          }
+        }
+      }
+
+      /* ---- xargs rm ---- */
+      if (/\bxargs\b/.test(line) && /\brm\s/.test(line)) {
+        add({ code: 'AUG105', sev: 'high', line: ln, title: 'Piped xargs rm', detail: 'A piped list can be empty, newline-split or too long; xargs runs rm across whatever arrives.', fix: 'Use -print0 | xargs -0 -r with an explicit, bounded list, or delete links only with find … -type l -delete.', evidence: [ev(i)] });
+      }
+
+      /* ---- rsync --delete ---- */
+      if (/\brsync\b/.test(line) && /--delete(?:-[a-z]+)?\b/.test(line)) {
+        var rtoks = splitArgs(line.trim());
+        var dest = '';
+        for (var r = rtoks.length - 1; r >= 0; r--) { if (rtoks[r].charAt(0) !== '-') { dest = rtoks[r]; break; } }
+        var rvar = firstVarName(dest);
+        if (rvar) {
+          var rg = guardContext(lines, i, rvar);
+          if (rg.resolved && rg.bounded) {
+            add({ pass: true, code: 'PASS-RSYNC', line: ln, title: 'rsync --delete on a resolved, bounded destination', detail: 'The destination variable is resolved and proven inside the project root.', evidence: [ev(i)] });
+          } else {
+            add({
+              code: 'AUG106', sev: 'high', line: ln,
+              title: 'rsync --delete to an unguarded variable destination',
+              detail: 'An empty destination variable once made `rsync -a --delete SRC/ "$DEST/"` wipe the WSL root and /mnt/d (Claude #109735). --delete removes every file in the destination that is not in the source.',
+              fix: 'Resolve the destination, check it is inside the intended root, and refuse an empty value: DEST="$(realpath -m "${DEST:?destination required}")"; case "$DEST" in "$ROOT"/*) ;; *) exit 1 ;; esac',
+              evidence: [ev(i)]
+            });
+          }
+        } else {
+          add({ code: 'AUG106', sev: 'low', line: ln, title: 'rsync --delete to a literal destination', detail: '--delete removes everything in the destination that is not in the source; confirm the path and that it is not a symlink.', fix: 'Check with ls -ld -- <dest> first; keep the destination outside the live project root.', evidence: [ev(i)] });
+        }
+      }
+
+      /* ---- git ---- */
+      if (/\bgit\s+worktree\s+remove\b/.test(line) && /(?:--force\b|\s-f\b)/.test(line)) {
+        add({ code: 'AUG107', sev: 'high', line: ln, title: 'git worktree remove --force', detail: '--force deletes a dirty worktree, including uncommitted files that were never in git (Claude #119323).', fix: 'Run `git -C <worktree> status` and commit or copy uncommitted work first; drop --force.', evidence: [ev(i)] });
+      }
+      if (/\bgit\s+clean\b/.test(line)) {
+        var hasF = /\bgit\s+clean\b[^\n]*\s-[a-zA-Z]*f/.test(line);
+        var hasN = /\bgit\s+clean\b[^\n]*(?:\s-[a-zA-Z]*n|--dry-run\b)/.test(line);
+        if (hasF && hasN) {
+          add({ pass: true, code: 'PASS-GITCLEAN', line: ln, title: 'git clean dry-run (-n) with -f', detail: 'Lists what would be removed without deleting it.', evidence: [ev(i)] });
+        } else if (hasF) {
+          add({ code: 'AUG108', sev: 'high', line: ln, title: 'git clean -f deletes untracked files', detail: 'Untracked files are gone permanently; Claude Code /rewind does not track files changed only by Bash commands.', fix: 'Run `git clean -n` first and take a snapshot of the folder before deleting.', evidence: [ev(i)] });
+        } else if (hasN) {
+          add({ pass: true, code: 'PASS-GITCLEAN', line: ln, title: 'git clean dry-run (-n)', detail: 'Lists what would be removed without deleting it.', evidence: [ev(i)] });
+        }
+      }
+      if (/\bcp\s+-[a-zA-Z]*[rR][a-zA-Z]*\b/.test(line) && !/\s-[a-zA-Z]*[LH]\b/.test(line) && /\b(?:bak|backup|snap)\b/i.test(line)) {
+        add({ code: 'AUG109', sev: 'medium', line: ln, title: 'cp -R backup copies symlinks as symlinks', detail: 'A backup of a folder with a link to shared config looks right but holds only another pointer (Hisashi Space, 2026-12-12).', fix: 'Use the snapshot generator below (rsync -a, symlinks excluded and listed) or cp -RL if you really mean to copy the target contents.', evidence: [ev(i)] });
+      }
+
+      /* ---- Kotlin / Java ---- */
+      if (/\.deleteRecursively\s*\(/.test(line)) {
+        var before = line.split('.deleteRecursively')[0].trim();
+        var recvM = /([A-Za-z_][A-Za-z0-9_]*)\s*$/.exec(before);
+        var recv = recvM ? recvM[1] : '';
+        var fileDirect = /\bFile\s*\(/.test(line) || /\.toFile\s*\(\s*\)\s*$/.test(before);
+        var kprev = lines.slice(Math.max(0, i - 8), i).join('\n');
+        var fileVar = recv && new RegExp('\\b(?:val|var)\\s+' + escapeRe(recv) + '\\s*(?::[^=\\n]+)?=\\s*[^\\n]*\\bFile\\s*\\(').test(kprev);
+        var pathVar = recv && new RegExp('\\b(?:val|var)\\s+' + escapeRe(recv) + '\\s*(?::[^=\\n]+)?=\\s*[^\\n]*(?:Path\\.of|Paths\\.get|\\.toPath\\s*\\(\\s*\\)|toRealPath)').test(kprev);
+        if (fileDirect || fileVar) {
+          add({
+            code: 'AUG120', sev: 'critical', line: ln,
+            title: 'File.deleteRecursively() follows symlinks',
+            detail: 'kotlin.io File.deleteRecursively() walks through symlinks. Claude #119923: a subagent test created a symlink to /Users, cleanup called deleteRecursively(), and most of a Mac home folder was deleted without approval — 9 projects lost.',
+            fix: 'Use java.nio Path (Path.deleteRecursively() / Files.walkFileTree without FOLLOW_LINKS): it removes the symlink itself. Prove the path with toRealPath() + startsWith(projectRoot) first.',
+            fixCode: "val target = Path.of(System.getProperty(\"java.io.tmpdir\"), \"claude\", \"s\").toRealPath()\nrequire(target.startsWith(projectRoot)) { \"refusing: $target is outside $projectRoot\" }\ntarget.deleteRecursively()",
+            evidence: [ev(i)]
+          });
+        } else if (pathVar) {
+          add({ pass: true, code: 'PASS-KT', line: ln, title: 'Path.deleteRecursively() does not follow symlinks', detail: 'java.nio Path tree walk removes the link itself, and the receiver was resolved with toRealPath()/Path.of and bounded with startsWith(projectRoot).', evidence: [ev(i)] });
+        } else {
+          add({ code: 'AUG122', sev: 'high', line: ln, title: 'deleteRecursively() on an unknown receiver', detail: 'Confirm the receiver is a java.nio Path (does not follow links), not a kotlin.io File (follows links, Claude #119923).', fix: 'Declare the variable from Path.of(...).toRealPath() and add require(target.startsWith(projectRoot)).', evidence: [ev(i)] });
+        }
+      }
+      if (/Files\.walk\s*\([^\n]*FOLLOW_LINKS/.test(line)) {
+        add({ code: 'AUG121', sev: 'critical', line: ln, title: 'Files.walk(…, FOLLOW_LINKS)', detail: 'FOLLOW_LINKS makes the stream descend into symlinked directories.', fix: 'Call Files.walk(path) without FileVisitOption.FOLLOW_LINKS, or Files.walkFileTree which does not follow links by default.', evidence: [ev(i)] });
+      } else if (/Files\.walkFileTree\s*\(/.test(line)) {
+        add({ pass: true, code: 'PASS-KTW', line: ln, title: 'Files.walkFileTree does not follow links by default', detail: 'No FOLLOW_LINKS option: symlinks are visited as links.', evidence: [ev(i)] });
+      }
+
+      /* ---- Python ---- */
+      if (/\bos\.walk\s*\(/.test(line)) {
+        if (/followlinks\s*=\s*True/.test(line)) {
+          add({
+            code: 'AUG130', sev: 'critical', line: ln,
+            title: 'os.walk(followlinks=True) descends into symlinks',
+            detail: 'followlinks=True walks into symlinked directories; any delete inside the loop removes files in the link target.',
+            fix: 'Use os.walk(path, followlinks=False) and skip reparse points on Windows: check os.path.isjunction(entry) (Python 3.12+) or the FILE_ATTRIBUTE_REPARSE_POINT flag.',
+            evidence: [ev(i)]
+          });
+        } else {
+          var pnext = lines.slice(i, i + 8).join('\n');
+          if (/\bshutil\.rmtree\s*\(|\bos\.(?:remove|unlink|rmdir)\s*\(|\.unlink\s*\(/.test(pnext)) {
+            add({
+              code: 'AUG131', sev: 'high', line: ln,
+              title: 'os.walk + delete: a Windows junction is not a symlink',
+              detail: 'With followlinks=False os.walk stops at symlinks, but on Windows a NTFS junction reports islink() == False and is walked into (NOPE incident, 2026-09-20: 48,218 files deleted in 103 s).',
+              fix: 'Skip reparse points explicitly (os.path.isjunction(entry) on 3.12+, or entry.stat(follow_symlinks=False).st_file_attributes) before deleting anything yielded by os.walk.',
+              evidence: [ev(i)]
+            });
+          }
+        }
+      }
+      if (/\bshutil\.rmtree\s*\(/.test(line)) {
+        var pm = /\bshutil\.rmtree\s*\(\s*([A-Za-z_][A-Za-z0-9_.]*)/.exec(line);
+        var pname = pm ? pm[1] : '';
+        var pg = guardContext(lines, i, pname);
+        var ignoreErrs = /ignore_errors\s*=\s*True/.test(line);
+        if (pg.resolved && pg.bounded) {
+          add({ pass: true, code: 'PASS-PY', line: ln, title: 'Guarded shutil.rmtree — resolve() + containment check', detail: 'The target is resolved and proven inside the project root' + (pg.symlink ? ', with an is_symlink() check' : '') + '. shutil.rmtree refuses a symlink as its root.', evidence: [ev(i)] });
+        } else {
+          add({
+            code: 'AUG132', sev: 'high', line: ln,
+            title: 'shutil.rmtree without resolve() + containment',
+            detail: 'shutil.rmtree has no follow_symlinks parameter: it refuses a symlink as its own root, but the path here was not resolved and proven inside the project root — and a Windows junction inside os.walk(followlinks=False) is walked anyway because islink() is False.',
+            fix: 'Resolve both paths, refuse a symlink root, and prove containment: root = Path(project_root).resolve(); target = Path(scratch).resolve(); if target.is_symlink() or root not in target.parents: raise SystemExit("refusing"); shutil.rmtree(target)',
+            fixCode: 'root = Path(project_root).resolve()\ntarget = Path(scratch_dir).resolve()\nif target == root or root not in target.parents or target.is_symlink():\n    raise SystemExit(f"refusing to delete {target}")\nshutil.rmtree(target)',
+            evidence: [ev(i)]
+          });
+        }
+        if (ignoreErrs) {
+          add({ code: 'AUG133', sev: 'low', line: ln, title: 'shutil.rmtree(ignore_errors=True)', detail: 'ignore_errors=True hides permission and path errors you would need to see to stop a bad delete.', fix: 'Remove ignore_errors=True and handle the exception.', evidence: [ev(i)] });
+        }
+      }
+
+      /* ---- Node ---- */
+      if (/\b(?:fs\.rmSync|fs\.rm|rimraf(?:\.sync)?)\s*\(/.test(line) || /\brmSync\s*\(/.test(line)) {
+        var nm = /(?:rmSync|rm|rimraf(?:\.sync)?)\s*\(\s*([A-Za-z_$][A-Za-z0-9_$]*(?:\.[A-Za-z_$][A-Za-z0-9_$]*)*)/.exec(line);
+        var nname = nm ? nm[1].split('.')[0] : '';
+        var ng = guardContext(lines, i, nname);
+        if (ng.resolved && ng.bounded) {
+          add({ pass: true, code: 'PASS-JS', line: ln, title: 'Guarded fs.rmSync — realpath + startsWith(root) checked', detail: 'The target is resolved with path.resolve()/realpathSync() and proven inside the project root before rmSync.', evidence: [ev(i)] });
+        } else if (/os\.homedir\s*\(|process\.env\.HOME|['"]\/['"]|['"]\.\.['"]/.test(line)) {
+          add({ code: 'AUG140', sev: 'high', line: ln, title: 'fs.rmSync / rimraf aimed at HOME, / or ..', detail: 'A recursive delete pointed at the home folder or root. rmSync removes symlinks themselves, but this target is the machine.', fix: 'Resolve with fs.realpathSync and refuse anything outside the project root before rmSync.', evidence: [ev(i)] });
+        } else {
+          add({
+            code: 'AUG140', sev: 'medium', line: ln,
+            title: 'fs.rmSync / rimraf on an unchecked target',
+            detail: 'fs.rmSync unlinks symlinks rather than following them, so the link is not the risk — an empty variable, os.homedir() or a path that escapes the project root is.',
+            fix: 'Prove the path first: const root = fs.realpathSync(projectRoot); const target = path.resolve(root, "tmp", "agent-scratch"); if (!target.startsWith(root + path.sep)) throw new Error("refusing"); fs.rmSync(target, { recursive: true, force: true });',
+            fixCode: "const root = fs.realpathSync(projectRoot);\nconst target = path.resolve(root, 'tmp', 'agent-scratch');\nif (target !== root && !target.startsWith(root + path.sep)) throw new Error('refusing: outside ' + root);\nfs.rmSync(target, { recursive: true, force: true });",
+            evidence: [ev(i)]
+          });
+        }
+      }
+
+      /* ---- shell strict mode ---- */
+      if (/\bset\s+-[a-zA-Z]*e[a-zA-Z]*u[a-zA-Z]*o\s+pipefail\b/.test(line)) {
+        add({ pass: true, code: 'PASS-SH', line: ln, title: 'set -euo pipefail', detail: 'An unset variable stops the script instead of becoming an empty string.', evidence: [ev(i)] });
+      }
+    }
+
+    var findings = sortFindings(out);
+    var counts = countFindings(findings);
+    var score = Math.max(0, 100 - counts.critical * 30 - counts.high * 15 - counts.medium * 5 - counts.low * 2);
+    var grade = gradeFor(score);
+    var level = counts.critical ? 'crit' : (counts.high || counts.medium ? 'warn' : 'ok');
+    var verdict;
+    if (counts.critical) {
+      verdict = { title: 'This code can follow a link out of the project', text: counts.critical + ' critical pattern(s): a recursive delete that follows symlinks or a path that was never bounded to the project root. Snapshot before it runs.' };
+    } else if (counts.high || counts.medium) {
+      verdict = { title: 'Risky delete patterns — guard them before running', text: 'No critical link-following pattern, but ' + counts.high + ' high and ' + counts.medium + ' warning finding(s) remain.' };
+    } else {
+      verdict = { title: 'No link-following delete pattern found', text: counts.pass ? counts.pass + ' guarded pattern(s) recognised. Still snapshot the folder before an agent session.' : 'Paste Shell, Kotlin, Node or Python code — or press a sample.' };
+    }
+
+    return {
+      language: detectLanguage(src),
+      lines: lines.length,
+      findings: findings,
+      counts: counts,
+      score: score,
+      grade: grade,
+      level: level,
+      verdict: verdict
+    };
+  }
+
+  function detectLanguage(src) {
+    var t = String(src || '');
+    var langs = [];
+    if (/^#!.*\b(?:ba|z|da)?sh\b/m.test(t) || /\b(?:rm\s+-[a-zA-Z]+|rsync\s|find\s+-|git\s+worktree)\b/.test(t)) langs.push('shell');
+    if (/\bRemove-Item\b|\$env:|Get-ChildItem|-ErrorAction\b/.test(t)) langs.push('powershell');
+    if (/\.deleteRecursively\s*\(|\bval\s+\w+\s*=\s*File\s*\(|Files\.walk/.test(t)) langs.push('kotlin');
+    if (/\bos\.walk\s*\(|shutil\.rmtree\s*\(|from pathlib\b/.test(t)) langs.push('python');
+    if (/\brequire\s*\(|\bfs\.rmSync\b|\brimraf\b|\bexecSync\b/.test(t)) langs.push('node');
+    if (langs.length > 1) return 'mixed: ' + langs.join(' · ');
+    if (langs.length === 1) return langs[0];
+    if (!t.trim()) return '—';
+    return 'code / text';
+  }
+
+  /* =====================================================================
+   * 2 · ~/.claude/settings.json EFFECTIVE PERMISSION CHECKER
+   * ===================================================================== */
+
+  var SETTINGS_RULES = [
+    { id: 'AUG201', scope: 'allow', title: 'Bash(*) / bare Bash in allow', when: 'Every shell command runs without a prompt, including rm -rf and node -e deletes.' },
+    { id: 'AUG202', scope: 'allow', title: 'rm / sudo allowed', when: 'A delete command is allowed without asking.' },
+    { id: 'AUG203', scope: 'allow', title: 'Interpreter or wrapper allowed', when: 'node *, python *, sh *, find * … runs any script a text rule never sees (dev.to -d-, 2026-12-23).' },
+    { id: 'AUG204', scope: 'allow', title: 'git clean / worktree remove allowed', when: 'Permanent deletion of untracked or uncommitted work with no prompt.' },
+    { id: 'AUG205', scope: 'defaultMode', title: 'defaultMode bypassPermissions', when: 'Skips every permission prompt, including writes to .git and .claude.' },
+    { id: 'AUG206', scope: 'defaultMode', title: 'defaultMode acceptEdits / auto', when: 'acceptEdits runs edits and common filesystem commands without asking; auto lets a classifier approve.' },
+    { id: 'AUG207', scope: 'deny', title: 'No deny rule for delete commands', when: 'Nothing blocks a destructive command in any mode; deny wins over ask and allow.' },
+    { id: 'AUG208', scope: 'ask', title: 'No ask rule for delete commands', when: 'Add Bash(rm *), Bash(git clean *), Bash(git worktree remove *) to ask.' },
+    { id: 'AUG209', scope: 'hooks', title: 'No PreToolUse hook on Bash', when: 'Only a hook can resolve realpath before a delete and exit 2 to block it (Claude #119923 comment).' },
+    { id: 'AUG210', scope: 'sandbox', title: 'sandbox.enabled is not true', when: 'Permissions match command text; the sandbox is the OS-level filesystem boundary.' },
+    { id: 'AUG211', scope: 'sandbox', title: 'sandbox failIfUnavailable missing (or auto-allow on)', when: 'When the sandbox cannot start, commands run unsandboxed unless failIfUnavailable is true.' },
+    { id: 'AUG212', scope: 'sandbox', title: 'excludedCommands runs broad commands outside the sandbox', when: 'A wildcard, shell or interpreter in excludedCommands bypasses the sandbox.' },
+    { id: 'AUG213', scope: 'permissions', title: 'No permissions block', when: 'Nothing in the pasted settings restricts Bash.' },
+    { id: 'AUG214', scope: 'allow', title: 'additionalDirectories exposes home or root', when: '~ or / gives edits outside the working directory to your whole home folder or disk.' },
+    { id: 'AUG215', scope: 'permissions', title: 'disableBypassPermissionsMode not set', when: '--dangerously-skip-permissions and bypass mode stay available.' },
+    { id: 'AUG216', scope: 'rules', title: 'Wildcard before the subcommand', when: 'Bash(git * main) matches every git subcommand — Claude Code warns about this at startup.' }
+  ];
+
+  function ruleTool(rule) {
+    var m = /^([A-Za-z]+)(?:\((.*)\))?$/.exec(String(rule || '').trim());
+    if (!m) return { tool: '', inner: null };
+    return { tool: m[1], inner: m[2] === undefined ? null : m[2] };
+  }
+
+  function isBareBash(rule) {
+    var p = ruleTool(rule);
+    return p.tool === 'Bash' && (p.inner === null || /^\s*\*\s*$/.test(p.inner));
+  }
+
+  function isDeleteRule(rule) {
+    var p = ruleTool(rule);
+    if (p.tool !== 'Bash' || p.inner == null) return false;
+    var inner = p.inner.trim();
+    if (/^(?:env\s+|sudo\s+|command\s+|time\s+|nice\s+|nohup\s+)*(?:\S*\/)?rm(?:\s|$)/.test(inner)) return true;
+    if (/\b(?:git\s+clean|git\s+worktree\s+remove|git\s+reset\s+--hard)\b/.test(inner)) return true;
+    if (/^(?:Remove-Item|rmdir|rd|del|shred)\b/i.test(inner)) return true;
+    return false;
+  }
+
+  function dangerKind(rule) {
+    var p = ruleTool(rule);
+    if (p.tool !== 'Bash' || p.inner == null) return null;
+    var inner = p.inner.trim();
+    if (/^\*\s*$/.test(inner)) return 'whole';
+    if (/^(?:env\s+|command\s+|time\s+|nice\s+|nohup\s+)*sudo(?:\s|$)/.test(inner)) return 'sudo';
+    if (/^(?:env\s+|command\s+|time\s+|nice\s+|nohup\s+)*(?:\S*\/)?rm(?:\s|$)/.test(inner)) return 'rm';
+    if (/^(?:git\s+clean|git\s+worktree\s+remove)\b/.test(inner)) return 'gitdel';
+    if (/^(?:env\s+|command\s+|time\s+|nice\s+|nohup\s+)*(?:\S*\/)?(?:python3?|node|deno|bun|sh|bash|zsh|fish|dash|npx|npm\s+exec|pnpm\s+exec|yarn\s+exec|eval|exec|env|find|xargs|perl|ruby|php|make|docker|kubectl|ssh|tar)(?:\s|$)/.test(inner)) return 'interp';
+    return null;
+  }
+
+  function matcherHitsBash(matcher) {
+    var m = String(matcher == null ? '' : matcher).trim();
+    if (!m || m === '*') return true;
+    try { return new RegExp('^(?:' + m + ')$').test('Bash'); }
+    catch (e) { return /\bBash\b/.test(m); }
+  }
+
+  function parseJson(text, label) {
+    var t = String(text == null ? '' : text).replace(/^\uFEFF/, '');
+    if (!t.trim()) return { empty: true };
+    try {
+      var v = jsonParseStrict(t);
+      if (v === null || typeof v !== 'object' || Array.isArray(v)) return { error: label + ' must be a JSON object ({ ... })' };
+      return { value: v };
+    } catch (e) {
+      var where = e && e.line ? ' (line ' + e.line + ')' : '';
+      return { error: 'Invalid JSON in ' + label + where + ': ' + (e && e.message ? e.message : String(e)) + '. Settings files are strict JSON: no // comments, no trailing commas.' };
+    }
+  }
+
+  /* Strict JSON parser that reports the line of the first error in every runtime
+   * (Node, browsers, QuickJS error messages differ and often omit the position). */
+  function jsonParseStrict(t) {
+    var i = 0, line = 1, col = 1;
+    function fail(msg) { var e = new Error(msg); e.line = line; e.col = col; throw e; }
+    function advance() { var c = t.charAt(i++); if (c === '\n') { line++; col = 1; } else col++; return c; }
+    function ws() { while (i < t.length) { var c = t.charAt(i); if (c === ' ' || c === '\t' || c === '\r' || c === '\n') advance(); else break; } }
+    function lit(word, value) {
+      for (var k = 0; k < word.length; k++) { if (t.charAt(i) !== word.charAt(k)) fail('Unexpected token'); advance(); }
+      return value;
+    }
+    function str() {
+      if (t.charAt(i) !== '"') fail('Expected a string key');
+      advance();
+      var out = '';
+      while (i < t.length) {
+        var c = advance();
+        if (c === '"') return out;
+        if (c === '\\') {
+          if (i >= t.length) fail('Unterminated string');
+          var e = advance();
+          if (e === '"' || e === '\\' || e === '/') out += e;
+          else if (e === 'b') out += '\b';
+          else if (e === 'f') out += '\f';
+          else if (e === 'n') out += '\n';
+          else if (e === 'r') out += '\r';
+          else if (e === 't') out += '\t';
+          else if (e === 'u') {
+            var hex = t.slice(i, i + 4);
+            if (!/^[0-9a-fA-F]{4}$/.test(hex)) fail('Bad unicode escape');
+            for (var h = 0; h < 4; h++) advance();
+            out += String.fromCharCode(parseInt(hex, 16));
+          } else fail('Bad escape');
+        } else if (c === '\n') fail('Unterminated string');
+        else out += c;
+      }
+      fail('Unterminated string');
+    }
+    function num() {
+      var start = i;
+      if (t.charAt(i) === '-') advance();
+      while (/[0-9]/.test(t.charAt(i))) advance();
+      if (t.charAt(i) === '.') { advance(); while (/[0-9]/.test(t.charAt(i))) advance(); }
+      if (t.charAt(i) === 'e' || t.charAt(i) === 'E') { advance(); if (t.charAt(i) === '+' || t.charAt(i) === '-') advance(); while (/[0-9]/.test(t.charAt(i))) advance(); }
+      var s = t.slice(start, i);
+      if (!/^-?(?:0|[1-9]\d*)(?:\.\d+)?(?:[eE][+-]?\d+)?$/.test(s)) fail('Bad number');
+      return Number(s);
+    }
+    function arr() {
+      advance(); ws(); var out = [];
+      if (t.charAt(i) === ']') { advance(); return out; }
+      for (;;) {
+        out.push(val()); ws();
+        var c = t.charAt(i);
+        if (c === ',') { advance(); ws(); if (t.charAt(i) === ']') fail('Trailing comma'); continue; }
+        if (c === ']') { advance(); return out; }
+        fail('Expected , or ]');
+      }
+    }
+    function obj() {
+      advance(); ws(); var out = {};
+      if (t.charAt(i) === '}') { advance(); return out; }
+      for (;;) {
+        ws(); if (t.charAt(i) !== '"') fail('Expected a string key');
+        var k = str(); ws();
+        if (t.charAt(i) !== ':') fail('Expected :');
+        advance(); ws();
+        out[k] = val(); ws();
+        var c = t.charAt(i);
+        if (c === ',') { advance(); ws(); if (t.charAt(i) === '}') fail('Trailing comma'); continue; }
+        if (c === '}') { advance(); return out; }
+        fail('Expected , or }');
+      }
+    }
+    function val() {
+      ws();
+      if (i >= t.length) fail('Unexpected end of JSON');
+      var c = t.charAt(i);
+      if (c === '{') return obj();
+      if (c === '[') return arr();
+      if (c === '"') return str();
+      if (c === 't') return lit('true', true);
+      if (c === 'f') return lit('false', false);
+      if (c === 'n') return lit('null', null);
+      if (c === '-' || (c >= '0' && c <= '9')) return num();
+      fail('Unexpected token ' + JSON.stringify(c));
+    }
+    var v = val(); ws();
+    if (i < t.length) fail('Unexpected text after JSON');
+    return v;
+  }
+
+  function asArray(x) {
+    if (!Array.isArray(x)) return [];
+    return x.filter(function (s) { return typeof s === 'string'; });
+  }
+
+  function collectSettings(obj, source, acc) {
+    if (!obj) return;
+    if (obj.disableAllHooks === true) acc.disableAllHooks.push(source);
+    var perms = obj.permissions && typeof obj.permissions === 'object' && !Array.isArray(obj.permissions) ? obj.permissions : null;
+    if (perms) {
+      acc.sawPermissions = true;
+      ['allow', 'ask', 'deny'].forEach(function (k) {
+        asArray(perms[k]).forEach(function (r) { acc[k].push({ rule: r.trim(), source: source }); });
+      });
+      if (typeof perms.defaultMode === 'string') acc.defaultMode.push({ value: perms.defaultMode, source: source });
+      if (typeof perms.disableBypassPermissionsMode === 'string') acc.disableBypass.push({ value: perms.disableBypassPermissionsMode, source: source });
+      asArray(perms.additionalDirectories).forEach(function (d) { acc.additionalDirectories.push({ value: d.trim(), source: source }); });
+    }
+    var sb = obj.sandbox && typeof obj.sandbox === 'object' && !Array.isArray(obj.sandbox) ? obj.sandbox : null;
+    if (sb) {
+      if (sb.enabled === true) acc.sandbox.push(source);
+      if (sb.failIfUnavailable === true) acc.sandboxFail.push(source);
+      if (sb.autoAllowBashIfSandboxed === true) acc.sandboxAuto.push(source);
+      asArray(sb.excludedCommands).forEach(function (c) { acc.sandboxExcluded.push({ value: c.trim(), source: source }); });
+    }
+    var hooks = obj.hooks && typeof obj.hooks === 'object' && !Array.isArray(obj.hooks) ? obj.hooks : null;
+    if (hooks && Array.isArray(hooks.PreToolUse)) {
+      hooks.PreToolUse.forEach(function (g) {
+        if (g && typeof g === 'object') {
+          acc.preToolUse.push({
+            matcher: typeof g.matcher === 'string' ? g.matcher : '',
+            hooks: Array.isArray(g.hooks) ? g.hooks : [],
+            source: source
+          });
+        }
+      });
+    }
+  }
+
+  function checkSettings(userText, projectText) {
+    var u = parseJson(userText, '~/.claude/settings.json');
+    var p = parseJson(projectText, '.claude/settings.json');
+    var uEmpty = u.empty === true, pEmpty = p.empty === true;
+    if (uEmpty && pEmpty) return null;
+    if (u.error) return { ok: false, error: u.error };
+    if (p.error) {
+      if (uEmpty) return { ok: false, error: p.error };
+      // user settings are valid; analyze them and report the project parse error as a warning
+    }
+    var acc = {
+      allow: [], ask: [], deny: [], defaultMode: [], disableBypass: [], additionalDirectories: [],
+      sandbox: [], sandboxFail: [], sandboxAuto: [], sandboxExcluded: [], preToolUse: [],
+      disableAllHooks: [], sawPermissions: false
+    };
+    if (!uEmpty) collectSettings(u.value, 'user', acc);
+    if (!pEmpty && !p.error) collectSettings(p.value, 'project', acc);
+
+    var warnings = [];
+    if (p.error) warnings.push(p.error + ' — the project file was ignored; the user settings were checked on their own.');
+
+    var findings = [];
+    function add(f) { findings.push(f); }
+    function pass(code, title, detail, evidence) { findings.push({ pass: true, code: code, title: title, detail: detail, evidence: evidence || [] }); }
+    function srcTag(x) { return (x.source === 'user' ? '~/.claude' : '.claude') + ': ' + x.rule; }
+
+    var allow = acc.allow, ask = acc.ask, deny = acc.deny;
+    var denyBareBash = deny.filter(function (r) { return ruleTool(r.rule).tool === 'Bash' && ruleTool(r.rule).inner === null; });
+
+    /* AUG201 — Bash(*) / bare Bash allow */
+    var bareAllow = allow.filter(function (r) { return isBareBash(r.rule); });
+    if (bareAllow.length && !denyBareBash.length) {
+      add({
+        code: 'AUG201', sev: 'critical',
+        title: 'Bash(*) / bare Bash is in allow — every shell command runs with no prompt',
+        detail: 'A whole-tool Bash allow approves every command, including rm -rf and node -e "require(\'fs\').rmSync(…)". A project rule that asks for Bash(rm *) never sees the script route (dev.to -d-, 2026-12-23: personal Bash(*) allow let a node -e delete run through the project rm ask).',
+        fix: 'Remove Bash(*) / Bash from allow. Allow individual read-only commands (Bash(git status), Bash(npm test)); put deletes in ask and deny, and add a PreToolUse hook + sandbox.',
+        evidence: bareAllow.map(srcTag)
+      });
+    } else if (denyBareBash.length) {
+      pass('PASS-SET-ALLOW', 'Bare Bash is in deny — the Bash tool is removed entirely', 'A bare tool name in deny removes the tool from Claude\'s context, so allow: Bash(*) never gets a chance to run.', denyBareBash.map(srcTag));
+    } else if (!bareAllow.length) {
+      pass('PASS-SET-ALLOW', 'No whole-tool Bash allow', 'allow does not hand over every shell command at once.', allow.slice(0, 8).map(srcTag));
+    }
+
+    /* AUG202 — destructive command allowed */
+    var allowDanger = [];
+    allow.forEach(function (r) { var k = dangerKind(r.rule); if (k === 'rm' || k === 'sudo') allowDanger.push({ x: r, k: k }); });
+    if (allowDanger.length) {
+      allowDanger.slice(0, 4).forEach(function (d) {
+        add({
+          code: 'AUG202', sev: 'critical',
+          title: (d.k === 'sudo' ? 'sudo' : 'A delete command') + ' is in allow (' + d.x.rule + ')',
+          detail: d.k === 'sudo' ? 'Bash(sudo *) allows every sudo command without a prompt.' : 'rm runs with no prompt. This allow rule cannot be narrowed by later rules — deny and ask win over allow, but this rule is itself the permission.',
+          fix: 'Delete this entry from allow and add Bash(rm *) to ask (and Bash(rm -rf *) / Bash(sudo rm *) to deny).',
+          evidence: [srcTag(d.x)]
+        });
+      });
+    } else if (allow.length) {
+      pass('PASS-SET-RM', 'No rm / sudo rule in allow', 'No allow rule hands over rm or sudo directly.', []);
+    }
+
+    /* AUG203 — interpreter allow */
+    var interp = allow.filter(function (r) { return dangerKind(r.rule) === 'interp'; });
+    if (interp.length) {
+      add({
+        code: 'AUG203', sev: 'high',
+        title: 'An interpreter or wrapper is allowed (' + ruleTool(interp[0].rule).inner.trim().split(/\s+/)[0] + ' *)',
+        detail: 'Allowing node *, python *, sh *, bash *, npx *, find *, xargs *, tar * … runs any script: node -e "…fs.rmSync(…)" or sh -c "rm -rf …" never start with rm, so Bash(rm *) ask/deny rules do not match it (Claude Code docs: Bash rules match the command text, not a security boundary).',
+        fix: 'Allow exact scripts instead (Bash(npm run build), Bash(python scripts/check.py)); let the sandbox and a PreToolUse hook handle the rest.',
+        evidence: interp.slice(0, 6).map(srcTag)
+      });
+    }
+
+    /* AUG204 — git delete allow */
+    var gitdel = allow.filter(function (r) { return dangerKind(r.rule) === 'gitdel'; });
+    if (gitdel.length) {
+      add({
+        code: 'AUG204', sev: 'high',
+        title: 'git clean / git worktree remove is in allow',
+        detail: 'Both permanently delete files that were never committed (Claude #119323: uncommitted worktree files gone with the session).',
+        fix: 'Move Bash(git clean *) and Bash(git worktree remove *) to ask or deny.',
+        evidence: gitdel.slice(0, 4).map(srcTag)
+      });
+    }
+
+    /* AUG216 — wildcard before subcommand */
+    var wild = [];
+    allow.concat(ask, deny).forEach(function (r) {
+      var pt = ruleTool(r.rule);
+      if (pt.tool === 'Bash' && pt.inner != null && /^(?:\S+\s+)?\*\s+\S/.test(pt.inner.trim())) wild.push(r);
+    });
+    if (wild.length) {
+      add({
+        code: 'AUG216', sev: 'medium',
+        title: 'Wildcard before the subcommand in a Bash rule',
+        detail: 'A * before the subcommand matches every subcommand or option — Claude Code warns about this at startup (e.g. Bash(git * main) also matches git -c core.fsmonitor=… diff main).',
+        fix: 'Put the literal subcommand first: Bash(git log *), Bash(git commit *).',
+        evidence: wild.slice(0, 5).map(srcTag)
+      });
+    }
+
+    /* AUG205 / AUG206 — defaultMode */
+    var userMode = acc.defaultMode.filter(function (x) { return x.source === 'user'; }).pop();
+    var projMode = acc.defaultMode.filter(function (x) { return x.source === 'project'; }).pop();
+    var mode = userMode ? userMode.value : (projMode ? projMode.value : null);
+    /* per docs, auto and bypassPermissions do not take effect from project / local settings */
+    var projIgnoredMode = null;
+    if (projMode && (projMode.value === 'bypassPermissions' || projMode.value === 'auto')) {
+      projIgnoredMode = projMode.value;
+      if (!userMode) mode = null;
+    }
+    if (mode === 'bypassPermissions') {
+      add({
+        code: 'AUG205', sev: 'critical',
+        title: 'defaultMode is bypassPermissions',
+        detail: 'bypassPermissions skips every permission prompt, including writes to protected paths such as .git and .claude. The docs say to use it only in isolated containers or VMs.',
+        fix: 'Set "defaultMode": "default" and add "disableBypassPermissionsMode": "disable".',
+        evidence: [(userMode ? '~/.claude' : '.claude') + ': defaultMode = ' + mode]
+      });
+    } else if (mode === 'acceptEdits') {
+      add({
+        code: 'AUG206', sev: 'medium',
+        title: 'defaultMode is acceptEdits',
+        detail: 'acceptEdits also runs file edits and common filesystem commands (mkdir, mv) without asking; only shell commands outside that set prompt.',
+        fix: 'Use "defaultMode": "default" and allow the few commands you trust one by one.',
+        evidence: [(userMode ? '~/.claude' : '.claude') + ': defaultMode = acceptEdits']
+      });
+    } else if (mode === 'auto') {
+      add({
+        code: 'AUG206', sev: 'low',
+        title: 'defaultMode is auto',
+        detail: 'auto runs without routine prompts; a background classifier checks whether a shell command aligns with your request. A delete that looks like cleanup can pass.',
+        fix: 'If you want a prompt before deletes, keep "defaultMode": "default" (or "plan") and put rm in ask.',
+        evidence: [(userMode ? '~/.claude' : '.claude') + ': defaultMode = auto']
+      });
+    } else if (mode) {
+      pass('PASS-SET-MODE', 'defaultMode is ' + mode + ' — shell commands prompt', 'default / plan / manual keeps the permission prompt in front of shell commands.', [(userMode ? '~/.claude' : '.claude') + ': defaultMode = ' + mode]);
+    } else {
+      pass('PASS-SET-MODE', 'No defaultMode set — the built-in default prompts', 'Without defaultMode the built-in default applies (prompts before shell commands).', []);
+    }
+    if (projIgnoredMode) {
+      add({
+        code: 'AUG205', sev: 'low',
+        title: 'Project settings set defaultMode ' + projIgnoredMode + ' — it does not take effect from project files',
+        detail: 'Per Claude Code docs, auto and bypassPermissions do not take effect from project or local settings; set them in ~/.claude/settings.json (or pass --permission-mode). The mode actually in force came back as unset here.',
+        fix: 'Keep the project file to default/acceptEdits/plan, and check ~/.claude/settings.json for the mode that actually applies.',
+        evidence: ['.claude: defaultMode = ' + projIgnoredMode]
+      });
+    }
+
+    /* AUG207 — deny */
+    var denyDelete = deny.filter(function (r) { return isDeleteRule(r.rule); });
+    if (!deny.length) {
+      add({
+        code: 'AUG207', sev: 'medium',
+        title: 'No deny rules at all',
+        detail: 'Deny rules win over ask and allow in every mode, including bypassPermissions. Without them nothing blocks a destructive command.',
+        fix: 'Add deny: ["Bash(rm -rf *)", "Bash(sudo rm *)", "Bash(git clean *)", "Bash(git worktree remove *)", "Bash(git push --force *)"].',
+        evidence: []
+      });
+    } else if (!denyDelete.length) {
+      add({
+        code: 'AUG207', sev: 'medium',
+        title: 'deny has no delete rule',
+        detail: 'The deny list exists but nothing in it matches rm, git clean or git worktree remove.',
+        fix: 'Add Bash(rm -rf *), Bash(sudo rm *), Bash(git clean *), Bash(git worktree remove *) to deny.',
+        evidence: deny.slice(0, 6).map(srcTag)
+      });
+    } else {
+      pass('PASS-SET-DENY', 'deny includes a delete rule', 'A matching deny rule blocks the call in every mode. It is still text matching: /bin/rm and bash -c \'rm …\' are not matched (docs) — the sandbox and a PreToolUse hook are the boundary.', denyDelete.slice(0, 6).map(srcTag));
+    }
+
+    /* AUG208 — ask */
+    var askDelete = ask.filter(function (r) { return isDeleteRule(r.rule); });
+    if (askDelete.length) {
+      pass('PASS-SET-ASK', 'ask prompts for delete commands before they run', 'An ask rule prompts even when a broader allow rule matches (deny > ask > allow) — but only when the command text starts with the pattern; node -e / python -c deletes are not matched.', askDelete.slice(0, 6).map(srcTag));
+    } else {
+      add({
+        code: 'AUG208', sev: 'medium',
+        title: 'No ask rule for delete commands',
+        detail: 'Nothing prompts before a delete. An ask rule stands between allow and deny (deny > ask > allow).',
+        fix: 'Add ask: ["Bash(rm *)", "Bash(git clean *)", "Bash(git worktree remove *)", "Bash(git reset --hard *)"].',
+        evidence: []
+      });
+    }
+
+    /* AUG209 — PreToolUse hook */
+    var bashHooks = acc.preToolUse.filter(function (g) { return matcherHitsBash(g.matcher); });
+    if (acc.disableAllHooks.length) {
+      add({
+        code: 'AUG209', sev: 'high',
+        title: 'disableAllHooks is true — PreToolUse hooks never run',
+        detail: 'A hook that inspects the command text is the only guard that can resolve realpath before a delete.',
+        fix: 'Remove "disableAllHooks": true and keep the Bash PreToolUse hook.',
+        evidence: acc.disableAllHooks.map(function (s) { return (s === 'user' ? '~/.claude' : '.claude') + ': disableAllHooks = true'; })
+      });
+    } else if (bashHooks.length) {
+      pass('PASS-SET-HOOK', 'PreToolUse hook matches Bash', 'A Bash PreToolUse hook runs before the permission prompt and can resolve realpath and exit 2 when the delete target is outside the project root (Claude #119923 comment).', bashHooks.map(function (g) { return (g.source === 'user' ? '~/.claude' : '.claude') + ': matcher "' + (g.matcher || '(all)') + '" · ' + g.hooks.length + ' handler(s)'; }));
+    } else if (acc.preToolUse.length) {
+      add({
+        code: 'AUG209', sev: 'medium',
+        title: 'PreToolUse hooks exist but none matches Bash',
+        detail: 'The hooks only fire for other tools; a Bash delete never reaches them.',
+        fix: 'Add a PreToolUse group with "matcher": "Bash" and a command hook.',
+        evidence: acc.preToolUse.map(function (g) { return (g.source === 'user' ? '~/.claude' : '.claude') + ': matcher "' + (g.matcher || '(all)') + '"'; })
+      });
+    } else {
+      add({
+        code: 'AUG209', sev: 'high',
+        title: 'No PreToolUse hook on Bash',
+        detail: 'Permission rules are text matching; only a hook that reads the command text can resolve realpath before a delete and exit 2 when the target leaves the project root (Claude #119923 comment).',
+        fix: 'Add hooks.PreToolUse with "matcher": "Bash" and a command hook (e.g. ~/.claude/hooks/delete_guard.py) that exits 2 on an out-of-root delete target.',
+        evidence: []
+      });
+    }
+
+    /* AUG210 / AUG211 / AUG212 — sandbox */
+    var sandboxOn = acc.sandbox.length > 0;
+    if (!sandboxOn) {
+      add({
+        code: 'AUG210', sev: 'high',
+        title: 'sandbox.enabled is not true',
+        detail: 'Permissions match command text; Claude Code docs call Bash rules "not a security boundary". The sandbox restricts Bash, PowerShell and their child processes at the OS level (macOS, Linux, WSL2).',
+        fix: 'Add "sandbox": { "enabled": true, "failIfUnavailable": true }.',
+        evidence: []
+      });
+    } else {
+      pass('PASS-SET-SANDBOX', 'sandbox.enabled is true — OS-level filesystem boundary', 'Sandboxed Bash and child processes cannot write outside the sandbox filesystem rules.', []);
+      if (!acc.sandboxFail.length) {
+        add({
+          code: 'AUG211', sev: 'medium',
+          title: 'sandbox.enabled is true but failIfUnavailable is missing',
+          detail: 'When the sandbox cannot start, Claude Code runs commands unsandboxed unless failIfUnavailable is also true.',
+          fix: 'Add "failIfUnavailable": true inside "sandbox".',
+          evidence: []
+        });
+      }
+      if (acc.sandboxAuto.length) {
+        add({
+          code: 'AUG211', sev: 'low',
+          title: 'sandbox.autoAllowBashIfSandboxed is true',
+          detail: 'Sandboxed Bash commands run with no permission prompt, and the setting substitutes a bare Bash ask rule (docs). Content-scoped ask rules like Bash(git push *) still prompt.',
+          fix: 'Set "autoAllowBashIfSandboxed": false if you want the ask rules to keep prompting.',
+          evidence: acc.sandboxAuto.map(function (s) { return (s === 'user' ? '~/.claude' : '.claude') + ': autoAllowBashIfSandboxed = true'; })
+        });
+      }
+    }
+    var broadExcl = acc.sandboxExcluded.filter(function (c) { return /^\*$|^(?:rm|bash|sh|zsh|powershell|pwsh|python3?|node|cmd|env)(\s|$)/i.test(c.value); });
+    if (broadExcl.length) {
+      add({
+        code: 'AUG212', sev: 'medium',
+        title: 'sandbox.excludedCommands holds a broad command',
+        detail: 'Excluded commands run outside the sandbox: permissions alone decide, and they are text matching.',
+        fix: 'Keep excludedCommands narrow (e.g. "docker compose *") or empty.',
+        evidence: broadExcl.slice(0, 4).map(function (c) { return (c.source === 'user' ? '~/.claude' : '.claude') + ': ' + c.value; })
+      });
+    }
+
+    /* AUG213 — no permissions block */
+    if (!acc.sawPermissions) {
+      add({
+        code: 'AUG213', sev: 'medium',
+        title: 'No permissions block in the pasted settings',
+        detail: 'There is no permissions.allow / ask / deny object — nothing in these files restricts Bash.',
+        fix: 'Add a permissions block with defaultMode "default", delete rules in ask/deny, and no whole-tool Bash allow.',
+        evidence: []
+      });
+    }
+
+    /* AUG214 — additionalDirectories */
+    function isBroadDir(v) {
+      var s = String(v || '').trim().replace(/\/+$/, '') || '/';
+      if (['~', '$HOME', '${HOME}', '/', '/*', '/Users', '/home', 'C:', 'C:\\', 'C:/', '..', '../..', '~/..'].indexOf(s) >= 0) return true;
+      if (/^[A-Za-z]:[\\/]?$/.test(s)) return true;
+      if (/^~\/?\.\./.test(s)) return true;
+      return false;
+    }
+    var broadDirs = acc.additionalDirectories.filter(function (d) { return isBroadDir(d.value); });
+    if (broadDirs.length) {
+      add({
+        code: 'AUG214', sev: 'high',
+        title: 'additionalDirectories exposes your home folder or root',
+        detail: 'additionalDirectories grants file access outside the working directory: an entry like ~ or / lets the agent edit anything in your home folder or disk.',
+        fix: 'Remove ~ and / from additionalDirectories; list only the specific sibling folder you mean.',
+        evidence: broadDirs.slice(0, 4).map(function (d) { return (d.source === 'user' ? '~/.claude' : '.claude') + ': ' + d.value; })
+      });
+    }
+
+    /* AUG215 — disableBypassPermissionsMode */
+    var bypassDisabled = acc.disableBypass.some(function (x) { return x.value === 'disable'; });
+    if (bypassDisabled) {
+      pass('PASS-SET-BYPASS', 'bypass permission mode is disabled', 'permissions.disableBypassPermissionsMode = "disable" locks out --dangerously-skip-permissions and bypass mode.', []);
+    } else {
+      add({
+        code: 'AUG215', sev: 'low',
+        title: 'disableBypassPermissionsMode is not set',
+        detail: '--dangerously-skip-permissions and bypass mode remain available for this user.',
+        fix: 'Add "disableBypassPermissionsMode": "disable" inside "permissions".',
+        evidence: []
+      });
+    }
+
+    var sorted = sortFindings(findings);
+    var counts = countFindings(sorted);
+    var score = Math.max(0, 100 - counts.critical * 25 - counts.high * 12 - counts.medium * 5 - counts.low * 2);
+    var grade = gradeFor(score);
+    var level = counts.critical ? 'crit' : (counts.high || counts.medium ? 'warn' : 'ok');
+    var verdict;
+    if (counts.critical) {
+      verdict = { title: 'A delete can run with no prompt — or through a path the rules never read', text: counts.critical + ' critical finding(s). Fix the allow list and defaultMode first, then add deny/ask, a Bash PreToolUse hook and the sandbox.' };
+    } else if (counts.high || counts.medium) {
+      verdict = { title: 'Some delete guards are missing', text: counts.high + ' high and ' + counts.medium + ' warning finding(s) remain.' };
+    } else {
+      verdict = { title: 'Settings hold: narrow allow, deny/ask, Bash hook, sandbox', text: 'No critical or high finding. A PreToolUse hook still only helps if it checks realpath before a delete.' };
+    }
+
+    return {
+      ok: true,
+      warnings: warnings,
+      findings: sorted,
+      counts: counts,
+      score: score,
+      grade: grade,
+      level: level,
+      verdict: verdict,
+      effective: {
+        allow: allow.map(function (x) { return x.rule; }),
+        ask: ask.map(function (x) { return x.rule; }),
+        deny: deny.map(function (x) { return x.rule; }),
+        defaultMode: mode || 'default (unset)',
+        preToolUseBash: bashHooks.length > 0 && !acc.disableAllHooks.length,
+        sandbox: sandboxOn,
+        sandboxFail: acc.sandboxFail.length > 0,
+        disableBypass: bypassDisabled
+      }
+    };
+  }
+
+  /* =====================================================================
+   * 3 · SYMLINK-SAFE SNAPSHOT + RESTORE VERIFICATION GENERATOR
+   * ===================================================================== */
+
+  function validateSnapPath(raw) {
+    var s = String(raw == null ? '' : raw).trim();
+    if (!s) return { error: 'Enter the folder your agent works in — a local path string. It never leaves this page.' };
+    if (/[\x00-\x1f\x7f]/.test(s)) return { error: 'The path contains a newline or control character. Paste one folder path.' };
+    if (s.length > 300) return { error: 'That path is longer than 300 characters.' };
+    var clean = s.replace(/\/+$/, '') || '/';
+    var refused = ['/', '~', '$HOME', '${HOME}', '/Users', '/home', '/System', '/Library', '/Applications', '/etc', '/var', '/usr', '/bin', '/sbin', '/opt', '/private', '/Volumes', 'C:', 'C:\\', 'C:/'];
+    if (refused.indexOf(clean) >= 0 || /^[A-Za-z]:[\\/]?$/.test(clean)) {
+      return { error: 'That is a home, drive root or system folder — the snapshot script refuses it. Enter a project folder such as ~/projects/my-app.' };
+    }
+    return { ok: true, value: s };
+  }
+
+  function shQuote(s) {
+    return "'" + String(s).replace(/'/g, "'\\''") + "'";
+  }
+  function psQuote(s) {
+    return "'" + String(s).replace(/'/g, "''") + "'";
+  }
+
+  function generateSnapshot(pathText, os) {
+    var v = validateSnapPath(pathText);
+    if (v.error) return { ok: false, error: v.error };
+    var src = v.value;
+    var isWin = os === 'windows';
+    var warnings = [];
+
+    if (isWin) {
+      if (/^\//.test(src)) warnings.push('That looks like a macOS / Linux path — Windows PowerShell needs C:\\Users\\you\\… .');
+      if (src.indexOf('\\') < 0 && /\//.test(src) && !/^~\//.test(src)) warnings.push('Forward slashes are accepted by PowerShell, but a Windows path usually starts with C:\\ .');
+      if (src.indexOf('..') >= 0) warnings.push('The path contains .. — the script resolves it with Resolve-Path and refuses a drive root, home or system folder, but prefer an absolute path.');
+      if (src.indexOf("'") >= 0) warnings.push("A single quote is escaped as two single quotes for PowerShell ('').");
+    } else {
+      if (/^[A-Za-z]:[\\/]/.test(src)) warnings.push('That looks like a Windows path — on macOS / Linux use /Users/you/… or ~/… .');
+      if (/\\/.test(src)) warnings.push('Backslashes are literal characters on macOS / Linux; use / between folders.');
+      if (src.indexOf('..') >= 0) warnings.push('The path contains .. — the script resolves it with realpath and refuses a home or system folder, but prefer an absolute path.');
+      if (src.indexOf("'") >= 0) warnings.push("A single quote in the path is escaped inside the shell quotes ('\\'').");
+    }
+
+    var text;
+    if (!isWin) {
+      var srcLine = /^~\//.test(src) ? 'SRC="$HOME"' + shQuote(src.slice(1)) : 'SRC=' + shQuote(src);
+      text = [
+        '#!/usr/bin/env bash',
+        '# agent-undo-guard · symlink-safe snapshot + restore verification (macOS / Linux)',
+        '# Reads one local folder. Nothing is uploaded. Run it before a risky agent session.',
+        'set -euo pipefail',
+        '',
+        srcLine,
+        '',
+        '# 1) Resolve the real folder (pwd -P) and refuse system / home locations.',
+        'SRC_REAL="$(cd "$SRC" && pwd -P)" || { echo "not a directory: $SRC" >&2; exit 1; }',
+        'case "$SRC_REAL" in',
+        '  /|"$HOME"|/Users|/home|/System|/Library|/Applications|/etc|/var|/usr|/bin|/sbin|/opt|/private|/Volumes)',
+        '    echo "refusing: $SRC_REAL is a home or system folder" >&2; exit 1 ;;',
+        'esac',
+        '',
+        '# 2) Record every symlink and EXCLUDE it — never followed, never copied as a pointer.',
+        '#    (a copied pointer is a fake backup; a followed link to /Users can copy the whole home)',
+        'LINK_LIST="$(mktemp "${TMPDIR:-/tmp}/undo-guard-links.XXXXXX")"',
+        'EXCL_LIST="$(mktemp "${TMPDIR:-/tmp}/undo-guard-excl.XXXXXX")"',
+        "while IFS= read -r -d '' link; do",
+        '  rel="${link#"$SRC_REAL"/}"',
+        '  target="$(readlink "$link" 2>/dev/null || echo "(unreadable)")"',
+        "  printf '%s -> %s\\n' \"$rel\" \"$target\" >> \"$LINK_LIST\"",
+        "  printf '/%s\\n' \"$rel\" >> \"$EXCL_LIST\"",
+        'done < <(find "$SRC_REAL" -type l -print0)',
+        '',
+        '# 3) Snapshot OUTSIDE the project: real files only, heavy / generated folders skipped.',
+        'if ! command -v rsync >/dev/null 2>&1; then echo "rsync is required (macOS ships it; Linux: apt install rsync)" >&2; exit 1; fi',
+        'STAMP="$(date +%Y%m%d-%H%M%S)"',
+        'DEST="$HOME/undo-guard-snapshots/$(basename "$SRC_REAL")-$STAMP"',
+        'mkdir -p "$DEST"',
+        'rsync -a --exclude-from="$EXCL_LIST" \\',
+        "  --exclude 'node_modules/' --exclude '.git/' --exclude '.venv/' --exclude 'dist/' --exclude 'build/' \\",
+        '  "$SRC_REAL/" "$DEST/"',
+        'mv "$LINK_LIST" "$DEST.links.txt"; rm -f "$EXCL_LIST"',
+        '',
+        '# 4) SHA-256 manifest of the bytes actually stored.',
+        'if command -v sha256sum >/dev/null 2>&1; then SHACMD="sha256sum"; else SHACMD="shasum -a 256"; fi',
+        '( cd "$DEST" && find . -type f -exec $SHACMD {} + | LC_ALL=C sort -k 2 > "$DEST.sha256" )',
+        '',
+        '# 5) Restore-verify: copy the snapshot to a temp folder, check every byte, clean up.',
+        'TMP="$(mktemp -d "${TMPDIR:-/tmp}/undo-guard-verify.XXXXXX")"',
+        'cp -R "$DEST/." "$TMP/"',
+        'if ( cd "$TMP" && $SHACMD -c "$DEST.sha256" >/dev/null ); then',
+        "  echo \"OK — $(find \"$TMP\" -type f | wc -l | tr -d ' ') files verified in a temp restore\"",
+        'else',
+        '  echo "RESTORE MISMATCH — keep $DEST and inspect $DEST.sha256" >&2; exit 1',
+        'fi',
+        'rm -rf -- "$TMP"',
+        'echo "snapshot : $DEST"',
+        'echo "manifest : $DEST.sha256"',
+        'echo "links    : $DEST.links.txt  (not copied — back up anything they point to separately)"',
+        'echo "to restore: rsync -a \\"$DEST/\\" \\"$SRC_REAL/\\""'
+      ].join('\n');
+    } else {
+      var psSrc;
+      if (/^~\//.test(src)) {
+        psSrc = "$Src = Join-Path $env:USERPROFILE " + psQuote(src.slice(2).replace(/\//g, '\\'));
+        warnings.push('~ is expanded with $env:USERPROFILE for PowerShell.');
+      } else {
+        psSrc = '$Src = ' + psQuote(src);
+      }
+      text = [
+        '# agent-undo-guard · symlink-safe snapshot + restore verification (Windows PowerShell 5.1+ / 7+)',
+        '# Reads one local folder. Nothing is uploaded. Run it before a risky agent session.',
+        "$ErrorActionPreference = 'Stop'",
+        '',
+        psSrc,
+        '',
+        '# 1) Resolve the real folder and refuse drive roots / home / system folders.',
+        "$SrcReal = (Resolve-Path -LiteralPath $Src).ProviderPath.TrimEnd('\\')",
+        "$HomeDir = [Environment]::GetFolderPath('UserProfile').TrimEnd('\\')",
+        "if ($SrcReal -eq $HomeDir -or $SrcReal -match '^[A-Za-z]:\\\\?$' -or",
+        "    $SrcReal -match '^[A-Za-z]:\\\\(Windows|Program Files|Program Files \\(x86\\)|Users)$') {",
+        '  throw "refusing: $SrcReal is a drive root, home or system folder"',
+        '}',
+        '',
+        '$Stamp = Get-Date -Format \'yyyyMMdd-HHmmss\'',
+        "$Dest = Join-Path (Join-Path $HomeDir 'undo-guard-snapshots') (\"{0}-{1}\" -f (Split-Path $SrcReal -Leaf), $Stamp)",
+        'New-Item -ItemType Directory -Force -Path $Dest | Out-Null',
+        '',
+        '# 2) Walk without ever entering a reparse point (junction or symlink). Links are recorded, not followed.',
+        "$SkipDirs = @('node_modules', '.git', '.venv', 'dist', 'build')",
+        '$links = New-Object System.Collections.Generic.List[string]',
+        '$stack = New-Object System.Collections.Stack',
+        '$stack.Push((New-Object System.IO.DirectoryInfo $SrcReal))',
+        'while ($stack.Count -gt 0) {',
+        '  $dir = $stack.Pop()',
+        '  foreach ($entry in $dir.EnumerateFileSystemInfos()) {',
+        '    if ($entry.Attributes -band [System.IO.FileAttributes]::ReparsePoint) {',
+        '      $links.Add(("{0}`t{1}" -f $entry.FullName, $entry.Attributes)); continue',
+        '    }',
+        '    if ($entry -is [System.IO.DirectoryInfo]) {',
+        '      if ($SkipDirs -notcontains $entry.Name) { $stack.Push($entry) }',
+        '    } else {',
+        "      $rel = $entry.FullName.Substring($SrcReal.Length).TrimStart('\\')",
+        '      $out = Join-Path $Dest $rel',
+        '      [System.IO.Directory]::CreateDirectory((Split-Path -Parent $out)) | Out-Null',
+        '      [System.IO.File]::Copy($entry.FullName, $out, $true)',
+        '    }',
+        '  }',
+        '}',
+        '$links | Set-Content -Encoding UTF8 "$Dest.links.txt"',
+        '',
+        '# 3) SHA-256 manifest of the bytes actually stored.',
+        '$rows = New-Object System.Collections.Generic.List[string]',
+        'Get-ChildItem -LiteralPath $Dest -Recurse -File | Sort-Object FullName | ForEach-Object {',
+        "  $rel = $_.FullName.Substring($Dest.Length).TrimStart('\\')",
+        '  $rows.Add(("{0}  {1}" -f (Get-FileHash -LiteralPath $_.FullName -Algorithm SHA256).Hash.ToLower(), $rel))',
+        '}',
+        '$rows | Set-Content -Encoding ASCII "$Dest.sha256"',
+        '',
+        '# 4) Restore-verify: copy the snapshot to a temp folder, compare every hash, clean up.',
+        "$Tmp = Join-Path $env:TEMP ('undo-guard-verify-' + [Guid]::NewGuid().ToString('N'))",
+        '[System.IO.Directory]::CreateDirectory($Tmp) | Out-Null',
+        "if (Test-Path -LiteralPath $Dest) { Copy-Item -Path (Join-Path $Dest '*') -Destination $Tmp -Recurse -Force -ErrorAction SilentlyContinue }",
+        '$bad = 0; $checked = 0',
+        'foreach ($line in Get-Content -LiteralPath "$Dest.sha256") {',
+        "  if ($line -notmatch '^([0-9a-f]{64})  (.+)$') { continue }",
+        "  $hash = $Matches[1]; $rel = $Matches[2].Replace('/', '\\')",
+        '  $f = Join-Path $Tmp $rel',
+        '  if (-not (Test-Path -LiteralPath $f) -or (Get-FileHash -LiteralPath $f -Algorithm SHA256).Hash.ToLower() -ne $hash) {',
+        '    Write-Host "MISMATCH $rel"; $bad++',
+        '  } else { $checked++ }',
+        '}',
+        'Remove-Item -LiteralPath $Tmp -Recurse -Force',
+        'if ($bad -gt 0) { throw "restore verification failed: $bad problem file(s) — keep $Dest" }',
+        'Write-Host "OK — $checked files verified in a temp restore"',
+        'Write-Host "snapshot : $Dest"',
+        'Write-Host "manifest : $Dest.sha256"',
+        'Write-Host "links    : $Dest.links.txt  (not copied — back up anything they point to separately)"'
+      ].join('\n');
+    }
+
+    return { ok: true, os: isWin ? 'windows' : 'unix', path: src, warnings: warnings, text: text };
+  }
+
+  /* =====================================================================
+   * SAMPLES — one click on the page loads one of these
+   * ===================================================================== */
+
+  var VULN_CODE = [
+    '# shell cleanup after a sandbox test — the test left a symlink to /Users in this folder',
+    'rm -rf "$WORKDIR"/*',
+    'rm -rf $TMPDIR/',
+    'rsync -a --delete "$BUILD_SRC/" "$BUILD_DEST/"',
+    'find -L "$CACHE_DIR" -name "*.tmp" -delete',
+    '',
+    '// Kotlin — Claude Code desktop, Opus 5.6, issue #119923',
+    'val scratch = File(System.getProperty("java.io.tmpdir"), "claude/s")',
+    'scratch.deleteRecursively()',
+    '',
+    '# Windows PowerShell 5.1 — issue #118294',
+    'Remove-Item -Path "$env:TEMP\\claude\\s\\*" -Recurse -Force -ErrorAction SilentlyContinue',
+    '',
+    '# Python',
+    'for root, dirs, files in os.walk(scratch_dir, followlinks=True):',
+    '    pass',
+    'shutil.rmtree(scratch_dir, ignore_errors=True)',
+    '',
+    '// Node — "free 25 GB"',
+    'execSync(`rm -rf ${process.env.TEMP}/claude/s/`);'
+  ].join('\n');
+
+  var HARD_CODE = [
+    '#!/usr/bin/env bash',
+    'set -euo pipefail',
+    'ROOT="$(realpath "${1:?usage: cleanup.sh <project-root>}")"',
+    'TARGET="$(realpath -m "$ROOT/tmp/agent-scratch")"',
+    'case "$TARGET" in',
+    '  "$ROOT"/*) ;;',
+    '  *) echo "refusing: $TARGET is outside $ROOT" >&2; exit 1 ;;',
+    'esac',
+    'if [[ -L "$TARGET" ]]; then',
+    '  unlink -- "$TARGET"',
+    'else',
+    '  rm -rf -- "$TARGET"',
+    'fi',
+    'find "$ROOT/tmp" -type l -delete',
+    '',
+    '// Kotlin — java.nio Path.deleteRecursively() removes the symlink itself, it does not follow it',
+    'val target = Path.of(System.getProperty("java.io.tmpdir"), "claude", "s").toRealPath()',
+    'require(target.startsWith(projectRoot)) { "refusing: $target is outside $projectRoot" }',
+    'target.deleteRecursively()',
+    '',
+    '# Python 3.12+',
+    'root = Path(project_root).resolve()',
+    'target = Path(scratch_dir).resolve()',
+    'if target == root or root not in target.parents or target.is_symlink():',
+    '    raise SystemExit(f"refusing to delete {target}")',
+    'shutil.rmtree(target)',
+    '',
+    '# Windows PowerShell: delete links only, never recurse through a junction',
+    'Get-ChildItem -LiteralPath $dir -Recurse -Force |',
+    '  Where-Object { $_.Attributes -band [System.IO.FileAttributes]::ReparsePoint } |',
+    '  ForEach-Object { [System.IO.Directory]::Delete($_.FullName, $false) }',
+    '',
+    '// Node: prove the target stays inside the project before rmSync',
+    'const root = fs.realpathSync(projectRoot);',
+    "const target = path.resolve(root, 'tmp', 'agent-scratch');",
+    "if (target !== root && !target.startsWith(root + path.sep)) throw new Error('refusing: outside ' + root);",
+    'fs.rmSync(target, { recursive: true, force: true });'
+  ].join('\n');
+
+  var VULN_USER_SETTINGS = JSON.stringify({
+    permissions: {
+      defaultMode: 'bypassPermissions',
+      allow: ['Bash(*)', 'Bash(rm *)', 'Bash(node *)'],
+      additionalDirectories: ['~']
+    },
+    sandbox: { enabled: false }
+  }, null, 2);
+
+  var VULN_PROJECT_SETTINGS = JSON.stringify({
+    permissions: {
+      ask: ['Bash(rm *)']
+    }
+  }, null, 2);
+
+  var HARD_USER_SETTINGS = JSON.stringify({
+    permissions: {
+      defaultMode: 'default',
+      disableBypassPermissionsMode: 'disable',
+      allow: ['Bash(git status)', 'Bash(git diff *)', 'Bash(npm run build)', 'Bash(npm test)'],
+      ask: ['Bash(rm *)', 'Bash(git clean *)', 'Bash(git worktree remove *)', 'Bash(git reset --hard *)'],
+      deny: ['Bash(rm -rf *)', 'Bash(sudo rm *)', 'Bash(git push --force *)', 'Bash(git push -f *)']
+    },
+    sandbox: {
+      enabled: true,
+      failIfUnavailable: true,
+      autoAllowBashIfSandboxed: false
+    },
+    hooks: {
+      PreToolUse: [
+        {
+          matcher: 'Bash',
+          hooks: [{ type: 'command', command: '~/.claude/hooks/delete_guard.py' }]
+        }
+      ]
+    }
+  }, null, 2);
+
+  var SAMPLES = {
+    vulnerable: {
+      key: 'vulnerable',
+      label: 'Vulnerable example (Claude #119923 class)',
+      code: VULN_CODE,
+      userSettings: VULN_USER_SETTINGS,
+      projectSettings: VULN_PROJECT_SETTINGS,
+      path: '~/projects/my-app'
+    },
+    hardened: {
+      key: 'hardened',
+      label: 'Hardened example',
+      code: HARD_CODE,
+      userSettings: HARD_USER_SETTINGS,
+      projectSettings: '',
+      path: '~/projects/my-app'
+    }
+  };
+
+  return {
+    VERSION: VERSION,
+    DATE: DATE,
+    SEV_LABEL: SEV_LABEL,
+    CODE_RULES: CODE_RULES,
+    SETTINGS_RULES: SETTINGS_RULES,
+    SAMPLES: SAMPLES,
+    gradeFor: gradeFor,
+    scanCode: scanCode,
+    checkSettings: checkSettings,
+    generateSnapshot: generateSnapshot,
+    validateSnapPath: validateSnapPath,
+    detectLanguage: detectLanguage
+  };
+});</script>
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var K = window.AgentUndoGuard;
+  var codeFilter = 'all', setFilter = 'all', os = 'unix';
+  var lastCode = null, lastSet = null, lastSnap = null;
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c];
+    });
+  }
+
+  function el(tag, cls, text) {
+    var d = document.createElement(tag);
+    if (cls) d.className = cls;
+    if (text != null) d.textContent = text;
+    return d;
+  }
+
+  function renderVerdict(node, r) {
+    node.className = 'verdict ' + r.level;
+    node.innerHTML = '<div class="num">' + r.score + '<small>/ 100 · ' + esc(r.grade) + '</small></div>' +
+      '<div><h3>' + esc(r.verdict.title) + '</h3><p>' + esc(r.verdict.text) + '</p></div>';
+  }
+
+  function tile(k, val, note, cls, small) {
+    var d = document.createElement('div');
+    d.className = 'tile' + (cls ? ' ' + cls : '');
+    d.innerHTML = '<div class="k">' + esc(k) + '</div><div class="v' + (small ? ' small' : '') + '">' +
+      esc(val) + '</div><div class="n">' + esc(note || '') + '</div>';
+    return d;
+  }
+
+  function renderFindings(box, findings, filter) {
+    box.innerHTML = '';
+    var list = findings.filter(function (f) {
+      if (filter === 'all') return true;
+      if (filter === 'pass') return !!f.pass;
+      return f.sev === filter && !f.pass;
+    });
+    if (!list.length) { box.appendChild(el('p', 'empty', 'Nothing in this group.')); return; }
+    list.forEach(function (f) {
+      var d = document.createElement('div');
+      d.className = 'finding ' + (f.pass ? 'pass' : f.sev);
+      var chipCls = f.pass ? 'good' : f.sev === 'critical' ? 'crit' : f.sev === 'high' ? 'warn' : 'on';
+      var head = '<div class="fh"><span class="chip ' + chipCls + '">' +
+        (f.pass ? 'pass' : K.SEV_LABEL[f.sev]) + '</span><span class="code">' + esc(f.code) + '</span>' +
+        (f.line ? '<span class="line">line ' + f.line + '</span>' : '') +
+        '<span class="ft">' + esc(f.title) + '</span></div>';
+      var body = f.detail ? '<p>' + esc(f.detail) + '</p>' : '';
+      var fix = f.fix ? '<p class="fix"><b>Safer:</b> ' + esc(f.fix) + '</p>' : '';
+      var fixCode = f.fixCode ? '<pre class="fixpre">' + esc(f.fixCode) + '</pre>' : '';
+      var ev = '';
+      if (f.evidence && f.evidence.length) {
+        ev = '<ul class="ev">' + f.evidence.slice(0, 8).map(function (e) {
+          return '<li>' + esc(e) + '</li>';
+        }).join('') + '</ul>';
+      }
+      d.innerHTML = head + body + fix + fixCode + ev;
+      box.appendChild(d);
+    });
+  }
+
+  /* ---------------- 1 · code scanner ---------------- */
+  var codeTimer = null;
+  function runCode() {
+    var text = $('codeText').value;
+    if (!text.trim()) {
+      $('codeResults').classList.add('hidden');
+      $('codeStatus').textContent = 'Paste code — or press a sample.';
+      lastCode = null;
+      return;
+    }
+    lastCode = K.scanCode(text);
+    $('codeResults').classList.remove('hidden');
+    renderVerdict($('codeVerdict'), lastCode);
+    var t = $('codeTiles');
+    t.innerHTML = '';
+    t.appendChild(tile('Grade', lastCode.grade, 'score ' + lastCode.score + '/100', lastCode.level === 'crit' ? 'alert' : lastCode.level === 'warn' ? 'warnv' : 'goodv'));
+    t.appendChild(tile('Critical', String(lastCode.counts.critical), 'link-following / unbounded delete', lastCode.counts.critical ? 'alert' : 'goodv'));
+    t.appendChild(tile('High', String(lastCode.counts.high), lastCode.counts.medium + ' warn · ' + lastCode.counts.low + ' low', lastCode.counts.high ? 'warnv' : 'goodv'));
+    t.appendChild(tile('Passed', String(lastCode.counts.pass), 'guarded patterns found', 'goodv'));
+    t.appendChild(tile('Language', lastCode.language, lastCode.lines + ' lines', '', true));
+    renderFindings($('codeFindings'), lastCode.findings, codeFilter);
+    var np = lastCode.counts.critical + lastCode.counts.high + lastCode.counts.medium + lastCode.counts.low;
+    $('codeStatus').textContent = np + ' finding(s) · score ' + lastCode.score + '/100 · checked in this tab, ' + new Date().toLocaleTimeString();
+  }
+
+  /* ---------------- 2 · settings checker ---------------- */
+  var setTimer = null;
+  function runSet() {
+    var u = $('userSettings').value, p = $('projectSettings').value;
+    if (!u.trim() && !p.trim()) {
+      $('setResults').classList.add('hidden');
+      $('setStatus').textContent = 'Paste settings JSON — or press a sample.';
+      lastSet = null;
+      return;
+    }
+    lastSet = K.checkSettings(u, p);
+    $('setResults').classList.remove('hidden');
+    var wb = $('setWarnings');
+    wb.innerHTML = '';
+    if (!lastSet.ok) {
+      wb.appendChild(el('div', 'warnbox', lastSet.error));
+      $('setVerdict').className = 'verdict warn';
+      $('setVerdict').innerHTML = '<div class="num">—</div><div><h3>Could not read the JSON</h3><p>Fix the line above and the score appears.</p></div>';
+      $('setTiles').innerHTML = '';
+      $('setFindings').innerHTML = '';
+      $('effective').innerHTML = '';
+      $('setStatus').textContent = 'Invalid JSON — nothing scored.';
+      return;
+    }
+    (lastSet.warnings || []).forEach(function (w) { wb.appendChild(el('div', 'warnbox', w)); });
+    renderVerdict($('setVerdict'), lastSet);
+    var t = $('setTiles');
+    t.innerHTML = '';
+    t.appendChild(tile('Grade', lastSet.grade, 'score ' + lastSet.score + '/100', lastSet.level === 'crit' ? 'alert' : lastSet.level === 'warn' ? 'warnv' : 'goodv'));
+    t.appendChild(tile('Critical', String(lastSet.counts.critical), lastSet.counts.high + ' high · ' + lastSet.counts.medium + ' warn', lastSet.counts.critical ? 'alert' : lastSet.counts.high ? 'warnv' : 'goodv'));
+    t.appendChild(tile('Allow', String(lastSet.effective.allow.length), 'effective rules', ''));
+    t.appendChild(tile('Ask', String(lastSet.effective.ask.length), 'prompts first', ''));
+    t.appendChild(tile('Deny', String(lastSet.effective.deny.length), 'blocks in every mode', ''));
+    t.appendChild(tile('Bash hook', lastSet.effective.preToolUseBash ? 'yes' : 'no', 'PreToolUse on Bash', lastSet.effective.preToolUseBash ? 'goodv' : 'alert', true));
+    t.appendChild(tile('Sandbox', lastSet.effective.sandbox ? 'on' : 'off', lastSet.effective.sandbox ? (lastSet.effective.sandboxFail ? 'failIfUnavailable' : 'no failIfUnavailable') : 'OS boundary off', lastSet.effective.sandbox ? 'goodv' : 'alert', true));
+    t.appendChild(tile('Mode', lastSet.effective.defaultMode, lastSet.effective.disableBypass ? 'bypass locked' : 'bypass available', '', true));
+    renderFindings($('setFindings'), lastSet.findings, setFilter);
+
+    var e = lastSet.effective;
+    var eff = $('effective');
+    eff.innerHTML = '<h4>Effective merged permissions (user + project)</h4>' +
+      '<div class="kv"><span>defaultMode: <b>' + esc(e.defaultMode) + '</b></span>' +
+      '<span>PreToolUse (Bash): <b>' + (e.preToolUseBash ? 'yes' : 'no') + '</b></span>' +
+      '<span>sandbox: <b>' + (e.sandbox ? 'on' : 'off') + '</b></span>' +
+      '<span>disableBypassPermissionsMode: <b>' + (e.disableBypass ? 'disable' : 'not set') + '</b></span></div>' +
+      '<ul><li><b>allow</b> (' + e.allow.length + '): ' + esc(e.allow.join(', ') || '—') + '</li>' +
+      '<li><b>ask</b> (' + e.ask.length + '): ' + esc(e.ask.join(', ') || '—') + '</li>' +
+      '<li><b>deny</b> (' + e.deny.length + '): ' + esc(e.deny.join(', ') || '—') + '</li></ul>';
+    $('setStatus').textContent = 'Checked in this tab · score ' + lastSet.score + '/100 · ' + (lastSet.findings.length) + ' checks emitted, ' + new Date().toLocaleTimeString();
+  }
+
+  /* ---------------- 3 · snapshot generator ---------------- */
+  function runSnap() {
+    var res = K.generateSnapshot($('snapPath').value, os);
+    var wb = $('snapWarn');
+    wb.innerHTML = '';
+    if (!res.ok) {
+      lastSnap = null;
+      $('snapOut').textContent = '';
+      wb.appendChild(el('div', 'warnbox', res.error));
+      $('snapStatus').textContent = 'Waiting for a project folder path.';
+      $('copySnap').disabled = true;
+      $('dlSnap').disabled = true;
+      return;
+    }
+    lastSnap = res;
+    (res.warnings || []).forEach(function (w) { wb.appendChild(el('div', 'warnbox', w)); });
+    $('snapOut').textContent = res.text;
+    $('snapStatus').textContent = (os === 'unix' ? 'macOS / Linux · bash' : 'Windows · PowerShell') +
+      ' · ' + res.text.split('\n').length + ' lines · ' + (res.warnings.length ? res.warnings.length + ' warning(s)' : 'no warnings');
+    $('copySnap').disabled = false;
+    $('dlSnap').disabled = false;
+  }
+
+  /* ---------------- sample buttons ---------------- */
+  function setSample(kind) {
+    var s = K.SAMPLES[kind];
+    if (!s) return;
+    $('codeText').value = s.code;
+    $('userSettings').value = s.userSettings;
+    $('projectSettings').value = s.projectSettings;
+    $('snapPath').value = s.path;
+    if (kind === 'hardened') { setOs('unix', false); }
+    runCode(); runSet(); runSnap();
+    $('sampleStatus').textContent = (kind === 'vulnerable'
+      ? 'Vulnerable example loaded — score 0 · F in all three checks.'
+      : 'Hardened example loaded — every check passes (100 · A).') + ' Checked in this tab, ' + new Date().toLocaleTimeString();
+  }
+
+  function clearAll() {
+    $('codeText').value = ''; $('userSettings').value = ''; $('projectSettings').value = ''; $('snapPath').value = '';
+    runCode(); runSet(); runSnap();
+    $('sampleStatus').textContent = 'Cleared. Paste your own code, settings and folder — nothing is uploaded.';
+  }
+
+  function setOs(next, rerun) {
+    os = next;
+    $('osUnix').classList.toggle('on', os === 'unix');
+    $('osWindows').classList.toggle('on', os === 'windows');
+    if (rerun !== false) runSnap();
+  }
+
+  /* ---------------- wiring ---------------- */
+  $('codeText').addEventListener('input', function () { clearTimeout(codeTimer); codeTimer = setTimeout(runCode, 240); });
+  $('userSettings').addEventListener('input', function () { clearTimeout(setTimer); setTimer = setTimeout(runSet, 240); });
+  $('projectSettings').addEventListener('input', function () { clearTimeout(setTimer); setTimer = setTimeout(runSet, 240); });
+  $('snapPath').addEventListener('input', function () { clearTimeout(codeTimer); codeTimer = setTimeout(runSnap, 240); });
+
+  $('runCodeBtn').addEventListener('click', runCode);
+  $('runSetBtn').addEventListener('click', runSet);
+  $('clearCode').addEventListener('click', function () { $('codeText').value = ''; runCode(); $('codeText').focus(); });
+  $('clearSet').addEventListener('click', function () { $('userSettings').value = ''; $('projectSettings').value = ''; runSet(); });
+  $('codeSampleVuln').addEventListener('click', function () { $('codeText').value = K.SAMPLES.vulnerable.code; runCode(); });
+  $('codeSampleHard').addEventListener('click', function () { $('codeText').value = K.SAMPLES.hardened.code; runCode(); });
+  $('setSampleVuln').addEventListener('click', function () { $('userSettings').value = K.SAMPLES.vulnerable.userSettings; $('projectSettings').value = K.SAMPLES.vulnerable.projectSettings; runSet(); });
+  $('setSampleHard').addEventListener('click', function () { $('userSettings').value = K.SAMPLES.hardened.userSettings; $('projectSettings').value = ''; runSet(); });
+
+  $('loadVulnerable').addEventListener('click', function () { setSample('vulnerable'); });
+  $('loadHardened').addEventListener('click', function () { setSample('hardened'); });
+  $('clearAll').addEventListener('click', clearAll);
+
+  $('osUnix').addEventListener('click', function () { setOs('unix'); });
+  $('osWindows').addEventListener('click', function () { setOs('windows'); });
+
+  $('codeFilters').addEventListener('click', function (e) {
+    var b = e.target.closest ? e.target.closest('button[data-filter]') : null;
+    if (!b) return;
+    codeFilter = b.getAttribute('data-filter');
+    Array.prototype.forEach.call($('codeFilters').querySelectorAll('button'), function (x) { x.classList.toggle('on', x === b); });
+    if (lastCode) renderFindings($('codeFindings'), lastCode.findings, codeFilter);
+  });
+  $('setFilters').addEventListener('click', function (e) {
+    var b = e.target.closest ? e.target.closest('button[data-filter]') : null;
+    if (!b) return;
+    setFilter = b.getAttribute('data-filter');
+    Array.prototype.forEach.call($('setFilters').querySelectorAll('button'), function (x) { x.classList.toggle('on', x === b); });
+    if (lastSet && lastSet.ok) renderFindings($('setFindings'), lastSet.findings, setFilter);
+  });
+
+  function copy(text, btn) {
+    var done = function () {
+      var old = btn.textContent;
+      btn.textContent = 'Copied';
+      setTimeout(function () { btn.textContent = old; }, 1200);
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done, fallback);
+    } else fallback();
+    function fallback() {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); done(); } catch (err) { btn.textContent = 'Select the text above'; }
+      ta.remove();
+    }
+  }
+
+  function download(name, text, type) {
+    var blob = new Blob([text], { type: type || 'text/plain;charset=utf-8' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url; a.download = name;
+    document.body.appendChild(a); a.click();
+    setTimeout(function () { URL.revokeObjectURL(url); a.remove(); }, 500);
+  }
+
+  $('copySnap').addEventListener('click', function () { if (lastSnap) copy(lastSnap.text, this); });
+  $('dlSnap').addEventListener('click', function () {
+    if (!lastSnap) return;
+    if (lastSnap.os === 'windows') download('agent-undo-guard-snapshot.ps1', lastSnap.text, 'text/plain;charset=utf-8');
+    else download('agent-undo-guard-snapshot.sh', lastSnap.text, 'text/x-shellscript;charset=utf-8');
+  });
+
+  /* rules tables */
+  (function () {
+    var tb = $('codeRulesBody');
+    K.CODE_RULES.forEach(function (r) {
+      var tr = document.createElement('tr');
+      tr.innerHTML = '<td>' + esc(r.id) + '</td><td>' + esc(r.scope) + '</td><td>' + esc(r.title) + '</td><td>' + esc(r.when) + '</td>';
+      tb.appendChild(tr);
+    });
+    tb = $('setRulesBody');
+    K.SETTINGS_RULES.forEach(function (r) {
+      var tr = document.createElement('tr');
+      tr.innerHTML = '<td>' + esc(r.id) + '</td><td>' + esc(r.scope) + '</td><td>' + esc(r.title) + '</td><td>' + esc(r.when) + '</td>';
+      tb.appendChild(tr);
+    });
+  })();
+
+  $('verChip').textContent = 'v' + K.VERSION;
+
+  /* first paint: the vulnerable example so the page shows what it does */
+  setSample('vulnerable');
+})();
+</script>
+</body>
+</html>
