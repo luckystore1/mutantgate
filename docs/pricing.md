@@ -1,10 +1,10 @@
 # Pricing — MutantGate
 
-> MutantGate is a set of local browser tools that check an AI-built app before it costs money: webhooks, database migrations, invoice reconciliation, agent token burn, outreach lists, and a four-stage AI lifecycle (pairing → lineage → arena → memorial). Every browser tool runs in the tab with 0 server uploads and no sign-up. Free in the browser; $9 once per Pro pack; $49 once for all 8 packs.
+> MutantGate is a set of local browser tools that check an AI-built app before it costs money: webhooks, database migrations, invoice reconciliation, agent token burn, outreach lists, and a four-stage AI lifecycle (pairing → lineage → arena → memorial). Every browser tool runs in the tab with 0 server uploads and no sign-up. Free in the browser; $9 once per Pro pack; $19 once for the Diagnostic Kit; $49 once for all 8 packs.
 
 - Hub: https://luckystore1.github.io/mutantgate/
 - Plain-text pricing (this file): https://luckystore1.github.io/mutantgate/pricing.md
-- Last updated: 2026-12-23 (KST)
+- Last updated: 2026-12-24 (KST)
 
 ## Free — in the browser ($0)
 
@@ -39,6 +39,22 @@
   - ai-memorial Pro — https://buy.polar.sh/polar_cl_D1RTKifVFJATaYdeG0oua2n5OSH1Aox51jbQz4GvbaL
   - agent-lineage Branch Entry — $9: 5 generations · 24 nodes, watermark-free crest, `lineage_cli.py`, `verify_lineage.py`, pre-commit hook and 52 Python tests — https://buy.polar.sh/polar_cl_0uirKtHmiJz9hVbLAG18oPwDrvR5F05S2yKxd0q5ke7
   - review-loop-guard Pro — not on sale yet (no checkout exists). The free checker is complete; the $49 VIP pass includes every future pack.
+
+## Diagnostic Kit — $19 one-time (digital download)
+
+- **Product:** `MutantGate Diagnostic Kit (1-Time)` — a self-serve digital kit for one repository's risky edges: Stripe / Polar webhooks, CI/CD (GitHub Actions), the AI pull-request review loop (CodeRabbit, Greptile, Copilot review), `.env` / Docker hygiene, and coding-agent settings (Claude Code, Codex, Cursor and similar).
+- **You saw the format here:** https://luckystore1.github.io/mutantgate/sample-audit/ — a read-only 1-page sample report on a public PR.
+- **Price:** $19 once. One-time purchase, no subscription.
+- **What you get:** `mutantgate-diagnostic-kit-1.0.0.zip` — 20,879 bytes (20.4 KB), 7 files:
+  - `01-report-template-and-example.md` — the 1-page diagnostic report template + a filled example
+  - `02-60-point-checklist.md` — 60 checks across the 5 areas (12 each), every one with a pass condition and a rule ID
+  - `03-minimal-fix-diffs.md` — 11 copy-paste minimal fix sections for the most common failures
+  - `04-agent-audit-prompt.md` — a prompt for your own coding agent to draft the 1-page report
+  - `05-verification-checklist.md` — re-check list to run after applying a fix
+  - `README.md`, `LICENSE.txt` (MIT)
+- **Delivery:** Polar checkout with a File Downloads benefit (instant). The ZIP appears on the confirmation page and in the receipt email, and stays in your Polar customer portal.
+- **Checkout:** https://buy.polar.sh/polar_cl_uj19FufkEqTIdU6AG1SDMXXKm59ZTCrKp4u80GQa6N
+- **Pure digital product:** a document download only — no human service, no turnaround promise, no connection to your accounts, no uploads. The free browser tools stay free.
 
 ## AI Lifecycle & Tools VIP Pass — $49 one-time
 
