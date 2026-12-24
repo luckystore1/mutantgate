@@ -377,6 +377,34 @@
   .solclaim .ch{margin:12px 0 0;font-size:12.5px;color:var(--muted);line-height:1.65}
   .solclaim .ch b{color:var(--text)}
 
+  /* solana verify (license Worker — the only request the page makes) */
+  .solverify{margin:16px 0 0;border-top:1px solid rgba(212,175,98,.24);padding-top:15px}
+  .solverify h4{font-size:14.5px;margin:0 0 8px}
+  .svnote{font-size:12px;color:var(--muted);background:rgba(88,166,255,.06);border:1px solid rgba(88,166,255,.24);border-radius:10px;padding:9px 12px;margin:0 0 12px;line-height:1.6}
+  .svnote b{color:var(--text)}
+  .svnote code{word-break:break-all;font-size:11px}
+  .svrow{display:grid;grid-template-columns:1.6fr .9fr;gap:10px}
+  .svf{display:flex;flex-direction:column;gap:5px;min-width:0}
+  .svf span{font-family:var(--mono);font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--dim)}
+  .svbtns{display:flex;flex-wrap:wrap;align-items:center;gap:9px;margin:11px 0 0}
+  .svhint{font-size:11px;color:var(--dim);line-height:1.5}
+  .svhint code{word-break:break-all;font-size:10.5px}
+  .svstatus{margin:11px 0 0;font-size:12.5px;line-height:1.6;border-radius:10px;border:1px solid transparent}
+  .svstatus:empty{display:none}
+  .svstatus.wait{color:var(--muted);border-color:var(--border);background:var(--card);padding:9px 12px}
+  .svstatus.ok{color:var(--green);border-color:rgba(63,185,80,.4);background:rgba(63,185,80,.08);padding:9px 12px}
+  .svstatus.bad{color:var(--red);border-color:rgba(248,81,73,.4);background:rgba(248,81,73,.08);padding:9px 12px}
+  .svstatus b{color:inherit}
+  .svstatus code{word-break:break-all;font-size:11.5px}
+  .svstatus a{color:var(--gold-t)}
+  .svdetail{color:var(--muted)}
+  .svout{margin:11px 0 0}
+  .svout[hidden]{display:none}
+  .svjson{font-family:var(--mono);font-size:11px;line-height:1.5;color:var(--gold-t);background:#090c10;border:1px solid var(--border);border-radius:10px;padding:11px 12px;margin:0;white-space:pre-wrap;word-break:break-all;max-height:240px;overflow:auto}
+  .svsol{margin:12px 0 0;font-size:12px;color:var(--muted);line-height:1.6}
+  .svsol b{color:var(--amber-t)}
+  .svsol a{color:var(--gold-t)}
+
   /* how */
   .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
   .step{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:18px 20px}
@@ -395,7 +423,7 @@
     .stats,.verdict{grid-template-columns:repeat(2,1fr)}
     .resnext{flex-direction:column;align-items:flex-start}
     .art{grid-template-columns:1fr}
-    .solpay-head,.solgrid{grid-template-columns:1fr}
+    .solpay-head,.solgrid,.svrow{grid-template-columns:1fr}
   }
   @media (max-width:700px){
     .navlinks a.hide-m{display:none}
@@ -943,14 +971,14 @@
       <b>The arithmetic, in one line.</b> B1 is free. A private suite is $9 — or 300 credits earned on the quest board. 5F is never sold: 550 credits. The Royal Floor is $49, or five Pro keys ($45) accumulated in your name, and the hall issues the R-slot by hand. All seven packs bought one at a time is $63; the pass is $49 and the eighth pack is already included.
       <span class="calc">B1 = $0   ·   1F–3F = 300 credits or $9   ·   5F = 550 credits   ·   10F+ = $49</span>
     </div>
-    <p class="paynote">Card or Link goes through Polar and downloads on the spot. USDC or SOL on Solana is settled by hand: scan the code below, send 9 or 49 USDC, then send the transaction signature with the agent's name and slot — the key is issued from that message. The free route never needs either: the quest board in the reservation desk opens 1F–3F at 300 credits and 5F at 550.</p>
+    <p class="paynote">Card or Link goes through Polar and downloads on the spot. USDC on Solana is verified on-chain by the Worker: scan the code below, send 9 or 49 USDC, paste the transaction signature in <a href="#sol-verify">Verify TX &amp; issue license</a> — the Ed25519 license is issued on the spot and re-checked offline in this tab. SOL transfers wait for manual review (422 SOL_MANUAL_REVIEW). The free route never needs either: the quest board in the reservation desk opens 1F–3F at 300 credits and 5F at 550.</p>
 
     <div class="solpay" id="solana">
       <div class="solpay-head">
         <div>
           <p class="sol-eyebrow"><i></i>Solana · USDC or SOL · live</p>
           <h3>Pay with Solana</h3>
-          <p class="sub">One address takes both. Scan a code with Phantom, Solflare, Backpack or any wallet that reads <b>Solana Pay</b>, or paste the address into the wallet you already use. The keys are issued once the transfer is checked on-chain by hand — this page has no server of its own, so it cannot watch the chain for you.</p>
+          <p class="sub">One address takes both. Scan a code with Phantom, Solflare, Backpack or any wallet that reads <b>Solana Pay</b>, or paste the address into the wallet you already use. A USDC transfer is checked on-chain by the verification Worker when you press Verify below; SOL transfers wait for manual review. Your agent's memory is never sent — only the transaction signature you paste.</p>
         </div>
         <div class="soladdr">
           <p class="k">Receiving address · Solana</p>
@@ -1007,10 +1035,38 @@
         <ol>
           <li>Send <b>9 USDC</b> for a 1F–3F suite, <b>49 USDC</b> for the Royal Gold Penthouse, or the same value in <b>SOL</b> — to the address above, on Solana.</li>
           <li>Copy the <b>transaction signature</b> from the wallet: Phantom → Activity → the transfer → <i>View on Solscan</i>; Solflare → the transaction → its signature. It is the long base58 string, 87–88 characters.</li>
-          <li>Send that signature with <b>the agent's name</b>, <b>the slot you want</b> (1F / 2F / 3F, or R-01… above 10F) and <b>where the ZIP should go</b> — an email or a wallet address you control.</li>
-          <li>The transfer is matched on-chain by hand, and the <b>Pro pack</b> or the <b>Royal slot</b> is issued with the reserved card, normally the same day. Nothing is auto-charged, nothing renews.</li>
+          <li><b>USDC:</b> paste the signature into <b>Verify TX &amp; issue license</b> below — no message needed; the transfer is checked on-chain and the signed license JSON is issued and verified offline in this tab. <b>SOL / manual claim:</b> send the signature with <b>the agent's name</b>, <b>the slot you want</b> (1F / 2F / 3F, or R-01… above 10F) and <b>where the ZIP should go</b> — an email or a wallet address you control.</li>
+          <li>USDC licenses appear at once as an <b>Ed25519 license JSON</b> you can copy or download. SOL transfers answer <b>422 SOL_MANUAL_REVIEW</b> and are matched on-chain by hand — the <b>Pro pack</b> or the <b>Royal slot</b> is issued with the reserved card, normally the same day. Nothing is auto-charged, nothing renews.</li>
         </ol>
         <p class="ch"><b>Where to send it:</b> <a href="https://github.com/luckystore1/mutantgate/issues/new" rel="noopener">open a payment claim on GitHub</a> — it is public, so leave out anything you would not post, and put the signature, the agent name and the slot in it — or DM <b>@lucky1store</b> on X. Paying from an exchange (Binance, Upbit, Bybit): the withdrawal screen shows a Solana transaction signature; paste that, or the withdrawal ID with the time and the amount if the exchange shows only an internal ID.</p>
+      </div>
+
+      <div class="solverify" id="sol-verify">
+        <h4>Verify TX &amp; issue license — automatic on-chain check for USDC</h4>
+        <p class="svnote"><b>Your agent's memory stays 100% local:</b> diagnostics, masking and archive generation never touch the network (0 uploads · 100% local scan). Only when you press <b>Verify TX &amp; issue license</b> is <code>{ signature, tier, product }</code> sent to the verification Worker <code>solana-license-worker.fooding1986.workers.dev</code> — nothing else leaves this tab. The Worker returns an Ed25519-signed license and this tab re-verifies it offline with the built-in public key before showing it.</p>
+        <div class="svrow">
+          <label class="svf" for="tx-sig"><span>Transaction signature · base58 · 64 bytes</span>
+            <input id="tx-sig" name="tx-sig" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Paste the signature — Phantom → Activity → the transfer → View on Solscan"></label>
+          <label class="svf" for="tx-tier"><span>Tier you paid</span>
+            <select id="tx-tier" name="tx-tier">
+              <option value="9">$9 · 1F–3F Private Suite (9 USDC)</option>
+              <option value="49">$49 · 10F+ Royal Gold Penthouse (49 USDC)</option>
+            </select></label>
+        </div>
+        <div class="svbtns">
+          <button type="button" class="btn primary" id="tx-verify">Verify TX &amp; issue license</button>
+          <span class="svhint">One request, only on this click: <code>POST /api/verify-tx</code></span>
+        </div>
+        <div id="tx-status" class="svstatus" role="status" aria-live="polite"></div>
+        <div id="tx-out" class="svout" hidden>
+          <pre id="tx-license" class="svjson" aria-label="Issued license JSON"></pre>
+          <div class="svbtns">
+            <button type="button" class="btn sm gold" id="tx-copy">Copy license JSON</button>
+            <button type="button" class="btn sm" id="tx-download">Download license JSON</button>
+            <span class="svhint">Save this file — it verifies offline with the public key, no server needed.</span>
+          </div>
+        </div>
+        <p class="svsol"><b>Paying in SOL?</b> SOL auto-issue is switched off (no SOL threshold is configured yet). A SOL transfer answers <b>422 SOL_MANUAL_REVIEW</b> instead of a license — nothing is lost: <a href="https://github.com/luckystore1/mutantgate/issues/new" rel="noopener">open a payment claim on GitHub</a> or DM <b>@lucky1store</b> on X with the signature, the agent name and the slot, and it is matched by hand. Or pay in USDC for an instant Ed25519 license.</p>
       </div>
     </div>
   </div>
@@ -2312,6 +2368,270 @@
 </script>
 
 <script>
+/* ai-memorial · Solana license client — the ONLY network call in this page.
+ *
+ * Everything else on the page runs inside the tab (no uploads, no storage).
+ * This file adds exactly one request: POST {WORKER_API}/api/verify-tx with
+ *   { signature, tier, product: "ai-memorial" }
+ * and it is only sent when the visitor presses "Verify TX & issue license".
+ *
+ * The Worker answers with an Ed25519 envelope { alg, payload, signature_b64 }.
+ * verifyLicense() re-checks that envelope right here in the tab with the
+ * built-in public key (Web Crypto, no server), the same canonical JSON the
+ * Worker signs: keys sorted, no whitespace.
+ *
+ * Public surface: window.MemorialSolana
+ *   WORKER_API, VERIFY_PATH, PRODUCT, LICENSE_PUBLIC_KEY_B64
+ *   canonicalize(value)
+ *   verifyLicense(license, publicKeyB64?)  -> Promise<{valid:true,payload}|{valid:false,reason}>
+ *   verifyRequest(signature, tier)          -> { url, init } for fetch
+ *   redeem(signature, tier, fetchImpl?)     -> Promise<{ok:true, license, payload, method} | {ok:false, code, message, ...}>
+ *   licenseEnvelope(workerResponse)         -> { alg, payload, signature_b64 }
+ *   describeError(status, data)             -> { code, status, message, manual?, detail? }
+ *   ERROR_TEXT
+ */
+(function (global) {
+  'use strict';
+
+  var WORKER_API = 'https://solana-license-worker.fooding1986.workers.dev';
+  var VERIFY_PATH = '/api/verify-tx';
+  var PRODUCT = 'ai-memorial';
+  var LICENSE_PUBLIC_KEY_B64 = '1/whHWjhqF8WHkq6xWtOFmr9gboA0/mBhASJ/OApU30=';
+  var LICENSE_ALG = 'Ed25519';
+
+  /* ---------- canonical JSON (byte-for-byte the Worker's signing input) ---------- */
+
+  function canonicalize(value) {
+    if (value === null) return 'null';
+    var t = typeof value;
+    if (t === 'string' || t === 'boolean') return JSON.stringify(value);
+    if (t === 'number') return Number.isFinite(value) ? JSON.stringify(value) : 'null';
+    if (Array.isArray(value)) {
+      var items = [];
+      for (var i = 0; i < value.length; i++) {
+        items.push(value[i] === undefined ? 'null' : canonicalize(value[i]));
+      }
+      return '[' + items.join(',') + ']';
+    }
+    if (t === 'object') {
+      var keys = Object.keys(value).filter(function (k) { return value[k] !== undefined; }).sort();
+      var parts = [];
+      for (var j = 0; j < keys.length; j++) {
+        parts.push(JSON.stringify(keys[j]) + ':' + canonicalize(value[keys[j]]));
+      }
+      return '{' + parts.join(',') + '}';
+    }
+    return 'null';
+  }
+
+  /* ---------- base64 (bytes only, no Buffer) ---------- */
+
+  function b64ToBytes(b64) {
+    var bin = atob(String(b64).trim());
+    var out = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+    return out;
+  }
+
+  /* ---------- offline license verification (Web Crypto Ed25519) ---------- */
+
+  function validatePayloadShape(payload) {
+    if (!payload || typeof payload !== 'object' || Array.isArray(payload)) {
+      return { valid: false, reason: 'invalid_payload' };
+    }
+    if (payload.v !== 1) return { valid: false, reason: 'unsupported_version' };
+    if (typeof payload.product !== 'string' || !payload.product) return { valid: false, reason: 'invalid_payload_product' };
+    if (payload.tier !== 9 && payload.tier !== 49) return { valid: false, reason: 'invalid_payload_tier' };
+    if (typeof payload.tx !== 'string' || !payload.tx) return { valid: false, reason: 'invalid_payload_tx' };
+    if (typeof payload.wallet !== 'string' || !payload.wallet) return { valid: false, reason: 'invalid_payload_wallet' };
+    if (typeof payload.issued_at !== 'string' || !payload.issued_at) return { valid: false, reason: 'invalid_payload_issued_at' };
+    if (typeof payload.license_id !== 'string' || !payload.license_id) return { valid: false, reason: 'invalid_payload_license_id' };
+    return { valid: true };
+  }
+
+  /**
+   * Offline check of the Worker's license envelope with the built-in public key.
+   * @param {{alg:string,payload:object,signature_b64:string}} license
+   * @param {string} [publicKeyB64]
+   * @returns {Promise<{valid:true,payload:object}|{valid:false,reason:string}>}
+   */
+  function verifyLicense(license, publicKeyB64) {
+    var pub = publicKeyB64 || LICENSE_PUBLIC_KEY_B64;
+    return new Promise(function (resolve) {
+      try {
+        if (!license || typeof license !== 'object') return resolve({ valid: false, reason: 'invalid_license' });
+        if (license.alg !== LICENSE_ALG) return resolve({ valid: false, reason: 'unsupported_alg' });
+        var payload = license.payload;
+        var signatureB64 = license.signature_b64;
+        if (!payload || typeof payload !== 'object') return resolve({ valid: false, reason: 'missing_payload' });
+        if (typeof signatureB64 !== 'string' || !signatureB64.trim()) return resolve({ valid: false, reason: 'missing_signature' });
+        if (typeof pub !== 'string' || !pub.trim()) return resolve({ valid: false, reason: 'missing_public_key' });
+
+        var subtle = (global.crypto && global.crypto.subtle) || null;
+        if (!subtle || typeof subtle.importKey !== 'function') return resolve({ valid: false, reason: 'no_webcrypto' });
+
+        var sigBytes, pubBytes;
+        try {
+          sigBytes = b64ToBytes(signatureB64);
+          pubBytes = b64ToBytes(pub);
+        } catch (e) {
+          return resolve({ valid: false, reason: 'invalid_base64' });
+        }
+        if (sigBytes.length !== 64) return resolve({ valid: false, reason: 'bad_signature_length' });
+        if (pubBytes.length !== 32) return resolve({ valid: false, reason: 'bad_public_key_length' });
+
+        var data = new TextEncoder().encode(canonicalize(payload));
+        subtle.importKey('raw', pubBytes, { name: 'Ed25519' }, false, ['verify']).then(function (key) {
+          return subtle.verify({ name: 'Ed25519' }, key, sigBytes, data);
+        }).then(function (ok) {
+          if (!ok) return resolve({ valid: false, reason: 'bad_signature' });
+          var shape = validatePayloadShape(payload);
+          if (!shape.valid) return resolve(shape);
+          resolve({ valid: true, payload: payload });
+        }).catch(function (err) {
+          resolve({ valid: false, reason: 'verify_error: ' + ((err && err.message) || String(err)) });
+        });
+      } catch (err) {
+        resolve({ valid: false, reason: 'verify_error: ' + ((err && err.message) || String(err)) });
+      }
+    });
+  }
+
+  /* ---------- the one request ---------- */
+
+  function verifyRequest(signature, tier) {
+    return {
+      url: WORKER_API + VERIFY_PATH,
+      init: {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ signature: String(signature == null ? '' : signature).trim(), tier: Number(tier), product: PRODUCT })
+      }
+    };
+  }
+
+  function licenseEnvelope(data) {
+    return { alg: (data && data.alg) || LICENSE_ALG, payload: data && data.payload, signature_b64: data && data.signature_b64 };
+  }
+
+  /* ---------- error copy (honest, one line per Worker code) ---------- */
+
+  var NETWORK_TEXT = 'Could not reach the verification Worker. Check the connection and try again — the only thing sent was { signature, tier, product }.';
+
+  var ERROR_TEXT = {
+    INVALID_SIGNATURE: 'That is not a Solana transaction signature: it must be base58 and exactly 64 bytes (about 87–88 characters). Copy it from the wallet — Phantom → Activity → the transfer → View on Solscan; Solflare → the transaction → its signature.',
+    INVALID_TIER: 'The tier must be $9 (1F–3F, 9 USDC) or $49 (10F+, 49 USDC).',
+    INVALID_PRODUCT: 'The Worker rejected the product field (expected "ai-memorial").',
+    INVALID_JSON: 'The Worker could not read the request body as JSON.',
+    INVALID_BODY: 'The Worker could not read the request body.',
+    INVALID_EMAIL: 'The Worker rejected the email field.',
+    TX_NOT_FOUND: 'No confirmed transaction with this signature yet. Wait a few seconds after the wallet shows it confirmed, then try again.',
+    TX_ALREADY_USED: 'This transaction has already been used to issue a license — one transfer, one license.',
+    TX_IN_PROGRESS: 'This transaction is being checked right now — try again in a few seconds.',
+    TX_FAILED: 'The transaction failed on-chain (meta.err is set). Nothing was transferred, so no license was issued.',
+    NO_MATCHING_PAYMENT: 'A confirmed transaction was found, but it has no USDC transfer to the ai-memorial address (mint EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v) — nothing to match, so nothing was issued.',
+    SOL_MANUAL_REVIEW: 'SOL transfer detected. SOL auto-issue is switched off (manual review) — nothing is lost: send the signature, the agent name and the slot on GitHub or DM @lucky1store on X and it is matched by hand; or pay in USDC for an instant license.',
+    PAYMENT_INSUFFICIENT: 'The transfer arrived, but the amount is below the tier minimum (9 USDC for 1F–3F, 49 USDC for 10F+).',
+    RATE_LIMITED: 'Too many verification attempts from this connection — wait a minute and try again.',
+    METHOD_NOT_ALLOWED: 'The Worker rejected the request method.',
+    BODY_TOO_LARGE: 'The request was larger than the Worker accepts.',
+    SERVER_NOT_CONFIGURED: 'The Worker is not configured for signing — try again later, or use the GitHub / X manual claim path.',
+    INTERNAL_ERROR: 'The Worker hit an unexpected error — try again in a few seconds.',
+    RPC_HTTP: 'Solana RPC returned an HTTP error — try again in a few seconds.',
+    RPC_ERROR: 'Solana RPC returned an error (the public RPC can rate-limit) — try again in a few seconds.',
+    RPC_UNREACHABLE: 'Solana RPC could not be reached — try again in a few seconds.'
+  };
+
+  function describeError(status, data) {
+    var code = (data && data.code) || ('HTTP_' + status);
+    var message = ERROR_TEXT[code] || (data && (data.error || data.message)) || ('The Worker rejected the request (' + code + ').');
+    var out = { code: code, status: status, message: message, manual: code === 'SOL_MANUAL_REVIEW' };
+    if (data && data.retry_after != null) out.retry_after = data.retry_after;
+    if (data && data.existing_license_id) out.existing_license_id = data.existing_license_id;
+    if (data && code === 'PAYMENT_INSUFFICIENT') {
+      if (data.received_usdc != null && data.required_usdc != null) {
+        out.detail = 'received ' + data.received_usdc + ' USDC · required ' + data.required_usdc + ' USDC';
+      } else if (data.received_sol != null && data.required_sol != null) {
+        out.detail = 'received ' + data.received_sol + ' SOL · required ' + data.required_sol + ' SOL';
+      }
+    }
+    if (data && code === 'SOL_MANUAL_REVIEW' && data.received_sol != null) {
+      out.detail = 'received ' + data.received_sol + ' SOL · ' + (data.env_key || 'SOL threshold') + ' not configured';
+    }
+    if (data && code === 'TX_ALREADY_USED' && data.existing_license_id) {
+      out.detail = 'existing license_id ' + data.existing_license_id;
+    }
+    return out;
+  }
+
+  /**
+   * Send one verify request, then re-verify the Ed25519 license offline.
+   * @param {string} signature
+   * @param {number|string} tier  9 or 49
+   * @param {{fetchImpl?:Function, publicKeyB64?:string}} [options]  (tests inject both; the page passes none)
+   * @returns {Promise<object>} { ok:true, status, license, payload, method }
+   *                          or { ok:false, status, code, message, manual?, detail? }
+   */
+  function redeem(signature, tier, options) {
+    var opts = options || {};
+    var fetchImpl = opts.fetchImpl || null;
+    var pub = opts.publicKeyB64 || LICENSE_PUBLIC_KEY_B64;
+    var req = verifyRequest(signature, tier);
+    var call;
+    if (fetchImpl) call = fetchImpl(req.url, req.init);
+    else if (typeof fetch === 'function') call = fetch(req.url, req.init);
+    else return Promise.resolve({ ok: false, status: 0, code: 'NETWORK', message: NETWORK_TEXT });
+
+    return Promise.resolve(call).then(function (res) {
+      var status = res && res.status;
+      return Promise.resolve(res.json()).then(function (data) {
+        return { status: status, data: data };
+      }, function () {
+        return { status: status, data: null };
+      });
+    }).then(function (out) {
+      var data = out.data || {};
+      if (out.status === 200 && data.ok) {
+        return verifyLicense(data, pub).then(function (check) {
+          if (!check.valid) {
+            return { ok: false, status: 200, code: 'LICENSE_VERIFY_FAILED', reason: check.reason,
+              message: 'The Worker answered 200, but the Ed25519 envelope did not verify offline with the built-in public key (' + (check.reason || 'invalid') + '). Do not trust this license.' };
+          }
+          if (check.payload.product !== PRODUCT) {
+            return { ok: false, status: 200, code: 'WRONG_PRODUCT',
+              message: 'This license is for "' + check.payload.product + '", not ai-memorial.' };
+          }
+          return { ok: true, status: 200, license: licenseEnvelope(data), payload: check.payload,
+            method: data.method || 'USDC', received: data.received || null };
+        });
+      }
+      var err = describeError(out.status, data);
+      err.ok = false;
+      return err;
+    }, function () {
+      return { ok: false, status: 0, code: 'NETWORK', message: NETWORK_TEXT };
+    });
+  }
+
+  var api = {
+    WORKER_API: WORKER_API,
+    VERIFY_PATH: VERIFY_PATH,
+    PRODUCT: PRODUCT,
+    LICENSE_PUBLIC_KEY_B64: LICENSE_PUBLIC_KEY_B64,
+    canonicalize: canonicalize,
+    verifyLicense: verifyLicense,
+    verifyRequest: verifyRequest,
+    redeem: redeem,
+    licenseEnvelope: licenseEnvelope,
+    describeError: describeError,
+    ERROR_TEXT: ERROR_TEXT
+  };
+
+  global.MemorialSolana = api;
+})(typeof window !== 'undefined' ? window : globalThis);
+</script>
+
+<script>
 (function () {
   'use strict';
   var M = window.Memorial;
@@ -2763,6 +3083,61 @@
   $('#cp-sol-addr2').addEventListener('click', function () { copy(SOL_ADDRESS, this); });
   $('#cp-sol-9').addEventListener('click', function () { copy(solRequest(9, 'Private Suite'), this); });
   $('#cp-sol-49').addEventListener('click', function () { copy(solRequest(49, 'Royal Gold Penthouse'), this); });
+
+  /* ---------- verify TX with the license Worker (the only request this page makes) ---------- */
+
+  function setTxStatus(kind, html) {
+    var st = $('#tx-status');
+    st.className = 'svstatus' + (kind ? ' ' + kind : '');
+    st.innerHTML = html;
+  }
+
+  function resetLicense() {
+    $('#tx-out').hidden = true;
+    $('#tx-license').textContent = '';
+  }
+
+  function verifyTx() {
+    var S = window.MemorialSolana;
+    var btn = $('#tx-verify');
+    if (!S || !btn) return;
+    var sig = $('#tx-sig').value.trim();
+    var tier = parseInt($('#tx-tier').value, 10) === 49 ? 49 : 9;
+    if (!sig) {
+      resetLicense();
+      setTxStatus('bad', 'Enter the transaction signature first (base58, 64 bytes) — or use the GitHub / X manual claim above.');
+      $('#tx-sig').focus();
+      return;
+    }
+    btn.disabled = true;
+    resetLicense();
+    setTxStatus('wait', 'Checking the transfer on-chain… one request to the verification Worker.');
+    S.redeem(sig, tier).then(function (r) {
+      btn.disabled = false;
+      if (r.ok) {
+        $('#tx-license').textContent = JSON.stringify(r.license, null, 2);
+        $('#tx-out').hidden = false;
+        setTxStatus('ok', '✓ <b>LICENSE ISSUED · VERIFIED OFFLINE</b> — Ed25519 signature checked here with the built-in public key. Tier <b>$' + esc(r.payload.tier) + '</b> · <code>' + esc(r.payload.license_id) + '</code> · method <b>' + esc(r.method) + '</b> · issued <code>' + esc(r.payload.issued_at) + '</code>');
+        return;
+      }
+      var html = '✗ <b>' + esc(r.code) + (r.status ? ' · ' + esc(r.status) : '') + '</b> — ' + esc(r.message || 'The verification failed.');
+      if (r.detail) html += ' <span class="svdetail">(' + esc(r.detail) + ')</span>';
+      if (r.manual) {
+        html += '<br>→ <a href="https://github.com/luckystore1/mutantgate/issues/new" rel="noopener">Open a payment claim on GitHub</a> or DM <b>@lucky1store</b> on X with the signature, the agent name and the slot.';
+      }
+      setTxStatus('bad', html);
+    });
+  }
+
+  $('#tx-verify').addEventListener('click', verifyTx);
+  $('#tx-sig').addEventListener('keydown', function (e) { if (e.key === 'Enter') verifyTx(); });
+  $('#tx-copy').addEventListener('click', function () { copy($('#tx-license').textContent, this); });
+  $('#tx-download').addEventListener('click', function () {
+    var env = null;
+    try { env = JSON.parse($('#tx-license').textContent); } catch (e) {}
+    var id = (env && env.payload && env.payload.license_id) || 'license';
+    downloadText($('#tx-license').textContent, 'ai-memorial-' + id + '.json', 'application/json');
+  });
 
   // a dead checkout is worse than no button
   $$('a[href*="PLACEHOLDER"]').forEach(function (a) {
