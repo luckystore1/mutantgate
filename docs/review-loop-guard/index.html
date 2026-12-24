@@ -1478,7 +1478,9 @@
 
     findings.sort(function (a, b) {
       if (a.pass !== b.pass) return a.pass ? 1 : -1;
-      var o = (SEV_ORDER[a.sev] || 9) - (SEV_ORDER[b.sev] || 9);
+      var ao = SEV_ORDER[a.sev];
+      var bo = SEV_ORDER[b.sev];
+      var o = (ao === undefined ? 9 : ao) - (bo === undefined ? 9 : bo);
       if (o !== 0) return o;
       return a.code < b.code ? -1 : a.code > b.code ? 1 : 0;
     });
