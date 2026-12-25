@@ -5,7 +5,7 @@
 Hub: https://luckystore1.github.io/mutantgate/
 Pricing (plain text): https://luckystore1.github.io/mutantgate/pricing.md
 Freebies (comments → copy/download): https://luckystore1.github.io/mutantgate/freebies/
-Last updated: 2026-12-23 (KST)
+Last updated: 2026-12-25 (KST)
 
 ## Narrative 1 — Ship-safe: the failures that cost money
 
@@ -28,6 +28,8 @@ Last updated: 2026-12-23 (KST)
 - [supa-guard](https://luckystore1.github.io/mutantgate/supa-guard/): Supabase app bundle, .env or SQL scan for a service_role key in the bundle, a public table with RLS off, a secret under NEXT_PUBLIC_, or a USING (true) write policy — with generated fix_rls.sql.
 - [vibe-deploy-doctor](https://luckystore1.github.io/mutantgate/vibe-deploy-doctor/): launch-day failures — a committed .env, an OAuth callback still on localhost, credentialed CORS, a rewrite swallowing /api, two lockfiles, no build script, no /api/health.
 - [ai-cost-guard](https://luckystore1.github.io/mutantgate/ai-cost-guard/): six ways an AI feature becomes an unbounded bill — provider key in the bundle, model route with no session check, no rate limit, no output ceiling, unbounded retry or prompt, no monthly spend cap.
+- [agent-undo-guard](https://luckystore1.github.io/mutantgate/agent-undo-guard/): delete-risk code scanner for Shell, PowerShell, Python, Node and Kotlin lines (19 rules — symlink / junction-following deletes like Claude #119923 and #118294), a 16-rule check of ~/.claude/settings.json effective permissions (Bash(*) allow, missing deny/ask, no PreToolUse Bash hook, sandbox off), 0–100 · A–F, and a symlink-safe snapshot + restore-verify script for macOS/Linux and Windows PowerShell. Free in the browser.
+- [schema-contract-guard](https://luckystore1.github.io/mutantgate/schema-contract-guard/): Anthropic Structured Outputs v2 (2026-12-21 breaking change) silent-failure scanner — 13 code rules (SCG1xx: stop_reason end_turn / tool_use gate, HTTP 200-only checks, 2x max_tokens headroom, stop_details, Batch succeeded, OpenAI finish_reason length, messages.parse parsed_output) and 9 JSON Schema heuristics (SCG2xx), 0–100 · A–F, plus a minimal safe wrapper. Free in the browser.
 
 ## Pricing (one-time, no subscription)
 

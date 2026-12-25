@@ -4,7 +4,7 @@
 
 - Hub: https://luckystore1.github.io/mutantgate/
 - Plain-text pricing (this file): https://luckystore1.github.io/mutantgate/pricing.md
-- Last updated: 2026-12-24 (KST)
+- Last updated: 2026-12-25 (KST)
 
 ## Free — in the browser ($0)
 
@@ -22,6 +22,8 @@
   - ai-colosseum — Season 0: Webhook Bug Hunt, 8 questions, 100 points, free to enter (GENESIS #001–#030)
   - ai-memorial — B1 floor
   - review-loop-guard — 22 checks on CodeRabbit / Greptile configs and PR review rounds, with the 3-round-cap snippet (free; its $9 Pro pack is not on sale yet)
+  - agent-undo-guard — 19 delete-risk rules for Shell / PowerShell / Python / Node / Kotlin lines (symlink- and junction-following deletes, Claude #119923 / #118294 classes) plus a 16-rule ~/.claude/settings.json permission check (Bash(*) allow, missing deny/ask, no PreToolUse Bash hook, sandbox off), 0–100 · A–F, and a symlink-safe snapshot + restore-verify script (44 tests)
+  - schema-contract-guard — Anthropic Structured Outputs v2 (2026-12-21 breaking change) silent-failure scanner: 13 code rules (SCG1xx — stop_reason end_turn / tool_use gate, HTTP 200-only checks, 2x max_tokens headroom, stop_details, Batch succeeded, OpenAI finish_reason length, messages.parse parsed_output) and 9 JSON Schema heuristics (SCG2xx), 0–100 · A–F, plus a minimal safe wrapper (38 tests)
   - supa-guard, vibe-deploy-doctor, ai-cost-guard, mcp-audit, standup-10s — free
 
 ## Pro pack — $9 one-time (per tool)
