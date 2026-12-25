@@ -540,7 +540,7 @@
     { id: 'SCG206', scope: 'Arbitrary keys', title: 'Arbitrary-key object (additionalProperties is a schema or true)', when: 'A field can come back as an empty object. List the object\'s keys, or use an array if you do not know them.' },
     { id: 'SCG207', scope: 'Complexity', title: 'Deeply nested schema', when: 'A request can hit the complexity limits or return "Schema is too complex for compilation." Flatten nested objects.' },
     { id: 'SCG208', scope: 'Complexity', title: 'Many optional properties', when: 'Deeply nested objects with optional fields compound the complexity. Mark only critical tools as strict and split into multiple requests.' },
-    { id: 'SCG209', scope: 'Refusal risk', title: 'Property asks for the model\'s thinking or step-by-step reasoning', when: 'Such a property can lead to a reasoning_extraction refusal. Ask for a short explanation instead.' }
+    { id: 'SCG209', scope: 'Refusal risk', title: 'Property asks for the model\'s thinking or step-by-step reasoning', when: 'Such a property can lead to a reasoning_extraction refusal — a 200 with stop_reason "refusal" that is billed and may not match your schema. Ask for a short explanation instead.' }
   ];
 
   /* =====================================================================
@@ -1170,7 +1170,7 @@
             push({
               code: 'SCG209', sev: 'medium', path: (path ? path + '.' : '') + k,
               title: 'Property "' + k + '" asks for the model\'s thinking or step-by-step reasoning',
-              detail: 'Such a property can lead to a reasoning_extraction refusal. The docs: "ask for a short explanation instead."',
+              detail: 'Such a property can lead to a reasoning_extraction refusal. The docs: "ask for a short explanation instead." A refusal is a 200 with stop_reason "refusal", is billed, and its output may not match your schema.',
               fix: 'Rename it to something like "short_explanation" and describe the short answer you want.'
             });
           }
