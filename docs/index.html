@@ -507,6 +507,30 @@
         <p class="fine"><b>Free:</b> the code scan, the settings score and the snapshot command, as often as you like. <b>$9 Pro pack:</b> not on sale yet — no checkout until the pack exists; the $49 VIP Pass includes every future pack. <a href="./sample-audit/">See real sample audit →</a> · <a href="https://buy.polar.sh/polar_cl_uj19FufkEqTIdU6AG1SDMXXKm59ZTCrKp4u80GQa6N" rel="noopener">$19 Diagnostic Kit (instant download) →</a></p>
       </article>
 
+<article class="tool" id="schema-contract-guard">
+        <div class="tool-top">
+          <span class="cat">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v14H4z"/><path d="M8 9l-2 3 2 3"/><path d="M16 9l2 3-2 3"/></svg>
+            Structured output contract
+          </span>
+          <span class="pill free">Free in browser</span>
+        </div>
+        <h3>schema-contract-guard</h3>
+        <p class="tag">HTTP 200 is not success anymore: Claude 5.6 can fail your schema and bill you.</p>
+        <p class="desc">On <b>2026-12-21</b> <b>Claude Opus 5.6 / Sonnet 5.6</b> stopped guaranteeing a schema match: a miss ends with <code>stop_reason: schema_enforcement_failed</code>, HTTP 200, <code>stop_details: null</code>, billed, no SDK retry. Paste Python / TypeScript Anthropic SDK code and your JSON Schema: find unguarded <code>JSON.parse</code> / <code>messages.parse()</code>, HTTP 200-only checks, thin <code>max_tokens</code>, strict tool calls without <code>tool_use</code>, Batch <code>succeeded</code> trust — scored <b>0–100 · A–F</b>, plus schema heuristics and the minimal safe wrapper.</p>
+        <ul class="checks">
+          <li>13 code rules (SCG1xx): <code>end_turn</code> guard, <code>schema_enforcement_failed</code> branch, 2x <code>max_tokens</code>, <code>tool_use</code> gate, <code>stop_details</code> null, Batch <code>succeeded</code>, OpenAI <code>finish_reason: length</code></li>
+          <li>9 schema heuristics (SCG2xx): recursive <code>$ref</code>, <code>additionalProperties</code>, optional vs nullable, array free-text, nesting depth, reasoning property names</li>
+          <li>1-click <b>Vulnerable (5.6 breaking)</b> / <b>Hardened</b> samples, Python / TypeScript safe wrapper, official contract-test schema</li>
+          <li>100% in-tab, 0 uploads, no sign-up</li>
+        </ul>
+        <div class="chips"><span>Python</span><span>TypeScript</span><span>JSON Schema</span><span>Claude 5.6</span><span>stop_reason</span></div>
+        <div class="actions">
+          <a class="btn primary" href="./schema-contract-guard/">Open free tool <span class="arr">→</span></a>
+        </div>
+        <p class="fine"><b>Free:</b> the code scan, the schema heuristics and the wrapper snippet, as often as you like. <b>$9 Pro pack:</b> not on sale yet — no checkout until the pack exists; the $49 VIP Pass includes every future pack. <a href="./sample-audit/">See real sample audit →</a> · <a href="https://buy.polar.sh/polar_cl_uj19FufkEqTIdU6AG1SDMXXKm59ZTCrKp4u80GQa6N" rel="noopener">$19 Diagnostic Kit (instant download) →</a></p>
+      </article>
+
 <article class="tool" id="local-outreach-queue">
         <div class="tool-top">
           <span class="cat">

@@ -1,0 +1,1828 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>schema-contract-guard — HTTP 200 is not success: is your structured output code ready for Claude 5.6?</title>
+<meta name="description" content="Paste your Python or TypeScript Anthropic SDK code and JSON Schema. In your browser: find unguarded JSON.parse / messages.parse(), HTTP 200-only checks, thin max_tokens headroom, strict tool calls without stop_reason === 'tool_use', Batch 'succeeded' trust and missing schema_enforcement_failed handling — score 0–100 · A–F, plus schema heuristics and the minimal safe wrapper. Nothing uploaded, no sign-up." />
+<link rel="canonical" href="https://luckystore1.github.io/mutantgate/schema-contract-guard/" />
+<meta property="og:title" content="schema-contract-guard — Structured Outputs v2 (Claude Opus 5.6 / Sonnet 5.6) silent-failure checker" />
+<meta property="og:description" content="On Claude Opus 5.6 and Sonnet 5.6 a schema mismatch returns HTTP 200 with stop_reason schema_enforcement_failed — billed, stop_details null, no SDK retry. Scan your SDK code and schema in the browser. Free, nothing uploaded." />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="https://luckystore1.github.io/mutantgate/schema-contract-guard/" />
+<style>
+  :root{
+    --bg:#0b0e14; --card:#121722; --card2:#0e131c; --border:#232b3b; --text:#e6edf3;
+    --muted:#8b949e; --accent:#39c5cf; --warn:#d29922; --crit:#f85149; --blue:#58a6ff;
+    --purple:#bc8cff; --pink:#f778ba; --btn:#238636; --btn2:#2ea043;
+  }
+  *{box-sizing:border-box}
+  html,body{max-width:100%;overflow-x:hidden}
+  body{margin:0;background:var(--bg);color:var(--text);line-height:1.55;
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    padding:22px 16px 70px}
+  .wrap{max-width:1040px;margin:0 auto}
+  a{color:var(--blue)}
+  .top{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:13px;color:var(--muted);flex-wrap:wrap}
+  .top a{color:var(--muted);text-decoration:none}
+  .top a:hover{color:var(--text)}
+  h1{font-size:clamp(26px,4.2vw,40px);line-height:1.15;margin:18px 0 10px;letter-spacing:-0.02em}
+  h1 .accent{color:var(--accent)}
+  .lede{font-size:17px;color:#c9d1d9;max-width:860px;margin:0 0 14px}
+  .badges{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}
+  .badge{display:inline-block;font-size:12px;font-weight:600;padding:4px 11px;border-radius:999px;
+    background:rgba(57,197,207,.10);color:var(--accent);border:1px solid rgba(57,197,207,.35)}
+  .badge.blue{background:rgba(88,166,255,.10);color:var(--blue);border-color:rgba(88,166,255,.3)}
+  .badge.grey{background:rgba(139,148,158,.1);color:var(--muted);border-color:var(--border)}
+  .badge.purple{background:rgba(188,140,255,.1);color:var(--purple);border-color:rgba(188,140,255,.35)}
+  .herocta{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 18px}
+  .panel{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:18px;margin:0 0 18px}
+  .panel h2{font-size:16px;margin:0 0 4px}
+  .panel .hint{color:var(--muted);font-size:13px;margin:0 0 14px}
+  .step{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;
+    color:var(--accent);border:1px solid rgba(57,197,207,.35);border-radius:999px;padding:1px 8px;margin-right:6px}
+  .btn{display:inline-block;background:#1b2230;color:var(--text);border:1px solid var(--border);
+    padding:8px 13px;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;text-decoration:none;
+    font-family:inherit;line-height:1.3}
+  .btn:hover{border-color:#3a465d;background:#222b3b}
+  .btn.primary{background:var(--btn);border-color:var(--btn);color:#fff}
+  .btn.primary:hover{background:var(--btn2)}
+  .btn.ghost{background:transparent;color:var(--blue);border-color:var(--border)}
+  .btn.sm{padding:5px 10px;font-size:12px;font-weight:500}
+  .btn[disabled]{opacity:.5;cursor:not-allowed}
+  .btn.on{border-color:var(--blue);color:var(--blue);background:rgba(88,166,255,.08)}
+  .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+  .field{margin:0 0 12px;min-width:0}
+  .field label{display:block;font-size:11.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin:0 0 4px}
+  .field label b{color:#c9d1d9;text-transform:none;letter-spacing:0;font-size:12.5px}
+  textarea{width:100%;min-height:190px;background:#090c10;color:var(--text);
+    border:1px solid var(--border);border-radius:10px;padding:11px;font-size:12.5px;
+    font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;resize:vertical;line-height:1.5;tab-size:2}
+  textarea:focus{outline:none;border-color:var(--accent)}
+  textarea.short{min-height:130px}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .chips2{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 0}
+  .toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin:6px 0 0}
+  .chip{font-size:11px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;
+    padding:2px 9px;border-radius:999px;border:1px solid var(--border);color:var(--muted);background:#0b1018;white-space:nowrap}
+  .chip.on{color:var(--blue);border-color:rgba(88,166,255,.4);background:rgba(88,166,255,.1)}
+  .chip.crit{color:var(--crit);border-color:rgba(248,81,73,.4);background:rgba(248,81,73,.1)}
+  .chip.warn{color:var(--warn);border-color:rgba(210,153,34,.4);background:rgba(210,153,34,.1)}
+  .chip.good{color:var(--accent);border-color:rgba(57,197,207,.4);background:rgba(57,197,207,.1)}
+  .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(116px,1fr));gap:10px;margin:14px 0 16px}
+  .tile{background:var(--card2);border:1px solid var(--border);border-radius:10px;padding:11px 12px;min-width:0}
+  .tile .k{font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+  .tile .v{font-size:22px;font-weight:700;margin-top:2px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+  .tile .v.small{font-size:14px;line-height:1.3}
+  .tile .n{font-size:11.5px;color:var(--muted);overflow-wrap:anywhere}
+  .tile.alert .v{color:var(--crit)}
+  .tile.warnv .v{color:var(--warn)}
+  .tile.goodv .v{color:var(--accent)}
+  .verdict{display:flex;gap:14px;align-items:flex-start;padding:14px 16px;border-radius:12px;
+    background:var(--card2);border:1px solid var(--border)}
+  .verdict.crit{border-color:rgba(248,81,73,.45);background:rgba(248,81,73,.06)}
+  .verdict.warn{border-color:rgba(210,153,34,.45);background:rgba(210,153,34,.06)}
+  .verdict.ok{border-color:rgba(57,197,207,.45);background:rgba(57,197,207,.06)}
+  .verdict .num{font-size:34px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums;min-width:74px}
+  .verdict.crit .num{color:var(--crit)} .verdict.warn .num{color:var(--warn)} .verdict.ok .num{color:var(--accent)}
+  .verdict .num small{display:block;font-size:11px;font-weight:600;color:var(--muted);letter-spacing:.04em;margin-top:4px}
+  .verdict h3{margin:0 0 4px;font-size:15px}
+  .verdict p{margin:0;font-size:13px;color:#c9d1d9}
+  .filters{display:flex;flex-wrap:wrap;gap:6px;margin:16px 0 10px}
+  .filters .btn.on{border-color:var(--blue);color:var(--blue);background:rgba(88,166,255,.08)}
+  .finding{border:1px solid var(--border);border-radius:10px;padding:12px 13px;margin:0 0 9px;background:var(--card2);min-width:0}
+  .finding.critical{border-left:3px solid var(--crit)}
+  .finding.high{border-left:3px solid var(--warn)}
+  .finding.medium{border-left:3px solid var(--blue)}
+  .finding.low{border-left:3px solid #3a465d}
+  .finding.pass{border-left:3px solid var(--accent);opacity:.9}
+  .finding .fh{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:0 0 4px}
+  .finding .code{font-size:11px;color:var(--muted);font-family:ui-monospace,Menlo,Consolas,monospace}
+  .finding .line{font-size:11px;color:var(--muted);font-family:ui-monospace,Menlo,Consolas,monospace;overflow-wrap:anywhere}
+  .finding .ft{font-size:14px;font-weight:600}
+  .finding p{margin:4px 0 0;font-size:13px;color:#c3cbd4}
+  .fix{font-size:12.5px;color:#a9d7d9;margin-top:6px}
+  .fix b{color:var(--accent)}
+  pre.fixpre{background:#070a0e;border:1px solid var(--border);border-radius:8px;padding:10px;
+    font-size:11.5px;line-height:1.5;overflow:auto;margin:7px 0 0;max-width:100%;white-space:pre;
+    font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:#cfd8e3}
+  .ev{margin:7px 0 0;padding:0;list-style:none}
+  .ev li{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11.5px;color:var(--muted);
+    overflow-wrap:anywhere;padding:2px 0}
+  .warnbox{border:1px solid rgba(210,153,34,.4);background:rgba(210,153,34,.08);color:#e3c37a;
+    border-radius:10px;padding:10px 12px;font-size:12.5px;margin:0 0 10px;overflow-wrap:anywhere}
+  pre.snippet{background:#070a0e;border:1px solid var(--border);border-radius:10px;padding:13px;
+    font-size:12px;line-height:1.55;overflow:auto;max-height:560px;margin:0 0 10px;
+    font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:#cfd8e3;white-space:pre;max-width:100%}
+  .resultcta{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;
+    border:1px solid rgba(57,197,207,.30);background:rgba(57,197,207,.05);border-radius:12px;padding:12px 14px;margin:16px 0 0}
+  .resultcta .rt{font-size:13px;color:#c9d1d9;min-width:0}
+  .resultcta .rt b{color:var(--text)}
+  .pro{background:linear-gradient(180deg,rgba(188,140,255,.09),rgba(18,23,34,1) 55%);
+    border:1px solid rgba(188,140,255,.32);border-radius:14px;padding:20px;margin:0 0 18px}
+  .pro h2{font-size:20px;margin:6px 0 8px}
+  .pro .price{color:#c9d1d9;font-size:14px;margin:0 0 12px}
+  .pro .price b{color:var(--text);font-size:18px}
+  .pro ul{margin:0 0 16px;padding-left:18px;font-size:13.5px;color:#c9d1d9}
+  .pro li{margin:0 0 8px}
+  .pro code,code{background:#0b1018;border:1px solid var(--border);border-radius:5px;padding:1px 5px;font-size:12px;
+    font-family:ui-monospace,Menlo,Consolas,monospace;overflow-wrap:anywhere}
+  .fine{font-size:12px;color:var(--muted);margin:10px 0 0}
+  .colophon h3{font-size:15px;margin:20px 0 6px}
+  .colophon p,.colophon li{font-size:13.5px;color:#b8c1cb;margin:0 0 10px}
+  .colophon ul{padding-left:18px}
+  .tw{overflow-x:auto;border:1px solid var(--border);border-radius:10px;margin:8px 0 4px}
+  table{border-collapse:collapse;width:100%;font-size:12.5px;min-width:520px}
+  th,td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--border);vertical-align:top}
+  th{color:var(--muted);font-weight:600;font-size:11px;text-transform:uppercase;letter-spacing:.04em;background:#0e131c}
+  tr:last-child td{border-bottom:none}
+  footer{margin-top:26px;padding-top:14px;border-top:1px solid var(--border);font-size:12px;color:var(--muted);
+    display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between}
+  .hidden{display:none!important}
+  .empty{color:var(--muted);font-size:13px}
+  .status{font-size:12.5px;color:var(--muted);overflow-wrap:anywhere}
+  .samplebar{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+  .tabs{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
+  .subhead{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin:16px 0 6px}
+  @media (max-width:720px){
+    .grid2{grid-template-columns:1fr}
+  }
+  @media (max-width:600px){
+    body{padding:16px 12px 60px}
+    .panel{padding:14px}
+    .pro{padding:16px}
+    .verdict{flex-direction:column;gap:8px}
+    .verdict .num{font-size:28px}
+    .resultcta{flex-direction:column;align-items:flex-start}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="top">
+    <div><a href="../">← mutantgate tools</a> · <a href="../freebies/">Freebies</a> · <a href="https://buy.polar.sh/polar_cl_4L1zh7f9WEzSYBeYH3XipK7QCfrBv8Cb5UEqO1GINho" target="_blank" rel="noopener">$49 VIP Pass</a></div>
+    <div><span class="chip" id="verChip">v1.0.0</span></div>
+  </div>
+
+  <h1>HTTP 200 is not success anymore. <span class="accent">Does your structured output code check stop_reason?</span></h1>
+  <p class="lede">
+    On <b>2026-12-21</b> Anthropic changed Structured Outputs on <b>Claude Opus 5.6</b> and <b>Claude Sonnet 5.6</b>:
+    the API "no longer guarantees that a response matches your schema" — JSON outputs and strict tool use.
+    A response that can't match ends with the new stop reason <code>schema_enforcement_failed</code> and is still
+    <b>HTTP 200, billed, <code>stop_details: null</code>, with no SDK retry</b>. Paste your Python or TypeScript
+    Anthropic SDK code and your JSON Schema: <b>find the unguarded parse</b>, <b>check the schema heuristics</b>
+    (0–100 · A–F), and copy the <b>minimal safe wrapper</b> — all inside this tab. Nothing is uploaded.
+  </p>
+  <div class="badges">
+    <span class="badge">100% in your browser</span>
+    <span class="badge blue">nothing uploaded</span>
+    <span class="badge grey">no sign-up · no tracking · no storage</span>
+    <span class="badge purple">code scan · schema heuristics · safe wrapper</span>
+  </div>
+  <div class="herocta">
+    <a class="btn primary" href="https://buy.polar.sh/polar_cl_uj19FufkEqTIdU6AG1SDMXXKm59ZTCrKp4u80GQa6N" target="_blank" rel="noopener" data-cta="kit-top">MutantGate Diagnostic Kit — $19 (instant download)</a>
+    <a class="btn ghost" href="../sample-audit/">See a real sample audit →</a>
+    <a class="btn ghost" href="../freebies/">Free checklists &amp; archive →</a>
+  </div>
+
+  <div class="panel">
+    <h2>Try it in one click</h2>
+    <p class="hint">Either button fills both boxes and runs both checks. Nothing leaves the page.</p>
+    <div class="samplebar">
+      <button class="btn primary" type="button" id="loadVulnerable">Vulnerable example (5.6 breaking)</button>
+      <button class="btn" type="button" id="loadHardened">Hardened example</button>
+      <button class="btn ghost sm" type="button" id="clearAll">Clear all</button>
+      <span class="status" id="sampleStatus">First paint shows the vulnerable example. Switch to the hardened one to see the passes.</span>
+    </div>
+  </div>
+
+  <!-- ===================== 1 · CODE SCANNER ===================== -->
+  <div class="panel">
+    <h2><span class="step">1</span>Anthropic SDK Structured Outputs v2 scanner</h2>
+    <p class="hint">
+      Paste Python or TypeScript that calls the Anthropic Messages API with <code>output_config</code>,
+      <code>json_schema</code>, <code>strict: true</code> or <code>messages.parse()</code>. The scanner looks for
+      JSON parsed without a <code>stop_reason === "end_turn"</code> check, HTTP 200 treated as success,
+      <code>max_tokens</code> without ~2x headroom, strict tool calls without <code>stop_reason === "tool_use"</code>,
+      <code>stop_details</code> read as non-null, Batch <code>succeeded</code> trust, and missing
+      <code>schema_enforcement_failed</code> handling — with the line number and a fix snippet.
+    </p>
+    <div class="field">
+      <label for="codeText">SDK code — <b>Python · TypeScript</b></label>
+      <textarea id="codeText" spellcheck="false" placeholder="response = client.messages.create(model=&quot;claude-opus-5-6&quot;, max_tokens=1024, output_config={...}, ...)&#10;data = json.loads(response.content[0].text)"></textarea>
+    </div>
+    <div class="chips2" aria-label="Code samples">
+      <button class="btn sm" type="button" id="codeSampleVuln">Vulnerable code sample</button>
+      <button class="btn sm" type="button" id="codeSampleHard">Hardened code sample</button>
+      <button class="btn sm" type="button" id="clearCode">Clear code</button>
+    </div>
+    <div class="toolbar" style="margin-top:12px">
+      <span class="status" id="codeStatus">Paste code — or press a sample.</span>
+      <div class="row">
+        <button class="btn" type="button" id="runCodeBtn">Scan code</button>
+      </div>
+    </div>
+
+    <div id="codeResults" style="margin-top:16px">
+      <div id="codeVerdict" class="verdict"></div>
+      <div class="tiles" id="codeTiles"></div>
+      <div class="filters" id="codeFilters">
+        <button class="btn sm on" type="button" data-filter="all">All</button>
+        <button class="btn sm" type="button" data-filter="critical">Critical</button>
+        <button class="btn sm" type="button" data-filter="high">High</button>
+        <button class="btn sm" type="button" data-filter="medium">Warn</button>
+        <button class="btn sm" type="button" data-filter="pass">Passed</button>
+      </div>
+      <div id="codeFindings"></div>
+      <div class="resultcta" id="codeResultCta">
+        <div class="rt"><b>Found an unguarded parse?</b> Get the full diagnostic kit, or check the worked sample and free checklists.</div>
+        <div class="row">
+          <a class="btn primary sm" href="https://buy.polar.sh/polar_cl_uj19FufkEqTIdU6AG1SDMXXKm59ZTCrKp4u80GQa6N" target="_blank" rel="noopener" data-cta="kit-code">MutantGate Diagnostic Kit — $19 (instant download)</a>
+          <a class="btn ghost sm" href="../sample-audit/">See a real sample audit →</a>
+          <a class="btn ghost sm" href="../freebies/">Free checklists →</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== 2 · SCHEMA HEURISTICS ===================== -->
+  <div class="panel">
+    <h2><span class="step">2</span>JSON Schema heuristics</h2>
+    <p class="hint">
+      Paste the JSON Schema you pass to <code>output_config.format.schema</code> or a strict tool's
+      <code>input_schema</code>. It is checked against the official guidance: recursive <code>$ref</code>,
+      closed objects (<code>additionalProperties: false</code>), required + nullable instead of optional,
+      array items that end in free text, arbitrary-key objects, nesting depth, optional-field complexity
+      and reasoning-extraction property names.
+    </p>
+    <div class="field">
+      <label for="schemaText">JSON Schema — <b>output_config.format.schema · input_schema</b></label>
+      <textarea id="schemaText" class="short" spellcheck="false" placeholder='{ "type": "object", "additionalProperties": false, "properties": { "name": { "type": ["string", "null"] } }, "required": ["name"] }'></textarea>
+    </div>
+    <div class="chips2" aria-label="Schema samples">
+      <button class="btn sm" type="button" id="schemaSampleVuln">Vulnerable schema sample</button>
+      <button class="btn sm" type="button" id="schemaSampleHard">Hardened schema sample</button>
+      <button class="btn sm" type="button" id="clearSchema">Clear schema</button>
+    </div>
+    <div class="toolbar" style="margin-top:12px">
+      <span class="status" id="schemaStatus">Paste a schema JSON — or press a sample.</span>
+      <div class="row">
+        <button class="btn" type="button" id="runSchemaBtn">Check schema</button>
+      </div>
+    </div>
+
+    <div id="schemaResults" style="margin-top:16px">
+      <div id="schemaWarnings"></div>
+      <div id="schemaVerdict" class="verdict"></div>
+      <div class="tiles" id="schemaTiles"></div>
+      <div class="filters" id="schemaFilters">
+        <button class="btn sm on" type="button" data-filter="all">All</button>
+        <button class="btn sm" type="button" data-filter="critical">Critical</button>
+        <button class="btn sm" type="button" data-filter="high">High</button>
+        <button class="btn sm" type="button" data-filter="medium">Warn</button>
+        <button class="btn sm" type="button" data-filter="pass">Passed</button>
+      </div>
+      <div id="schemaFindings"></div>
+      <div class="resultcta" id="schemaResultCta">
+        <div class="rt"><b>Schema still loose?</b> Tighten it, then test the failure path with the wrapper below.</div>
+        <div class="row">
+          <a class="btn primary sm" href="https://buy.polar.sh/polar_cl_uj19FufkEqTIdU6AG1SDMXXKm59ZTCrKp4u80GQa6N" target="_blank" rel="noopener" data-cta="kit-schema">MutantGate Diagnostic Kit — $19 (instant download)</a>
+          <a class="btn ghost sm" href="../sample-audit/">See a real sample audit →</a>
+          <a class="btn ghost sm" href="../freebies/">Free checklists →</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== 3 · SAFE WRAPPER + FIXTURE ===================== -->
+  <div class="panel">
+    <h2><span class="step">3</span>The minimal diff — safe wrapper &amp; contract test</h2>
+    <p class="hint">
+      The smallest wrapper the docs describe: parse JSON only on <code>end_turn</code>, run tools only on
+      <code>tool_use</code>, discard and resend on <code>schema_enforcement_failed</code>, and leave ~2x
+      <code>max_tokens</code> headroom for thinking. Copy it into your code, then run the docs' always-failing
+      recursive schema to prove your handler works.
+    </p>
+    <div class="tabs" id="wrapTabs">
+      <button class="btn sm on" type="button" id="wrapPy">Python wrapper</button>
+      <button class="btn sm" type="button" id="wrapTs">TypeScript wrapper</button>
+      <button class="btn sm" type="button" id="wrapFixture">Contract test schema (official)</button>
+    </div>
+    <pre class="snippet" id="wrapperOut"></pre>
+    <div class="row">
+      <button class="btn" type="button" id="copyWrapper">Copy snippet</button>
+      <span class="empty">Snippet is formatted in this tab — it is never run here.</span>
+    </div>
+    <p class="fine">
+      The contract test: send the recursive schema with <code>max_tokens</code> ≥ 1,024 to a Claude 5.6 model.
+      Every object must hold another one, so no JSON can match and the response ends with
+      <code>schema_enforcement_failed</code>. With or without streaming, <code>content</code> holds only thinking
+      or is empty, and you are billed for the request like any other.
+    </p>
+  </div>
+
+  <!-- ===================== CTA ===================== -->
+  <div class="panel" id="cta">
+    <h2>Keep the guard on after this tab</h2>
+    <p class="hint">This free page checks what you paste. The worked sample, the checklists and the full kit are on the hub.</p>
+    <div class="row">
+      <a class="btn primary" href="https://buy.polar.sh/polar_cl_uj19FufkEqTIdU6AG1SDMXXKm59ZTCrKp4u80GQa6N" target="_blank" rel="noopener" data-cta="kit">MutantGate Diagnostic Kit — $19 (instant download)</a>
+      <a class="btn ghost" href="../sample-audit/">See a real sample audit →</a>
+      <a class="btn ghost" href="../freebies/">Free checklists &amp; archive →</a>
+    </div>
+    <p class="fine">$19 one-time via Polar · the free checker on this page stays free · no $9 schema-contract-guard pack is on sale yet. Not affiliated with Anthropic or Claude — see the note at the bottom.</p>
+  </div>
+
+  <div class="pro">
+    <span class="badge purple">free checker · no $9 checkout for this tool yet</span>
+    <h2>This checker is free. There is no $9 schema-contract-guard checkout here.</h2>
+    <p class="price"><b>Free</b> in the browser — the code scan, the schema heuristics and the wrapper snippet, as often as you like.</p>
+    <ul>
+      <li><b>schema-contract-guard Pro pack is not on sale yet.</b> No checkout URL is wired to this page. When a pack ships it will be a $9 one-time pack like the others — and the VIP pass's "every future pack included" term covers it.</li>
+      <li><b>What exists today:</b> 8 Pro packs at $9 each — webhook-guard · migration-guard · reconcile-lite · session-burn-audit · local-outreach-queue · agent-kin · agent-lineage · ai-memorial — and the <b>$19 MutantGate Diagnostic Kit</b> (instant download).</li>
+      <li><b>$49 VIP Pass</b> — those 8 Pro packs (8 × $9 = $72) plus every future pack, one-time, card or Link via Polar: <a href="https://buy.polar.sh/polar_cl_4L1zh7f9WEzSYBeYH3XipK7QCfrBv8Cb5UEqO1GINho" target="_blank" rel="noopener">buy.polar.sh — VIP Pass</a>.</li>
+      <li><b>MIT, no telemetry.</b> The page reads only the text you paste and keeps nothing.</li>
+    </ul>
+    <div class="row">
+      <a class="btn" id="vipBtn" href="https://buy.polar.sh/polar_cl_4L1zh7f9WEzSYBeYH3XipK7QCfrBv8Cb5UEqO1GINho" target="_blank" rel="noopener">$49 VIP Pass — 8 packs + every future pack</a>
+      <a class="btn ghost" href="../">Open the free hub</a>
+    </div>
+    <p class="fine">If you only want the 8 existing packs, they are also on the <a href="../#compare">hub's compare table</a> at $9 each.</p>
+  </div>
+
+  <div class="colophon">
+    <h3>What changed on 2026-12-21</h3>
+    <p>
+      Anthropic's changelog, <a href="https://claude.com/changelog/structured-outputs-v2" target="_blank" rel="noopener">"Structured outputs change on Claude Opus 5.6 and Claude Sonnet 5.6"</a> (2026-12-21), says it in one sentence:
+      "Claude Opus 5.6 and Claude Sonnet 5.6 use Structured Outputs v2, a breaking change: the API no longer
+      guarantees that a response matches your schema. This applies to JSON outputs and strict tool use.
+      If a response can't match, it ends with a new stop reason, <code>schema_enforcement_failed</code>.
+      On Amazon Bedrock, you get a 400 error instead for now, so apps need to handle both."
+      The <a href="https://platform.claude.com/docs/en/build-with-claude/structured-outputs/troubleshooting" target="_blank" rel="noopener">troubleshooting page</a>
+      gives the rule: "Parse JSON output only when <code>stop_reason</code> is <code>end_turn</code>, and a strict
+      tool's input only when it's <code>tool_use</code>. With any other stop reason, the output might not match your schema."
+    </p>
+
+    <h3>What a <code>schema_enforcement_failed</code> response looks like</h3>
+    <ul>
+      <li><b>It is not an error.</b> "The response has a 200 status code and <code>stop_reason: "schema_enforcement_failed"</code>. <code>stop_details</code> is <code>null</code>." On a stream, the <code>message_delta</code> event carries the stop reason.</li>
+      <li><b>You are billed</b> for the response; <code>content</code> can be empty and the JSON can be cut short or absent.</li>
+      <li><b>Strict tool calls:</b> a call that doesn't match is left out, with the calls after it. Earlier calls can stay. On a stream, its block can stay open. Run tools only when the stop reason is <code>tool_use</code>.</li>
+      <li><b>Where the result differs:</b> Amazon Bedrock returns a 400 error (or ends a stream with an error); a message thread can keep the response, so start a new thread without it; <b>Batch results are typed <code>succeeded</code></b>; OpenAI SDK compatibility reports <code>finish_reason: "length"</code>, as at the token limit.</li>
+      <li><b>The SDK does not retry.</b> "At <code>schema_enforcement_failed</code>, the SDK doesn't retry the request." <code>client.messages.parse()</code> raises <code>pydantic.ValidationError</code> / <code>AnthropicError</code> that "doesn't name the stop reason", and <code>parsed_output</code> is null when content has no text block.</li>
+      <li><b>Recovery:</b> discard the response (don't run its tool calls, keep it out of the history), send the request again from your own code (a new create request on a thread), and if it fails twice log the request or send it to a person instead of dropping it.</li>
+    </ul>
+
+    <h3>Why a response can be schema-valid and still wrong</h3>
+    <p>
+      "A value is made up or missing": keep the property required and allow <code>null</code> if your input might lack a value —
+      otherwise Claude might make up a value, or skip an optional property even when your input has a value for it.
+      "An array stops after its first item" when the last property of each item is long free text such as a note;
+      make that property required (allowing null) and list a short required property after it.
+      "A field comes back as an empty object" when the object has arbitrary keys — list the keys or use an array.
+      A refusal is also a 200 with <code>stop_reason: "refusal"</code> and is billed; the output might not match your schema.
+      And a response cut off at <code>max_tokens</code> has <code>stop_reason: "max_tokens"</code> — "leave room for about twice the
+      output you expect, including thinking", because thinking tokens count toward that limit and thinking is on by
+      default for many models. A request can also return 429 or 529 while the API compiles a JSON schema; a schema that is
+      "too complex for compilation" needs flattening, fewer strict tools, or splitting into multiple requests.
+    </p>
+
+    <h3>What it reads, and what it does not</h3>
+    <p>
+      It reads only the text you paste: the code box and the schema box. It calls no model and sends nothing anywhere —
+      the page makes zero network requests when it loads or runs. The scanner is a line-based heuristic, not a parser or a
+      type checker: it looks at the lines around each call for a <code>stop_reason</code> guard, so a guard far away or hidden
+      behind a helper function can be missed, and a green score is not a guarantee. The wrapper snippets are provided as
+      text and are never run here. The page keeps nothing after you close the tab.
+    </p>
+
+    <h3>What the code scanner looks for (SCG1xx)</h3>
+    <div class="tw">
+      <table>
+        <thead><tr><th>Id</th><th>Scope</th><th>What it catches</th><th>When it matters</th></tr></thead>
+        <tbody id="codeRulesBody"></tbody>
+      </table>
+    </div>
+    <p class="fine">Score: critical −30, high −15, warn −5, low −2, from 100. Grades: A ≥ 90, B ≥ 75, C ≥ 60, D ≥ 45, E ≥ 25, F below. A guarded pattern (end_turn check, tool_use gate, 2x max_tokens, try/catch around parse, Batch stop_reason check …) is shown as a pass and costs nothing.</p>
+
+    <h3>What the schema heuristics look for (SCG2xx)</h3>
+    <div class="tw">
+      <table>
+        <thead><tr><th>Id</th><th>Scope</th><th>What it catches</th><th>When it matters</th></tr></thead>
+        <tbody id="schemaRulesBody"></tbody>
+      </table>
+    </div>
+    <p class="fine">Same 0–100 · A–F scale. These are heuristics from the official troubleshooting page, not a JSON Schema validator: a clean schema cannot prevent every <code>schema_enforcement_failed</code> response — test the handling on purpose.</p>
+
+    <h3>Sources checked on 2026-12-25</h3>
+    <ul>
+      <li><a href="https://claude.com/changelog/structured-outputs-v2" target="_blank" rel="noopener">Anthropic changelog — Structured outputs change on Claude Opus 5.6 and Claude Sonnet 5.6</a> (2026-12-21): breaking change; JSON outputs and strict tool use; <code>schema_enforcement_failed</code>; Bedrock 400.</li>
+      <li><a href="https://platform.claude.com/docs/en/build-with-claude/structured-outputs/troubleshooting" target="_blank" rel="noopener">Claude Platform Docs — Troubleshooting structured outputs</a>: parse only on <code>end_turn</code> / <code>tool_use</code>; cut-off JSON and 2x <code>max_tokens</code> with thinking; refusal 200; missing strict call; made-up / optional / array / empty-object cases; complexity; the <code>schema_enforcement_failed</code> section, recovery steps, response contents, Bedrock / threads / Batch / OpenAI-compat differences, SDK helpers, and the recursive test schema.</li>
+      <li><a href="https://platform.claude.com/docs/en/build-with-claude/handling-stop-reasons" target="_blank" rel="noopener">Claude Platform Docs — Stop reasons and fallback</a>: <code>schema_enforcement_failed</code> → "Discard the response, and don't run its tool calls."</li>
+      <li><a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/strict-tool-use" target="_blank" rel="noopener">Claude Platform Docs — Strict tool use</a>: guarantees when the stop reason is <code>tool_use</code>; "When a call doesn't match" — fewer tool calls than you expect, with no error; streaming blocks can stay open.</li>
+      <li><a href="https://platform.claude.com/docs/en/build-with-claude/structured-outputs" target="_blank" rel="noopener">Claude Platform Docs — Structured outputs</a>: the feature and schema rules behind the examples.</li>
+      <li><a href="https://news.ycombinator.com/item?id=51022703" target="_blank" rel="noopener">Hacker News discussion</a> (2026-12-23): "Claude 5.6 kills guaranteed JSON outputs and bills you when it fails" — community reaction cited in the niche research.</li>
+    </ul>
+
+    <h3>What this page does not claim</h3>
+    <p>
+      schema-contract-guard is an independent open-source project. It is not affiliated with, sponsored by, or endorsed by
+      Anthropic, Claude, Amazon, Bedrock, OpenAI, or any model provider. Claude, Claude Opus, Claude Sonnet, Anthropic,
+      Amazon Bedrock and OpenAI are named only to say which API and behavior the checker reads. Anthropic has not
+      published a failure rate for <code>schema_enforcement_failed</code> and the docs call it "in rare cases" — this page
+      describes the contract change, not how often it happens. No user counts, reviews or testimonials are claimed.
+    </p>
+  </div>
+
+  <footer>
+    <span>schema-contract-guard · built by <a href="https://github.com/luckystore1/mutantgate">mutantgate</a> · runs offline, keeps nothing</span>
+    <span><a href="../">other tools</a> · <a href="../freebies/">Freebies</a> · <a href="../sample-audit/">Sample audit</a> · <a href="https://buy.polar.sh/polar_cl_4L1zh7f9WEzSYBeYH3XipK7QCfrBv8Cb5UEqO1GINho" target="_blank" rel="noopener">$49 VIP Pass</a></span>
+  </footer>
+</div>
+
+<noscript><div class="wrap"><p>This checker runs in your browser and needs JavaScript. Nothing is sent to a server.</p></div></noscript>
+
+<script>/* schema-contract-guard engine — pure functions. No DOM, no network, no storage.
+ * UMD: window.SchemaContractGuard, or module.exports under Node.
+ *
+ *   1. scanCode(text)     Anthropic SDK (Python / TypeScript) Structured Outputs v2 scanner (SCG1xx)
+ *   2. checkSchema(text)  JSON Schema heuristic checker (SCG2xx)
+ *   3. SAMPLES            one-click Vulnerable (5.6 breaking) / Hardened (safe wrapper) samples
+ *   4. SAFE_WRAPPER       minimal Python / TypeScript wrapper snippet
+ *
+ * Source facts (checked 2026-12-25):
+ *   https://claude.com/changelog/structured-outputs-v2            (2026-12-21)
+ *   https://platform.claude.com/docs/en/build-with-claude/structured-outputs/troubleshooting
+ *   https://platform.claude.com/docs/en/build-with-claude/handling-stop-reasons
+ *   https://platform.claude.com/docs/en/agents-and-tools/tool-use/strict-tool-use
+ */
+(function (root, factory) {
+  if (typeof module === 'object' && module.exports) module.exports = factory();
+  else root.SchemaContractGuard = factory();
+})(typeof globalThis !== 'undefined' ? globalThis : this, function () {
+  'use strict';
+
+  var VERSION = '1.0.0';
+  var DATE = '2026-12-25';
+
+  var SEV_LABEL = { critical: 'CRITICAL', high: 'HIGH', medium: 'WARN', low: 'LOW' };
+  var SEV_RANK = { critical: 0, high: 1, medium: 2, low: 3 };
+  var SEV_PENALTY = { critical: 30, high: 15, medium: 5, low: 2 };
+
+  function gradeFor(score) {
+    if (score >= 90) return 'A';
+    if (score >= 75) return 'B';
+    if (score >= 60) return 'C';
+    if (score >= 45) return 'D';
+    if (score >= 25) return 'E';
+    return 'F';
+  }
+
+  function trimEvidence(s) {
+    var t = String(s == null ? '' : s).replace(/\s+/g, ' ').trim();
+    return t.length > 220 ? t.slice(0, 217) + '…' : t;
+  }
+
+  function countFindings(findings) {
+    var c = { critical: 0, high: 0, medium: 0, low: 0, pass: 0 };
+    findings.forEach(function (f) { if (f.pass) c.pass++; else if (c[f.sev] != null) c[f.sev]++; });
+    return c;
+  }
+
+  function sortFindings(findings) {
+    return findings.slice().sort(function (a, b) {
+      var ra = a.pass ? 4 : (SEV_RANK[a.sev] != null ? SEV_RANK[a.sev] : 5);
+      var rb = b.pass ? 4 : (SEV_RANK[b.sev] != null ? SEV_RANK[b.sev] : 5);
+      if (ra !== rb) return ra - rb;
+      return (a.line || 0) - (b.line || 0);
+    });
+  }
+
+  function scoreOf(counts) {
+    var s = 100;
+    Object.keys(SEV_PENALTY).forEach(function (k) { s -= (counts[k] || 0) * SEV_PENALTY[k]; });
+    return Math.max(0, Math.min(100, s));
+  }
+
+  function levelOf(counts) {
+    if (counts.critical > 0) return 'crit';
+    if (counts.high > 0 || counts.medium > 0 || counts.low > 0) return 'warn';
+    return 'ok';
+  }
+
+  /* =====================================================================
+   * RULE TABLES
+   * ===================================================================== */
+
+  var CODE_RULES = [
+    { id: 'SCG101', scope: 'Python · TypeScript', title: 'JSON parsed without a stop_reason === "end_turn" check', when: 'On Claude Opus 5.6 / Sonnet 5.6 a schema_enforcement_failed response is HTTP 200 with empty or cut-short content. The docs say: parse JSON output only when stop_reason is end_turn.' },
+    { id: 'SCG102', scope: 'Python · TypeScript', title: 'HTTP 200 treated as success', when: 'schema_enforcement_failed also returns 200 and you are billed for the response. The status code no longer proves the JSON matches your schema.' },
+    { id: 'SCG103', scope: 'Structured Outputs', title: 'No stop_reason check anywhere', when: 'A structured outputs or strict tool call on a model later than Claude 5.5 can fail its schema with no error from the SDK.' },
+    { id: 'SCG104', scope: 'Structured Outputs', title: 'stop_reason is checked, but schema_enforcement_failed is never named', when: 'An else branch cannot tell the new stop reason from a generic failure, keep the response out of the history, or resend the request from your code.' },
+    { id: 'SCG105', scope: 'max_tokens', title: 'max_tokens below about twice the expected output', when: 'Thinking tokens count toward max_tokens and thinking is on by default for many models. A cut-off response has stop_reason max_tokens and might not match your schema.' },
+    { id: 'SCG106', scope: 'Strict tool use', title: 'Strict tool calls run without requiring stop_reason === "tool_use"', when: 'On models later than Claude 5.5 a non-matching strict call is left out, with the calls after it, with no error. Run tools only when the stop reason is tool_use.' },
+    { id: 'SCG107', scope: 'stop_details', title: 'stop_details read as if it were non-null', when: 'For schema_enforcement_failed, stop_details is null.' },
+    { id: 'SCG108', scope: 'Batch', title: 'Batch result type "succeeded" trusted', when: 'A schema_enforcement_failed entry in a Batch result is still typed succeeded; check message.stop_reason inside the result.' },
+    { id: 'SCG109', scope: 'OpenAI SDK compatibility', title: 'finish_reason "length" treated as only a token limit', when: 'OpenAI SDK compatibility reports schema_enforcement_failed as finish_reason length, the same value as the token limit.' },
+    { id: 'SCG110', scope: 'Recovery', title: 'No retry from your own code', when: 'The SDK does not retry schema_enforcement_failed. The docs say send the request again from your own code (a new create request on a thread) and log it if it fails twice.' },
+    { id: 'SCG111', scope: 'messages.parse()', title: 'client.messages.parse() without try/catch or a stop_reason check', when: 'The helper raises pydantic.ValidationError / AnthropicError that does not name the stop reason, and parsed_output is null when content has no text block.' },
+    { id: 'SCG112', scope: 'parsed_output', title: 'parsed_output read without a stop_reason / null check', when: 'If content has no text block, parsed_output is null; check the stop reason before you read it.' },
+    { id: 'SCG113', scope: 'content blocks', title: 'content[0].text read without a block-type check', when: 'content can be empty, or hold only a thinking block, when schema_enforcement_failed or max_tokens cuts the response short.' }
+  ];
+
+  var SCHEMA_RULES = [
+    { id: 'SCG201', scope: 'Recursion', title: 'Recursive $ref — no JSON can match', when: 'Recursive schemas are not supported. The docs use a self-referencing schema only to trigger schema_enforcement_failed on purpose.' },
+    { id: 'SCG202', scope: 'Objects', title: 'Object without "additionalProperties": false', when: 'Every official example closes the object; extra keys otherwise pass unannounced.' },
+    { id: 'SCG203', scope: 'Optional fields', title: 'Optional property that does not allow null', when: 'Claude might skip an optional property even when your input has a value for it, or make up a value. Keep it required and allow null.' },
+    { id: 'SCG204', scope: 'Required', title: 'Object has properties but no "required" list', when: 'Every property becomes optional — the case that invites made-up or skipped values.' },
+    { id: 'SCG205', scope: 'Arrays', title: 'Array item ends with a long free-text property', when: 'The array can stop after its first item. Make that property required (allowing null) and list a short required property after it.' },
+    { id: 'SCG206', scope: 'Arbitrary keys', title: 'Arbitrary-key object (additionalProperties is a schema or true)', when: 'A field can come back as an empty object. List the object\'s keys, or use an array if you do not know them.' },
+    { id: 'SCG207', scope: 'Complexity', title: 'Deeply nested schema', when: 'A request can hit the complexity limits or return "Schema is too complex for compilation." Flatten nested objects.' },
+    { id: 'SCG208', scope: 'Complexity', title: 'Many optional properties', when: 'Deeply nested objects with optional fields compound the complexity. Mark only critical tools as strict and split into multiple requests.' },
+    { id: 'SCG209', scope: 'Refusal risk', title: 'Property asks for the model\'s thinking or step-by-step reasoning', when: 'Such a property can lead to a reasoning_extraction refusal. Ask for a short explanation instead.' }
+  ];
+
+  /* =====================================================================
+   * 1 · ANTHROPIC SDK CODE SCANNER (SCG1xx)
+   * ===================================================================== */
+
+  var END_TURN_RE = /stop_?reason\s*(?:===?|==|!=|!==)\s*["']end_turn["']|["']end_turn["']\s*(?:===?|==)\s*[\w.?]*stop_?reason/i;
+  var TOOL_USE_RE = /stop_?reason\s*(?:===?|==|!=|!==)\s*["']tool_use["']|["']tool_use["']\s*(?:===?|==)\s*[\w.?]*stop_?reason/i;
+
+  function isCommentLine(line) {
+    var t = String(line || '').replace(/^\s+/, '');
+    return t.indexOf('#') === 0 || t.indexOf('//') === 0 || t.indexOf('*') === 0 || t.indexOf('/*') === 0;
+  }
+
+  function detectLanguage(src) {
+    var langs = [];
+    var py = /(^|\n)\s*(?:import\s+anthropic|from\s+anthropic|def\s+\w+\s*\(|client\s*=\s*anthropic\.|import\s+json)/.test(src) ||
+      /response\.stop_reason|\.stop_reason\b/.test(src);
+    var ts = /(?:from\s+["']@anthropic-ai\/sdk["']|new\s+Anthropic\s*\(|const\s+\w+\s*=\s*await|=>|let\s+\w+\s*=|interface\s+\w+|:\s*string\b)/.test(src);
+    if (py) langs.push('Python');
+    if (ts) langs.push('TypeScript');
+    if (!langs.length) {
+      if (/def\s+\w+\s*\(/.test(src)) langs.push('Python');
+      else if (/function\s+\w+\s*\(|=>/.test(src)) langs.push('TypeScript');
+      else langs.push('Unknown');
+    }
+    return langs.join(' + ');
+  }
+
+  function scanCode(text) {
+    var src = String(text == null ? '' : text);
+    var lines = src.split(/\r?\n/);
+    var findings = [];
+
+    function add(f) { findings.push(f); }
+    function pass(code, line, title, detail, evidence) {
+      findings.push({ pass: true, code: code, line: line, title: title, detail: detail, evidence: evidence || [] });
+    }
+    function ev(i) { return 'L' + (i + 1) + '  ' + trimEvidence(lines[i]); }
+    function win(i, before, after) {
+      return lines.slice(Math.max(0, i - before), Math.min(lines.length, i + after + 1)).join('\n');
+    }
+
+    var hasOutputConfig = /output_config|outputConfig/.test(src);
+    var hasJsonSchema = /json_schema|jsonOutputFormat/.test(src);
+    var hasStrictTrue = /strict\s*[:=]\s*true\b/i.test(src);
+    var hasMessagesParse = /messages\.parse\s*\(/.test(src);
+    var structuredMode = hasOutputConfig || hasJsonSchema || hasStrictTrue || hasMessagesParse;
+    var hasStopCheck = /stop_reason|stopReason/.test(src);
+    var hasSEF = /schema_enforcement_failed/.test(src);
+    var retryRe = /for\b[^\n]*(?:range\s*\(|attempt|retry)|\battempts?\b|retry\s*\(|retryFrom|withRetry/i;
+
+    var firstStructured = -1;
+    var firstSEF = -1;
+    var firstStopCheck = -1;
+    for (var li = 0; li < lines.length; li++) {
+      if (firstStructured < 0 && !isCommentLine(lines[li]) && /output_config|outputConfig|messages\.parse\s*\(|strict\s*[:=]\s*true\b/i.test(lines[li])) firstStructured = li;
+      if (firstSEF < 0 && /schema_enforcement_failed/.test(lines[li])) firstSEF = li;
+      if (firstStopCheck < 0 && !isCommentLine(lines[li]) && /stop_reason|stopReason/.test(lines[li])) firstStopCheck = li;
+    }
+    if (firstStructured < 0) firstStructured = firstStopCheck >= 0 ? firstStopCheck : 0;
+
+    if (!structuredMode) {
+      var emptyCounts = { critical: 0, high: 0, medium: 0, low: 0, pass: 0 };
+      return {
+        score: 100, grade: 'A', level: 'ok', counts: emptyCounts, findings: [],
+        language: detectLanguage(src), lines: lines.length,
+        verdict: {
+          title: 'No Structured Outputs call found',
+          text: 'This scanner looks for output_config / outputConfig / json_schema, strict: true, or messages.parse() — the paths changed by Structured Outputs v2 on Claude Opus 5.6 and Sonnet 5.6. Nothing here uses them.'
+        }
+      };
+    }
+
+    /* SCG101 — JSON parsed without stop_reason === "end_turn" (and SCG102 status check) */
+    var guardedParseLine = -1;
+    for (var i = 0; i < lines.length; i++) {
+      var line = lines[i];
+      if (isCommentLine(line)) continue;
+
+      if (/json\.loads\s*\(|JSON\.parse\s*\(/.test(line)) {
+        var ctx101 = win(i, 14, 0);
+        if (END_TURN_RE.test(ctx101)) {
+          if (guardedParseLine < 0) guardedParseLine = i;
+        } else {
+          add({
+            code: 'SCG101', sev: 'critical', line: i + 1,
+            title: 'JSON parsed without checking stop_reason === "end_turn"',
+            detail: 'On Claude Opus 5.6 / Sonnet 5.6 a schema_enforcement_failed response is HTTP 200 with empty or cut-short content — this line throws or stores garbage and you are still billed. The docs: "Parse JSON output only when stop_reason is end_turn."',
+            fix: 'Check response.stop_reason == "end_turn" first, take the text block with a type check, then parse.',
+            fixCode: 'if response.stop_reason == "end_turn":\n    text = next((b.text for b in response.content if b.type == "text"), None)\n    if text is None:\n        raise ValueError("end_turn with no text block")\n    data = json.loads(text)\nelse:\n    # schema_enforcement_failed, refusal, max_tokens ...\n    handle_unusable(response.stop_reason)',
+            evidence: [ev(i)]
+          });
+        }
+      }
+
+      if (/status(?:_code)?\s*(?:===?|==)\s*200\b|\.status\s*===?\s*200\b|if\s*\(\s*[\w.]+\.ok\s*\)/i.test(line)) {
+        var ctx102 = win(i, 0, 6);
+        if (/json\.loads|JSON\.parse|\.text\b|\.json\(\)|parsed_output|\.content\b/.test(ctx102) && !END_TURN_RE.test(win(i, 6, 6))) {
+          add({
+            code: 'SCG102', sev: 'critical', line: i + 1,
+            title: 'HTTP 200 is treated as success',
+            detail: 'schema_enforcement_failed also returns HTTP 200, `stop_details` is null, and "You\'re billed for the response." A 200 check cannot tell a valid schema match from a failed one.',
+            fix: 'Branch on response.stop_reason instead of the HTTP status. On schema_enforcement_failed: discard the response, don\'t run its tool calls, and resend from your own code.',
+            fixCode: 'if response.stop_reason == "end_turn":\n    use(response)\nelif response.stop_reason == "schema_enforcement_failed":\n    discard(response)   # no tool calls, keep it out of history\n    response = resend(request)\nelse:\n    raise RuntimeError(response.stop_reason)',
+            evidence: [ev(i), ev(Math.min(lines.length - 1, i + 1))]
+          });
+        }
+      }
+    }
+
+    /* SCG103 / SCG104 / PASS-SEF */
+    if (!hasStopCheck) {
+      add({
+        code: 'SCG103', sev: 'critical', line: firstStructured + 1,
+        title: 'No stop_reason check — Structured Outputs v2 can fail its schema silently',
+        detail: 'Claude Opus 5.6 and Sonnet 5.6 no longer guarantee a schema match. A failed response ends with stop_reason "schema_enforcement_failed" (HTTP 200, billed, stop_details null) and the SDK does not retry.',
+        fix: 'Read response.stop_reason before any parse or tool call; name schema_enforcement_failed explicitly, discard the response, and resend from your own code.',
+        fixCode: 'if response.stop_reason == "end_turn":\n    data = json.loads(text)\nelif response.stop_reason == "schema_enforcement_failed":\n    # discard: no tool calls, leave it out of the conversation history\n    response = client.messages.create(**same_request)   # retry once from your code\nelse:\n    raise RuntimeError("No usable output: " + str(response.stop_reason))',
+        evidence: [ev(firstStructured)]
+      });
+    } else if (!hasSEF) {
+      add({
+        code: 'SCG104', sev: 'high', line: firstStopCheck + 1,
+        title: 'stop_reason is checked, but schema_enforcement_failed is never named',
+        detail: 'On models later than Claude 5.5 a schema mismatch ends with stop_reason "schema_enforcement_failed". Without a branch for it, an else path can keep the response in the history or treat it like a generic error. The docs: "Discard the response. Don\'t run its tool calls, and leave it out of your conversation history."',
+        fix: 'Add an explicit schema_enforcement_failed branch: discard, resend once from your own code, and log the request if it fails twice.',
+        fixCode: 'elif response.stop_reason == "schema_enforcement_failed":\n    # discard the response and resend the same request from your code\n    logger.warning("schema_enforcement_failed — retrying once")\n    continue',
+        evidence: [ev(firstStopCheck)]
+      });
+    } else if (firstSEF >= 0) {
+      pass('PASS-SEF', firstSEF + 1, 'schema_enforcement_failed is handled explicitly', 'The new stop reason is named in the code path.');
+    }
+
+    /* SCG105 — max_tokens headroom */
+    var maxTokensPassLine = -1;
+    var MAXTOK_RE = /(max_tokens|maxTokens)\s*[:=]\s*([A-Za-z_][A-Za-z0-9_]*|\d+)/g;
+    for (var mi = 0; mi < lines.length; mi++) {
+      var mline = lines[mi];
+      if (isCommentLine(mline)) continue;
+      MAXTOK_RE.lastIndex = 0;
+      var mm;
+      while ((mm = MAXTOK_RE.exec(mline)) !== null) {
+        var raw = mm[2];
+        var n = null;
+        if (/^\d+$/.test(raw)) n = parseInt(raw, 10);
+        else {
+          var cre = new RegExp('\\b' + raw.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\b\\s*[:=]\\s*(\\d+)');
+          var cm = cre.exec(src);
+          if (cm) n = parseInt(cm[1], 10);
+        }
+        if (n == null) continue;
+        if (n < 1024) {
+          add({
+            code: 'SCG105', sev: 'high', line: mi + 1,
+            title: 'max_tokens = ' + n + ' is below 1,024',
+            detail: 'Thinking tokens count toward max_tokens and thinking is on by default for many models. The docs\' own handling test sets max_tokens to at least 1,024, or the request can stop at that limit first.',
+            fix: 'Leave room for about twice the output you expect, including thinking — at least 1,024 even for a one-word JSON test.',
+            evidence: [ev(mi)]
+          });
+        } else if (n < 2048) {
+          add({
+            code: 'SCG105', sev: 'medium', line: mi + 1,
+            title: 'max_tokens = ' + n + ' has less than the ~2x headroom the docs ask for',
+            detail: '"Leave room for about twice the output you expect, including thinking." A response cut off this way has stop_reason max_tokens and might not match your schema.',
+            fix: 'Double the budget for expected output + thinking (a 1,000-token JSON answer → max_tokens ≈ 2,000–4,096).',
+            fixCode: 'max_tokens = 4096   # ~2x the expected JSON + thinking headroom',
+            evidence: [ev(mi)]
+          });
+        } else if (maxTokensPassLine < 0) {
+          maxTokensPassLine = mi;
+        }
+      }
+    }
+    if (maxTokensPassLine >= 0) {
+      pass('PASS-MAXTOKENS', maxTokensPassLine + 1, 'max_tokens leaves room for about twice the expected output', 'The limit includes thinking tokens; the docs ask for ~2x the expected output.');
+    }
+
+    /* SCG106 — strict tool calls without stop_reason === "tool_use" */
+    var toolUsePassLine = -1, toolUseEmitted = false;
+    for (var ti = 0; ti < lines.length; ti++) {
+      var tline = lines[ti];
+      if (isCommentLine(tline)) continue;
+      if (!/["'`]tool_use["'`]/.test(tline)) continue;
+      var ctx106 = win(ti, 14, 4);
+      if (TOOL_USE_RE.test(ctx106)) {
+        if (toolUsePassLine < 0) toolUsePassLine = ti;
+      } else if (!toolUseEmitted) {
+        toolUseEmitted = true;
+        add({
+          code: 'SCG106', sev: 'critical', line: ti + 1,
+          title: 'Strict tool call handled without requiring stop_reason === "tool_use"',
+          detail: 'On models later than Claude 5.5, "the response can then hold fewer tool calls than you expect, with no error" — a non-matching strict call is left out, with the calls after it. Guarantees apply only when the stop reason is tool_use.',
+          fix: 'Run tools only when response.stop_reason === "tool_use" (or != "tool_use" → return). Check the stop reason before you touch content blocks.',
+          fixCode: 'if response.stop_reason !== "tool_use":\n  return [];   // nothing to run — do not execute a partial strict call\nfor (const block of response.content) {\n  if (block.type === "tool_use" && block.name === "refund_payment") await run(block);\n}',
+          evidence: [ev(ti)]
+        });
+      }
+    }
+    if (toolUsePassLine >= 0) {
+      pass('PASS-TOOLUSE', toolUsePassLine + 1, 'strict tool calls are gated on stop_reason === "tool_use"', 'Tools run only when the stop reason is tool_use.');
+    }
+
+    /* SCG107 — stop_details assumed non-null */
+    for (var si = 0; si < lines.length; si++) {
+      var sline = lines[si];
+      if (isCommentLine(sline)) continue;
+      if (!/\bstop_?details\s*[.\[]/.test(sline)) continue;
+      var ctx107 = win(si, 4, 2);
+      if (/stop_?details\s*(?:!==?|===?|!=|==)\s*(?:null|None|undefined)|stop_?details\s+is\s+(?:not\s+)?None|stop_?details\s*\?\.|stop_?details\s*(?:&&|\|\||\bor\b|\belse\b)/i.test(ctx107)) continue;
+      add({
+        code: 'SCG107', sev: 'high', line: si + 1,
+        title: 'stop_details is read as if it were non-null',
+        detail: 'For schema_enforcement_failed, stop_details is null. Reading .reason / ["reason"] here throws a second error on top of the failed response.',
+        fix: 'Guard stop_details before reading it (optional chaining or a null check) and branch on stop_reason first.',
+        fixCode: 'details = response.stop_details or {}\nreason = details.get("category") if isinstance(details, dict) else None',
+        evidence: [ev(si)]
+      });
+    }
+
+    /* SCG108 — Batch result type succeeded trusted */
+    var batchPassLine = -1, batchEmitted = false;
+    for (var bi = 0; bi < lines.length; bi++) {
+      var bline = lines[bi];
+      if (isCommentLine(bline)) continue;
+      if (!/\.type\s*(?:===?|==)\s*["']succeeded["']/.test(bline)) continue;
+      var ctx108 = win(bi, 2, 8);
+      if (/stop_reason|stopReason/.test(ctx108)) {
+        if (batchPassLine < 0) batchPassLine = bi;
+      } else if (!batchEmitted) {
+        batchEmitted = true;
+        add({
+          code: 'SCG108', sev: 'high', line: bi + 1,
+          title: 'Batch result type "succeeded" is trusted',
+          detail: 'A schema_enforcement_failed entry in a Batch result is still typed succeeded. The message inside can have empty or cut-short content.',
+          fix: 'Check the message stop_reason inside each succeeded result before parsing.',
+          fixCode: 'for entry in batch.results:\n    if entry.result.type == "succeeded":\n        msg = entry.result.message\n        if msg.stop_reason == "end_turn":\n            data = json.loads(text_block(msg))\n        elif msg.stop_reason == "schema_enforcement_failed":\n            dead_letter(msg)   # still billed — do not save it',
+          evidence: [ev(bi)]
+        });
+      }
+    }
+    if (batchPassLine >= 0) {
+      pass('PASS-BATCH', batchPassLine + 1, 'Batch "succeeded" entries still check message.stop_reason', 'A schema_enforcement_failed entry is typed succeeded; this code reads the stop reason inside.');
+    }
+
+    /* SCG109 — OpenAI compatibility finish_reason === "length" */
+    for (var oi = 0; oi < lines.length; oi++) {
+      var oline = lines[oi];
+      if (isCommentLine(oline)) continue;
+      if (!/finish_reason\s*(?:===?|==|in)\s*[\(\[]?\s*["']length["']|["']length["']\s*(?:===?|==)\s*[\w.?]*finish_reason/.test(oline)) continue;
+      var ctx109 = win(oi, 0, 6);
+      if (/schema|validate|safeParse|stop_reason/.test(ctx109)) continue;
+      add({
+        code: 'SCG109', sev: 'medium', line: oi + 1,
+        title: 'OpenAI-compatible finish_reason "length" is treated as only a token limit',
+        detail: 'On the OpenAI SDK compatibility layer, schema_enforcement_failed arrives as finish_reason "length" — the same value as the token limit. Retrying with a bigger max_tokens can just bill another failed call.',
+        fix: 'On finish_reason "length" from Claude 5.6, validate the JSON (or check the raw stop reason) before assuming max_tokens was the cause.',
+        fixCode: 'if choice.finish_reason == "length":\n    try:\n        data = json.loads(choice.message.content)\n    except json.JSONDecodeError:\n        # could be schema_enforcement_failed — discard, do not save\n        log_and_retry_once()',
+        evidence: [ev(oi)]
+      });
+    }
+
+    /* SCG110 — no retry from your own code */
+    var retryLine = -1;
+    for (var ri = 0; ri < lines.length; ri++) {
+      if (!isCommentLine(lines[ri]) && retryRe.test(lines[ri])) { retryLine = ri; break; }
+    }
+    if (!hasSEF) {
+      add({
+        code: 'SCG110', sev: 'medium', line: firstStructured + 1,
+        title: 'No retry from your own code',
+        detail: 'At schema_enforcement_failed, "the SDK doesn\'t retry the request." The docs say to send the request again from your own code (a new create request on a thread); if it fails again, log the request instead of dropping it.',
+        fix: 'Wrap the call in a small retry (1–2 attempts): discard the response, resend the same request, and log the request if it fails twice.',
+        fixCode: 'for attempt in range(2):\n    response = client.messages.create(**request)\n    if response.stop_reason == "end_turn":\n        return json.loads(text_block(response))\n    if response.stop_reason != "schema_enforcement_failed":\n        raise RuntimeError(response.stop_reason)\nlogger.error("schema_enforcement_failed twice: %s", request)',
+        evidence: [ev(firstStructured)]
+      });
+    } else if (retryLine >= 0) {
+      pass('PASS-RETRY', retryLine + 1, 'retry from your own code for schema_enforcement_failed', 'The SDK does not retry; this code resends the request itself.');
+    }
+
+    /* SCG111 — messages.parse() without try/catch or stop_reason check */
+    var parsePassLine = -1;
+    var parseGuardRe = /try\s*[({:]|\.catch\s*\(|\bcatch\s*\(|\bexcept\b|stop_reason|stopReason/;
+    for (var pi = 0; pi < lines.length; pi++) {
+      var pline = lines[pi];
+      if (isCommentLine(pline)) continue;
+      if (!/messages\.parse\s*\(/.test(pline)) continue;
+      var ctx111 = win(pi, 5, 16);
+      if (parseGuardRe.test(ctx111)) {
+        if (parsePassLine < 0) parsePassLine = pi;
+      } else {
+        add({
+          code: 'SCG111', sev: 'high', line: pi + 1,
+          title: 'client.messages.parse() without try/catch or a stop_reason check',
+          detail: 'On schema_enforcement_failed the helper "raises pydantic.ValidationError / AnthropicError if the JSON is cut short... The error doesn\'t name the stop reason." When content has no text block, parsed_output is null.',
+          fix: 'Call client.messages.create() and check stop_reason === "end_turn" before parsing — or wrap parse() in try/catch and treat that error as schema_enforcement_failed.',
+          fixCode: 'try:\n    parsed = client.messages.parse(**request)\nexcept (pydantic.ValidationError, anthropic.AnthropicError):\n    # did not name the stop reason — treat as schema_enforcement_failed\n    return retry_from_our_code(request)\nif parsed.stop_reason == "end_turn" and parsed.parsed_output:\n    use(parsed.parsed_output)',
+          evidence: [ev(pi)]
+        });
+      }
+    }
+    if (parsePassLine >= 0) {
+      pass('PASS-PARSE', parsePassLine + 1, 'messages.parse() is inside try/catch (or a stop_reason check)', 'The helper error does not name the stop reason; this code handles it.');
+    }
+
+    /* SCG112 — parsed_output read without null / stop_reason check */
+    var parsedPassLine = -1;
+    var parsedGuardRe = /parsed_output\s*(?:===?|!==?|==|!=)\s*(?:null|undefined)|if\s*\([^)]*parsed_output|parsed_output\s+is\s+(?:not\s+)?None|if\s+[\w.]*parsed_output\b|parsed_output\s*\?\./;
+    for (var pj = 0; pj < lines.length; pj++) {
+      var pjline = lines[pj];
+      if (isCommentLine(pjline)) continue;
+      if (!/\.parsed_output\b/.test(pjline)) continue;
+      var ctx112 = win(pj, 4, 0);
+      if (parsedGuardRe.test(ctx112) || /stop_?reason/i.test(ctx112)) {
+        if (parsedPassLine < 0) parsedPassLine = pj;
+      } else {
+        add({
+          code: 'SCG112', sev: 'high', line: pj + 1,
+          title: 'parsed_output is read without a stop_reason / null check',
+          detail: 'If content has no text block, parsed_output is null. The docs: "Check the stop reason before you read it."',
+          fix: 'Gate parsed_output on stop_reason === "end_turn" and a non-null parsed_output.',
+          fixCode: 'if (parsed.stop_reason === "end_turn" && parsed.parsed_output) {\n  use(parsed.parsed_output);\n}',
+          evidence: [ev(pj)]
+        });
+      }
+    }
+    if (parsedPassLine >= 0) {
+      pass('PASS-PARSED-NULL', parsedPassLine + 1, 'parsed_output is read only after a stop_reason / null check', 'parsed_output can be null when content has no text block.');
+    }
+
+    /* SCG113 — content[0].text without a block-type check */
+    var content0Emitted = 0;
+    for (var ci = 0; ci < lines.length; ci++) {
+      var cline = lines[ci];
+      if (isCommentLine(cline)) continue;
+      if (!/\b\w+\.content\s*\[\s*0\s*\]\s*\.\s*text\b/.test(cline)) continue;
+      var ctx113 = win(ci, 3, 3);
+      if (/type\s*(?:===?|==)\s*["']text["']/.test(ctx113)) continue;
+      if (content0Emitted >= 2) continue;
+      content0Emitted++;
+      add({
+        code: 'SCG113', sev: 'medium', line: ci + 1,
+        title: 'content[0].text is read without a block-type check',
+        detail: 'On schema_enforcement_failed "content can be empty, and the JSON can be cut short or absent." With thinking on, content can hold only a thinking block.',
+        fix: 'Pick the last text block by type, then check it exists before you parse.',
+        fixCode: 'text = next((b.text for b in response.content if b.type == "text"), None)\nif text is None:\n    raise ValueError("no text block")',
+        evidence: [ev(ci)]
+      });
+    }
+    var textBlockGuarded = /type\s*(?:===?|==)\s*["']text["']/.test(src) && content0Emitted === 0;
+    if (textBlockGuarded) {
+      var tbline = 0;
+      for (var kt = 0; kt < lines.length; kt++) { if (/type\s*(?:===?|==)\s*["']text["']/.test(lines[kt])) { tbline = kt; break; } }
+      pass('PASS-TEXTBLOCK', tbline + 1, 'text is taken from a block checked for type === "text"', 'content can be empty or thinking-only; this code filters by block type.');
+    }
+
+    if (guardedParseLine >= 0) {
+      pass('PASS-ENDTURN', guardedParseLine + 1, 'JSON is parsed only inside a stop_reason === "end_turn" branch', 'Parse JSON output only when the stop reason is end_turn.');
+    }
+
+    var sorted = sortFindings(findings);
+    var counts = countFindings(sorted);
+    var score = scoreOf(counts);
+    var level = levelOf(counts);
+    var verdict;
+    if (counts.critical > 0) {
+      verdict = {
+        title: 'This code can bill you for a response it cannot parse',
+        text: counts.critical + ' critical pattern(s): Structured Outputs v2 on Claude Opus 5.6 / Sonnet 5.6 can return HTTP 200 with stop_reason schema_enforcement_failed — parse only on end_turn and run tools only on tool_use.'
+      };
+    } else if (level === 'warn') {
+      verdict = {
+        title: 'Mostly guarded — a few edges left open',
+        text: counts.high + ' high, ' + counts.medium + ' warn: cover the remaining stop_reason branches and headroom before you switch models.'
+      };
+    } else {
+      verdict = {
+        title: 'Every check passed — still test the failure path on purpose',
+        text: 'The stop reason is checked before parsing and tool calls, schema_enforcement_failed is discarded and retried, and max_tokens has headroom. The docs give a schema that always fails the contract so you can test it.'
+      };
+    }
+
+    return {
+      score: score, grade: gradeFor(score), level: level, counts: counts, findings: sorted,
+      language: detectLanguage(src), lines: lines.length, verdict: verdict,
+      flags: {
+        structuredMode: structuredMode, hasStopCheck: hasStopCheck, hasSEF: hasSEF,
+        hasRetry: retryLine >= 0
+      }
+    };
+  }
+
+  /* =====================================================================
+   * STRICT JSON PARSER (reports the line of the first error)
+   * ===================================================================== */
+
+  function jsonParseStrict(t) {
+    var i = 0, line = 1, col = 1;
+    function fail(msg) { var e = new Error(msg); e.line = line; e.col = col; throw e; }
+    function advance() { var c = t.charAt(i++); if (c === '\n') { line++; col = 1; } else col++; return c; }
+    function ws() { while (i < t.length) { var c = t.charAt(i); if (c === ' ' || c === '\t' || c === '\r' || c === '\n') advance(); else break; } }
+    function lit(word, value) {
+      for (var k = 0; k < word.length; k++) { if (t.charAt(i) !== word.charAt(k)) fail('Unexpected token'); advance(); }
+      return value;
+    }
+    function str() {
+      if (t.charAt(i) !== '"') fail('Expected a string key');
+      advance();
+      var out = '';
+      while (i < t.length) {
+        var c = advance();
+        if (c === '"') return out;
+        if (c === '\\') {
+          if (i >= t.length) fail('Unterminated string');
+          var e = advance();
+          if (e === '"' || e === '\\' || e === '/') out += e;
+          else if (e === 'b') out += '\b';
+          else if (e === 'f') out += '\f';
+          else if (e === 'n') out += '\n';
+          else if (e === 'r') out += '\r';
+          else if (e === 't') out += '\t';
+          else if (e === 'u') {
+            var hex = t.slice(i, i + 4);
+            if (!/^[0-9a-fA-F]{4}$/.test(hex)) fail('Bad unicode escape');
+            for (var h = 0; h < 4; h++) advance();
+            out += String.fromCharCode(parseInt(hex, 16));
+          } else fail('Bad escape');
+        } else if (c === '\n') fail('Unterminated string');
+        else out += c;
+      }
+      fail('Unterminated string');
+    }
+    function num() {
+      var start = i;
+      if (t.charAt(i) === '-') advance();
+      while (/[0-9]/.test(t.charAt(i))) advance();
+      if (t.charAt(i) === '.') { advance(); while (/[0-9]/.test(t.charAt(i))) advance(); }
+      if (t.charAt(i) === 'e' || t.charAt(i) === 'E') { advance(); if (t.charAt(i) === '+' || t.charAt(i) === '-') advance(); while (/[0-9]/.test(t.charAt(i))) advance(); }
+      var s = t.slice(start, i);
+      if (!/^-?(?:0|[1-9]\d*)(?:\.\d+)?(?:[eE][+-]?\d+)?$/.test(s)) fail('Bad number');
+      return Number(s);
+    }
+    function arr() {
+      advance(); ws(); var out = [];
+      if (t.charAt(i) === ']') { advance(); return out; }
+      for (;;) {
+        out.push(val()); ws();
+        var c = t.charAt(i);
+        if (c === ',') { advance(); ws(); if (t.charAt(i) === ']') fail('Trailing comma'); continue; }
+        if (c === ']') { advance(); return out; }
+        fail('Expected , or ]');
+      }
+    }
+    function obj() {
+      advance(); ws(); var out = {};
+      if (t.charAt(i) === '}') { advance(); return out; }
+      for (;;) {
+        ws(); if (t.charAt(i) !== '"') fail('Expected a string key');
+        var k = str(); ws();
+        if (t.charAt(i) !== ':') fail('Expected :');
+        advance(); ws();
+        out[k] = val(); ws();
+        var c = t.charAt(i);
+        if (c === ',') { advance(); ws(); if (t.charAt(i) === '}') fail('Trailing comma'); continue; }
+        if (c === '}') { advance(); return out; }
+        fail('Expected , or }');
+      }
+    }
+    function val() {
+      ws();
+      if (i >= t.length) fail('Unexpected end of JSON');
+      var c = t.charAt(i);
+      if (c === '{') return obj();
+      if (c === '[') return arr();
+      if (c === '"') return str();
+      if (c === 't') return lit('true', true);
+      if (c === 'f') return lit('false', false);
+      if (c === 'n') return lit('null', null);
+      if (c === '-' || (c >= '0' && c <= '9')) return num();
+      fail('Unexpected token ' + JSON.stringify(c));
+    }
+    var v = val(); ws();
+    if (i < t.length) fail('Unexpected text after JSON');
+    return v;
+  }
+
+  /* =====================================================================
+   * 2 · JSON SCHEMA HEURISTIC CHECKER (SCG2xx)
+   * ===================================================================== */
+
+  function resolveRef(root, ref) {
+    if (typeof ref !== 'string' || ref.charAt(0) !== '#') return null;
+    if (ref === '#') return root;
+    var parts = ref.replace(/^#\/?/, '').split('/').map(function (p) { return p.replace(/~1/g, '/').replace(/~0/g, '~'); });
+    var cur = root;
+    for (var i = 0; i < parts.length; i++) {
+      if (!cur || typeof cur !== 'object') return null;
+      cur = cur[parts[i]];
+    }
+    return cur && typeof cur === 'object' ? cur : null;
+  }
+
+  function isNullable(s) {
+    if (!s || typeof s !== 'object') return false;
+    if (s.nullable === true) return true;
+    if (s.type === 'null') return true;
+    if (Array.isArray(s.type) && s.type.indexOf('null') >= 0) return true;
+    if (Array.isArray(s.anyOf) && s.anyOf.some(function (x) { return x && x.type === 'null'; })) return true;
+    if (Array.isArray(s.oneOf) && s.oneOf.some(function (x) { return x && x.type === 'null'; })) return true;
+    return false;
+  }
+
+  function isFreeText(s) {
+    if (!s || typeof s !== 'object') return false;
+    var t = s.type;
+    var isString = t === 'string' || (Array.isArray(t) && t.indexOf('string') >= 0);
+    if (!isString) return false;
+    if (s.enum || s.const != null || s.format || s.maxLength != null) return false;
+    return true;
+  }
+
+  var FREE_TEXT_NAME = /note|comment|description|summary|text|details?|reason|message|body|content|explanation|memo|remark/i;
+  var REASONING_NAME = /^(reasoning|thinking|chain_of_thought|step_by_step|steps?|thoughts?|analysis|scratchpad|inner_monologue)$/i;
+
+  function checkSchema(text) {
+    var src = String(text == null ? '' : text);
+    if (!src.trim()) return { ok: false, error: 'Paste a JSON Schema first.' };
+    var root;
+    try { root = jsonParseStrict(src); }
+    catch (e) { return { ok: false, error: 'Invalid JSON at line ' + (e.line || '?') + ': ' + e.message }; }
+    if (!root || typeof root !== 'object' || Array.isArray(root)) {
+      return { ok: false, error: 'The schema must be a JSON object (e.g. { "type": "object", ... }).' };
+    }
+
+    var findings = [];
+    var stats = { depth: 0, objects: 0, arrays: 0, optional: 0, optionalNull: 0, props: 0, addlFalse: 0, arrayItems: 0, arrayGood: 0 };
+    var shown = { optional: 0, addl: 0, arbitrary: 0, recursion: 0, reasoning: 0, required: 0 };
+    var refStack = [];
+
+    function push(f) { findings.push(f); }
+    function pass(code, title, detail) { findings.push({ pass: true, code: code, title: title, detail: detail }); }
+
+    function walk(node, path, depth) {
+      if (!node || typeof node !== 'object') return;
+      if (Array.isArray(node)) { node.forEach(function (x, idx) { walk(x, path + '[' + idx + ']', depth); }); return; }
+      stats.depth = Math.max(stats.depth, depth);
+
+      if (typeof node.$ref === 'string') {
+        var ref = node.$ref;
+        if (ref === '#' || refStack.indexOf(ref) >= 0) {
+          if (shown.recursion < 2) {
+            shown.recursion++;
+            push({
+              code: 'SCG201', sev: 'high', path: path || '(root)', title: 'Recursive $ref — no JSON can match this schema',
+              detail: 'Recursive schemas are not supported. The API accepts a self-referencing schema only as a test to trigger schema_enforcement_failed on purpose — every object must hold another one.',
+              fix: 'Remove the cycle: flatten the type, cap the depth with a finite nested object, or use an array of leaf items.'
+            });
+          }
+          return;
+        }
+        var target = resolveRef(root, ref);
+        if (target) { refStack.push(ref); walk(target, path + ' → ' + ref, depth); refStack.pop(); }
+        return;
+      }
+
+      var t = node.type;
+      var isObj = t === 'object' || (node.properties && typeof node.properties === 'object' && !Array.isArray(node.properties));
+      var isArr = t === 'array' || node.items;
+
+      if (isObj) {
+        stats.objects++;
+        var props = node.properties && typeof node.properties === 'object' && !Array.isArray(node.properties) ? node.properties : null;
+        var required = Array.isArray(node.required) ? node.required : [];
+        var propNames = props ? Object.keys(props) : [];
+        stats.props += propNames.length;
+
+        var ap = node.additionalProperties;
+        if (ap === false) {
+          stats.addlFalse++;
+        } else if (ap && typeof ap === 'object') {
+          if (shown.arbitrary < 3) {
+            shown.arbitrary++;
+            push({
+              code: 'SCG206', sev: 'medium', path: path || '(root)', title: 'Arbitrary-key object (additionalProperties is a schema)',
+              detail: 'A field can come back as an empty object. The docs: "List the object\'s keys, or use an array if you don\'t know them."',
+              fix: 'List the keys you need, or model open-ended data as an array of { key, value } objects with additionalProperties: false.'
+            });
+          }
+        } else if (props || ap === true) {
+          if (shown.addl < 4) {
+            shown.addl++;
+            push({
+              code: 'SCG202', sev: 'medium', path: path || '(root)', title: 'Object without "additionalProperties": false',
+              detail: 'Every official structured-outputs example closes the object with additionalProperties: false; otherwise extra keys pass unannounced and the contract is looser than you think.',
+              fix: 'Add "additionalProperties": false next to "properties".'
+            });
+          }
+        }
+
+        if (props && propNames.length && !required.length && shown.required < 3) {
+          shown.required++;
+          push({
+            code: 'SCG204', sev: 'medium', path: path || '(root)', title: 'Object has properties but no "required" list',
+            detail: 'Every property becomes optional — the case that invites made-up or skipped values.',
+            fix: 'List every property you need in "required" and allow null where the input might lack a value.'
+          });
+        }
+
+        propNames.forEach(function (k) {
+          var child = props[k];
+          if (required.indexOf(k) < 0) {
+            stats.optional++;
+            if (isNullable(child)) stats.optionalNull++;
+            else if (shown.optional < 4) {
+              shown.optional++;
+              push({
+                code: 'SCG203', sev: 'high', path: (path ? path + '.' : '') + k,
+                title: 'Optional property "' + k + '" does not allow null',
+                detail: 'The docs: "Keep the property required, and allow null if your input might lack a value for it. Otherwise, Claude might make up a value. Claude might also skip an optional property, even when your input has a value for it."',
+                fix: 'Add "' + k + '" to "required" and let its type include "null".',
+                fixCode: '"' + k + '": { "type": ["' + (child && child.type && typeof child.type === 'string' ? child.type : 'string') + '", "null"] }  // and add to required'
+              });
+            }
+          }
+          if (REASONING_NAME.test(k) && shown.reasoning < 2) {
+            shown.reasoning++;
+            push({
+              code: 'SCG209', sev: 'medium', path: (path ? path + '.' : '') + k,
+              title: 'Property "' + k + '" asks for the model\'s thinking or step-by-step reasoning',
+              detail: 'Such a property can lead to a reasoning_extraction refusal. The docs: "ask for a short explanation instead."',
+              fix: 'Rename it to something like "short_explanation" and describe the short answer you want.'
+            });
+          }
+        });
+
+        propNames.forEach(function (k) { walk(props[k], path ? path + '.' + k : k, depth + 1); });
+      }
+
+      if (isArr && node.items && typeof node.items === 'object' && !Array.isArray(node.items)) {
+        stats.arrays++;
+        var it = node.items;
+        if (it.properties && typeof it.properties === 'object' && !Array.isArray(it.properties)) {
+          var names = Object.keys(it.properties);
+          var reqItems = Array.isArray(it.required) ? it.required : [];
+          var last = names[names.length - 1];
+          var lastFree = last && isFreeText(it.properties[last]) && (FREE_TEXT_NAME.test(last) || !/(?:^id$|_id$|code|sku|key|name|slug)$/i.test(last));
+          if (lastFree) {
+            stats.arrayItems++;
+            push({
+              code: 'SCG205', sev: 'medium', path: (path || '(root)') + '[]',
+              title: 'Array item ends with a free-text property ("' + last + '")',
+              detail: 'The docs: "An array stops after its first item... this can happen when the last property of each item is long free text, such as a note." Make that property required (allowing null) and list a short required property after it.',
+              fix: 'Put a short required property after "' + last + '" (e.g. "id" or "sku") in both "properties" and "required".'
+            });
+          } else {
+            var hasFreeBeforeLast = names.some(function (n, idx) { return idx < names.length - 1 && FREE_TEXT_NAME.test(n) && reqItems.indexOf(n) >= 0; });
+            if (hasFreeBeforeLast && last && reqItems.indexOf(last) >= 0) stats.arrayGood++;
+          }
+        }
+        walk(node.items, path + '[]', depth + 1);
+      }
+    }
+
+    walk(root, '', 1);
+
+    var maxDepth = stats.depth;
+    if (maxDepth >= 7) {
+      push({
+        code: 'SCG207', sev: 'high', path: '(schema)', title: 'Deeply nested schema (' + maxDepth + ' levels)',
+        detail: 'A request can hit the complexity limits or return "Schema is too complex for compilation." "Simplify nested structures. Deeply nested objects with optional fields compound the complexity. Flatten structures where possible."',
+        fix: 'Flatten to fewer levels, or split into multiple requests; mark only critical tools as strict.'
+      });
+    } else if (maxDepth >= 5) {
+      push({
+        code: 'SCG207', sev: 'medium', path: '(schema)', title: 'Deeply nested schema (' + maxDepth + ' levels)',
+        detail: 'If a request hits the complexity limits, flatten nested objects where possible and mark only critical tools as strict.',
+        fix: 'Flatten to fewer levels or split into multiple requests.'
+      });
+    }
+
+    if (stats.optional >= 6) {
+      push({
+        code: 'SCG208', sev: 'medium', path: '(schema)', title: stats.optional + ' optional properties compound schema complexity',
+        detail: 'The docs: "Deeply nested objects with optional fields compound the complexity" and "Mark only critical tools as strict." Optional properties also invite made-up or skipped values.',
+        fix: 'Make the properties you need required (and nullable), mark only critical tools strict, and split into multiple requests.'
+      });
+    }
+
+    /* PASS items for clean categories */
+    if (stats.objects > 0 && shown.addl === 0 && shown.arbitrary === 0) pass('PASS-ADDL', 'Every object has "additionalProperties": false', 'No extra keys pass unannounced, and no arbitrary-key object is present.');
+    if (stats.objects > 0 && shown.optional === 0 && stats.optional === stats.optionalNull) pass('PASS-REQUIRED', 'Every needed property is required and nullable where optional', 'All ' + stats.props + ' properties are listed in "required"; null is allowed for a missing value.');
+    if (maxDepth <= 4) pass('PASS-DEPTH', 'Nesting depth ' + maxDepth + ' — within the flat limit', 'Deeply nested objects with optional fields compound schema complexity.');
+    if (stats.arrays === 0 || (stats.arrayItems === 0 && stats.arrayGood > 0)) pass('PASS-ARRAY', stats.arrays ? 'Array items end with a short required property after free text' : 'No array-of-object schema to check', stats.arrays ? 'A long free-text property is not the last property of an item.' : 'Add an array of objects to check this heuristic.');
+    if (shown.recursion === 0) pass('PASS-REF', 'No recursive $ref', 'Recursive schemas are not supported and can never match.');
+    if (stats.optional < 6) pass('PASS-COMPLEXITY', 'Optional-property count is low (' + stats.optional + ')', 'Mark only critical tools as strict if you add more.');
+
+    var sorted = sortFindings(findings);
+    var counts = countFindings(sorted);
+    var score = scoreOf(counts);
+    var level = levelOf(counts);
+    var verdict;
+    if (level === 'crit') {
+      verdict = { title: 'This schema can fail to compile or invite made-up values', text: counts.critical + ' critical, ' + counts.high + ' high, ' + counts.medium + ' warn.' };
+    } else if (level === 'warn') {
+      verdict = {
+        title: 'Schema is loose in a few places',
+        text: counts.high + ' high, ' + counts.medium + ' warn — tighten optional fields to required + nullable, close objects, and flatten before switching to Claude 5.6.'
+      };
+    } else {
+      verdict = {
+        title: 'Schema heuristics pass — still test schema_enforcement_failed handling',
+        text: 'No schema can prevent every schema_enforcement_failed response. The docs provide a recursive schema that always triggers it, so you can test your wrapper.'
+      };
+    }
+
+    return {
+      ok: true, score: score, grade: gradeFor(score), level: level,
+      counts: counts, findings: sorted, verdict: verdict,
+      stats: { depth: maxDepth, objects: stats.objects, arrays: stats.arrays, optional: stats.optional, props: stats.props }
+    };
+  }
+
+  /* =====================================================================
+   * SAMPLES — one click on the page loads one of these
+   * ===================================================================== */
+
+  var VULN_CODE = [
+    '# Invoice extraction on Claude Opus 5.6 — Structured Outputs v2 (breaking change)',
+    'import json, anthropic',
+    'client = anthropic.Anthropic()',
+    '',
+    'def extract_invoice(email_text):',
+    '    response = client.messages.create(',
+    '        model="claude-opus-5-6",',
+    '        max_tokens=1024,',
+    '        messages=[{"role": "user", "content": f"Extract the invoice:\\n{email_text}"}],',
+    '        output_config={"format": {"type": "json_schema", "schema": INVOICE_SCHEMA}},',
+    '    )',
+    '    if response.status_code == 200:',
+    '        data = json.loads(response.content[0].text)',
+    '        return data',
+    '    logger.warning("failed: %s", response.stop_details.reason)',
+    '    raise RuntimeError("invoice extraction failed")',
+    '',
+    '# Strict tool use on Sonnet 5.6 — run the refund tool',
+    'const result = await client.messages.create({',
+    '  model: "claude-sonnet-5-6",',
+    '  max_tokens: 1500,',
+    '  tools: [{ name: "refund_payment", strict: true, input_schema: REFUND_SCHEMA }],',
+    '  messages: [{ role: "user", content: ticket }]',
+    '});',
+    'const refund = result.content.filter(b => b.type === "tool_use")[0];',
+    'await stripe.refunds.create(refund.input);',
+    '',
+    '# messages.parse() helper — raises without naming the stop reason',
+    'const parsed = await client.messages.parse({',
+    '  model: "claude-opus-5-6",',
+    '  output_config: { format: { type: "json_schema", schema: INVOICE_SCHEMA } }',
+    '});',
+    'const summary = parsed.parsed_output.summary;',
+    '',
+    '# Batch — result type "succeeded"',
+    'if (batchResult.result.type === "succeeded") {',
+    '  const data = JSON.parse(batchResult.result.message.content[0].text);',
+    '  saveToDb(data);',
+    '}',
+    '',
+    '# OpenAI SDK compatibility',
+    'chat = OpenAI(base_url="https://api.anthropic.com/v1").chat.completions.create(',
+    '    model="claude-sonnet-5-6", messages=messages)',
+    'if chat.choices[0].finish_reason == "length":',
+    '    chat = OpenAI(base_url="https://api.anthropic.com/v1").chat.completions.create(',
+    '        model="claude-sonnet-5-6", messages=messages)'
+  ].join('\n');
+
+  var HARD_CODE = [
+    '# Structured Outputs v2 safe wrapper — Claude Opus 5.6 / Sonnet 5.6',
+    'import anthropic, json',
+    '',
+    'MODEL = "claude-opus-5-6"',
+    'MAX_TOKENS = 4096  # about 2x the expected JSON, with room for thinking',
+    'client = anthropic.Anthropic()',
+    '',
+    'def call_structured(prompt, schema, attempts=2):',
+    '    for attempt in range(attempts):',
+    '        response = client.messages.create(',
+    '            model=MODEL,',
+    '            max_tokens=MAX_TOKENS,',
+    '            messages=[{"role": "user", "content": prompt}],',
+    '            output_config={"format": {"type": "json_schema", "schema": schema}},',
+    '        )',
+    '        if response.stop_reason == "end_turn":',
+    '            text = next((b.text for b in response.content if b.type == "text"), None)',
+    '            if text is None:',
+    '                raise ValueError("end_turn with no text block")',
+    '            return json.loads(text)',
+    '        if response.stop_reason == "schema_enforcement_failed":',
+    '            # discard the response: run no tool calls, keep it out of history',
+    '            continue  # resend the same request from our own code',
+    '        if response.stop_reason == "refusal":',
+    '            raise RuntimeError("refusal: " + str(response.stop_details))',
+    '        if response.stop_reason == "max_tokens":',
+    '            raise RuntimeError("cut off: raise max_tokens")',
+    '        raise RuntimeError("unexpected stop_reason: " + str(response.stop_reason))',
+    '    raise RuntimeError("schema_enforcement_failed twice — log the request")',
+    '',
+    'def run_strict_tools(response):',
+    '    if response.stop_reason != "tool_use":',
+    '        return []',
+    '    return [b for b in response.content if b.type == "tool_use"]',
+    '',
+    'def read_batch(batch_result):',
+    '    for entry in batch_result.results:',
+    '        if entry.result.type == "succeeded" and entry.result.message.stop_reason == "end_turn":',
+    '            text = next((b.text for b in entry.result.message.content if b.type == "text"), None)',
+    '            yield json.loads(text)',
+    '',
+    '# TypeScript: messages.parse() only inside try/catch, parsed_output read after a stop_reason check',
+    'const parsed = await (async () => {',
+    '  try {',
+    '    return await client.messages.parse({ model: "claude-opus-5-6", output_config: { format: { type: "json_schema", schema } } });',
+    '  } catch (err) {',
+    '    // parse() raises ValidationError / AnthropicError without naming the stop reason',
+    '    return retryFromOurCode();',
+    '  }',
+    '})();',
+    'if (parsed.stop_reason === "end_turn" && parsed.parsed_output) {',
+    '  use(parsed.parsed_output);',
+    '}',
+    '',
+    'async function runStrictTools(response) {',
+    '  if (response.stop_reason === "tool_use") {',
+    '    for (const block of response.content) {',
+    '      if (block.type === "tool_use") await run(block);',
+    '    }',
+    '  }',
+    '}'
+  ].join('\n');
+
+  var VULN_SCHEMA = JSON.stringify({
+    type: 'object',
+    properties: {
+      invoice_id: { type: 'string' },
+      vendor: {
+        type: 'object',
+        properties: {
+          name: { type: 'string' },
+          address: {
+            type: 'object',
+            properties: {
+              street: { type: 'string' },
+              geo: {
+                type: 'object',
+                properties: {
+                  lat: { type: 'number' },
+                  lng: { type: 'number' },
+                  region: {
+                    type: 'object',
+                    properties: {
+                      code: { type: 'string' },
+                      parent: {
+                        type: 'object',
+                        properties: { code: { type: 'string' } }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      line_items: {
+        type: 'array',
+        items: {
+          type: 'object',
+          properties: {
+            sku: { type: 'string' },
+            note: { type: 'string' }
+          },
+          required: ['sku', 'note']
+        }
+      },
+      category: {
+        type: 'object',
+        properties: {
+          name: { type: 'string' },
+          children: { type: 'array', items: { '$ref': '#' } }
+        },
+        required: ['name']
+      },
+      metadata: {
+        type: 'object',
+        additionalProperties: { type: 'string' }
+      },
+      reasoning: { type: 'string' },
+      total: { type: 'number' },
+      currency: { type: 'string' },
+      due_date: { type: 'string' },
+      contact_email: { type: 'string' },
+      memo: { type: 'string' }
+    },
+    required: ['invoice_id', 'vendor', 'line_items', 'total']
+  }, null, 2);
+
+  var HARD_SCHEMA = JSON.stringify({
+    type: 'object',
+    additionalProperties: false,
+    properties: {
+      invoice_id: { type: ['string', 'null'] },
+      vendor_name: { type: ['string', 'null'] },
+      line_items: {
+        type: 'array',
+        items: {
+          type: 'object',
+          additionalProperties: false,
+          properties: {
+            sku: { type: ['string', 'null'] },
+            note: { type: ['string', 'null'] },
+            id: { type: ['string', 'null'] }
+          },
+          required: ['sku', 'note', 'id']
+        }
+      },
+      total: { type: ['number', 'null'] },
+      currency: { type: ['string', 'null'] }
+    },
+    required: ['invoice_id', 'vendor_name', 'line_items', 'total', 'currency']
+  }, null, 2);
+
+  var SAFE_WRAPPER = {
+    python: [
+      'import anthropic, json',
+      '',
+      'MODEL = "claude-opus-5-6"          # also: claude-sonnet-5-6',
+      'MAX_TOKENS = 4096                  # ~2x the expected JSON + thinking headroom',
+      'client = anthropic.Anthropic()',
+      '',
+      'def structured_call(messages, schema, attempts=2):',
+      '    request = dict(',
+      '        model=MODEL,',
+      '        max_tokens=MAX_TOKENS,',
+      '        messages=messages,',
+      '        output_config={"format": {"type": "json_schema", "schema": schema}},',
+      '    )',
+      '    last = None',
+      '    for attempt in range(attempts):',
+      '        response = client.messages.create(**request)',
+      '        last = response',
+      '        if response.stop_reason == "end_turn":',
+      '            text = next((b.text for b in response.content if b.type == "text"), None)',
+      '            if text is None:',
+      '                raise ValueError("end_turn with no text block")',
+      '            return json.loads(text)',
+      '        if response.stop_reason == "schema_enforcement_failed":',
+      '            # Discard: run no tool calls, leave it out of the conversation history.',
+      '            # The SDK does not retry — send the same request again from your code.',
+      '            continue',
+      '        if response.stop_reason == "max_tokens":',
+      '            raise RuntimeError("cut off at max_tokens — raise MAX_TOKENS")',
+      '        if response.stop_reason == "refusal":',
+      '            raise RuntimeError("refusal: %s" % (response.stop_details or {}))',
+      '        raise RuntimeError("No usable output: %s" % response.stop_reason)',
+      '    # Failed twice: log the request or send it to a person instead of dropping it.',
+      '    raise RuntimeError("schema_enforcement_failed twice: %s" % last.id)',
+      '',
+      'def run_strict_tools(response):',
+      '    if response.stop_reason != "tool_use":',
+      '        return []',
+      '    return [b for b in response.content if b.type == "tool_use"]'
+    ].join('\n'),
+    ts: [
+      'import Anthropic from "@anthropic-ai/sdk";',
+      'const client = new Anthropic();',
+      '',
+      'const MODEL = "claude-opus-5-6";   // also: claude-sonnet-5-6',
+      'const MAX_TOKENS = 4096;           // ~2x the expected JSON + thinking headroom',
+      '',
+      'async function structuredCall(messages: any[], schema: any, attempts = 2) {',
+      '  for (let attempt = 0; attempt < attempts; attempt++) {',
+      '    const response = await client.messages.create({',
+      '      model: MODEL,',
+      '      max_tokens: MAX_TOKENS,',
+      '      messages,',
+      '      output_config: { format: { type: "json_schema", schema } },',
+      '    });',
+      '    if (response.stop_reason === "end_turn") {',
+      '      const block = [...response.content].reverse().find((b) => b.type === "text");',
+      '      if (!block || block.type !== "text") throw new Error("end_turn with no text block");',
+      '      return JSON.parse(block.text);',
+      '    }',
+      '    if (response.stop_reason === "schema_enforcement_failed") {',
+      '      // Discard: run no tool calls, keep it out of the conversation history.',
+      '      // The SDK does not retry — resend the same request from your own code.',
+      '      continue;',
+      '    }',
+      '    if (response.stop_reason === "max_tokens") throw new Error("cut off at max_tokens");',
+      '    if (response.stop_reason === "refusal") throw new Error("refusal");',
+      '    throw new Error(`No usable output: ${response.stop_reason}`);',
+      '  }',
+      '  throw new Error("schema_enforcement_failed twice — log the request");',
+      '}',
+      '',
+      'function runStrictTools(response: any) {',
+      '  if (response.stop_reason !== "tool_use") return [];',
+      '  return response.content.filter((b: any) => b.type === "tool_use");',
+      '}'
+    ].join('\n')
+  };
+
+  var OFFICIAL_TEST_SCHEMA = JSON.stringify({
+    type: 'object',
+    properties: { next: { '$ref': '#' } },
+    required: ['next'],
+    additionalProperties: false
+  }, null, 2);
+
+  var SAMPLES = {
+    vulnerable: {
+      key: 'vulnerable',
+      label: 'Vulnerable example (5.6 breaking)',
+      code: VULN_CODE,
+      schema: VULN_SCHEMA
+    },
+    hardened: {
+      key: 'hardened',
+      label: 'Hardened example',
+      code: HARD_CODE,
+      schema: HARD_SCHEMA
+    }
+  };
+
+  return {
+    VERSION: VERSION,
+    DATE: DATE,
+    SEV_LABEL: SEV_LABEL,
+    CODE_RULES: CODE_RULES,
+    SCHEMA_RULES: SCHEMA_RULES,
+    SAMPLES: SAMPLES,
+    SAFE_WRAPPER: SAFE_WRAPPER,
+    OFFICIAL_TEST_SCHEMA: OFFICIAL_TEST_SCHEMA,
+    gradeFor: gradeFor,
+    scanCode: scanCode,
+    checkSchema: checkSchema,
+    detectLanguage: detectLanguage
+  };
+});</script>
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var K = window.SchemaContractGuard;
+  var codeFilter = 'all', schemaFilter = 'all', wrapTab = 'py';
+  var lastCode = null, lastSchema = null;
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c];
+    });
+  }
+
+  function el(tag, cls, text) {
+    var d = document.createElement(tag);
+    if (cls) d.className = cls;
+    if (text != null) d.textContent = text;
+    return d;
+  }
+
+  function renderVerdict(node, r) {
+    node.className = 'verdict ' + r.level;
+    node.innerHTML = '<div class="num">' + r.score + '<small>/ 100 · ' + esc(r.grade) + '</small></div>' +
+      '<div><h3>' + esc(r.verdict.title) + '</h3><p>' + esc(r.verdict.text) + '</p></div>';
+  }
+
+  function tile(k, val, note, cls, small) {
+    var d = document.createElement('div');
+    d.className = 'tile' + (cls ? ' ' + cls : '');
+    d.innerHTML = '<div class="k">' + esc(k) + '</div><div class="v' + (small ? ' small' : '') + '">' +
+      esc(val) + '</div><div class="n">' + esc(note || '') + '</div>';
+    return d;
+  }
+
+  function renderFindings(box, findings, filter) {
+    box.innerHTML = '';
+    var list = findings.filter(function (f) {
+      if (filter === 'all') return true;
+      if (filter === 'pass') return !!f.pass;
+      return f.sev === filter && !f.pass;
+    });
+    if (!list.length) { box.appendChild(el('p', 'empty', 'Nothing in this group.')); return; }
+    list.forEach(function (f) {
+      var d = document.createElement('div');
+      d.className = 'finding ' + (f.pass ? 'pass' : f.sev);
+      var chipCls = f.pass ? 'good' : f.sev === 'critical' ? 'crit' : f.sev === 'high' ? 'warn' : 'on';
+      var where = '';
+      if (f.line) where = '<span class="line">line ' + f.line + '</span>';
+      else if (f.path) where = '<span class="line">' + esc(f.path) + '</span>';
+      var head = '<div class="fh"><span class="chip ' + chipCls + '">' +
+        (f.pass ? 'pass' : K.SEV_LABEL[f.sev]) + '</span><span class="code">' + esc(f.code) + '</span>' +
+        where + '<span class="ft">' + esc(f.title) + '</span></div>';
+      var body = f.detail ? '<p>' + esc(f.detail) + '</p>' : '';
+      var fix = f.fix ? '<p class="fix"><b>Safer:</b> ' + esc(f.fix) + '</p>' : '';
+      var fixCode = f.fixCode ? '<pre class="fixpre">' + esc(f.fixCode) + '</pre>' : '';
+      var ev = '';
+      if (f.evidence && f.evidence.length) {
+        ev = '<ul class="ev">' + f.evidence.slice(0, 8).map(function (e) {
+          return '<li>' + esc(e) + '</li>';
+        }).join('') + '</ul>';
+      }
+      d.innerHTML = head + body + fix + fixCode + ev;
+      box.appendChild(d);
+    });
+  }
+
+  /* ---------------- 1 · code scanner ---------------- */
+  var codeTimer = null;
+  function runCode() {
+    var text = $('codeText').value;
+    if (!text.trim()) {
+      $('codeResults').classList.add('hidden');
+      $('codeStatus').textContent = 'Paste code — or press a sample.';
+      lastCode = null;
+      return;
+    }
+    lastCode = K.scanCode(text);
+    $('codeResults').classList.remove('hidden');
+    renderVerdict($('codeVerdict'), lastCode);
+    var t = $('codeTiles');
+    t.innerHTML = '';
+    t.appendChild(tile('Grade', lastCode.grade, 'score ' + lastCode.score + '/100', lastCode.level === 'crit' ? 'alert' : lastCode.level === 'warn' ? 'warnv' : 'goodv'));
+    t.appendChild(tile('Critical', String(lastCode.counts.critical), 'unguarded parse or tool call', lastCode.counts.critical ? 'alert' : 'goodv'));
+    t.appendChild(tile('High', String(lastCode.counts.high), lastCode.counts.medium + ' warn · ' + lastCode.counts.low + ' low', lastCode.counts.high ? 'warnv' : 'goodv'));
+    t.appendChild(tile('Passed', String(lastCode.counts.pass), 'guarded patterns found', 'goodv'));
+    t.appendChild(tile('Language', lastCode.language, lastCode.lines + ' lines', '', true));
+    renderFindings($('codeFindings'), lastCode.findings, codeFilter);
+    var np = lastCode.counts.critical + lastCode.counts.high + lastCode.counts.medium + lastCode.counts.low;
+    $('codeStatus').textContent = np + ' finding(s) · score ' + lastCode.score + '/100 · checked in this tab, ' + new Date().toLocaleTimeString();
+  }
+
+  /* ---------------- 2 · schema heuristics ---------------- */
+  var schemaTimer = null;
+  function runSchema() {
+    var text = $('schemaText').value;
+    if (!text.trim()) {
+      $('schemaResults').classList.add('hidden');
+      $('schemaStatus').textContent = 'Paste a schema JSON — or press a sample.';
+      lastSchema = null;
+      return;
+    }
+    lastSchema = K.checkSchema(text);
+    $('schemaResults').classList.remove('hidden');
+    var wb = $('schemaWarnings');
+    wb.innerHTML = '';
+    if (!lastSchema.ok) {
+      wb.appendChild(el('div', 'warnbox', lastSchema.error));
+      $('schemaVerdict').className = 'verdict warn';
+      $('schemaVerdict').innerHTML = '<div class="num">—</div><div><h3>Could not read the JSON</h3><p>Fix the line above and the score appears.</p></div>';
+      $('schemaTiles').innerHTML = '';
+      $('schemaFindings').innerHTML = '';
+      $('schemaStatus').textContent = 'Invalid JSON — nothing scored.';
+      return;
+    }
+    renderVerdict($('schemaVerdict'), lastSchema);
+    var t = $('schemaTiles');
+    t.innerHTML = '';
+    t.appendChild(tile('Grade', lastSchema.grade, 'score ' + lastSchema.score + '/100', lastSchema.level === 'crit' ? 'alert' : lastSchema.level === 'warn' ? 'warnv' : 'goodv'));
+    t.appendChild(tile('High', String(lastSchema.counts.high), lastSchema.counts.medium + ' warn · ' + lastSchema.counts.critical + ' critical', lastSchema.counts.high ? 'warnv' : 'goodv'));
+    t.appendChild(tile('Passed', String(lastSchema.counts.pass), 'clean heuristic groups', 'goodv'));
+    t.appendChild(tile('Depth', String(lastSchema.stats.depth), 'nesting levels', lastSchema.stats.depth >= 5 ? 'warnv' : 'goodv', true));
+    t.appendChild(tile('Optional', String(lastSchema.stats.optional), lastSchema.stats.props + ' properties', lastSchema.stats.optional >= 6 ? 'warnv' : 'goodv', true));
+    renderFindings($('schemaFindings'), lastSchema.findings, schemaFilter);
+    $('schemaStatus').textContent = lastSchema.findings.length + ' check(s) emitted · score ' + lastSchema.score + '/100 · checked in this tab, ' + new Date().toLocaleTimeString();
+  }
+
+  /* ---------------- 3 · wrapper / fixture snippet ---------------- */
+  function renderWrapper() {
+    if (wrapTab === 'py') $('wrapperOut').textContent = K.SAFE_WRAPPER.python;
+    else if (wrapTab === 'ts') $('wrapperOut').textContent = K.SAFE_WRAPPER.ts;
+    else $('wrapperOut').textContent = K.OFFICIAL_TEST_SCHEMA;
+    $('wrapPy').classList.toggle('on', wrapTab === 'py');
+    $('wrapTs').classList.toggle('on', wrapTab === 'ts');
+    $('wrapFixture').classList.toggle('on', wrapTab === 'fixture');
+  }
+
+  /* ---------------- sample buttons ---------------- */
+  function setSample(kind) {
+    var s = K.SAMPLES[kind];
+    if (!s) return;
+    $('codeText').value = s.code;
+    $('schemaText').value = s.schema;
+    runCode(); runSchema();
+    $('sampleStatus').textContent = (kind === 'vulnerable'
+      ? 'Vulnerable example loaded — code 0 · F and schema 0 · F.'
+      : 'Hardened example loaded — every check passes (100 · A).') + ' Checked in this tab, ' + new Date().toLocaleTimeString();
+  }
+
+  function clearAll() {
+    $('codeText').value = ''; $('schemaText').value = '';
+    runCode(); runSchema();
+    $('sampleStatus').textContent = 'Cleared. Paste your own code and schema — nothing is uploaded.';
+  }
+
+  /* ---------------- wiring ---------------- */
+  $('codeText').addEventListener('input', function () { clearTimeout(codeTimer); codeTimer = setTimeout(runCode, 240); });
+  $('schemaText').addEventListener('input', function () { clearTimeout(schemaTimer); schemaTimer = setTimeout(runSchema, 240); });
+
+  $('runCodeBtn').addEventListener('click', runCode);
+  $('runSchemaBtn').addEventListener('click', runSchema);
+  $('clearCode').addEventListener('click', function () { $('codeText').value = ''; runCode(); $('codeText').focus(); });
+  $('clearSchema').addEventListener('click', function () { $('schemaText').value = ''; runSchema(); $('schemaText').focus(); });
+  $('codeSampleVuln').addEventListener('click', function () { $('codeText').value = K.SAMPLES.vulnerable.code; runCode(); });
+  $('codeSampleHard').addEventListener('click', function () { $('codeText').value = K.SAMPLES.hardened.code; runCode(); });
+  $('schemaSampleVuln').addEventListener('click', function () { $('schemaText').value = K.SAMPLES.vulnerable.schema; runSchema(); });
+  $('schemaSampleHard').addEventListener('click', function () { $('schemaText').value = K.SAMPLES.hardened.schema; runSchema(); });
+
+  $('loadVulnerable').addEventListener('click', function () { setSample('vulnerable'); });
+  $('loadHardened').addEventListener('click', function () { setSample('hardened'); });
+  $('clearAll').addEventListener('click', clearAll);
+
+  $('wrapPy').addEventListener('click', function () { wrapTab = 'py'; renderWrapper(); });
+  $('wrapTs').addEventListener('click', function () { wrapTab = 'ts'; renderWrapper(); });
+  $('wrapFixture').addEventListener('click', function () { wrapTab = 'fixture'; renderWrapper(); });
+
+  $('codeFilters').addEventListener('click', function (e) {
+    var b = e.target.closest ? e.target.closest('button[data-filter]') : null;
+    if (!b) return;
+    codeFilter = b.getAttribute('data-filter');
+    Array.prototype.forEach.call($('codeFilters').querySelectorAll('button'), function (x) { x.classList.toggle('on', x === b); });
+    if (lastCode) renderFindings($('codeFindings'), lastCode.findings, codeFilter);
+  });
+  $('schemaFilters').addEventListener('click', function (e) {
+    var b = e.target.closest ? e.target.closest('button[data-filter]') : null;
+    if (!b) return;
+    schemaFilter = b.getAttribute('data-filter');
+    Array.prototype.forEach.call($('schemaFilters').querySelectorAll('button'), function (x) { x.classList.toggle('on', x === b); });
+    if (lastSchema && lastSchema.ok) renderFindings($('schemaFindings'), lastSchema.findings, schemaFilter);
+  });
+
+  function copy(text, btn) {
+    var done = function () {
+      var old = btn.textContent;
+      btn.textContent = 'Copied';
+      setTimeout(function () { btn.textContent = old; }, 1200);
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done, fallback);
+    } else fallback();
+    function fallback() {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); done(); } catch (err) { btn.textContent = 'Select the text above'; }
+      ta.remove();
+    }
+  }
+
+  $('copyWrapper').addEventListener('click', function () { copy($('wrapperOut').textContent, this); });
+
+  /* rules tables */
+  (function () {
+    var tb = $('codeRulesBody');
+    K.CODE_RULES.forEach(function (r) {
+      var tr = document.createElement('tr');
+      tr.innerHTML = '<td>' + esc(r.id) + '</td><td>' + esc(r.scope) + '</td><td>' + esc(r.title) + '</td><td>' + esc(r.when) + '</td>';
+      tb.appendChild(tr);
+    });
+    tb = $('schemaRulesBody');
+    K.SCHEMA_RULES.forEach(function (r) {
+      var tr = document.createElement('tr');
+      tr.innerHTML = '<td>' + esc(r.id) + '</td><td>' + esc(r.scope) + '</td><td>' + esc(r.title) + '</td><td>' + esc(r.when) + '</td>';
+      tb.appendChild(tr);
+    });
+  })();
+
+  $('verChip').textContent = 'v' + K.VERSION;
+
+  renderWrapper();
+
+  /* first paint: the vulnerable example so the page shows what it does */
+  setSample('vulnerable');
+})();
+</script>
+</body>
+</html>
