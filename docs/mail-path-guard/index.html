@@ -195,12 +195,13 @@
     <p class="hint">
       Paste the output of <code>dig example.com TXT +short</code>, your DNS panel lines
       (<code>example.com. 300 IN TXT "v=spf1 …"</code>) or the DKIM / DMARC records as your provider shows them.
+      Paste <b>every</b> TXT line for the domain — not only the SPF one — because the second <code>v=spf1</code> record that causes permerror is a separate line.
       It looks for a second <code>v=spf1</code> record on the same domain (permerror), SPF lookups over 10,
       a missing <code>all</code>, <code>+all</code>/<code>?all</code>, a missing or revoked DKIM key, a missing DMARC record,
       <code>p=none</code>, a missing <code>rua=</code> and <code>pct</code> below 100. No DNS lookup is made — it reads only the text.
     </p>
     <div class="field">
-      <label for="dnsText">DNS records — <b>dig TXT · DNS panel lines</b></label>
+      <label for="dnsText">DNS records — <b>dig TXT · DNS panel lines (all TXT records)</b></label>
       <textarea id="dnsText" spellcheck="false" placeholder='example.com. 300 IN TXT "v=spf1 include:_spf.google.com -all"'></textarea>
     </div>
     <div class="chips2" aria-label="DNS samples">
