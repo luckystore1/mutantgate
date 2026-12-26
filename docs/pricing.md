@@ -56,7 +56,7 @@
   - `05-verification-checklist.md` — re-check list to run after applying a fix
   - `README.md`, `LICENSE.txt` (MIT)
 - **Delivery:** Polar checkout with a File Downloads benefit (instant). The ZIP appears on the confirmation page and in the receipt email, and stays in your Polar customer portal.
-- **Checkout:** https://buy.polar.sh/polar_cl_uj19FufkEqTIdU6AG1SDMXXKm59ZTCrKp4u80GQa6N
+- **Checkout:** https://buy.polar.sh/polar_cl_uj19FufkEqTIdU6AG1SDMXXKm59ZTCrKp4uK80GQa6N
 - **Pure digital product:** a document download only — no human service, no turnaround promise, no connection to your accounts, no uploads. The free browser tools stay free.
 
 ## AI Lifecycle & Tools VIP Pass — $49 one-time
