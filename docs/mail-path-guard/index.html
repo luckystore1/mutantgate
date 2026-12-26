@@ -1,0 +1,1756 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>mail-path-guard — your signup email failed silently: SPF, DKIM, DMARC or the send code?</title>
+<meta name="description" content="Paste your DNS records, a Gmail 'Show original' header block and your send code. In your browser: find two SPF records (permerror), SPF lookups over 10, missing or revoked DKIM, DMARC p=none, spf=permerror, dmarc=fail, DKIM d= not aligned with From, onboarding@resend.dev, an unchecked Resend error, a send without await, no 429 quota branch, Supabase built-in SMTP, a catch that returns success — scored 0–100 · A–F. Nothing uploaded, no sign-up." />
+<link rel="canonical" href="https://luckystore1.github.io/mutantgate/mail-path-guard/" />
+<meta property="og:title" content="mail-path-guard — the signup email that failed silently: SPF / DKIM / DMARC / header / code checker" />
+<meta property="og:description" content="One domain, two SPF records, and a quota that's gone by noon. Find out whether your signup, reset or magic-link email is failing silently — DNS records, Gmail headers and the send code, checked in the browser. Free, nothing uploaded." />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="https://luckystore1.github.io/mutantgate/mail-path-guard/" />
+<style>
+  :root{
+    --bg:#0b0e14; --card:#121722; --card2:#0e131c; --border:#232b3b; --text:#e6edf3;
+    --muted:#8b949e; --accent:#4cc38a; --warn:#d29922; --crit:#f85149; --blue:#58a6ff;
+    --purple:#bc8cff; --pink:#f778ba; --btn:#238636; --btn2:#2ea043;
+  }
+  *{box-sizing:border-box}
+  html,body{max-width:100%;overflow-x:hidden}
+  body{margin:0;background:var(--bg);color:var(--text);line-height:1.55;
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    padding:22px 16px 70px}
+  .wrap{max-width:1040px;margin:0 auto}
+  a{color:var(--blue)}
+  .top{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:13px;color:var(--muted);flex-wrap:wrap}
+  .top a{color:var(--muted);text-decoration:none}
+  .top a:hover{color:var(--text)}
+  h1{font-size:clamp(26px,4.2vw,40px);line-height:1.15;margin:18px 0 10px;letter-spacing:-0.02em}
+  h1 .accent{color:var(--accent)}
+  .lede{font-size:17px;color:#c9d1d9;max-width:860px;margin:0 0 14px}
+  .badges{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}
+  .badge{display:inline-block;font-size:12px;font-weight:600;padding:4px 11px;border-radius:999px;
+    background:rgba(76,195,138,.10);color:var(--accent);border:1px solid rgba(76,195,138,.35)}
+  .badge.blue{background:rgba(88,166,255,.10);color:var(--blue);border-color:rgba(88,166,255,.3)}
+  .badge.grey{background:rgba(139,148,158,.1);color:var(--muted);border-color:var(--border)}
+  .badge.purple{background:rgba(188,140,255,.1);color:var(--purple);border-color:rgba(188,140,255,.35)}
+  .herocta{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 18px}
+  .panel{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:18px;margin:0 0 18px}
+  .panel h2{font-size:16px;margin:0 0 4px}
+  .panel .hint{color:var(--muted);font-size:13px;margin:0 0 14px}
+  .step{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;
+    color:var(--accent);border:1px solid rgba(76,195,138,.35);border-radius:999px;padding:1px 8px;margin-right:6px}
+  .btn{display:inline-block;background:#1b2230;color:var(--text);border:1px solid var(--border);
+    padding:8px 13px;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;text-decoration:none;
+    font-family:inherit;line-height:1.3}
+  .btn:hover{border-color:#3a465d;background:#222b3b}
+  .btn.primary{background:var(--btn);border-color:var(--btn);color:#fff}
+  .btn.primary:hover{background:var(--btn2)}
+  .btn.ghost{background:transparent;color:var(--blue);border-color:var(--border)}
+  .btn.sm{padding:5px 10px;font-size:12px;font-weight:500}
+  .btn[disabled]{opacity:.5;cursor:not-allowed}
+  .btn.on{border-color:var(--blue);color:var(--blue);background:rgba(88,166,255,.08)}
+  .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+  .field{margin:0 0 12px;min-width:0}
+  .field label{display:block;font-size:11.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin:0 0 4px}
+  .field label b{color:#c9d1d9;text-transform:none;letter-spacing:0;font-size:12.5px}
+  textarea{width:100%;min-height:190px;background:#090c10;color:var(--text);
+    border:1px solid var(--border);border-radius:10px;padding:11px;font-size:12.5px;
+    font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;resize:vertical;line-height:1.5;tab-size:2}
+  textarea:focus{outline:none;border-color:var(--accent)}
+  textarea.short{min-height:130px}
+  .chips2{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 0}
+  .toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin:6px 0 0}
+  .chip{font-size:11px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;
+    padding:2px 9px;border-radius:999px;border:1px solid var(--border);color:var(--muted);background:#0b1018;white-space:nowrap}
+  .chip.on{color:var(--blue);border-color:rgba(88,166,255,.4);background:rgba(88,166,255,.1)}
+  .chip.crit{color:var(--crit);border-color:rgba(248,81,73,.4);background:rgba(248,81,73,.1)}
+  .chip.warn{color:var(--warn);border-color:rgba(210,153,34,.4);background:rgba(210,153,34,.1)}
+  .chip.good{color:var(--accent);border-color:rgba(76,195,138,.4);background:rgba(76,195,138,.1)}
+  .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(116px,1fr));gap:10px;margin:14px 0 16px}
+  .tile{background:var(--card2);border:1px solid var(--border);border-radius:10px;padding:11px 12px;min-width:0}
+  .tile .k{font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+  .tile .v{font-size:22px;font-weight:700;margin-top:2px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+  .tile .v.small{font-size:14px;line-height:1.3}
+  .tile .n{font-size:11.5px;color:var(--muted);overflow-wrap:anywhere}
+  .tile.alert .v{color:var(--crit)}
+  .tile.warnv .v{color:var(--warn)}
+  .tile.goodv .v{color:var(--accent)}
+  .verdict{display:flex;gap:14px;align-items:flex-start;padding:14px 16px;border-radius:12px;
+    background:var(--card2);border:1px solid var(--border)}
+  .verdict.crit{border-color:rgba(248,81,73,.45);background:rgba(248,81,73,.06)}
+  .verdict.warn{border-color:rgba(210,153,34,.45);background:rgba(210,153,34,.06)}
+  .verdict.ok{border-color:rgba(76,195,138,.45);background:rgba(76,195,138,.06)}
+  .verdict .num{font-size:34px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums;min-width:74px}
+  .verdict.crit .num{color:var(--crit)} .verdict.warn .num{color:var(--warn)} .verdict.ok .num{color:var(--accent)}
+  .verdict .num small{display:block;font-size:11px;font-weight:600;color:var(--muted);letter-spacing:.04em;margin-top:4px}
+  .verdict h3{margin:0 0 4px;font-size:15px}
+  .verdict p{margin:0;font-size:13px;color:#c9d1d9}
+  .filters{display:flex;flex-wrap:wrap;gap:6px;margin:16px 0 10px}
+  .filters .btn.on{border-color:var(--blue);color:var(--blue);background:rgba(88,166,255,.08)}
+  .finding{border:1px solid var(--border);border-radius:10px;padding:12px 13px;margin:0 0 9px;background:var(--card2);min-width:0}
+  .finding.critical{border-left:3px solid var(--crit)}
+  .finding.high{border-left:3px solid var(--warn)}
+  .finding.medium{border-left:3px solid var(--blue)}
+  .finding.low{border-left:3px solid #3a465d}
+  .finding.pass{border-left:3px solid var(--accent);opacity:.9}
+  .finding .fh{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:0 0 4px}
+  .finding .code{font-size:11px;color:var(--muted);font-family:ui-monospace,Menlo,Consolas,monospace}
+  .finding .line{font-size:11px;color:var(--muted);font-family:ui-monospace,Menlo,Consolas,monospace;overflow-wrap:anywhere}
+  .finding .ft{font-size:14px;font-weight:600}
+  .finding p{margin:4px 0 0;font-size:13px;color:#c3cbd4;overflow-wrap:anywhere}
+  .fix{font-size:12.5px;color:#a9d7c5;margin-top:6px;overflow-wrap:anywhere}
+  .fix b{color:var(--accent)}
+  .ev{margin:7px 0 0;padding:0;list-style:none}
+  .ev li{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11.5px;color:var(--muted);
+    overflow-wrap:anywhere;padding:2px 0}
+  .warnbox{border:1px solid rgba(210,153,34,.4);background:rgba(210,153,34,.08);color:#e3c37a;
+    border-radius:10px;padding:10px 12px;font-size:12.5px;margin:0 0 10px;overflow-wrap:anywhere}
+  pre.snippet{background:#070a0e;border:1px solid var(--border);border-radius:10px;padding:13px;
+    font-size:12px;line-height:1.55;overflow:auto;max-height:560px;margin:0 0 10px;
+    font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:#cfd8e3;white-space:pre;max-width:100%}
+  .resultcta{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;
+    border:1px solid rgba(76,195,138,.28);background:rgba(76,195,138,.05);border-radius:12px;padding:12px 14px;margin:16px 0 0}
+  .resultcta .rt{font-size:13px;color:#c9d1d9;min-width:0}
+  .resultcta .rt b{color:var(--text)}
+  .pro{background:linear-gradient(180deg,rgba(188,140,255,.09),rgba(18,23,34,1) 55%);
+    border:1px solid rgba(188,140,255,.32);border-radius:14px;padding:20px;margin:0 0 18px}
+  .pro h2{font-size:20px;margin:6px 0 8px}
+  .pro .price{color:#c9d1d9;font-size:14px;margin:0 0 12px}
+  .pro .price b{color:var(--text);font-size:18px}
+  .pro ul{margin:0 0 16px;padding-left:18px;font-size:13.5px;color:#c9d1d9}
+  .pro li{margin:0 0 8px}
+  .pro code,code{background:#0b1018;border:1px solid var(--border);border-radius:5px;padding:1px 5px;font-size:12px;
+    font-family:ui-monospace,Menlo,Consolas,monospace;overflow-wrap:anywhere}
+  .fine{font-size:12px;color:var(--muted);margin:10px 0 0}
+  .colophon h3{font-size:15px;margin:20px 0 6px}
+  .colophon p,.colophon li{font-size:13.5px;color:#b8c1cb;margin:0 0 10px}
+  .colophon ul{padding-left:18px}
+  .tw{overflow-x:auto;border:1px solid var(--border);border-radius:10px;margin:8px 0 4px}
+  table{border-collapse:collapse;width:100%;font-size:12.5px;min-width:520px}
+  th,td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--border);vertical-align:top}
+  th{color:var(--muted);font-weight:600;font-size:11px;text-transform:uppercase;letter-spacing:.04em;background:#0e131c}
+  tr:last-child td{border-bottom:none}
+  footer{margin-top:26px;padding-top:14px;border-top:1px solid var(--border);font-size:12px;color:var(--muted);
+    display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between}
+  .hidden{display:none!important}
+  .empty{color:var(--muted);font-size:13px}
+  .status{font-size:12.5px;color:var(--muted);overflow-wrap:anywhere}
+  .samplebar{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+  .tabs{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
+  @media (max-width:600px){
+    body{padding:16px 12px 60px}
+    .panel{padding:14px}
+    .pro{padding:16px}
+    .verdict{flex-direction:column;gap:8px}
+    .verdict .num{font-size:28px}
+    .resultcta{flex-direction:column;align-items:flex-start}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="top">
+    <div><a href="../">← mutantgate tools</a> · <a href="../freebies/">Freebies</a> · <a href="https://buy.polar.sh/polar_cl_4L1zh7f9WEzSYBeYH3XipK7QCfrBv8Cb5UEqO1GINho" target="_blank" rel="noopener">$49 VIP Pass</a></div>
+    <div><span class="chip" id="verChip">v1.0.0</span></div>
+  </div>
+
+  <h1>The signup email failed silently. <span class="accent">Is it SPF, DKIM, DMARC — or the send code?</span></h1>
+  <p class="lede">
+    A review of <b>484 AI-built apps</b> (2026-12-19) ranked email second among the five boring things that break live:
+    <b>“One domain, two SPF records, and a quota that's gone by noon”</b> — <code>v=spf1</code> is allowed once per domain,
+    providers add a second TXT record next to it (<b>permerror</b>), and when the free tier's 100/day is spent the API says
+    <b>429</b> while the screen already says “Thanks for signing up!”. So paste three things: your <b>DNS records</b>,
+    a Gmail <b>“Show original”</b> header block, and your <b>send code</b>. The page scores each one <b>0–100 · A–F</b>
+    and names the fix. All in this tab — nothing is uploaded.
+  </p>
+  <div class="badges">
+    <span class="badge">100% in your browser</span>
+    <span class="badge blue">nothing uploaded</span>
+    <span class="badge grey">no sign-up · no tracking · no storage</span>
+    <span class="badge purple">DNS auth · Gmail headers · app code</span>
+  </div>
+  <div class="herocta">
+    <a class="btn primary" href="https://buy.polar.sh/polar_cl_uj19FufkEqTIdU6AG1SDMXXKm59ZTCrKp4u80GQa6N" target="_blank" rel="noopener" data-cta="kit-top">MutantGate Diagnostic Kit — $19 (instant download)</a>
+    <a class="btn ghost" href="../sample-audit/">See a real sample audit →</a>
+    <a class="btn ghost" href="../freebies/">Free checklists &amp; archive →</a>
+  </div>
+
+  <div class="panel">
+    <h2>Try it in one click</h2>
+    <p class="hint">Either button fills all three boxes and runs all three checks. Nothing leaves the page.</p>
+    <div class="samplebar">
+      <button class="btn primary" type="button" id="loadVulnerable">Vulnerable example (silent failures)</button>
+      <button class="btn" type="button" id="loadHardened">Hardened example</button>
+      <button class="btn ghost sm" type="button" id="clearAll">Clear all</button>
+      <span class="status" id="sampleStatus">First paint shows the vulnerable example. Switch to the hardened one to see the passes.</span>
+    </div>
+  </div>
+
+  <!-- ===================== 1 · DNS AUTH TEXT ===================== -->
+  <div class="panel">
+    <h2><span class="step">1</span>DNS auth records — SPF · DKIM · DMARC</h2>
+    <p class="hint">
+      Paste the output of <code>dig example.com TXT +short</code>, your DNS panel lines
+      (<code>example.com. 300 IN TXT "v=spf1 …"</code>) or the DKIM / DMARC records as your provider shows them.
+      It looks for a second <code>v=spf1</code> record on the same domain (permerror), SPF lookups over 10,
+      a missing <code>all</code>, <code>+all</code>/<code>?all</code>, a missing or revoked DKIM key, a missing DMARC record,
+      <code>p=none</code>, a missing <code>rua=</code> and <code>pct</code> below 100. No DNS lookup is made — it reads only the text.
+    </p>
+    <div class="field">
+      <label for="dnsText">DNS records — <b>dig TXT · DNS panel lines</b></label>
+      <textarea id="dnsText" spellcheck="false" placeholder='example.com. 300 IN TXT "v=spf1 include:_spf.google.com -all"'></textarea>
+    </div>
+    <div class="chips2" aria-label="DNS samples">
+      <button class="btn sm" type="button" id="dnsSampleVuln">Vulnerable DNS sample</button>
+      <button class="btn sm" type="button" id="dnsSampleHard">Hardened DNS sample</button>
+      <button class="btn sm" type="button" id="clearDns">Clear DNS</button>
+    </div>
+    <div class="toolbar" style="margin-top:12px">
+      <span class="status" id="dnsStatus">Paste DNS records — or press a sample.</span>
+      <div class="row">
+        <button class="btn" type="button" id="runDnsBtn">Check DNS auth</button>
+      </div>
+    </div>
+
+    <div id="dnsResults" style="margin-top:16px">
+      <div id="dnsVerdict" class="verdict"></div>
+      <div class="tiles" id="dnsTiles"></div>
+      <div class="filters" id="dnsFilters">
+        <button class="btn sm on" type="button" data-filter="all">All</button>
+        <button class="btn sm" type="button" data-filter="critical">Critical</button>
+        <button class="btn sm" type="button" data-filter="high">High</button>
+        <button class="btn sm" type="button" data-filter="medium">Warn</button>
+        <button class="btn sm" type="button" data-filter="pass">Passed</button>
+      </div>
+      <div id="dnsFindings"></div>
+      <div class="resultcta" id="dnsResultCta">
+        <div class="rt"><b>Broken SPF/DKIM/DMARC?</b> The diagnostic kit walks the full path, or check the worked sample and free checklists.</div>
+        <div class="row">
+          <a class="btn primary sm" href="https://buy.polar.sh/polar_cl_uj19FufkEqTIdU6AG1SDMXXKm59ZTCrKp4u80GQa6N" target="_blank" rel="noopener" data-cta="kit-dns">MutantGate Diagnostic Kit — $19 (instant download)</a>
+          <a class="btn ghost sm" href="../sample-audit/">See a real sample audit →</a>
+          <a class="btn ghost sm" href="../freebies/">Free checklists →</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== 2 · GMAIL SHOW ORIGINAL ===================== -->
+  <div class="panel">
+    <h2><span class="step">2</span>Gmail “Show original” — SPF · DKIM · DMARC verdicts &amp; alignment</h2>
+    <p class="hint">
+      In Gmail open the message → ⋮ → <b>Show original</b> → paste the header block (or just the
+      <code>Authentication-Results:</code> lines, <code>From:</code> and <code>Return-Path:</code>).
+      The parser reads <code>spf=</code>, <code>dkim=</code>, <code>dmarc=</code>, whether the DKIM signing domain
+      <code>d=</code> aligns with <code>From</code>, whether the envelope sender aligns, whether <code>From</code> is a
+      test sender (<code>onboarding@resend.dev</code>) or a free-mail address, and whether DMARC is only <code>p=none</code>.
+    </p>
+    <div class="field">
+      <label for="hdrText">Gmail “Show original” — <b>Authentication-Results · From · Return-Path</b></label>
+      <textarea id="hdrText" spellcheck="false" placeholder="Authentication-Results: mx.google.com; spf=pass smtp.mailfrom=bounce@send.example.com; dkim=pass header.d=example.com; dmarc=pass (p=QUARANTINE) header.from=example.com"></textarea>
+    </div>
+    <div class="chips2" aria-label="Header samples">
+      <button class="btn sm" type="button" id="hdrSampleVuln">Vulnerable header sample</button>
+      <button class="btn sm" type="button" id="hdrSampleHard">Hardened header sample</button>
+      <button class="btn sm" type="button" id="clearHdr">Clear headers</button>
+    </div>
+    <div class="toolbar" style="margin-top:12px">
+      <span class="status" id="hdrStatus">Paste a Show original block — or press a sample.</span>
+      <div class="row">
+        <button class="btn" type="button" id="runHdrBtn">Check headers</button>
+      </div>
+    </div>
+
+    <div id="hdrResults" style="margin-top:16px">
+      <div id="hdrVerdict" class="verdict"></div>
+      <div class="tiles" id="hdrTiles"></div>
+      <div class="filters" id="hdrFilters">
+        <button class="btn sm on" type="button" data-filter="all">All</button>
+        <button class="btn sm" type="button" data-filter="critical">Critical</button>
+        <button class="btn sm" type="button" data-filter="high">High</button>
+        <button class="btn sm" type="button" data-filter="medium">Warn</button>
+        <button class="btn sm" type="button" data-filter="pass">Passed</button>
+      </div>
+      <div id="hdrFindings"></div>
+      <div class="resultcta" id="hdrResultCta">
+        <div class="rt"><b>Did it fail SPF or DMARC?</b> The DNS box above shows the record that caused it — or take the checklist and kit.</div>
+        <div class="row">
+          <a class="btn primary sm" href="https://buy.polar.sh/polar_cl_uj19FufkEqTIdU6AG1SDMXXKm59ZTCrKp4u80GQa6N" target="_blank" rel="noopener" data-cta="kit-hdr">MutantGate Diagnostic Kit — $19 (instant download)</a>
+          <a class="btn ghost sm" href="../sample-audit/">See a real sample audit →</a>
+          <a class="btn ghost sm" href="../freebies/">Free checklists →</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== 3 · APP CODE ===================== -->
+  <div class="panel">
+    <h2><span class="step">3</span>App code — does your send code silently swallow the failure?</h2>
+    <p class="hint">
+      Paste the route handler, server action, script or form that sends mail (TypeScript / JavaScript / Python).
+      It looks for <code>onboarding@resend.dev</code>, a <code>From</code> set to the visitor or a free-mail address,
+      a Resend result whose <code>error</code> is never read (the SDK does not throw), a send without <code>await</code>,
+      a <code>catch</code> that still returns <code>ok: true</code>, no <code>429</code>/quota branch,
+      Supabase Auth e-mail still on the built-in SMTP, a honeypot field called <code>website</code>,
+      no bounce handling, SMTP on port 465/587, a hardcoded <code>re_…</code> key, a response <code>.ok</code> never checked,
+      and a success state set before the send finishes.
+    </p>
+    <div class="field">
+      <label for="codeText">Send code — <b>TypeScript · JavaScript · Python</b></label>
+      <textarea id="codeText" spellcheck="false" placeholder='const { data, error } = await resend.emails.send({ from: "Shop &lt;hello@mg.example.com&gt;", to, subject, text });&#10;if (error) { … }'></textarea>
+    </div>
+    <div class="chips2" aria-label="Code samples">
+      <button class="btn sm" type="button" id="codeSampleVuln">Vulnerable code sample</button>
+      <button class="btn sm" type="button" id="codeSampleHard">Hardened code sample</button>
+      <button class="btn sm" type="button" id="clearCode">Clear code</button>
+    </div>
+    <div class="toolbar" style="margin-top:12px">
+      <span class="status" id="codeStatus">Paste code — or press a sample.</span>
+      <div class="row">
+        <button class="btn" type="button" id="runCodeBtn">Scan code</button>
+      </div>
+    </div>
+
+    <div id="codeResults" style="margin-top:16px">
+      <div id="codeVerdict" class="verdict"></div>
+      <div class="tiles" id="codeTiles"></div>
+      <div class="filters" id="codeFilters">
+        <button class="btn sm on" type="button" data-filter="all">All</button>
+        <button class="btn sm" type="button" data-filter="critical">Critical</button>
+        <button class="btn sm" type="button" data-filter="high">High</button>
+        <button class="btn sm" type="button" data-filter="medium">Warn</button>
+        <button class="btn sm" type="button" data-filter="pass">Passed</button>
+      </div>
+      <div id="codeFindings"></div>
+      <div class="resultcta" id="codeResultCta">
+        <div class="rt"><b>Found an unchecked send?</b> Copy the safe wrapper below, or get the full diagnostic kit and free checklists.</div>
+        <div class="row">
+          <a class="btn primary sm" href="https://buy.polar.sh/polar_cl_uj19FufkEqTIdU6AG1SDMXXKm59ZTCrKp4u80GQa6N" target="_blank" rel="noopener" data-cta="kit-code">MutantGate Diagnostic Kit — $19 (instant download)</a>
+          <a class="btn ghost sm" href="../sample-audit/">See a real sample audit →</a>
+          <a class="btn ghost sm" href="../freebies/">Free checklists →</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== 4 · SAFE WRAPPER + DNS ===================== -->
+  <div class="panel">
+    <h2><span class="step">4</span>The minimal fix — safe send wrapper &amp; DNS records</h2>
+    <p class="hint">
+      The smallest wrapper that answers honestly: await the send, read <code>error</code>, branch on
+      <code>429</code> / <code>daily_quota_exceeded</code>, fall back to a second provider once, and show success
+      only after the send returns. Plus the DNS records that keep SPF to one record and DMARC enforcing.
+    </p>
+    <div class="tabs" id="wrapTabs">
+      <button class="btn sm on" type="button" id="wrapTs">TypeScript wrapper</button>
+      <button class="btn sm" type="button" id="wrapPy">Python wrapper</button>
+      <button class="btn sm" type="button" id="wrapDns">DNS records (SPF · DKIM · DMARC)</button>
+    </div>
+    <pre class="snippet" id="wrapperOut"></pre>
+    <div class="row">
+      <button class="btn" type="button" id="copyWrapper">Copy snippet</button>
+      <span class="empty">Snippet is formatted in this tab — it is never run here.</span>
+    </div>
+    <p class="fine">
+      Two facts the wrapper is built on: the Resend Node SDK returns <code>{ data, error }</code> instead of throwing
+      (a <code>try/catch</code> never sees the failure), and the free tier is <b>100 mail/day · 3,000/month</b> (UTC day)
+      with no queue or retry — over quota is HTTP 429 <code>daily_quota_exceeded</code> / <code>monthly_quota_exceeded</code>.
+      Supabase Auth mail (confirm signup, magic link, password reset) never goes through Resend until
+      <b>custom SMTP</b> is enabled in the Supabase dashboard.
+    </p>
+  </div>
+
+  <!-- ===================== CTA ===================== -->
+  <div class="panel" id="cta">
+    <h2>Keep the guard on after this tab</h2>
+    <p class="hint">This free page checks what you paste. The worked sample, the checklists and the full kit are on the hub.</p>
+    <div class="row">
+      <a class="btn primary" href="https://buy.polar.sh/polar_cl_uj19FufkEqTIdU6AG1SDMXXKm59ZTCrKp4u80GQa6N" target="_blank" rel="noopener" data-cta="kit">MutantGate Diagnostic Kit — $19 (instant download)</a>
+      <a class="btn ghost" href="../sample-audit/">See a real sample audit →</a>
+      <a class="btn ghost" href="../freebies/">Free checklists &amp; archive →</a>
+    </div>
+    <p class="fine">$19 one-time via Polar · the free checker on this page stays free · no $9 mail-path-guard pack is on sale yet. Not affiliated with Resend, Supabase, Google or Cloudflare — see the note at the bottom.</p>
+  </div>
+
+  <div class="pro">
+    <span class="badge purple">free checker · no $9 checkout for this tool yet</span>
+    <h2>This checker is free. There is no $9 mail-path-guard checkout here.</h2>
+    <p class="price"><b>Free</b> in the browser — the DNS parser, the header parser and the code scan, as often as you like.</p>
+    <ul>
+      <li><b>mail-path-guard Pro pack is not on sale yet.</b> No checkout URL is wired to this page. When a pack ships it will be a $9 one-time pack like the others — and the VIP pass's “every future pack included” term covers it.</li>
+      <li><b>What exists today:</b> 8 Pro packs at $9 each — webhook-guard · migration-guard · reconcile-lite · session-burn-audit · local-outreach-queue · agent-kin · agent-lineage · ai-memorial — and the <b>$19 MutantGate Diagnostic Kit</b> (instant download).</li>
+      <li><b>$49 VIP Pass</b> — those 8 Pro packs (8 × $9 = $72) plus every future pack, one-time, card or Link via Polar: <a href="https://buy.polar.sh/polar_cl_4L1zh7f9WEzSYBeYH3XipK7QCfrBv8Cb5UEqO1GINho" target="_blank" rel="noopener">buy.polar.sh — VIP Pass</a>.</li>
+      <li><b>MIT, no telemetry.</b> The page reads only the text you paste and keeps nothing.</li>
+    </ul>
+    <div class="row">
+      <a class="btn" id="vipBtn" href="https://buy.polar.sh/polar_cl_4L1zh7f9WEzSYBeYH3XipK7QCfrBv8Cb5UEqO1GINho" target="_blank" rel="noopener">$49 VIP Pass — 8 packs + every future pack</a>
+      <a class="btn ghost" href="../">Open the free hub</a>
+    </div>
+    <p class="fine">If you only want the 8 existing packs, they are also on the <a href="../#compare">hub's compare table</a> at $9 each.</p>
+  </div>
+
+  <div class="colophon">
+    <h3>Why the signup email fails — and why the screen still says it was sent</h3>
+    <p>
+      A review of <b>484 AI-built apps</b> from <b>427</b> builders (dev.to/baekon, 2026-12-19) found email problems second
+      on its list of five things that broke in production: “<b>One domain, two SPF records, and a quota that's gone by noon</b>”.
+      SPF allows exactly one <code>v=spf1</code> record per domain; adding a provider appends another TXT record and the
+      domain returns <b>permerror</b>. Free tiers (100 / 200 / 300 mail a day) are shared by signup, password reset and
+      alerts, and when they run out the API answers <b>429</b> while the UI has already shown “Thanks for signing up!”.
+      A scan of <b>456 live vibe-coded apps · 714 scans · 10,532 findings</b> (dev.to/orengr87, 2026-12-22) puts
+      “Anyone can send email as your domain” third among recurring holes: missing SPF/DKIM/DMARC — and <code>p=none</code>
+      still lets spoofed mail through.
+    </p>
+
+    <h3>The five things this checker reads</h3>
+    <ul>
+      <li><b>SPF:</b> more than one <code>v=spf1</code> on a domain (permerror, RFC 7208 §3.2) · DNS lookups ≥ 10
+        (<code>include</code>, <code>a</code>, <code>mx</code>, <code>ptr</code>, <code>exists</code>, <code>redirect=</code>) ·
+        no <code>all</code> · <code>+all</code>/<code>?all</code>.</li>
+      <li><b>DKIM:</b> a <code>&lt;selector&gt;._domainkey</code> TXT or CNAME · an empty <code>p=</code> (revoked key) · a TXT record with no <code>p=</code>.</li>
+      <li><b>DMARC:</b> a <code>_dmarc</code> record · <code>p=none</code> (monitor only) · no <code>rua=</code> · <code>pct</code> below 100 · invalid <code>p</code> · more than one record.</li>
+      <li><b>Gmail’s own verdicts:</b> <code>spf=permerror</code> / <code>fail</code> / <code>softfail</code> / <code>none</code> ·
+        <code>dkim=fail</code> / <code>none</code> · <code>dmarc=fail</code> / <code>none</code> · <code>d=</code> not aligned with <code>From</code> ·
+        envelope sender not aligned · <code>From</code> on <code>resend.dev</code> or a free-mail domain.</li>
+      <li><b>The send code:</b> <code>onboarding@resend.dev</code> (the sandbox address only delivers to your own account email) ·
+        <code>from: email</code> (the visitor’s own address) · a free-mail <code>From</code> · a Resend result whose
+        <code>error</code> is never read · a send without <code>await</code> · a <code>catch</code> returning <code>ok: true</code> ·
+        no <code>429</code> branch · Supabase Auth on the built-in SMTP (a few per hour, team addresses only, until
+        custom SMTP is on) · honeypot <code>website</code> · no bounce handling · SMTP on 465/587 · a hardcoded key ·
+        <code>res.ok</code> never checked · success state before the send completes.</li>
+    </ul>
+
+    <h3>DMARC in one paragraph</h3>
+    <p>
+      DMARC passes when <b>the domain in <code>From:</code> aligns</b> with a domain that passed SPF (the envelope sender,
+      <code>Return-Path</code> / <code>smtp.mailfrom</code>) or DKIM (<code>d=</code>). Relaxed alignment (the default) lets
+      <code>send.example.com</code> align with <code>example.com</code>; a provider domain such as <code>sendgrid.net</code>
+      or <code>resend.dev</code> does <b>not</b> align with <code>example.com</code>. That is why the DKIM record is added
+      on your domain and why <code>From</code> must be your domain. <code>p=none</code> only reports — <code>p=quarantine</code>
+      and <code>p=reject</code> are the policies that stop spoofed mail.
+    </p>
+
+    <h3>What it reads, and what it does not</h3>
+    <p>
+      It reads only the text you paste: the DNS box, the header box and the code box. It calls no model, resolves no DNS
+      and sends nothing anywhere — the page makes zero network requests when it loads or runs. The DNS box is a text
+      parser: nested <code>include:</code> targets are not resolved, so a lookup count below 10 can still exceed it in
+      reality. The header box reads <code>Authentication-Results</code> tokens the way they are written there. The code
+      box is a line-based heuristic, not a parser: a guard hidden in a helper function can be missed and a green score
+      is not a guarantee. The snippets are shown as text and never run here. The page keeps nothing after you close the tab.
+    </p>
+
+    <h3>What the DNS parser looks for (MPG1xx)</h3>
+    <div class="tw">
+      <table>
+        <thead><tr><th>Id</th><th>Scope</th><th>What it catches</th><th>When it matters</th></tr></thead>
+        <tbody id="dnsRulesBody"></tbody>
+      </table>
+    </div>
+    <p class="fine">Score: critical −30, high −15, warn −5, low −2, from 100. Grades: A ≥ 90, B ≥ 75, C ≥ 60, D ≥ 45, E ≥ 25, F below. A consistent record (one SPF, lookups ≤ 6, <code>-all</code>/<code>~all</code>, DKIM key present, DMARC <code>p=quarantine</code>/<code>reject</code>, <code>rua=</code>) is shown as a pass and costs nothing.</p>
+
+    <h3>What the header parser looks for (MPG2xx)</h3>
+    <div class="tw">
+      <table>
+        <thead><tr><th>Id</th><th>Scope</th><th>What it catches</th><th>When it matters</th></tr></thead>
+        <tbody id="hdrRulesBody"></tbody>
+      </table>
+    </div>
+    <p class="fine">Same 0–100 · A–F scale. Alignment is compared on the last two labels of each domain (relaxed alignment, 10.3 of RFC 7489) — a public-suffix edge such as <code>co.uk</code> is not resolved offline.</p>
+
+    <h3>What the code scanner looks for (MPG3xx)</h3>
+    <div class="tw">
+      <table>
+        <thead><tr><th>Id</th><th>Scope</th><th>What it catches</th><th>When it matters</th></tr></thead>
+        <tbody id="codeRulesBody"></tbody>
+      </table>
+    </div>
+    <p class="fine">Same 0–100 · A–F scale. The scan is static — it never runs your code and never calls the mail API.</p>
+
+    <h3>Sources checked on 2026-12-26</h3>
+    <ul>
+      <li><a href="https://resend.com/docs/knowledge-base/account-quotas-and-limits" target="_blank" rel="noopener">Resend — Account quotas and limits</a>: free 100 mail/day and 3,000/month (UTC calendar day); over quota returns <code>429</code> <code>daily_quota_exceeded</code> / <code>monthly_quota_exceeded</code> with no queue and no retry; <code>x-resend-daily-quota</code> / <code>x-resend-monthly-quota</code> response headers.</li>
+      <li><a href="https://resend.com/docs/api-reference/rate-limit" target="_blank" rel="noopener">Resend — Rate limit</a>: the 429 responses and their names.</li>
+      <li><a href="https://supabase.com/docs/guides/auth/auth-smtp" target="_blank" rel="noopener">Supabase — Auth SMTP</a>: Auth mail (confirm signup, magic link, password reset) uses the built-in sender until custom SMTP is configured.</li>
+      <li><a href="https://dev.to/baekon/we-reviewed-484-ai-built-apps-here-are-the-5-boring-things-that-broke-live-gkb" target="_blank" rel="noopener">dev.to/baekon (2026-12-19) — We reviewed 484 AI-built apps</a>: “One domain, two SPF records, and a quota that's gone by noon”; permerror; 429 while the screen shows success.</li>
+      <li><a href="https://dev.to/orengr87/we-scanned-456-vibe-coded-apps-here-are-the-security-holes-that-keep-coming-back-56k2" target="_blank" rel="noopener">dev.to/orengr87 (2026-12-22) — We scanned 456 vibe-coded apps</a>: “Anyone can send email as your domain”; SPF/DKIM/DMARC missing; <code>p=none</code> still allows spoofing.</li>
+      <li><a href="https://dev.to/davonships/contact-form-not-sending-email-how-to-test-it-before-launch-4od3" target="_blank" rel="noopener">dev.to/davonships (2026-12-17) — Contact form not sending email</a>: success screen does not mean sent; <code>res.ok</code> unchecked; the Resend Node SDK returns an error object rather than throwing; serverless outbound SMTP ports.</li>
+      <li><a href="https://aiappmedic.com/guides/supabase-auth-email-not-sending-lovable" target="_blank" rel="noopener">aiappmedic.com (2026-12-24) — Supabase Auth email not sending</a>: built-in sender rate limited to a few per hour and mainly team members; <code>onboarding@resend.dev</code> only sends to your own address; custom SMTP + SPF/DKIM/DMARC + production redirect URL.</li>
+      <li>RFC 7208 (SPF — one record per domain, 10 DNS lookups), RFC 6376 (DKIM), RFC 7489 (DMARC alignment, <code>p</code>, <code>pct</code>, <code>rua</code>).</li>
+    </ul>
+
+    <h3>What this page does not claim</h3>
+    <p>
+      mail-path-guard is an independent open-source project. It is not affiliated with, sponsored by, or endorsed by
+      Resend, Supabase, Google, Gmail, Cloudflare, SendGrid or any mail provider. Those names are used only to say which
+      service’s records, headers or API the checker reads. It resolves no DNS and sends no test mail; it does not know
+      your provider’s dashboard. No user counts, reviews or testimonials are claimed. A green score means the pasted
+      text passed these heuristics — not that an email was delivered.
+    </p>
+  </div>
+
+  <footer>
+    <span>mail-path-guard · built by <a href="https://github.com/luckystore1/mutantgate">mutantgate</a> · runs offline, keeps nothing</span>
+    <span><a href="../">other tools</a> · <a href="../freebies/">Freebies</a> · <a href="../sample-audit/">Sample audit</a> · <a href="https://buy.polar.sh/polar_cl_4L1zh7f9WEzSYBeYH3XipK7QCfrBv8Cb5UEqO1GINho" target="_blank" rel="noopener">$49 VIP Pass</a></span>
+  </footer>
+</div>
+
+<noscript><div class="wrap"><p>This checker runs in your browser and needs JavaScript. Nothing is sent to a server.</p></div></noscript>
+
+<script>/* mail-path-guard engine — pure functions. No DOM, no network, no storage.
+ * UMD: window.MailPathGuard, or module.exports under Node.
+ *
+ *   1. checkDns(text)      DNS auth text parser: SPF / DKIM / DMARC records (MPG1xx)
+ *   2. checkHeaders(text)  Gmail "Show original" header / Authentication-Results parser (MPG2xx)
+ *   3. scanCode(text)      App code + config scan for silent email failure (MPG3xx)
+ *   4. SAMPLES             one-click Vulnerable / Hardened samples for all three boxes
+ *   5. SAFE_WRAPPER        minimal TypeScript / Python wrapper + DNS records snippet
+ *
+ * Source facts (checked 2026-12-26, from the niche research dossier):
+ *   Resend docs — account quotas and limits: https://resend.com/docs/knowledge-base/account-quotas-and-limits
+ *   Resend docs — rate limit (429 daily_quota_exceeded / monthly_quota_exceeded): https://resend.com/docs/api-reference/rate-limit
+ *   Supabase docs — Auth SMTP (custom SMTP): https://supabase.com/docs/guides/auth/auth-smtp
+ *   dev.to/baekon (2026-12-19) — 484 AI-built apps review: "One domain, two SPF records, and a quota that's gone by noon"
+ *   dev.to/orengr87 (2026-12-22) — 456 vibe-coded apps scan: "Anyone can send email as your domain"
+ *   dev.to/davonships (2026-12-17) — the Resend Node SDK returns an error object instead of throwing
+ *   aiappmedic.com (2026-12-24) — Supabase Auth default sender: a few per hour, project team members only
+ *   RFC 7208 (SPF: one v=spf1 record, 10 DNS lookups), RFC 6376 (DKIM), RFC 7489 (DMARC)
+ */
+(function (root, factory) {
+  if (typeof module === 'object' && module.exports) module.exports = factory();
+  else root.MailPathGuard = factory();
+})(typeof globalThis !== 'undefined' ? globalThis : this, function () {
+  'use strict';
+
+  var VERSION = '1.0.0';
+  var DATE = '2026-12-26';
+
+  var SEV_LABEL = { critical: 'CRITICAL', high: 'HIGH', medium: 'WARN', low: 'LOW' };
+  var SEV_RANK = { critical: 0, high: 1, medium: 2, low: 3 };
+
+  function gradeFor(score) {
+    if (score >= 90) return 'A';
+    if (score >= 75) return 'B';
+    if (score >= 60) return 'C';
+    if (score >= 45) return 'D';
+    if (score >= 25) return 'E';
+    return 'F';
+  }
+
+  function trimEvidence(s) {
+    var t = String(s == null ? '' : s).replace(/\s+/g, ' ').trim();
+    return t.length > 220 ? t.slice(0, 217) + '…' : t;
+  }
+
+  function countFindings(findings) {
+    var c = { critical: 0, high: 0, medium: 0, low: 0, pass: 0 };
+    findings.forEach(function (f) {
+      if (f.pass) c.pass += 1;
+      else if (c[f.sev] != null) c[f.sev] += 1;
+    });
+    return c;
+  }
+
+  function sortFindings(findings) {
+    return findings
+      .map(function (f, i) { return { f: f, i: i }; })
+      .sort(function (a, b) {
+        var ra = a.f.pass ? 4 : (SEV_RANK[a.f.sev] == null ? 9 : SEV_RANK[a.f.sev]);
+        var rb = b.f.pass ? 4 : (SEV_RANK[b.f.sev] == null ? 9 : SEV_RANK[b.f.sev]);
+        if (ra !== rb) return ra - rb;
+        var la = a.f.line || 0, lb = b.f.line || 0;
+        if (la !== lb) return la - lb;
+        return a.i - b.i;
+      })
+      .map(function (x) { return x.f; });
+  }
+
+  function scoreOf(counts) {
+    var s = 100 - counts.critical * 30 - counts.high * 15 - counts.medium * 5 - counts.low * 2;
+    return Math.max(0, Math.min(100, s));
+  }
+
+  function levelOf(counts) {
+    if (counts.critical > 0) return 'crit';
+    if (counts.high > 0) return 'warn';
+    if (counts.medium > 0 || counts.low > 0) return 'warn';
+    return 'ok';
+  }
+
+  function finding(code, sev, title, detail, fix, extra) {
+    var f = { code: code, sev: sev, title: title, detail: detail || '', fix: fix || '' };
+    if (extra) {
+      Object.keys(extra).forEach(function (k) { if (extra[k] != null) f[k] = extra[k]; });
+    }
+    return f;
+  }
+
+  function pass(code, title, detail, extra) {
+    var f = { code: code, pass: true, sev: 'pass', title: title, detail: detail || '', fix: '' };
+    if (extra) Object.keys(extra).forEach(function (k) { if (extra[k] != null) f[k] = extra[k]; });
+    return f;
+  }
+
+  /* =====================================================================
+   * RULE TABLES (shown on the page; the ids are what the findings cite)
+   * ===================================================================== */
+
+  var DNS_RULES = [
+    { id: 'MPG101', scope: 'SPF', title: 'Two or more v=spf1 records on one domain', when: 'RFC 7208: a domain with more than one SPF record fails every check (permerror). Providers add a new TXT record instead of merging include: into the one that already exists — or paste two v=spf1 strings into one record.' },
+    { id: 'MPG102', scope: 'SPF', title: 'SPF DNS-lookup count over the limit', when: 'include, a, mx, ptr, exists and redirect= each cost a lookup (10 per check, RFC 7208). 10 or more is HIGH; 7–9 is a warning. Nested include targets are not resolved offline, so the real count can only be higher.' },
+    { id: 'MPG103', scope: 'SPF', title: 'No all mechanism', when: 'A v=spf1 record with no -all / ~all / ?all / +all leaves every non-matching sender neutral.' },
+    { id: 'MPG104', scope: 'SPF', title: '+all or ?all — everything is allowed', when: '+all authorises the whole internet; ?all returns neutral for a non-match.' },
+    { id: 'MPG105', scope: 'SPF', title: 'No SPF record found', when: 'Nothing in the pasted DNS starts with v=spf1 — anyone can send as the domain and SPF will not stop it.' },
+    { id: 'MPG106', scope: 'DKIM', title: 'No DKIM record found', when: 'No <selector>._domainkey record (TXT or CNAME) in the paste — the domain cannot sign its mail.' },
+    { id: 'MPG107', scope: 'DKIM', title: 'DKIM key revoked (empty p=)', when: 'A DKIM TXT record with p= empty is a revoked key — no signature can verify against it.' },
+    { id: 'MPG108', scope: 'DMARC', title: 'No _dmarc record', when: 'No v=DMARC1 record — receivers have no instruction for mail that fails SPF or DKIM.' },
+    { id: 'MPG109', scope: 'DMARC', title: 'DMARC p=none — monitor only', when: 'Spoofed mail still reaches the inbox; p=none only reports.' },
+    { id: 'MPG110', scope: 'DMARC', title: 'DMARC without rua=', when: 'No aggregate-report address — authentication failures stay invisible.' },
+    { id: 'MPG113', scope: 'DMARC', title: 'DMARC record invalid', when: 'v=DMARC1 or p= is missing — receivers ignore the record.' },
+    { id: 'MPG114', scope: 'DMARC', title: 'pct= below 100', when: 'A share of mail is sent without the policy — spoofing still lands for that share.' },
+    { id: 'MPG115', scope: 'DMARC', title: 'More than one _dmarc record', when: 'Two DMARC records are invalid; receivers treat the domain as having no policy.' },
+    { id: 'MPG116', scope: 'DKIM', title: 'DKIM TXT record without p=', when: 'A _domainkey TXT record with no p= tag is not a usable key record (is it the provider\'s verification TXT? keep only the p= key record).' }
+  ];
+
+  var HEADER_RULES = [
+    { id: 'MPG201', scope: 'SPF', title: 'spf=permerror', when: 'The SPF record is broken — usually two v=spf1 records on the domain, or more than 10 DNS lookups.' },
+    { id: 'MPG202', scope: 'SPF', title: 'spf=fail / softfail / none / temperror', when: 'The sending path is not authorised by the domain — or the domain publishes no SPF at all.' },
+    { id: 'MPG203', scope: 'DMARC', title: 'dmarc=fail', when: 'The message failed DMARC — receivers quarantine or reject it (or would, under an enforcing policy).' },
+    { id: 'MPG204', scope: 'DMARC', title: 'dmarc=none / bestguesspass', when: 'No DMARC record for the From domain — Gmail guesses; it cannot enforce.' },
+    { id: 'MPG205', scope: 'DKIM', title: 'dkim=fail / none / permerror', when: 'The message was not signed, or the signature did not verify.' },
+    { id: 'MPG206', scope: 'DKIM', title: 'DKIM d= does not align with From', when: 'The signing key belongs to another domain (a provider domain) — DMARC alignment fails even when dkim=pass.' },
+    { id: 'MPG207', scope: 'From', title: 'From is a test sender or a free-mail domain', when: 'onboarding@resend.dev only delivers to your own account address; a gmail.com From fails DMARC for gmail.com.' },
+    { id: 'MPG208', scope: 'SPF', title: 'Envelope sender (Return-Path / smtp.mailfrom) does not align with From', when: 'SPF can pass for a different domain — then only DKIM can satisfy DMARC.' },
+    { id: 'MPG209', scope: 'Headers', title: 'No Authentication-Results found', when: 'Paste the full Gmail "Show original" text, including the Authentication-Results block.' },
+    { id: 'MPG210', scope: 'DMARC', title: 'dmarc=pass under p=none', when: 'Passing today, but the policy only reports — a failure is not stopped.' },
+    { id: 'MPG211', scope: 'SPF', title: 'spf=neutral', when: 'The sender is neither authorised nor rejected.' },
+    { id: 'MPG212', scope: 'DMARC', title: 'dmarc=temperror / permerror', when: 'The DMARC check could not run — DNS error or a broken record.' }
+  ];
+
+  var CODE_RULES = [
+    { id: 'MPG301', scope: 'From', title: 'Test sender onboarding@resend.dev', when: 'Resend\'s sandbox address only delivers to your own account email — the first external customer gets an error.' },
+    { id: 'MPG302', scope: 'From', title: 'From is the visitor\'s own address', when: 'from: email (a form value) fails SPF/DKIM/DMARC for your domain and reads as spoofing.' },
+    { id: 'MPG303', scope: 'From', title: 'From on a free-mail domain', when: 'A gmail.com / outlook.com From fails DMARC for that domain without its keys.' },
+    { id: 'MPG304', scope: 'Resend SDK', title: 'Result error not checked', when: 'resend.emails.send returns { data, error } and does not throw — a try/catch never sees the failure. Read error explicitly.' },
+    { id: 'MPG305', scope: 'Serverless', title: 'Send is not awaited', when: 'A serverless function can freeze after the response; an un-awaited send may never leave the process.' },
+    { id: 'MPG306', scope: 'Error path', title: 'The catch branch still returns success', when: 'ok: true / status 200 inside catch — the caller (and the screen) is told the email was sent.' },
+    { id: 'MPG307', scope: 'Quota', title: 'No 429 / quota branch', when: 'Resend free tier: 100/day and 3,000/month (UTC calendar day), no queue and no retry — over quota returns 429 with daily_quota_exceeded / monthly_quota_exceeded.' },
+    { id: 'MPG308', scope: 'Supabase', title: 'Auth email still on the built-in SMTP', when: 'supabase.auth.signUp / reset / magic-link mail goes through Supabase\'s built-in mailer (a few per hour, mainly project team addresses) until custom SMTP is enabled.' },
+    { id: 'MPG309', scope: 'Form', title: 'Honeypot field name browsers autofill', when: 'name="website" / "url" / "email2" — password managers fill it and the bot check drops a real signup.' },
+    { id: 'MPG310', scope: 'Delivery', title: 'No bounce or complaint handling', when: 'Nothing here reads email.bounced / email.complained or a suppression list — a suppressed address fails silently every time.' },
+    { id: 'MPG311', scope: 'SMTP', title: 'Direct SMTP on port 465 / 587', when: 'Serverless platforms commonly block outbound SMTP (a Vercel report: port 25 blocked, 465/587 connections time out) — use the HTTP API.' },
+    { id: 'MPG313', scope: 'Secret', title: 'Hardcoded API key', when: 'A re_… key literal in source — move it to an environment variable.' },
+    { id: 'MPG316', scope: 'HTTP', title: 'Response .ok never checked', when: 'const res = await … and nothing reads res.ok — a 4xx/5xx response still falls through to the success branch.' },
+    { id: 'MPG317', scope: 'UI', title: 'Success state set before the send finishes', when: 'setDone(true) / "Check your inbox" runs before the awaited send — the screen says sent even when it failed.' }
+  ];
+
+  /* =====================================================================
+   * 1 · DNS AUTH TEXT PARSER → checkDns(text)   (MPG1xx)
+   * ===================================================================== */
+
+  function splitQuoted(s) {
+    var quoted = [], re = /"([^"]*)"/g, m;
+    while ((m = re.exec(s))) quoted.push(m[1]);
+    return { quoted: quoted, rest: s.replace(/"[^"]*"/g, ' ') };
+  }
+
+  function normalizeName(n) {
+    return String(n || '').trim().toLowerCase().replace(/\.+$/, '').replace(/^"+|"+$/g, '');
+  }
+
+  function parseDnsRecord(line) {
+    var raw = String(line || '').trim();
+    if (!raw) return null;
+    var q = splitQuoted(raw);
+    var rest = q.rest.replace(/[()]/g, ' ').trim();
+    var toks = rest.split(/\s+/).filter(Boolean);
+    var type = null, name = null, typeIdx = -1, i;
+    var TYPE_RE = /^(TXT|CNAME|A|AAAA|MX|NS|SOA|PTR|SRV|CAA|DS|DNSKEY|TLSA)$/i;
+    for (i = 0; i < toks.length; i++) {
+      if (TYPE_RE.test(toks[i]) && typeIdx < 0) { type = toks[i].toUpperCase(); typeIdx = i; }
+    }
+    for (i = 0; i < (typeIdx < 0 ? toks.length : typeIdx); i++) {
+      if (/^\d+[smhdw]?$/i.test(toks[i])) continue;
+      if (/^(IN|CH|HS)$/i.test(toks[i])) continue;
+      name = toks[i];
+      break;
+    }
+    var value = q.quoted.join('');
+    var after = typeIdx >= 0 ? toks.slice(typeIdx + 1) : [];
+
+    if (!type) {
+      // no explicit type token: infer from what the line looks like
+      var firstToks = toks.slice();
+      var first = firstToks[0] || '';
+      if (/^(v=spf1|v=DMARC1|v=DKIM1|p=|k=|google-site-verification)/i.test(first) || /^\s*"?(v=spf1|v=DMARC1)/i.test(raw)) {
+        type = 'TXT';
+        if (!name || name === first) name = '';
+        if (!value) value = rest;
+      } else if (toks.length > 1) {
+        type = 'TXT';
+        if (!value) value = firstToks.slice(1).join(' ');
+      } else {
+        type = 'TXT';
+      }
+    } else if (!name && typeIdx === 0 && toks.length > 1) {
+      // "TXT name value" order (DNS panel style): the owner comes right after the type
+      for (i = 1; i < toks.length; i++) {
+        if (/^\d+[smhdw]?$/i.test(toks[i]) || /^(IN|CH|HS)$/i.test(toks[i])) continue;
+        if (/[._]/.test(toks[i]) || /^[a-z0-9-]+$/i.test(toks[i])) { name = toks[i]; break; }
+      }
+    }
+    if (type && !value) {
+      // unquoted value: e.g. CNAME target or a bare v=spf1 line
+      if (type === 'CNAME' || type === 'A' || type === 'AAAA' || type === 'MX') {
+        value = after.filter(function (t) { return !/^\d+$/.test(t); }).join(' ');
+      } else {
+        value = after.join(' ');
+      }
+    }
+    if (!name) name = '_';
+    name = normalizeName(name);
+    if (name === '_') name = '';
+    if (type !== 'TXT' && !value && after.length) value = after.join(' ');
+    return { name: name, type: type || 'TXT', value: String(value || '').trim(), raw: raw };
+  }
+
+  function parseDnsText(text) {
+    var lines = String(text || '').replace(/\r/g, '').split('\n');
+    var logical = [], cur = null;
+    lines.forEach(function (line) {
+      if (!line.trim() && cur == null) return;
+      if (cur == null) { cur = line; }
+      else { cur += ' ' + line.trim(); }
+      var quotes = (cur.match(/"/g) || []).length;
+      var parens = (cur.match(/\(/g) || []).length - (cur.match(/\)/g) || []).length;
+      if (quotes % 2 === 0 && parens <= 0) { logical.push(cur); cur = null; }
+    });
+    if (cur != null) logical.push(cur);
+    var records = [];
+    logical.forEach(function (l) {
+      var t = l.trim();
+      if (!t || /^[;#]/.test(t)) return;
+      var r = parseDnsRecord(t);
+      if (r && (r.value || r.type !== 'TXT')) records.push(r);
+    });
+    return records;
+  }
+
+  function isSpfRecord(r) { return /^\s*v=spf1(\s|$)/i.test(r.value); }
+  function isDmarcRecord(r) { return /^\s*v=DMARC1\s*(;|$)/i.test(r.value) || r.name === '_dmarc' || /^_dmarc\./.test(r.name); }
+  function isDkimRecord(r) { return /(^|\.)_domainkey(\.|$)/.test(r.name) && (r.type === 'TXT' || r.type === 'CNAME'); }
+
+  function spfMechanisms(v) {
+    var toks = String(v || '').trim().split(/\s+/).slice(1);
+    var lookups = [], allMechanism = null, redirect = null;
+    toks.forEach(function (t) {
+      var m = t.replace(/^[+\-~?]/, '');
+      var lower = m.toLowerCase();
+      if (/^include:/.test(lower) || /^a(:|\/|$)/.test(lower) || /^mx(:|\/|$)/.test(lower) || /^ptr(:|$)/.test(lower) || /^exists:/.test(lower)) {
+        lookups.push(t);
+      }
+      if (/^redirect=/i.test(t)) { redirect = t; lookups.push(t); }
+      if (/^[+\-~?]?all$/i.test(t)) allMechanism = t.toLowerCase();
+    });
+    return { lookups: lookups, all: allMechanism, redirect: redirect };
+  }
+
+  function scoreBlock(findings, kind) {
+    findings = sortFindings(findings);
+    var counts = countFindings(findings);
+    var score = scoreOf(counts);
+    var grade = gradeFor(score);
+    var level = levelOf(counts);
+    var verdict;
+    if (counts.critical > 0) {
+      verdict = { title: 'Mail auth is broken here — fix the criticals first', text: 'Critical findings mean mail fails authentication today (permerror, revoked key, dmarc=fail, unchecked send error).' };
+    } else if (counts.high > 0) {
+      verdict = { title: 'High findings — mail in this path is likely to fail or be dropped silently', text: 'Fix HIGH findings before the next signup or password-reset mail goes out.' };
+    } else if (counts.medium > 0 || counts.low > 0) {
+      verdict = { title: 'Usable, with warnings', text: 'No critical or high findings — tighten the warnings when you can.' };
+    } else {
+      verdict = { title: 'Clean', text: kind === 'dns' ? 'SPF, DKIM and DMARC look consistent for the records pasted.' : kind === 'headers' ? 'SPF, DKIM and DMARC all passed with alignment.' : 'The sends are awaited, their errors are read, and quota has a branch.' };
+    }
+    return { score: score, grade: grade, level: level, counts: counts, verdict: verdict, findings: findings };
+  }
+
+  function checkDns(text) {
+    var records = parseDnsText(text);
+    var findings = [];
+
+    if (!records.length) {
+      findings.push(finding('MPG105', 'critical', 'No DNS records could be read', 'The paste did not contain a TXT or CNAME record. Paste the output of `dig example.com TXT +short` or your DNS panel lines.', 'Paste lines like: example.com. 300 IN TXT "v=spf1 include:_spf.google.com ~all"'));
+      var empty = scoreBlock(findings, 'dns');
+      empty.ok = false;
+      empty.stats = { records: 0, spf: 0, dkim: 0, dmarc: 0 };
+      return empty;
+    }
+
+    var spfs = records.filter(isSpfRecord);
+    var dmarcs = records.filter(isDmarcRecord);
+    var dkims = records.filter(isDkimRecord);
+
+    // ---- SPF ----
+    var spfByName = {};
+    spfs.forEach(function (r) {
+      var key = r.name || '(root)';
+      spfByName[key] = spfByName[key] || [];
+      spfByName[key].push(r);
+    });
+    var domainNames = Object.keys(spfByName);
+    var dupDomains = domainNames.filter(function (d) { return spfByName[d].length > 1; });
+    var multiInRecord = spfs.filter(function (r) { return (r.value.match(/v=spf1/gi) || []).length > 1; });
+    if (!spfs.length) {
+      findings.push(finding('MPG105', 'critical', 'No SPF record in the paste', 'Nothing here starts with v=spf1. Without SPF, anyone can put your domain in the envelope sender and receivers have no record to check it against.', 'Publish ONE TXT record: "v=spf1 include:<your provider> -all" — and merge, never add a second line.', { evidence: ['no v=spf1 found among ' + records.length + ' record(s)'] }));
+    } else if (dupDomains.length || multiInRecord.length) {
+      var ev = [];
+      dupDomains.forEach(function (d) {
+        spfByName[d].forEach(function (r) { ev.push((d || '(root)') + ' → ' + trimEvidence(r.value)); });
+      });
+      multiInRecord.forEach(function (r) {
+        ev.push((r.name || '(root)') + ' → ' + ((r.value.match(/v=spf1/gi) || []).length) + ' × "v=spf1" inside one record');
+      });
+      findings.push(finding('MPG101', 'critical', 'Two (or more) SPF records on one domain → permerror', 'RFC 7208 §3.2: a domain with more than one v=spf1 record fails every SPF check with permerror. This is the "one domain, two SPF records" failure from the 484-app review — each provider added a TXT record next to the one that was already there.', 'Keep exactly ONE v=spf1 TXT record per domain. Merge the include: mechanisms into it: "v=spf1 include:_spf.google.com include:amazonses.com ~all". Delete the extra TXT records, then wait for the TTL.', { evidence: ev }));
+    } else {
+      findings.push(pass('PASS-SPF1', 'One SPF record on ' + (domainNames[0] || '(root)'), 'Exactly one v=spf1 record — no permerror from duplicated records.', { evidence: [trimEvidence(spfs[0].value)] }));
+    }
+
+    var maxLookups = 0, lookupLine = '', allMechanisms = [];
+    spfs.forEach(function (r) {
+      var m = spfMechanisms(r.value);
+      allMechanisms.push(m.all);
+      if (m.lookups.length > maxLookups) { maxLookups = m.lookups.length; lookupLine = m.lookups.join(' '); }
+      if (m.lookups.length >= 10) {
+        findings.push(finding('MPG102', 'high', 'SPF uses ' + m.lookups.length + ' DNS lookups (limit 10)', 'RFC 7208 allows 10 DNS lookups per SPF check (include, a, mx, ptr, exists, redirect=). ' + m.lookups.length + ' top-level mechanisms already hit or cross the limit even before nested includes are counted — receivers return permerror and the mail fails.', 'Remove unused include: entries, or flatten with ip4:/ip6: where the provider publishes ranges. Count nested includes with a lookup counter (e.g. dmarcian SPF Surveyor) — this offline check cannot resolve them.', { evidence: [lookupLine] }));
+      } else if (m.lookups.length >= 7) {
+        findings.push(finding('MPG102', 'medium', 'SPF uses ' + m.lookups.length + ' of the 10 DNS lookups', 'Nested include: targets are not resolved here, so the real total can exceed 10 → permerror.', 'Leave headroom: remove unused include: entries.', { evidence: [lookupLine] }));
+      } else if (m.redirect) {
+        findings.push(finding('MPG102', 'low', 'SPF uses redirect=', 'redirect= counts as one lookup and its target can add more.', 'Prefer include: over redirect= when you need to merge.', { evidence: [trimEvidence(r.value)] }));
+      }
+      if (m.all === '+all' || m.all === '?all') {
+        findings.push(finding('MPG104', 'medium', allMechanisms[allMechanisms.length - 1] === '+all' ? 'SPF ends with +all — the whole internet is authorised' : 'SPF ends with ?all — neutral for every sender', '+all passes any sender; ?all returns neutral for a non-match (no verdict). Both fail to protect the domain.', 'End the record with -all (or ~all while you are still checking a rollout).', { evidence: [trimEvidence(r.value)] }));
+      } else if (!m.all) {
+        findings.push(finding('MPG103', 'medium', 'SPF record has no all mechanism', 'A v=spf1 record with no all leaves non-matching senders neutral.', 'Add -all (or ~all while testing) at the end.', { evidence: [trimEvidence(r.value)] }));
+      }
+    });
+    if (spfs.length && maxLookups <= 6 && maxLookups > 0) {
+      findings.push(pass('PASS-SPFLOOKUP', 'SPF DNS lookups: ' + maxLookups + ' of 10', 'Top-level lookups leave room for nested includes.', { evidence: [lookupLine] }));
+    }
+    if (spfs.length && allMechanisms.some(function (a) { return a === '-all' || a === '~all'; }) && !allMechanisms.some(function (a) { return a === '+all' || a === '?all'; })) {
+      findings.push(pass('PASS-SPFALL', 'SPF ends with ' + (allMechanisms.indexOf('-all') >= 0 ? '-all' : '~all'), 'Non-matching senders get a hard (or soft) fail.', {}));
+    }
+
+    // ---- DKIM ----
+    if (!dkims.length) {
+      findings.push(finding('MPG106', 'high', 'No DKIM record found', 'No <selector>._domainkey record (TXT or CNAME) among the records pasted. Without DKIM, DMARC has nothing to align unless SPF aligns — and provider-relayed mail usually does not.', 'Add the DKIM record your provider shows (e.g. resend._domainkey.example.com TXT "v=DKIM1; k=rsa; p=…") or the CNAME form. Check the selector name is the one in your provider dashboard.', { evidence: ['pasted ' + records.length + ' record(s), none with _domainkey in the name'] }));
+    } else {
+      dkims.forEach(function (r) {
+        if (r.type === 'CNAME') {
+          findings.push(pass('PASS-DKIM', 'DKIM record via CNAME: ' + r.name, 'Provider-managed selector (CNAME) — the provider rotates the key.', { evidence: [trimEvidence(r.name + ' CNAME ' + r.value)] }));
+          return;
+        }
+        var v = r.value || '';
+        var pMatch = v.match(/(?:^|;|\s)p\s*=([^;\s]*)/i);
+        if (!pMatch) {
+          findings.push(finding('MPG116', 'medium', 'DKIM TXT record without p=: ' + r.name, 'A _domainkey TXT record without a p= tag is not a usable key record. Providers often add a verification TXT on the same name — only the p= key record signs mail.', 'Keep the TXT record with "v=DKIM1; k=rsa; p=<base64 key>" and remove other TXT values on the same name.', { evidence: [trimEvidence(r.name + ' TXT ' + v)] }));
+        } else if (!pMatch[1].trim()) {
+          findings.push(finding('MPG107', 'critical', 'DKIM key is revoked (p= is empty): ' + r.name, 'A DKIM TXT record with p= empty means the key was revoked — no signature can verify against it.', 'Copy the selector record from the provider dashboard again (values change when you rotate the domain) and replace the record.', { evidence: [trimEvidence(r.name + ' TXT ' + v)] }));
+        } else {
+          findings.push(pass('PASS-DKIM', 'DKIM key present: ' + r.name, 'p= has a key (' + pMatch[1].trim().length + ' chars).', { evidence: [trimEvidence(r.name + ' TXT ' + v)] }));
+        }
+      });
+    }
+
+    // ---- DMARC ----
+    if (!dmarcs.length) {
+      findings.push(finding('MPG108', 'high', 'No _dmarc record', 'No v=DMARC1 record in the paste. Receivers have no instruction for mail that fails SPF or DKIM — spoofing is left to each receiver\'s guess.', 'Publish _dmarc.<domain> TXT "v=DMARC1; p=none; rua=mailto:dmarc@<domain>" first, read the reports, then move p= to quarantine and reject.', { evidence: ['pasted ' + records.length + ' record(s), none DMARC'] }));
+    } else {
+      if (dmarcs.length > 1) {
+        findings.push(finding('MPG115', 'critical', 'More than one DMARC record (' + dmarcs.length + ')', 'Two _dmarc records are invalid — receivers treat the domain as having no policy.', 'Keep one: _dmarc.<domain> TXT "v=DMARC1; p=…".', { evidence: dmarcs.map(function (r) { return trimEvidence(r.name + ' → ' + r.value); }) }));
+      }
+      dmarcs.forEach(function (r) {
+        var tags = {}, order = [];
+        (r.value || '').split(';').forEach(function (part) {
+          var m = part.match(/^\s*([a-zA-Z]+)\s*=\s*(.*?)\s*$/);
+          if (m) { tags[m[1].toLowerCase()] = m[2]; order.push(m[1].toLowerCase()); }
+        });
+        if (!tags.v || !/^dmarc1$/i.test(tags.v) || !tags.p) {
+          findings.push(finding('MPG113', 'high', 'DMARC record is invalid (' + r.name + ')', 'A DMARC record needs v=DMARC1 and a p= tag; receivers ignore it otherwise.', 'Use: "v=DMARC1; p=quarantine; rua=mailto:dmarc@<domain>"', { evidence: [trimEvidence(r.name + ' TXT ' + r.value)] }));
+          return;
+        }
+        var p = String(tags.p).toLowerCase();
+        if (p === 'none') {
+          findings.push(finding('MPG109', 'high', 'DMARC p=none — monitor only', 'p=none only reports: spoofed mail still reaches the inbox, and a failing signup mail is not stopped against your domain by DMARC.', 'Move to "p=quarantine" (then "p=reject") after reading rua= reports for a couple of weeks.', { evidence: [trimEvidence(r.name + ' TXT ' + r.value)] }));
+        } else if (p === 'quarantine' || p === 'reject') {
+          findings.push(pass('PASS-DMARCP', 'DMARC enforces p=' + p, 'Failures are quarantined or rejected.', {}));
+        } else {
+          findings.push(finding('MPG113', 'medium', 'DMARC p=' + tags.p + ' is not a valid policy', 'p must be none, quarantine or reject.', 'Fix the p= value.', { evidence: [trimEvidence(r.name + ' TXT ' + r.value)] }));
+        }
+        if (tags.pct != null && Number(tags.pct) < 100) {
+          findings.push(finding('MPG114', 'medium', 'DMARC pct=' + tags.pct + ' — the policy skips part of your mail', 'pct= below 100 applies the policy to only that share of messages — the rest is treated without the policy.', 'Set pct=100 (or remove pct — the default is 100).', { evidence: [trimEvidence(r.name + ' TXT ' + r.value)] }));
+        }
+        if (!tags.rua) {
+          findings.push(finding('MPG110', 'medium', 'DMARC has no rua= — nobody hears about failures', 'Without an aggregate-report address you never see that mail is failing authentication.', 'Add rua=mailto:dmarc@<domain> and redirect it to an inbox you read.', { evidence: [trimEvidence(r.name + ' TXT ' + r.value)] }));
+        } else {
+          findings.push(pass('PASS-RUA', 'DMARC rua= present', 'Aggregate reports will reach ' + trimEvidence(tags.rua), {}));
+        }
+      });
+    }
+
+    var out = scoreBlock(findings, 'dns');
+    out.ok = true;
+    out.stats = {
+      records: records.length,
+      spf: spfs.length,
+      dkim: dkims.length,
+      dmarc: dmarcs.length,
+      lookups: maxLookups
+    };
+    return out;
+  }
+
+  /* =====================================================================
+   * 2 · GMAIL "SHOW ORIGINAL" HEADER PARSER → checkHeaders(text)   (MPG2xx)
+   * ===================================================================== */
+
+  var FREEMAIL = /^(?:gmail\.com|googlemail\.com|yahoo\.com|yahoo\.co\.kr|hotmail\.com|outlook\.com|live\.com|icloud\.com|me\.com|proton\.me|protonmail\.com|hanmail\.net|daum\.net|naver\.com)$/i;
+
+  function domainOf(addr) {
+    var s = String(addr || '').trim().replace(/^<|>$/g, '').replace(/^@/, '');
+    if (s.indexOf('@') >= 0) s = s.split('@').pop();
+    s = s.toLowerCase().replace(/[);\s>]+$/g, '').replace(/^\.+/, '');
+    return s;
+  }
+
+  function orgDomain(d) {
+    var parts = String(d || '').toLowerCase().split('.').filter(Boolean);
+    if (parts.length <= 2) return parts.join('.');
+    return parts.slice(-2).join('.');
+  }
+
+  function aligned(a, b) {
+    if (!a || !b) return false;
+    if (a === b) return true;
+    if (a.length > b.length && a.slice(-(b.length + 1)) === '.' + b) return true;
+    if (b.length > a.length && b.slice(-(a.length + 1)) === '.' + a) return true;
+    return orgDomain(a) === orgDomain(b);
+  }
+
+  function checkHeaders(text) {
+    var t = String(text || '').replace(/\r/g, '');
+    var findings = [];
+
+    // verdicts — Authentication-Results tokens
+    var spfAll = [], dkimAll = [], dmarcAll = [], m;
+    var spfRe = /\bspf\s*=\s*(pass|fail|softfail|neutral|none|temperror|permerror)\b/gi;
+    while ((m = spfRe.exec(t))) spfAll.push(m[1].toLowerCase());
+    var dkimRe = /\bdkim\s*=\s*(pass|fail|neutral|none|temperror|permerror|policy)\b/gi;
+    while ((m = dkimRe.exec(t))) dkimAll.push(m[1].toLowerCase());
+    var dmarcRe = /\bdmarc\s*=\s*(pass|fail|none|bestguesspass|temperror|permerror)\b/gi;
+    while ((m = dmarcRe.exec(t))) dmarcAll.push(m[1].toLowerCase());
+
+    var spf = spfAll.length ? spfAll[0] : null;
+    if (spfAll.indexOf('pass') >= 0) spf = 'pass';
+    var dkim = dkimAll.length ? dkimAll[0] : null;
+    if (dkimAll.indexOf('pass') >= 0) dkim = 'pass';
+    var dmarc = dmarcAll.length ? dmarcAll[0] : null;
+
+    if (!spf && !dkim && !dmarc) {
+      findings.push(finding('MPG209', 'medium', 'No Authentication-Results verdicts found', 'The text had no spf= / dkim= / dmarc= results. In Gmail open the message → ⋮ → "Show original" and paste the header block.', 'Paste the full "Show original" text including "Authentication-Results: mx.google.com; …".', { evidence: [trimEvidence(t.slice(0, 120))] }));
+      var bare = scoreBlock(findings, 'headers');
+      bare.ok = false;
+      bare.stats = { spf: '—', dkim: '—', dmarc: '—', from: '—', fromDomain: '' };
+      return bare;
+    }
+
+    // From, Return-Path
+    var fromHdr = (t.match(/^From:\s*(.+)$/mi) || [])[1] || '';
+    var fromAddr = (fromHdr.match(/<([^>]+)>/) || fromHdr.match(/([^\s<>]+@[^\s<>]+)/) || [])[1] || '';
+    var fromDomain = domainOf(fromAddr);
+    if (!fromDomain) {
+      var hf = t.match(/header\.from\s*=\s*([^\s;)]+)/i);
+      if (hf) { fromDomain = domainOf(hf[1]); fromAddr = hf[1]; }
+    }
+    var returnPath = (t.match(/^Return-Path:\s*([^\s]+)/mi) || [])[1] || '';
+    var mailfrom = (t.match(/smtp\.mailfrom\s*=\s*([^\s;)]+)/i) || [])[1] || '';
+    var envelope = domainOf(returnPath || mailfrom);
+
+    // DKIM signing domain / SPF mailfrom / DMARC header.from
+    var dkimD = (t.match(/header\.d\s*=\s*([^\s;)]+)/i) || [])[1] || '';
+    if (!dkimD) dkimD = (t.match(/header\.i\s*=\s*@?([^\s;)]+)/i) || [])[1] || '';
+    dkimD = domainOf(dkimD);
+    var dmarcFrom = domainOf((t.match(/header\.from\s*=\s*([^\s;)]+)/i) || [])[1] || fromDomain) || fromDomain;
+    var policyM = t.match(/\(p\s*=\s*([A-Za-z]+)/i) || t.match(/\bp\s*=\s*(none|quarantine|reject)\b/i);
+    var policy = policyM ? String(policyM[1]).toLowerCase() : null;
+
+    // ---- SPF ----
+    if (spf === 'permerror') {
+      findings.push(finding('MPG201', 'critical', 'spf=permerror — the SPF record is broken', 'A permerror is the signature of two v=spf1 records on the domain (or more than 10 DNS lookups). Receivers reject the sender path outright.', 'Merge to ONE v=spf1 TXT record per domain (check the DNS box in this page).', { evidence: ['spf=permerror · smtp.mailfrom=' + (mailfrom || '—')] }));
+    } else if (spf === 'fail' || spf === 'softfail') {
+      findings.push(finding('MPG202', 'high', 'spf=' + spf + ' — the sending path is not authorised', 'The server that sent this mail is not listed in the domain\'s SPF record. Common cause: sending from a different provider than the one SPF includes; or From on a domain whose SPF never listed your sender.', 'Add the provider\'s include: to the one v=spf1 record, or call the provider\'s HTTP API rather than your own SMTP.', { evidence: ['spf=' + spf + ' · smtp.mailfrom=' + (mailfrom || '—')] }));
+    } else if (spf === 'none') {
+      findings.push(finding('MPG202', 'high', 'spf=none — the envelope domain publishes no SPF', 'smtp.mailfrom=' + (mailfrom || '—') + ' has no SPF record. Anyone can use it.', 'Publish SPF for the envelope domain (or send through a domain that has one).', { evidence: ['smtp.mailfrom=' + (mailfrom || '—')] }));
+    } else if (spf === 'temperror') {
+      findings.push(finding('MPG202', 'high', 'spf=temperror — the SPF check could not run', 'A temporary DNS failure stopped the SPF lookup.', 'Retest; if it repeats, check the DNS provider and the record count.', { evidence: ['spf=temperror'] }));
+    } else if (spf === 'neutral') {
+      findings.push(finding('MPG211', 'medium', 'spf=neutral', 'The sender is neither authorised nor rejected (no all mechanism hit, or ?all).', 'End the SPF record with -all.', { evidence: ['spf=neutral · smtp.mailfrom=' + (mailfrom || '—')] }));
+    } else if (spf === 'pass') {
+      findings.push(pass('PASS-SPF', 'spf=pass', 'The envelope sender is authorised: ' + (mailfrom || envelope || '—'), { evidence: ['smtp.mailfrom=' + (mailfrom || '—')] }));
+      if (envelope && fromDomain && aligned(envelope, fromDomain)) {
+        findings.push(pass('PASS-SPFALIGN', 'SPF envelope aligns with From', envelope + ' ↔ ' + fromDomain, {}));
+      }
+    }
+
+    // ---- DKIM ----
+    if (dkim === 'pass') {
+      findings.push(pass('PASS-DKIM', 'dkim=pass', dkimD ? 'Signed by d=' + dkimD : 'Signature verified.', { evidence: [dkimD ? 'd=' + dkimD : 'dkim=pass'] }));
+      if (dkimD && fromDomain) {
+        if (aligned(dkimD, fromDomain)) findings.push(pass('PASS-DKIMALIGN', 'DKIM signing domain aligns with From', dkimD + ' ↔ ' + fromDomain, {}));
+        else findings.push(finding('MPG206', 'high', 'DKIM d=' + dkimD + ' does not align with From ' + fromDomain, 'd= belongs to another domain — a provider domain. DMARC alignment fails even though the signature passed.', 'Sign with your own domain (provider → Domains → add the domain → add the DKIM record), or set From on the domain that is signed.', { evidence: ['d=' + dkimD, 'From: ' + fromDomain] }));
+      }
+    } else if (dkim === 'fail' || dkim === 'permerror' || dkim === 'temperror' || dkim === 'policy') {
+      findings.push(finding('MPG205', 'high', 'dkim=' + dkim + ' — the signature did not verify', dkim === 'permerror' ? 'The DKIM record is broken (missing, revoked p=, or wrong selector).' : 'The DKIM signature failed or its key was not found.', 'Check the selector record (p= not empty) and that the selector matches the provider dashboard. Test the DNS box above.', { evidence: ['dkim=' + dkim + (dkimD ? ' · d=' + dkimD : '')] }));
+    } else if (dkim === 'none') {
+      findings.push(finding('MPG205', 'high', 'dkim=none — the message is not signed', 'No DKIM signature on this message. Without DKIM, DMARC can only pass through SPF alignment.', 'Enable DKIM signing in the provider and publish the selector record.', { evidence: ['dkim=none'] }));
+    } else if (dkim === 'neutral') {
+      findings.push(finding('MPG205', 'high', 'dkim=neutral — the signature is not treated as a pass', 'The signature exists but does not verify.', 'Replace the DKIM key record from the provider dashboard.', { evidence: ['dkim=neutral'] }));
+    }
+
+    // ---- DMARC ----
+    if (dmarc === 'fail') {
+      findings.push(finding('MPG203', 'critical', 'dmarc=fail — the message failed DMARC', 'Neither SPF nor DKIM aligned with the From domain. Receivers quarantine or reject this mail.', 'Fix SPF (one record, merge includes) and DKIM (d= aligns with From) — then move the policy to p=quarantine.', { evidence: ['dmarc=fail' + (policy ? ' · p=' + policy.toUpperCase() : '') + ' · header.from=' + (dmarcFrom || fromDomain || '—')] }));
+    } else if (dmarc === 'none' || dmarc === 'bestguesspass') {
+      findings.push(finding('MPG204', 'high', 'dmarc=' + dmarc + ' — no DMARC record for ' + (dmarcFrom || fromDomain || 'the From domain'), dmarc === 'bestguesspass' ? 'Gmail guessed a pass because there is no DMARC record.' : 'No DMARC record — receivers cannot enforce anything.', 'Publish _dmarc.<domain> TXT "v=DMARC1; p=none; rua=mailto:dmarc@<domain>" now, then move to quarantine.', { evidence: ['dmarc=' + dmarc] }));
+    } else if (dmarc === 'temperror' || dmarc === 'permerror') {
+      findings.push(finding('MPG212', 'medium', 'dmarc=' + dmarc, 'The DMARC check could not run — a DNS error or a broken record.', 'Check the _dmarc record syntax with the DNS box above.', { evidence: ['dmarc=' + dmarc] }));
+    } else if (dmarc === 'pass') {
+      findings.push(pass('PASS-DMARC', 'dmarc=pass', policy ? 'p=' + policy : 'Aligned and passing.', { evidence: ['dmarc=pass' + (policy ? ' · p=' + policy.toUpperCase() : '')] }));
+      if (policy === 'none') {
+        findings.push(finding('MPG210', 'medium', 'dmarc=pass under p=NONE', 'Passing today, but the policy only reports — a failing message is not stopped.', 'Move the policy to p=quarantine, then p=reject.', { evidence: ['p=NONE'] }));
+      } else if (policy === 'quarantine' || policy === 'reject') {
+        findings.push(pass('PASS-ENFORCED', 'DMARC policy is enforced (p=' + policy + ')', 'Failures are quarantined or rejected.', {}));
+      }
+    }
+
+    // ---- From identity ----
+    if (fromDomain) {
+      if (/(^|\.)resend\.dev$/.test(fromDomain)) {
+        findings.push(finding('MPG207', 'high', 'From is the Resend test sender: ' + fromDomain, 'onboarding@resend.dev is the sandbox address: it delivers only to your own Resend account email. Any other recipient fails — the classic "it worked for my address, not for customers".', 'Verify your domain in the provider and send from something@yourdomain (e.g. hello@mg.example.com).', { evidence: [trimEvidence(fromHdr)] }));
+      } else if (FREEMAIL.test(fromDomain)) {
+        findings.push(finding('MPG207', 'high', 'From is a free-mail domain: ' + fromDomain, 'Sending as gmail.com / outlook.com and similar fails DMARC for that domain without its keys — receivers drop it or spam-file it.', 'Send from your own domain, with Reply-To set to the free-mail inbox if you want replies there.', { evidence: [trimEvidence(fromHdr)] }));
+      }
+      if (envelope && !aligned(envelope, fromDomain)) {
+        findings.push(finding('MPG208', 'medium', 'Envelope sender ' + envelope + ' does not align with From ' + fromDomain, 'SPF is checking a different domain than the one in From. If SPF passes it is for the other domain — DMARC then depends on DKIM alone.', 'Send through the same domain that appears in From (e.g. Return-Path bounce@send.example.com with From @example.com is relaxed-aligned; a provider domain is not).', { evidence: ['Return-Path/smtp.mailfrom=' + (envelope || '—'), 'From: ' + fromDomain] }));
+      }
+    }
+
+    var out = scoreBlock(findings, 'headers');
+    out.ok = true;
+    out.stats = {
+      spf: spf || '—',
+      dkim: dkim || '—',
+      dmarc: dmarc || '—',
+      policy: policy || '—',
+      from: fromAddr || '—',
+      fromDomain: fromDomain || '—'
+    };
+    return out;
+  }
+
+  /* =====================================================================
+   * 3 · APP CODE SCANNER → scanCode(text)   (MPG3xx)
+   * ===================================================================== */
+
+  function detectLanguage(src) {
+    var s = String(src || '');
+    var js = (s.match(/=>|\bconst\b|\blet\b|\bvar\b|\bfunction\b|\bexport\b|\binterface\b|\bawait\b|===|!==|\bimport\s+\{|\bfrom\s+['"]|: string\b|: number\b/g) || []).length;
+    var py = (s.match(/^\s*def \w+\(.*\)\s*:?\s*$/gm) || []).length + (s.match(/\belif\b|\bNone\b|\bTrue\b|\bFalse\b|\bself\.|\bexcept\b|^\s*import \w+\s*$|^\s*from \w+ import\b|\bprint\(|:\)\s*$/gm) || []).length;
+    if (js === 0 && py === 0) return 'Unknown';
+    if (py > js) return 'Python';
+    return 'JavaScript / TypeScript';
+  }
+
+  function findLine(text, index) {
+    return text.slice(0, index).split('\n').length;
+  }
+
+  function lineAt(lines, i) { return (lines[i] == null ? '' : lines[i]); }
+
+  function scanCode(text) {
+    var src = String(text || '').replace(/\r/g, '');
+    var lines = src.split('\n');
+    var findings = [];
+
+    if (!src.trim()) {
+      findings.push(finding('MPG301', 'high', 'Nothing to scan', 'Paste the mail-sending code (route handler, server action, script) to scan it.', 'Paste the file or function that calls resend.emails.send / sendMail / supabase.auth.signUp.'));
+      var e0 = scoreBlock(findings, 'code');
+      e0.ok = false;
+      e0.language = 'Unknown';
+      e0.lines = 0;
+      return e0;
+    }
+
+    var hasSend = /\.emails\s*\.\s*send\s*\(|\.emails\.send\(|sendMail\s*\(|sendEmail\s*\(|createTransport\s*\(/i.test(src);
+    var hasResendSend = /\.emails\s*\.\s*send\s*\(/i.test(src);
+    var isPy = detectLanguage(src) === 'Python';
+
+    // ---- MPG301 test sender ----
+    if (/onboarding@resend\.dev/i.test(src) || /from\s*[:=]\s*['"][^'"]*@resend\.dev['"]/i.test(src)) {
+      var i301 = src.search(/onboarding@resend\.dev|from\s*[:=]\s*['"][^'"]*@resend\.dev['"]/i);
+      findings.push(finding('MPG301', 'high', 'From uses the Resend test sender onboarding@resend.dev', 'onboarding@resend.dev is a sandbox address: it only delivers to your own Resend account email (and the recipient you can use is limited). The first external customer gets an error while your own inbox got it.', 'Verify a domain in Resend → Domains, then send from "Your Brand <hello@mg.yourdomain.com>".', { line: findLine(src, i301), evidence: [trimEvidence(lines[findLine(src, i301) - 1])] }));
+    }
+
+    // ---- MPG302 From is the visitor's own address ----
+    var re302 = /from\s*[:=]\s*(?:email|userEmail|visitorEmail|customerEmail|req\.body\.email|data\.email|body\.email|formData\.get\(\s*['"]email['"]\s*\)|form\.email|\$\{email\}|\{\s*email\s*\})/i;
+    if (re302.test(src)) {
+      var i302 = src.search(re302);
+      findings.push(finding('MPG302', 'high', 'From is set to the visitor\'s own address', 'Using the form\'s email in from: makes the mail come from a domain you do not control — SPF/DKIM/DMARC fail and receivers read it as spoofing.', 'Put your own domain in from: and the visitor\'s address in replyTo:.', { line: findLine(src, i302), evidence: [trimEvidence(lines[findLine(src, i302) - 1])] }));
+    }
+
+    // ---- MPG303 free-mail From ----
+    var re303 = /from\s*[:=]\s*['"][^'"]*@(gmail\.com|googlemail\.com|yahoo\.com|hotmail\.com|outlook\.com|icloud\.com)['"]/i;
+    if (re303.test(src)) {
+      var i303 = src.search(re303);
+      findings.push(finding('MPG303', 'high', 'From is a free-mail address', 'A gmail.com / outlook.com From fails DMARC for that domain without its keys — the provider will reject or spam-file it.', 'Send from your own domain: from: "Brand <hello@mg.example.com>", replyTo: "you@gmail.com".', { line: findLine(src, i303), evidence: [trimEvidence(lines[findLine(src, i303) - 1])] }));
+    }
+
+    // ---- MPG304 / MPG305 per .emails.send( call ----
+    var sendRe = /\.emails\s*\.\s*send\s*\(/gi, sm, sendIdxs = [];
+    var errorCheckedEverySend = true, allAwaited = true, sendCount = 0;
+    while ((sm = sendRe.exec(src))) {
+      sendIdxs.push(sm.index);
+      sendCount += 1;
+      var ln = findLine(src, sm.index), li = ln - 1;
+      var prevLine = li > 0 ? lines[li - 1] : '';
+      var thisLine = lines[li] || '';
+      var windowTxt = lines.slice(Math.max(0, li - 1), Math.min(lines.length, li + 10)).join('\n');
+      var awaited = /\bawait\b/.test(thisLine) || /\bawait\s*$/.test(prevLine);
+      if (!awaited && !isPy) {
+        allAwaited = false;
+        findings.push(finding('MPG305', 'high', 'resend.emails.send is not awaited', 'On serverless (Vercel, Lambda, Cloudflare) the runtime can freeze right after the response is sent — an un-awaited promise may never complete the request.', 'const { data, error } = await resend.emails.send({ … }); and check error before you respond.', { line: ln, evidence: [trimEvidence(thisLine)] }));
+      }
+      var hasErr = /\berror\b/.test(thisLine) || /\berror\b/.test(windowTxt);
+      if (!hasErr) {
+        errorCheckedEverySend = false;
+        findings.push(finding('MPG304', 'critical', 'The Resend result\'s error is never checked', 'resend.emails.send returns { data, error } and does NOT throw: a try/catch cannot see a failed send (429, unverified domain, bad from). The code carries on as if it worked.', 'const { data, error } = await resend.emails.send({ … }); if (error) { log + handle 429/quota; return failure } — show success only after this.', { line: ln, evidence: [trimEvidence(thisLine)] }));
+      }
+    }
+    if (sendCount && (allAwaited || isPy)) findings.push(pass('PASS-AWAIT', isPy ? 'Send call is synchronous (Python SDK)' : 'Every resend.emails.send call is awaited', sendCount + ' call(s).', {}));
+    if (sendCount && errorCheckedEverySend) findings.push(pass('PASS-ERRORCHECK', 'Every Resend result is read for error', sendCount + ' call(s) check error.', {}));
+
+    // ---- MPG306 catch branch returns success ----
+    var catchRe = /\bcatch\s*(?:\([^)]*\))?\s*\{?/g, cm;
+    while ((cm = catchRe.exec(src))) {
+      var cln = findLine(src, cm.index);
+      var cwin = lines.slice(cln - 1, cln + 5).join('\n');
+      if (/(ok\s*:\s*true|success\s*:\s*true|status\s*:\s*200|statusCode\s*:\s*200|\.status\(200\)|["']thanks for signing up["']|["']check your inbox)/i.test(cwin)) {
+        findings.push(finding('MPG306', 'high', 'The catch branch still returns success', 'When the send throws, the error path answers ok: true / 200 — the caller and the screen are told the email was sent.', 'Return a failure shape from catch: { ok: false, error: "email_failed" } with a 5xx/4xx status.', { line: cln, evidence: [trimEvidence(cwin)] }));
+        break;
+      }
+    }
+
+    // ---- MPG307 429 / quota branch ----
+    if (hasSend) {
+      var quotaRe = /\b429\b|daily_quota_exceeded|monthly_quota_exceeded|rate[_\s-]?limit/i;
+      if (quotaRe.test(src)) {
+        findings.push(pass('PASS-QUOTA429', 'A 429 / quota branch exists', 'Over-quota replies are handled.', {}));
+      } else {
+        findings.push(finding('MPG307', 'critical', 'No 429 / quota branch anywhere', 'Resend free allows 100 mail/day and 3,000/month (UTC calendar day). Over quota returns HTTP 429 with daily_quota_exceeded / monthly_quota_exceeded — no queue, no retry. Nothing here reads that, so the UI keeps saying "sent" while every mail is dropped until midnight UTC.', 'Branch on error.name === "daily_quota_exceeded" / "monthly_quota_exceeded" or error.statusCode === 429 → fall back to a second provider for one attempt, and show an honest failure otherwise.', {}));
+      }
+    }
+
+    // ---- MPG308 Supabase auth email on the built-in SMTP ----
+    var authRe = /supabase\s*\.\s*auth\s*\.\s*(signUp|signInWithOtp|resetPasswordForEmail|resend|magiclink|verifyOtp)\s*\(/i;
+    if (authRe.test(src)) {
+      if (/custom\s+smtp|smtp\.resend\.com|smtp_host|SMTP Settings/i.test(src)) {
+        findings.push(pass('PASS-SMTP', 'Supabase Auth SMTP is noted as custom', 'The code records that Auth mail leaves through custom SMTP.', {}));
+      } else {
+        var i308 = src.search(authRe);
+        findings.push(finding('MPG308', 'high', 'Supabase Auth email is still on the built-in mailer', 'Confirmation, magic-link and password-reset mail does not go through Resend until custom SMTP is enabled: Supabase\'s built-in sender is rate limited to a few per hour and mainly delivers to project team addresses. "My test worked, the first customer never got it."', 'Supabase Dashboard → Authentication → SMTP Settings → custom SMTP (host smtp.resend.com, port 465, user "resend", password = your Resend API key). Also set the production Site URL / Redirect URL and test with a Gmail/Outlook address that is not a team member.', { line: findLine(src, i308), evidence: [trimEvidence(lines[findLine(src, i308) - 1])] }));
+      }
+    }
+
+    // ---- MPG309 honeypot field names ----
+    var honeypotRe = /\bname\s*=\s*\{\s*["'](website|url|email2|company)["']\s*\}|name\s*=\s*["'](website|url|email2)["']/i;
+    if (honeypotRe.test(src)) {
+      var hm = src.match(honeypotRe);
+      var hi = src.search(honeypotRe);
+      findings.push(finding('MPG309', 'medium', 'Honeypot field ' + (hm[2] || hm[1] || 'website') + ' is one browsers autofill', 'Password managers and autofill fill "website" and "url" fields on a signup form — the bot check then silently drops a real person.', 'Rename it to something autofill will not touch (e.g. "nickname_confirm" or a timestamp field) or drop the honeypot in favour of a provider-side check.', { line: findLine(src, hi), evidence: [trimEvidence(lines[findLine(src, hi) - 1])] }));
+    }
+
+    // ---- MPG310 bounce / complaint handling ----
+    if (hasSend) {
+      if (/bounced|bounce|complain|suppress/i.test(src)) {
+        findings.push(pass('PASS-BOUNCE', 'Bounce / complaint handling is mentioned', 'email.bounced / email.complained or a suppression list is read here.', {}));
+      } else {
+        findings.push(finding('MPG310', 'medium', 'No bounce or complaint handling in this file', 'Nothing here reads email.bounced / email.complained or a denial/suppression list — a hard-bounced address is suppressed by the provider and every later send fails silently.', 'Add the provider webhook for email.bounced / email.complained and mark the address in your own table before the next send.', {}));
+      }
+    }
+
+    // ---- MPG311 direct SMTP ports ----
+    var smtpRe = /port\s*:\s*(465|587)\b/i;
+    if (smtpRe.test(src) && /createTransport|nodemailer|smtplib|SMTP\s*\(/i.test(src)) {
+      var i311 = src.search(smtpRe);
+      findings.push(finding('MPG311', 'high', 'Direct SMTP on port ' + src.match(smtpRe)[1], 'Serverless platforms commonly block outbound SMTP (a Vercel report: port 25 blocked, 465/587 connections time out). The send fails after the response is already returned.', 'Use the provider\'s HTTP API (Resend, SendGrid, Postmark) from serverless — or run the SMTP client on a host that allows those ports.', { line: findLine(src, i311), evidence: [trimEvidence(lines[findLine(src, i311) - 1])] }));
+    }
+
+    // ---- MPG313 hardcoded API key ----
+    var keyRe = /\bre_[A-Za-z0-9_]{20,}\b/;
+    if (keyRe.test(src)) {
+      var i313 = src.search(keyRe);
+      findings.push(finding('MPG313', 'critical', 'Hardcoded API key in source (re_…)', 'A Resend API key literal is committed in code. Anyone who reads the repo can send mail as your domain.', 'Rotate the key in the Resend dashboard, then read it from process.env.RESEND_API_KEY (or the platform\'s secret store).', { line: findLine(src, i313), evidence: ['re_… (' + (src.match(keyRe)[0].length) + ' chars) on line ' + findLine(src, i313)] }));
+    }
+
+    // ---- MPG316 response .ok never checked ----
+    var resRe = /(?:const|let|var)\s+([A-Za-z_$][\w$]*)\s*=\s*await\s+[\w.$]+\s*(?:<[^>]*>)?\s*\(/g, rm;
+    var resMs = [];
+    while ((rm = resRe.exec(src))) resMs.push({ name: rm[1], idx: rm.index });
+    for (var ri = 0; ri < resMs.length; ri++) {
+      var rv = resMs[ri].name;
+      if (rv === 'resend' || rv === 'supabase' || rv === 'client' || rv === 'data') continue;
+      var okRe = new RegExp('\\b' + rv.replace(/\$/g, '\\$') + '\\.(ok|status)\\b');
+      if (!okRe.test(src) && !new RegExp('\\b' + rv.replace(/\$/g, '\\$') + '\\.ok\\b').test(src)) {
+        var rln = findLine(src, resMs[ri].idx);
+        findings.push(finding('MPG316', 'medium', '`' + rv + '` — the response\'s .ok / .status is never read', 'A response object is awaited and its body is used without checking ' + rv + '.ok — a 4xx/5xx answer still falls through to the success branch.', 'const ' + rv + ' = await …; if (!' + rv + '.ok) { show an error } — or destructure the JSON and check an explicit success field from the server.', { line: rln, evidence: [trimEvidence(lines[rln - 1])] }));
+        break;
+      }
+    }
+    if (resMs.length && !findings.some(function (f) { return f.code === 'MPG316'; })) {
+      findings.push(pass('PASS-RESOK', 'Response .ok is checked', 'The awaited response is checked before success.', {}));
+    }
+
+    // ---- MPG317 success state set before the send completes ----
+    var successRe = /(?:setDone|setSent|setSuccess|setStatus|setMessage|showToast|toast)\s*\([^)]*(?:true|sent|inbox|confirmation|success)/i;
+    var successMatch = src.match(successRe);
+    if (successMatch && sendIdxs.length && src.search(successRe) < sendIdxs[0]) {
+      var i317 = src.search(successRe);
+      findings.push(finding('MPG317', 'high', 'Success state is set before the send finishes', 'The UI is told the email was sent before the awaited send returns — a 429 or an unverified domain still shows "Check your inbox".', 'Set the success state only after the awaited send returns without error (2xx or { data, error: null }).', { line: findLine(src, i317), evidence: [trimEvidence(lines[findLine(src, i317) - 1])] }));
+    }
+
+    // ---- From on a proper domain → pass ----
+    if (hasSend && !findings.some(function (f) { return f.code === 'MPG301' || f.code === 'MPG302' || f.code === 'MPG303'; })) {
+      var fromM = src.match(/from\s*[:=]\s*['"]([^'"]+)['"]/i);
+      if (fromM) findings.push(pass('PASS-FROM', 'From is your own domain: ' + trimEvidence(fromM[1]), 'Not a test sender, not a free-mail address, not the visitor\'s address.', {}));
+    }
+
+    var out = scoreBlock(findings, 'code');
+    out.ok = true;
+    out.language = detectLanguage(src);
+    out.lines = lines.length;
+    out.sends = sendCount;
+    return out;
+  }
+
+  /* =====================================================================
+   * 4 · SAMPLES (one click)
+   * ===================================================================== */
+
+  var VULN_DNS = [
+    '; DNS panel / dig output for example.com (pasted 2026-12-26)',
+    'example.com.                   300 IN TXT "v=spf1 include:_spf.google.com include:sendgrid.net include:mailgun.org include:zoho.com include:spf.protection.outlook.com include:amazonses.com include:_spf.mail.hostinger.com include:spf.mandrillapp.com include:spf.mtasv.net include:shipping.example.net include:servers.mcsv.net ~all"',
+    'example.com.                   300 IN TXT "v=spf1 include:sendgrid.net ~all"',
+    'example.com.                   300 IN TXT "google-site-verification=abc123"',
+    'resend._domainkey.example.com. 300 IN TXT "v=DKIM1; k=rsa; p="',
+    '_dmarc.example.com.            300 IN TXT "v=DMARC1; p=none"'
+  ].join('\n');
+
+  var HARD_DNS = [
+    '; DNS panel / dig output for example.com (pasted 2026-12-26)',
+    'example.com.                   300 IN TXT "v=spf1 include:_spf.google.com include:amazonses.com -all"',
+    'resend._domainkey.example.com. 300 IN TXT "v=DKIM1; k=rsa; p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA3f7mQ5k1l0pXQo7Vn4o5e8vY2xQ0m6n1k5rQ0k9m2pXjYw3vG2q8Tt7b1a0s9nQ4xL3rR8yV7z7w6d5c4b3a2z1y0x9w8v7u6t5s4r3q2p1o0n9m8l7k6j5i4h3g2f1e0d9c8b7a6z5y4x3w2v1u0t9s8r7q6p5o4n3m2l1k0j9i8h7g6f5e4d3c2b1a0"',
+    '_dmarc.example.com.            300 IN TXT "v=DMARC1; p=quarantine; rua=mailto:dmarc@example.com; adkim=s; aspf=s"'
+  ].join('\n');
+
+  var VULN_HEADERS = [
+    'Delivered-To: founder@gmail.com',
+    'Received: from mail-sor-f41.google.com (mail-sor-f41.google.com. [209.85.220.41])',
+    '        by mx.google.com with SMTPS id d9443c01a7336-2f6b4c8b1f0so1234567',
+    '        for <founder@gmail.com> (Google Transport Security);',
+    '        Sat, 26 Dec 2026 00:12:05 -0800 (PST)',
+    'Authentication-Results: mx.google.com;',
+    '       dkim=fail header.i=@example.com header.s=resend header.b=Xk9Q2;',
+    '       spf=permerror (google.com: domain of hello@gmail.com does not designate 203.0.113.10 as permitted sender) smtp.mailfrom=hello@gmail.com;',
+    '       dmarc=fail (p=NONE sp=NONE dis=NONE) header.from=onboarding.resend.dev',
+    'From: Signup <onboarding@resend.dev>',
+    'To: founder@gmail.com',
+    'Return-Path: <hello@gmail.com>',
+    'Subject: Your confirmation link',
+    'MIME-Version: 1.0',
+    'Content-Type: text/plain; charset="UTF-8"',
+    '',
+    'Confirm your account: https://example.com/auth/confirm?token=abc'
+  ].join('\n');
+
+  var HARD_HEADERS = [
+    'Delivered-To: founder@gmail.com',
+    'Received: from smtp.resend.com (smtp.resend.com. [203.0.113.10])',
+    '        by mx.google.com with ESMTPS id d9443c01a7336-2f6b4c8b1f0so7654321',
+    '        for <founder@gmail.com> (Google Transport Security);',
+    '        Sat, 26 Dec 2026 00:12:05 -0800 (PST)',
+    'Authentication-Results: mx.google.com;',
+    '       dkim=pass header.i=@example.com header.s=resend header.d=example.com header.b=Q7xLm;',
+    '       spf=pass (google.com: domain of bounce@send.example.com designates 203.0.113.10 as permitted sender) smtp.mailfrom=bounce@send.example.com;',
+    '       dmarc=pass (p=QUARANTINE sp=QUARANTINE dis=NONE) header.from=example.com',
+    'From: Example Shop <hello@example.com>',
+    'To: founder@gmail.com',
+    'Return-Path: <bounce@send.example.com>',
+    'Subject: Your confirmation link',
+    'MIME-Version: 1.0',
+    'Content-Type: text/plain; charset="UTF-8"',
+    '',
+    'Confirm your account: https://example.com/auth/confirm?token=abc'
+  ].join('\n');
+
+  var VULN_CODE = [
+    '// app/signup/page.tsx — client form',
+    'async function onSubmit(email: string) {',
+    '  setMessage("Check your inbox — we sent a confirmation link.");',
+    '  const res = await api.post("/api/signup", { email });',
+    '  setDone(true);',
+    '}',
+    '',
+    '// app/api/signup/route.ts',
+    'import { Resend } from "resend";',
+    'import { createClient } from "@supabase/supabase-js";',
+    '',
+    'const resend = new Resend(process.env.RESEND_API_KEY!);',
+    'const supabase = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!);',
+    '',
+    'export async function POST(req: Request) {',
+    '  const { email, password } = await req.json();',
+    '',
+    '  try {',
+    '    // fire-and-forget: nobody reads the result',
+    '    resend.emails.send({',
+    '      from: "onboarding@resend.dev",',
+    '      to: email,',
+    '      subject: "Welcome",',
+    '      text: "Thanks for signing up!",',
+    '    });',
+    '',
+    '    await supabase.auth.signUp({ email, password });',
+    '    return Response.json({ ok: true, message: "Thanks for signing up!" });',
+    '  } catch (err) {',
+    '    console.error(err);',
+    '    return Response.json({ ok: true });',
+    '  }',
+    '}'
+  ].join('\n');
+
+  var HARD_CODE = [
+    '// app/api/signup/route.ts',
+    'import { Resend } from "resend";',
+    'import { createClient } from "@supabase/supabase-js";',
+    '',
+    'const resend = new Resend(process.env.RESEND_API_KEY!);',
+    'const supabase = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!);',
+    '',
+    'export async function POST(req: Request) {',
+    '  const { email, password } = await req.json();',
+    '',
+    '  // Supabase Auth → custom SMTP is enabled in Dashboard → Authentication → SMTP Settings',
+    '  // (host smtp.resend.com, port 465, user "resend", pass = API key) so confirm / reset mail',
+    '  // no longer uses the built-in mailer (a few per hour, team members only).',
+    '  const { error: signUpError } = await supabase.auth.signUp({ email, password });',
+    '  if (signUpError) return Response.json({ ok: false, error: signUpError.message }, { status: 400 });',
+    '',
+    '  // Resend returns { data, error } and does NOT throw — check error explicitly.',
+    '  const { data, error } = await resend.emails.send({',
+    '    from: "Example Shop <hello@mg.example.com>",',
+    '    to: email,',
+    '    subject: "Welcome",',
+    '    text: "Thanks for signing up!",',
+    '  });',
+    '',
+    '  if (error) {',
+    '    const quotaHit = error.name === "daily_quota_exceeded" || error.name === "monthly_quota_exceeded" || error.statusCode === 429;',
+    '    if (quotaHit) {',
+    '      // over quota: no queue, no retry from Resend → fall back to a second provider, one attempt',
+    '      const backup = await sendViaBackupProvider({ to: email, from: "hello@mg.example.com", subject: "Welcome", text: "Thanks for signing up!" });',
+    '      if (!backup.ok) return Response.json({ ok: false, error: "email_not_sent" }, { status: 503 });',
+    '    } else {',
+    '      return Response.json({ ok: false, error: error.message }, { status: 502 });',
+    '    }',
+    '  }',
+    '',
+    '  // Resend webhooks email.sent / email.bounced / email.complained update email_status',
+    '  // and add a hard-bounced address to the suppression list.',
+    '  return Response.json({ ok: true, id: data && data.id });',
+    '}'
+  ].join('\n');
+
+  var SAFE_WRAPPER = {
+    ts: [
+      '// app/api/send/route.ts — check the returned error, branch on 429, fall back once',
+      'import { Resend } from "resend";',
+      'const resend = new Resend(process.env.RESEND_API_KEY!);',
+      '',
+      'export async function POST(req: Request) {',
+      '  const { to, subject, text } = await req.json();',
+      '',
+      '  const { data, error } = await resend.emails.send({',
+      '    from: "Example Shop <hello@mg.example.com>",',
+      '    to,',
+      '    replyTo: "support@example.com",',
+      '    subject,',
+      '    text,',
+      '  });',
+      '',
+      '  if (error) {',
+      '    const quotaHit = error.name === "daily_quota_exceeded"',
+      '      || error.name === "monthly_quota_exceeded"',
+      '      || error.statusCode === 429;',
+      '    if (quotaHit) {',
+      '      const backup = await sendViaBackupProvider({ to, subject, text });',
+      '      if (!backup.ok) return Response.json({ ok: false, error: "email_not_sent" }, { status: 503 });',
+      '      return Response.json({ ok: true, via: "backup" });',
+      '    }',
+      '    console.error("resend error", error.name, error.message);',
+      '    return Response.json({ ok: false, error: error.name }, { status: 502 });',
+      '  }',
+      '',
+      '  // show success only after this line; Resend webhooks email.bounced / email.complained',
+      '  // feed the suppression list so a hard-bounced address is not retried silently',
+      '  return Response.json({ ok: true, id: data && data.id });',
+      '}'
+    ].join('\n'),
+    py: [
+      '# send_mail.py — the Python SDK returns the error inside the response dict; read it.',
+      'import os',
+      'import resend',
+      '',
+      'resend.api_key = os.environ["RESEND_API_KEY"]',
+      '',
+      'def send_email(to: str, subject: str, text: str) -> bool:',
+      '    try:',
+      '        res = resend.Emails.send({',
+      '            "from": "Example Shop <hello@mg.example.com>",',
+      '            "to": to,',
+      '            "subject": subject,',
+      '            "text": text,',
+      '        })',
+      '    except Exception as exc:            # transport / network errors',
+      '        print("mail transport error", exc)',
+      '        return False',
+      '    err = res.get("error") if isinstance(res, dict) else None   # the SDK does not raise',
+      '    if err:',
+      '        name = str(err.get("name", ""))',
+      '        if name in ("daily_quota_exceeded", "monthly_quota_exceeded") or err.get("statusCode") == 429:',
+      '            return send_via_backup_provider(to, subject, text)   # second provider, one attempt',
+      '        print("mail api error", name, err.get("message"))',
+      '        return False',
+      '    # email.bounced / email.complained arrive by webhook and update email_status',
+      '    return True   # show success only when this returns True'
+    ].join('\n'),
+    dns: [
+      '; ONE v=spf1 record per domain — merge include: into it, never add a second TXT line',
+      'example.com.                   300 IN TXT "v=spf1 include:_spf.google.com include:amazonses.com -all"',
+      '',
+      '; DKIM selector record from the provider dashboard (TXT with a non-empty p=, or the CNAME form)',
+      'resend._domainkey.example.com. 300 IN TXT "v=DKIM1; k=rsa; p=<base64 public key>"',
+      '',
+      '; DMARC: start with p=none + rua= to read reports, then move to quarantine and reject',
+      '_dmarc.example.com.            300 IN TXT "v=DMARC1; p=quarantine; rua=mailto:dmarc@example.com; adkim=s; aspf=s"'
+    ].join('\n')
+  };
+
+  var SAMPLES = {
+    vulnerable: {
+      key: 'vulnerable',
+      label: 'Vulnerable example (silent failures)',
+      dns: VULN_DNS,
+      headers: VULN_HEADERS,
+      code: VULN_CODE
+    },
+    hardened: {
+      key: 'hardened',
+      label: 'Hardened example',
+      dns: HARD_DNS,
+      headers: HARD_HEADERS,
+      code: HARD_CODE
+    }
+  };
+
+  return {
+    VERSION: VERSION,
+    DATE: DATE,
+    SEV_LABEL: SEV_LABEL,
+    DNS_RULES: DNS_RULES,
+    HEADER_RULES: HEADER_RULES,
+    CODE_RULES: CODE_RULES,
+    SAMPLES: SAMPLES,
+    SAFE_WRAPPER: SAFE_WRAPPER,
+    gradeFor: gradeFor,
+    checkDns: checkDns,
+    checkHeaders: checkHeaders,
+    scanCode: scanCode,
+    detectLanguage: detectLanguage,
+    parseDnsText: parseDnsText
+  };
+});</script>
+<script>
+(function () {
+  'use strict';
+
+  var $ = function (id) { return document.getElementById(id); };
+  var K = window.MailPathGuard;
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c];
+    });
+  }
+
+  function el(tag, cls, text) {
+    var d = document.createElement(tag);
+    if (cls) d.className = cls;
+    if (text != null) d.textContent = text;
+    return d;
+  }
+
+  function renderVerdict(node, r) {
+    node.className = 'verdict ' + r.level;
+    node.innerHTML = '<div class="num">' + r.score + '<small>/ 100 · ' + esc(r.grade) + '</small></div>' +
+      '<div><h3>' + esc(r.verdict.title) + '</h3><p>' + esc(r.verdict.text) + '</p></div>';
+  }
+
+  function tile(k, val, note, cls, small) {
+    var d = document.createElement('div');
+    d.className = 'tile' + (cls ? ' ' + cls : '');
+    d.innerHTML = '<div class="k">' + esc(k) + '</div><div class="v' + (small ? ' small' : '') + '">' +
+      esc(val) + '</div><div class="n">' + esc(note || '') + '</div>';
+    return d;
+  }
+
+  function renderFindings(box, findings, filter) {
+    box.innerHTML = '';
+    var list = findings.filter(function (f) {
+      if (filter === 'all') return true;
+      if (filter === 'pass') return !!f.pass;
+      return f.sev === filter && !f.pass;
+    });
+    if (!list.length) { box.appendChild(el('p', 'empty', 'Nothing in this group.')); return; }
+    list.forEach(function (f) {
+      var d = document.createElement('div');
+      d.className = 'finding ' + (f.pass ? 'pass' : f.sev);
+      var chipCls = f.pass ? 'good' : f.sev === 'critical' ? 'crit' : f.sev === 'high' ? 'warn' : 'on';
+      var where = '';
+      if (f.line) where = '<span class="line">line ' + f.line + '</span>';
+      var head = '<div class="fh"><span class="chip ' + chipCls + '">' +
+        (f.pass ? 'pass' : K.SEV_LABEL[f.sev]) + '</span><span class="code">' + esc(f.code) + '</span>' +
+        where + '<span class="ft">' + esc(f.title) + '</span></div>';
+      var body = f.detail ? '<p>' + esc(f.detail) + '</p>' : '';
+      var fix = f.fix ? '<p class="fix"><b>Fix:</b> ' + esc(f.fix) + '</p>' : '';
+      var ev = '';
+      if (f.evidence && f.evidence.length) {
+        ev = '<ul class="ev">' + f.evidence.slice(0, 8).map(function (e) {
+          return '<li>' + esc(e) + '</li>';
+        }).join('') + '</ul>';
+      }
+      d.innerHTML = head + body + fix + ev;
+      box.appendChild(d);
+    });
+  }
+
+  /* ---------------- 1 · DNS ---------------- */
+  var dnsFilter = 'all', lastDns = null, dnsTimer = null;
+  function runDns() {
+    var text = $('dnsText').value;
+    if (!text.trim()) {
+      $('dnsResults').classList.add('hidden');
+      $('dnsStatus').textContent = 'Paste DNS records — or press a sample.';
+      lastDns = null;
+      return;
+    }
+    lastDns = K.checkDns(text);
+    $('dnsResults').classList.remove('hidden');
+    renderVerdict($('dnsVerdict'), lastDns);
+    var t = $('dnsTiles');
+    t.innerHTML = '';
+    t.appendChild(tile('Grade', lastDns.grade, 'score ' + lastDns.score + '/100', lastDns.level === 'crit' ? 'alert' : lastDns.level === 'warn' ? 'warnv' : 'goodv'));
+    t.appendChild(tile('SPF records', String(lastDns.stats.spf), lastDns.stats.records + ' record(s) read', lastDns.stats.spf > 1 ? 'alert' : lastDns.stats.spf === 1 ? 'goodv' : 'alert'));
+    t.appendChild(tile('Max lookups', String(lastDns.stats.lookups), 'SPF limit is 10', lastDns.stats.lookups >= 10 ? 'alert' : lastDns.stats.lookups >= 7 ? 'warnv' : 'goodv', true));
+    t.appendChild(tile('DKIM', String(lastDns.stats.dkim), 'selector records', lastDns.stats.dkim ? 'goodv' : 'warnv', true));
+    t.appendChild(tile('DMARC', String(lastDns.stats.dmarc), 'records', lastDns.stats.dmarc === 1 ? 'goodv' : 'warnv', true));
+    renderFindings($('dnsFindings'), lastDns.findings, dnsFilter);
+    var np = lastDns.counts.critical + lastDns.counts.high + lastDns.counts.medium + lastDns.counts.low;
+    $('dnsStatus').textContent = np + ' finding(s) · score ' + lastDns.score + '/100 · checked in this tab, ' + new Date().toLocaleTimeString();
+  }
+
+  /* ---------------- 2 · HEADERS ---------------- */
+  var hdrFilter = 'all', lastHdr = null, hdrTimer = null;
+  function runHdr() {
+    var text = $('hdrText').value;
+    if (!text.trim()) {
+      $('hdrResults').classList.add('hidden');
+      $('hdrStatus').textContent = 'Paste a Show original block — or press a sample.';
+      lastHdr = null;
+      return;
+    }
+    lastHdr = K.checkHeaders(text);
+    $('hdrResults').classList.remove('hidden');
+    renderVerdict($('hdrVerdict'), lastHdr);
+    var t = $('hdrTiles');
+    t.innerHTML = '';
+    t.appendChild(tile('Grade', lastHdr.grade, 'score ' + lastHdr.score + '/100', lastHdr.level === 'crit' ? 'alert' : lastHdr.level === 'warn' ? 'warnv' : 'goodv'));
+    t.appendChild(tile('SPF', String(lastHdr.stats.spf).toUpperCase(), 'envelope sender', lastHdr.stats.spf === 'pass' ? 'goodv' : 'alert', true));
+    t.appendChild(tile('DKIM', String(lastHdr.stats.dkim).toUpperCase(), 'signature', lastHdr.stats.dkim === 'pass' ? 'goodv' : 'alert', true));
+    t.appendChild(tile('DMARC', String(lastHdr.stats.dmarc).toUpperCase(), 'p=' + lastHdr.stats.policy, lastHdr.stats.dmarc === 'pass' ? 'goodv' : 'alert', true));
+    t.appendChild(tile('From', lastHdr.stats.fromDomain || '—', lastHdr.stats.from || '', '', true));
+    renderFindings($('hdrFindings'), lastHdr.findings, hdrFilter);
+    var np = lastHdr.counts.critical + lastHdr.counts.high + lastHdr.counts.medium + lastHdr.counts.low;
+    $('hdrStatus').textContent = np + ' finding(s) · score ' + lastHdr.score + '/100 · checked in this tab, ' + new Date().toLocaleTimeString();
+  }
+
+  /* ---------------- 3 · CODE ---------------- */
+  var codeFilter = 'all', lastCode = null, codeTimer = null;
+  function runCode() {
+    var text = $('codeText').value;
+    if (!text.trim()) {
+      $('codeResults').classList.add('hidden');
+      $('codeStatus').textContent = 'Paste code — or press a sample.';
+      lastCode = null;
+      return;
+    }
+    lastCode = K.scanCode(text);
+    $('codeResults').classList.remove('hidden');
+    renderVerdict($('codeVerdict'), lastCode);
+    var t = $('codeTiles');
+    t.innerHTML = '';
+    t.appendChild(tile('Grade', lastCode.grade, 'score ' + lastCode.score + '/100', lastCode.level === 'crit' ? 'alert' : lastCode.level === 'warn' ? 'warnv' : 'goodv'));
+    t.appendChild(tile('Critical', String(lastCode.counts.critical), 'unchecked error · no 429 branch', lastCode.counts.critical ? 'alert' : 'goodv'));
+    t.appendChild(tile('High', String(lastCode.counts.high), lastCode.counts.medium + ' warn · ' + lastCode.counts.low + ' low', lastCode.counts.high ? 'warnv' : 'goodv'));
+    t.appendChild(tile('Passed', String(lastCode.counts.pass), 'guarded patterns found', 'goodv'));
+    t.appendChild(tile('Language', lastCode.language, lastCode.lines + ' lines · ' + (lastCode.sends || 0) + ' send call(s)', '', true));
+    renderFindings($('codeFindings'), lastCode.findings, codeFilter);
+    var np = lastCode.counts.critical + lastCode.counts.high + lastCode.counts.medium + lastCode.counts.low;
+    $('codeStatus').textContent = np + ' finding(s) · score ' + lastCode.score + '/100 · checked in this tab, ' + new Date().toLocaleTimeString();
+  }
+
+  /* ---------------- 4 · wrapper / DNS snippet ---------------- */
+  var wrapTab = 'ts';
+  function renderWrapper() {
+    if (wrapTab === 'ts') $('wrapperOut').textContent = K.SAFE_WRAPPER.ts;
+    else if (wrapTab === 'py') $('wrapperOut').textContent = K.SAFE_WRAPPER.py;
+    else $('wrapperOut').textContent = K.SAFE_WRAPPER.dns;
+    $('wrapTs').classList.toggle('on', wrapTab === 'ts');
+    $('wrapPy').classList.toggle('on', wrapTab === 'py');
+    $('wrapDns').classList.toggle('on', wrapTab === 'dns');
+  }
+
+  /* ---------------- samples ---------------- */
+  function setSample(kind) {
+    var s = K.SAMPLES[kind];
+    if (!s) return;
+    $('dnsText').value = s.dns;
+    $('hdrText').value = s.headers;
+    $('codeText').value = s.code;
+    runDns(); runHdr(); runCode();
+    $('sampleStatus').textContent = (kind === 'vulnerable'
+      ? 'Vulnerable example loaded — DNS 5 · F, headers 5 · F, code 0 · F.'
+      : 'Hardened example loaded — every check passes (100 · A).') + ' Checked in this tab, ' + new Date().toLocaleTimeString();
+  }
+
+  function clearAll() {
+    $('dnsText').value = ''; $('hdrText').value = ''; $('codeText').value = '';
+    runDns(); runHdr(); runCode();
+    $('sampleStatus').textContent = 'Cleared. Paste your own records, headers and code — nothing is uploaded.';
+  }
+
+  /* ---------------- wiring ---------------- */
+  $('dnsText').addEventListener('input', function () { clearTimeout(dnsTimer); dnsTimer = setTimeout(runDns, 240); });
+  $('hdrText').addEventListener('input', function () { clearTimeout(hdrTimer); hdrTimer = setTimeout(runHdr, 240); });
+  $('codeText').addEventListener('input', function () { clearTimeout(codeTimer); codeTimer = setTimeout(runCode, 240); });
+
+  $('runDnsBtn').addEventListener('click', runDns);
+  $('runHdrBtn').addEventListener('click', runHdr);
+  $('runCodeBtn').addEventListener('click', runCode);
+  $('clearDns').addEventListener('click', function () { $('dnsText').value = ''; runDns(); $('dnsText').focus(); });
+  $('clearHdr').addEventListener('click', function () { $('hdrText').value = ''; runHdr(); $('hdrText').focus(); });
+  $('clearCode').addEventListener('click', function () { $('codeText').value = ''; runCode(); $('codeText').focus(); });
+  $('dnsSampleVuln').addEventListener('click', function () { $('dnsText').value = K.SAMPLES.vulnerable.dns; runDns(); });
+  $('dnsSampleHard').addEventListener('click', function () { $('dnsText').value = K.SAMPLES.hardened.dns; runDns(); });
+  $('hdrSampleVuln').addEventListener('click', function () { $('hdrText').value = K.SAMPLES.vulnerable.headers; runHdr(); });
+  $('hdrSampleHard').addEventListener('click', function () { $('hdrText').value = K.SAMPLES.hardened.headers; runHdr(); });
+  $('codeSampleVuln').addEventListener('click', function () { $('codeText').value = K.SAMPLES.vulnerable.code; runCode(); });
+  $('codeSampleHard').addEventListener('click', function () { $('codeText').value = K.SAMPLES.hardened.code; runCode(); });
+
+  $('loadVulnerable').addEventListener('click', function () { setSample('vulnerable'); });
+  $('loadHardened').addEventListener('click', function () { setSample('hardened'); });
+  $('clearAll').addEventListener('click', clearAll);
+
+  $('wrapTs').addEventListener('click', function () { wrapTab = 'ts'; renderWrapper(); });
+  $('wrapPy').addEventListener('click', function () { wrapTab = 'py'; renderWrapper(); });
+  $('wrapDns').addEventListener('click', function () { wrapTab = 'dns'; renderWrapper(); });
+
+  $('dnsFilters').addEventListener('click', function (e) {
+    var b = e.target.closest ? e.target.closest('button[data-filter]') : null;
+    if (!b) return;
+    dnsFilter = b.getAttribute('data-filter');
+    Array.prototype.forEach.call($('dnsFilters').querySelectorAll('button'), function (x) { x.classList.toggle('on', x === b); });
+    if (lastDns) renderFindings($('dnsFindings'), lastDns.findings, dnsFilter);
+  });
+  $('hdrFilters').addEventListener('click', function (e) {
+    var b = e.target.closest ? e.target.closest('button[data-filter]') : null;
+    if (!b) return;
+    hdrFilter = b.getAttribute('data-filter');
+    Array.prototype.forEach.call($('hdrFilters').querySelectorAll('button'), function (x) { x.classList.toggle('on', x === b); });
+    if (lastHdr) renderFindings($('hdrFindings'), lastHdr.findings, hdrFilter);
+  });
+  $('codeFilters').addEventListener('click', function (e) {
+    var b = e.target.closest ? e.target.closest('button[data-filter]') : null;
+    if (!b) return;
+    codeFilter = b.getAttribute('data-filter');
+    Array.prototype.forEach.call($('codeFilters').querySelectorAll('button'), function (x) { x.classList.toggle('on', x === b); });
+    if (lastCode) renderFindings($('codeFindings'), lastCode.findings, codeFilter);
+  });
+
+  function copy(text, btn) {
+    var done = function () {
+      var old = btn.textContent;
+      btn.textContent = 'Copied';
+      setTimeout(function () { btn.textContent = old; }, 1200);
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done, fallback);
+    } else fallback();
+    function fallback() {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); done(); } catch (err) { btn.textContent = 'Select the text above'; }
+      ta.remove();
+    }
+  }
+
+  $('copyWrapper').addEventListener('click', function () { copy($('wrapperOut').textContent, this); });
+
+  /* rules tables */
+  (function () {
+    function fill(id, rows) {
+      var tb = $(id);
+      if (!tb) return;
+      rows.forEach(function (r) {
+        var tr = document.createElement('tr');
+        tr.innerHTML = '<td>' + esc(r.id) + '</td><td>' + esc(r.scope) + '</td><td>' + esc(r.title) + '</td><td>' + esc(r.when) + '</td>';
+        tb.appendChild(tr);
+      });
+    }
+    fill('dnsRulesBody', K.DNS_RULES);
+    fill('hdrRulesBody', K.HEADER_RULES);
+    fill('codeRulesBody', K.CODE_RULES);
+  })();
+
+  $('verChip').textContent = 'v' + K.VERSION;
+
+  renderWrapper();
+
+  /* first paint: the vulnerable example so the page shows what it does */
+  setSample('vulnerable');
+})();
+</script>
+</body>
+</html>

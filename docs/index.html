@@ -531,6 +531,30 @@
         <p class="fine"><b>Free:</b> the code scan, the schema heuristics and the wrapper snippet, as often as you like. <b>$9 Pro pack:</b> not on sale yet — no checkout until the pack exists; the $49 VIP Pass includes every future pack. <a href="./sample-audit/">See real sample audit →</a> · <a href="https://buy.polar.sh/polar_cl_uj19FufkEqTIdU6AG1SDMXXKm59ZTCrKp4u80GQa6N" rel="noopener">$19 Diagnostic Kit (instant download) →</a></p>
       </article>
 
+<article class="tool" id="mail-path-guard">
+        <div class="tool-top">
+          <span class="cat">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16v12H4z"/><path d="M4 7l8 6 8-6"/></svg>
+            Email path silent failures
+          </span>
+          <span class="pill free">Free in browser</span>
+        </div>
+        <h3>mail-path-guard</h3>
+        <p class="tag">One domain, two SPF records — and the screen says “Thanks for signing up”.</p>
+        <p class="desc">Paste your <b>DNS records</b>, a Gmail <b>“Show original”</b> block and your <b>send code</b>: find two <code>v=spf1</code> records (permerror), SPF lookups over 10, a missing or revoked DKIM key, DMARC <code>p=none</code>, <code>spf=permerror</code> / <code>dmarc=fail</code>, a DKIM <code>d=</code> that does not align with <code>From</code>, <code>onboarding@resend.dev</code>, an unchecked Resend <code>error</code>, a send without <code>await</code>, no 429 quota branch and Supabase’s built-in SMTP — scored <b>0–100 · A–F</b>, plus a safe send wrapper.</p>
+        <ul class="checks">
+          <li>14 DNS rules (MPG1xx): one <code>v=spf1</code> per domain, 10-lookup limit, <code>+all</code>/<code>?all</code>, DKIM <code>p=</code> empty, <code>_dmarc</code> <code>p=none</code>, <code>rua=</code>, <code>pct</code></li>
+          <li>12 header rules (MPG2xx): <code>spf=</code> / <code>dkim=</code> / <code>dmarc=</code> verdicts, <code>d=</code> vs <code>From</code> alignment, envelope sender, free-mail / test <code>From</code></li>
+          <li>14 code rules (MPG3xx): unchecked Resend <code>error</code>, missing <code>await</code>, <code>catch</code> returning <code>ok: true</code>, no 429 branch, Supabase built-in SMTP, hardcoded <code>re_</code> key</li>
+          <li>1-click <b>Vulnerable</b> / <b>Hardened</b> samples for all three boxes, TypeScript / Python wrapper, DNS snippet — 100% in-tab, 0 uploads</li>
+        </ul>
+        <div class="chips"><span>SPF</span><span>DKIM</span><span>DMARC</span><span>Gmail headers</span><span>Resend</span><span>Supabase SMTP</span></div>
+        <div class="actions">
+          <a class="btn primary" href="./mail-path-guard/">Open free tool <span class="arr">→</span></a>
+        </div>
+        <p class="fine"><b>Free:</b> the DNS parser, the header parser and the code scan, as often as you like. <b>$9 Pro pack:</b> not on sale yet — no checkout until the pack exists; the $49 VIP Pass includes every future pack. <a href="./sample-audit/">See real sample audit →</a> · <a href="https://buy.polar.sh/polar_cl_uj19FufkEqTIdU6AG1SDMXXKm59ZTCrKp4u80GQa6N" rel="noopener">$19 Diagnostic Kit (instant download) →</a></p>
+      </article>
+
 <article class="tool" id="local-outreach-queue">
         <div class="tool-top">
           <span class="cat">
