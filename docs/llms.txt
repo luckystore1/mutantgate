@@ -5,7 +5,8 @@
 Hub: https://luckystore1.github.io/mutantgate/
 Pricing (plain text): https://luckystore1.github.io/mutantgate/pricing.md
 Freebies (comments → copy/download): https://luckystore1.github.io/mutantgate/freebies/
-Last updated: 2026-12-26 (KST)
+Sitemap: https://luckystore1.github.io/mutantgate/sitemap.xml
+Last updated: 2026-12-27 (KST)
 
 ## Narrative 1 — Ship-safe: the failures that cost money
 
@@ -15,6 +16,7 @@ Last updated: 2026-12-26 (KST)
 - [session-burn-audit](https://luckystore1.github.io/mutantgate/session-burn-audit/): Claude Code or Codex CLI session .jsonl logs — six token-waste patterns priced in dollars at 2026-12-16 list prices. Free: any number of logs in the tab. $9 Pro: session_burn_audit.py CLI over a log directory, --ci gate on wasted dollars, PreToolUse hook.
 - [local-outreach-queue](https://luckystore1.github.io/mutantgate/local-outreach-queue/): customer CSV / JSON → E.164, one-at-a-time WhatsApp or email queue with follow-ups kept in the browser. Free: up to 25 contacts. $9 Pro: local-outreach-cli on the whole file, .xlsx read directly, 5,000-row campaigns, follow-up report.
 - [review-loop-guard](https://luckystore1.github.io/mutantgate/review-loop-guard/): .coderabbit.yaml, .greptile/config.json or gh pr view JSON — review rounds vs the 3-round cap, estimated per-review bill at 2026-12-23 list prices, 22 checks for pause caps, drafts, path filters, autoReview push and nitpick noise, plus a paste-ready 3-round-cap snippet. Free in the browser; $9 Pro pack not on sale yet (the $49 VIP pass includes every future pack).
+- [sample-audit](https://luckystore1.github.io/mutantgate/sample-audit/): a read-only 1-page sample diagnostic report — acoustid/acoustid-server PR #191 and its 13-line .coderabbit.yaml through the 22-rule review-loop-guard engine (score 16/100 D; 12 review-bot rounds in 4.9 h; estimated $12–$36). The $19 Diagnostic Kit uses this report format.
 
 ## Narrative 2 — AI lifecycle & arena
 
@@ -38,6 +40,7 @@ Last updated: 2026-12-26 (KST)
 - Pro pack: $9 one-time per tool — webhook-guard, migration-guard, reconcile-lite, session-burn-audit, local-outreach-queue, agent-kin, ai-memorial. (review-loop-guard's $9 Pro pack is not on sale yet; its checker is free.)
 - agent-lineage: free 2 generations · 5 nodes; Branch Entry $9 (5 generations · 24 nodes); Founder Clan Crest $49 (included in the VIP pass).
 - ai-colosseum: free Season 0 entry; Early Patron $9 (first 50); Founding Sponsor $49 (first 10, included in the VIP pass).
+- Diagnostic Kit: $19 one-time digital download — MutantGate Diagnostic Kit (1-Time), mutantgate-diagnostic-kit-1.0.0.zip (20,879 bytes, 7 files: 1-page report template + example, 60-point checklist, 11 minimal fix diffs, agent audit prompt, verification checklist). Sample format: https://luckystore1.github.io/mutantgate/sample-audit/ — checkout: https://buy.polar.sh/polar_cl_uj19FufkEqTIdU6AG1SDMXXKm59ZTCrKp4uK80GQa6N
 - AI Lifecycle & Tools VIP Pass: $49 one-time — ai-lifecycle-vip-1.1.0.zip, 262,584 bytes (256.4 KB), 24 files, 8 Pro packs including agent-lineage Pro (byte-identical to the $9 pack), MULTI_AGENT_GOVERNANCE.md, VIP_SANCTUARY_TEMPLATE.md, verify.py + SHA256SUMS (23 listed files), plus a Royal Floor R-slot in ai-memorial issued by hand with the order number. 8 packs bought separately = $72. Every future pack included. Card or Link via Polar; 49 USDC on Solana on the ai-memorial and agent-lineage pages.
 
 ## Measured, not projected
