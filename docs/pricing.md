@@ -4,7 +4,7 @@
 
 - Hub: https://luckystore1.github.io/mutantgate/
 - Plain-text pricing (this file): https://luckystore1.github.io/mutantgate/pricing.md
-- Last updated: 2026-12-25 (KST)
+- Last updated: 2026-12-26 (KST)
 
 ## Free — in the browser ($0)
 
