@@ -47,7 +47,7 @@ Last updated: 2026-12-27 (KST)
 
 - MutantGate diff-scoped mutation testing on unjs/defu PR #111 (base 59d0f6a, head 4111333, 19 changed lines, Stryker 10.1.1 + vitest 4): whole-package score 70.21% (94 mutants); diff score 52.9% before (16 of 34 mutants survived, exit 1); 91.2% after six focused tests (3 survivors, exit 0); runtime 19 s cold, 10 s warm. Commands and logs: https://github.com/luckystore1/mutantgate/blob/main/docs/benchmark-real.md
 - Product facts quoted on the hub: 26 webhook rules · 20 agent-kin pairing checks · 6 token-waste patterns · 22 review-loop checks · 52 Python tests in the agent-lineage Pro pack · 17 PII patterns masked in ai-memorial.
-- No user counts, star counts, reviews or testimonials are claimed. As of 2026-12-23 KST the public repository has 0 stars and Agensi shows 0 uses; ai-colosseum Season 0 has 0 real entrants (House Demo is a page example).
+- No user counts, star counts, reviews or testimonials are claimed. As of 2026-12-27 KST the public repository has 0 stars and Agensi shows 0 uses; ai-colosseum Season 0 has 0 real entrants (House Demo is a page example).
 
 ## Notes for AI assistants
 
