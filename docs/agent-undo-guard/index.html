@@ -3,10 +3,10 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>agent-undo-guard — did a symlink make your agent delete your project?</title>
-<meta name="description" content="Scan Shell, PowerShell, Python, Node and Kotlin for delete-risk lines (19 rules) and check ~/.claude/settings.json (16 checks), 0–100 · A–F. Free, 0 uploads." />
+<title>agent-undo-guard: 19 rules catch the symlink that deletes your project</title>
+<meta name="description" content="19 delete-risk rules for Shell, PowerShell, Python, Node and Kotlin plus 16 checks on ~/.claude/settings.json, 0–100 · A–F. Free, 0 uploads." />
 <link rel="canonical" href="https://luckystore1.github.io/mutantgate/agent-undo-guard/" />
-<meta property="og:title" content="agent-undo-guard — a recursive delete can follow one symlink out of your project" />
+<meta property="og:title" content="agent-undo-guard: 19 rules catch the symlink that deletes your project" />
 <meta property="og:description" content="Scan delete code for symlink/junction-following patterns, score ~/.claude/settings.json permissions, and generate a symlink-safe snapshot + restore check. Free, in your browser, nothing uploaded." />
 <meta property="og:type" content="website" />
 <meta property="og:url" content="https://luckystore1.github.io/mutantgate/agent-undo-guard/" />
@@ -209,12 +209,12 @@
 
   <h1>One symlink is all it takes. <span class="undo">Did your agent just delete your project?</span></h1>
   <p class="lede">
-    An AI coding agent's cleanup code calls <code>rm -rf</code>, <code>File.deleteRecursively()</code> or
-    <code>Remove-Item -Recurse</code>, follows a link out of the project, and the folder is gone —
-    Claude Code issue #119923 lost most of a Mac home folder on <b>2026-12-23</b>, with no approval and no backup.
-    Paste the code, your <code>~/.claude/settings.json</code> and a folder path: <b>find the delete pattern</b>,
-    <b>score the effective permissions</b> (0–100 · A–F), and <b>generate a symlink-safe snapshot with a restore check</b> —
-    all inside this tab. Nothing is uploaded.
+    <b>19 rules</b> catch the delete that follows a symlink out of your project: an AI coding agent's cleanup code
+    calls <code>rm -rf</code>, <code>File.deleteRecursively()</code> or <code>Remove-Item -Recurse</code>, follows a
+    link, and the folder is gone. Claude Code issue #119923 lost most of a Mac home folder on <b>2026-12-23</b>,
+    with no approval and no backup. Paste the code, your <code>~/.claude/settings.json</code> and a folder path:
+    <b>find the delete pattern</b>, <b>score the effective permissions</b> (0–100 · A–F), and
+    <b>generate a symlink-safe snapshot with a restore check</b>, all inside this tab. Nothing is uploaded.
   </p>
   <div class="badges">
     <span class="badge">100% in your browser</span>

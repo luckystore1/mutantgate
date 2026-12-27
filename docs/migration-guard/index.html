@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>migration-guard — catch the migration that takes production down</title>
-<meta name="description" content="Paste a Prisma, Drizzle or SQL migration: every statement classified CRITICAL, WARN or SAFE with the expand-and-contract replacement SQL. Free, 0 uploads." />
+<title>migration-guard: 19 rules catch the migration taking production down</title>
+<meta name="description" content="Paste a Prisma, Drizzle or SQL migration: 19 rules classify every statement CRITICAL, WARN or SAFE and give the expand-and-contract SQL. Free, 0 uploads." />
 <link rel="canonical" href="https://luckystore1.github.io/mutantgate/migration-guard/" />
 <style>
   :root{
@@ -135,16 +135,52 @@
   .vnext p{margin:0;font-size:12.5px;color:var(--muted);flex:1 1 260px;min-width:0;overflow-wrap:anywhere}
   .vnext p b{color:#c9d1d9;font-size:inherit}
 </style>
-<meta property="og:title" content="migration-guard — catch the migration that takes production down">
-<meta property="og:description" content="Paste a Prisma, Drizzle or SQL migration: every statement classified CRITICAL, WARN or SAFE with the expand-and-contract replacement SQL. Free, 0 uploads.">
+<meta property="og:title" content="migration-guard: 19 rules catch the migration taking production down">
+<meta property="og:description" content="Paste a Prisma, Drizzle or SQL migration: 19 rules classify every statement CRITICAL, WARN or SAFE and give the expand-and-contract SQL. Free, 0 uploads.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://luckystore1.github.io/mutantgate/migration-guard/">
 <meta property="og:image" content="https://luckystore1.github.io/mutantgate/og/migration-guard.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="migration-guard — catch the migration that takes production down">
+<meta property="og:image:alt" content="migration-guard: 19 rules catch the migration taking production down">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://luckystore1.github.io/mutantgate/og/migration-guard.png">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "migration-guard",
+  "url": "https://luckystore1.github.io/mutantgate/migration-guard/",
+  "description": "Prisma, Drizzle or SQL migrations classified CRITICAL / WARN / SAFE with expand-and-contract SQL. Free in the browser; $9 Pro pack adds CLI --ci, pre-commit hook and CI gate.",
+  "applicationCategory": "DeveloperApplication",
+  "operatingSystem": "Web browser",
+  "isAccessibleForFree": true,
+  "publisher": {
+    "@type": "Organization",
+    "name": "MutantGate",
+    "url": "https://luckystore1.github.io/mutantgate/"
+  },
+  "offers": [
+    {
+      "@type": "Offer",
+      "name": "Free in browser",
+      "price": "0",
+      "priceCurrency": "USD",
+      "availability": "https://schema.org/InStock",
+      "url": "https://luckystore1.github.io/mutantgate/migration-guard/"
+    },
+    {
+      "@type": "Offer",
+      "name": "migration-guard Pro pack (one-time, digital download)",
+      "price": "9",
+      "priceCurrency": "USD",
+      "availability": "https://schema.org/InStock",
+      "url": "https://buy.polar.sh/polar_cl_R9MzwixZlxejkeb1ElkwLPsi9qojM6fOu67fZ1rKev8"
+    }
+  ],
+  "disambiguatingDescription": "Independent open-source project, MIT-licensed. Not affiliated with, sponsored by or endorsed by Prisma, Drizzle, Postgres or MySQL."
+}
+</script>
 </head>
 <body>
 <div class="wrap">
@@ -156,12 +192,12 @@
   <h1>Your AI wrote a migration. This is the 10 seconds before it reaches production.</h1>
   <p class="lede">
     Paste the migration file, the <code>git diff</code>, the Prisma schema diff or the Drizzle schema.
-    migration-guard reads every statement and tells you which one drops a column the running deploy still
-    selects, renames a field at 02:00, adds <code>NOT NULL</code> to a table with rows, or edits a migration
-    that has already run — and gives you the expand-and-contract route that ships the same change without the outage.
+    migration-guard runs 19 rules on every statement and tells you which one drops a column the running deploy
+    still selects, renames a field at 02:00, adds <code>NOT NULL</code> to a table with rows, or edits a migration
+    that has already run, then gives you the expand-and-contract route that ships the same change without the outage.
   </p>
   <div class="badges">
-    <span class="badge">100% in your browser — nothing uploaded</span>
+    <span class="badge">100% in your browser · nothing uploaded</span>
     <span class="badge blue">No sign-up, no install</span>
     <span class="badge grey">MIT · works offline once loaded</span>
   </div>
@@ -202,7 +238,7 @@
 Ctrl / ⌘ + Enter checks immediately. Nothing leaves this tab."></textarea>
 
     <div class="row" style="margin-top:10px;justify-content:space-between">
-      <span class="empty" id="status">Not checked yet. Paste a migration — or press one of the samples above.</span>
+      <span class="empty" id="status">Not checked yet. Paste a migration, or press one of the samples above.</span>
       <span class="empty">Ctrl / ⌘ + Enter</span>
     </div>
   </div>

@@ -3,17 +3,17 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>webhook-guard — check your Stripe webhook before a forged event pays</title>
-<meta name="description" content="Paste a Stripe webhook handler, /success route or .env: is the signature verified on the raw body, can a URL mark an order paid, do retries credit twice?" />
+<title>webhook-guard: 26 rules catch a forged Stripe webhook before it pays</title>
+<meta name="description" content="Paste a Stripe webhook handler, /success route or .env: 26 rules check the raw-body signature, /success order spoofing and duplicate credits. Free, 0 uploads." />
 <link rel="canonical" href="https://luckystore1.github.io/mutantgate/webhook-guard/" />
-<meta property="og:title" content="webhook-guard — check your Stripe webhook before a forged event pays">
-<meta property="og:description" content="Paste a Stripe webhook handler, /success route or .env: is the signature verified on the raw body, can a URL mark an order paid, do retries credit twice?">
+<meta property="og:title" content="webhook-guard: 26 rules catch a forged Stripe webhook before it pays">
+<meta property="og:description" content="Paste a Stripe webhook handler, /success route or .env: 26 rules check the raw-body signature, /success order spoofing and duplicate credits. Free, 0 uploads.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://luckystore1.github.io/mutantgate/webhook-guard/">
 <meta property="og:image" content="https://luckystore1.github.io/mutantgate/og/webhook-guard.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="webhook-guard — check your Stripe webhook before a forged event pays for someone&#x27;s order">
+<meta property="og:image:alt" content="webhook-guard: 26 rules catch a forged Stripe webhook before it pays someone&#x27;s order">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://luckystore1.github.io/mutantgate/og/webhook-guard.png">
 <style>
@@ -145,6 +145,42 @@
   .split .f{color:var(--accent)}
   .split a{color:var(--blue);text-decoration:none;white-space:nowrap}
 </style>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "webhook-guard",
+  "url": "https://luckystore1.github.io/mutantgate/webhook-guard/",
+  "description": "26-rule webhook scanner for Stripe, Polar, Clerk and Svix handlers, success routes and env files. Free in the browser; $9 Pro pack adds CLI, pre-commit hook and CI gate.",
+  "applicationCategory": "DeveloperApplication",
+  "operatingSystem": "Web browser",
+  "isAccessibleForFree": true,
+  "publisher": {
+    "@type": "Organization",
+    "name": "MutantGate",
+    "url": "https://luckystore1.github.io/mutantgate/"
+  },
+  "offers": [
+    {
+      "@type": "Offer",
+      "name": "Free in browser",
+      "price": "0",
+      "priceCurrency": "USD",
+      "availability": "https://schema.org/InStock",
+      "url": "https://luckystore1.github.io/mutantgate/webhook-guard/"
+    },
+    {
+      "@type": "Offer",
+      "name": "webhook-guard Pro pack (one-time, digital download)",
+      "price": "9",
+      "priceCurrency": "USD",
+      "availability": "https://schema.org/InStock",
+      "url": "https://buy.polar.sh/polar_cl_F8R3zAWPukqsd6ZVeodc3o8JNpuCDPeuDmYH40FZFlY"
+    }
+  ],
+  "disambiguatingDescription": "Independent open-source project, MIT-licensed. Not affiliated with, sponsored by or endorsed by Stripe, Polar, Clerk or Svix."
+}
+</script>
 </head>
 <body>
 <div class="wrap">
@@ -155,15 +191,14 @@
 
   <h1>The money arrived. Your webhook never checked who sent the message.</h1>
   <p class="lede">
-    Stripe proves a webhook with one signature over the exact bytes it sent. Everything that goes wrong in a
-    vibe-coded checkout goes wrong right here: the body is parsed before it is checked (so the check can never
-    pass), the check is skipped because it always threw, <code>/success?payment=success</code> marks the order
-    paid, a retried event credits twice, and the test key from last week is still in <code>.env.production</code>.
-    Paste the handler, the success route or the env file — webhook-guard reads it in your browser and tells you
-    which of those is true, with the line and the fix.
+    Stripe proves a webhook with one signature over the exact bytes it sent. webhook-guard runs 26 rules on the
+    handler, the success route or the env file: is the body parsed before it is checked (so the check can never
+    pass), was the check skipped because it always threw, does <code>/success?payment=success</code> mark the order
+    paid, does a retried event credit twice, is last week's test key still in <code>.env.production</code>.
+    Paste it, and the page reads the file in your browser and tells you which of those is true, with the line and the fix.
   </p>
   <div class="badges">
-    <span class="badge">100% in your browser — nothing uploaded</span>
+    <span class="badge">100% in your browser · nothing uploaded</span>
     <span class="badge blue">No sign-up, no install</span>
     <span class="badge grey">MIT · works offline once loaded</span>
   </div>
@@ -171,7 +206,7 @@
   <p class="split">
     <b class="f">Free, in this tab:</b> paste one handler, a success route or an env file and read every finding,
     as often as you like, nothing uploaded. &nbsp;·&nbsp; <b>$9 once:</b> the same 26 rules as a CLI, a pre-commit
-    hook and a CI gate, plus five verified handlers to paste instead — so the unverified webhook is refused at the
+    hook and a CI gate, plus five verified handlers to paste instead, so the unverified webhook is refused at the
     commit, not found here by you.
     <a href="#pro">What the pack adds ↓</a>
   </p>
@@ -213,7 +248,7 @@ Ctrl / ⌘ + Enter checks immediately. Nothing leaves this tab."></textarea>
     <div class="files" id="fileList"></div>
 
     <div class="row" style="margin-top:10px;justify-content:space-between">
-      <span class="empty" id="status">Not checked yet. Paste a handler — or press one of the samples above.</span>
+      <span class="empty" id="status">Not checked yet. Paste a handler, or press one of the samples above.</span>
       <span class="empty">Ctrl / ⌘ + Enter</span>
     </div>
   </div>

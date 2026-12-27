@@ -3,11 +3,11 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>schema-contract-guard — HTTP 200 is not success for Claude 5.6 output</title>
-<meta name="description" content="Paste Anthropic SDK code and JSON Schema: find HTTP 200-only checks, no stop_reason tool_use gate, thin max_tokens headroom and schema_enforcement_failed gaps." />
+<title>schema-contract-guard: 22 rules catch HTTP 200 without stop_reason</title>
+<meta name="description" content="Paste Anthropic SDK code and JSON Schema: 13 code rules and 9 heuristics catch HTTP 200-only checks, no stop_reason gate and schema_enforcement_failed gaps." />
 <link rel="canonical" href="https://luckystore1.github.io/mutantgate/schema-contract-guard/" />
-<meta property="og:title" content="schema-contract-guard — Structured Outputs v2 (Claude Opus 5.6 / Sonnet 5.6) silent-failure checker" />
-<meta property="og:description" content="On Claude Opus 5.6 and Sonnet 5.6 a schema mismatch returns HTTP 200 with stop_reason schema_enforcement_failed — billed, stop_details null, no SDK retry. Scan your SDK code and schema in the browser. Free, nothing uploaded." />
+<meta property="og:title" content="schema-contract-guard: 22 rules catch HTTP 200 without stop_reason" />
+<meta property="og:description" content="On Claude Opus 5.6 and Sonnet 5.6 a schema mismatch returns HTTP 200 with stop_reason schema_enforcement_failed: billed, stop_details null, no SDK retry. Scan your SDK code and schema in the browser. Free, nothing uploaded." />
 <meta property="og:type" content="website" />
 <meta property="og:url" content="https://luckystore1.github.io/mutantgate/schema-contract-guard/" />
 <meta property="og:image" content="https://luckystore1.github.io/mutantgate/og/schema-contract-guard.png">
@@ -209,11 +209,11 @@
   <h1>HTTP 200 is not success anymore. <span class="accent">Does your structured output code check stop_reason?</span></h1>
   <p class="lede">
     On <b>2026-12-21</b> Anthropic changed Structured Outputs on <b>Claude Opus 5.6</b> and <b>Claude Sonnet 5.6</b>:
-    the API "no longer guarantees that a response matches your schema" — JSON outputs and strict tool use.
+    the API "no longer guarantees that a response matches your schema": JSON outputs and strict tool use.
     A response that can't match ends with the new stop reason <code>schema_enforcement_failed</code> and is still
     <b>HTTP 200, billed, <code>stop_details: null</code>, with no SDK retry</b>. Paste your Python or TypeScript
     Anthropic SDK code and your JSON Schema: <b>find the unguarded parse</b>, <b>check the schema heuristics</b>
-    (0–100 · A–F), and copy the <b>minimal safe wrapper</b> — all inside this tab. Nothing is uploaded.
+    (0–100 · A–F), and copy the <b>minimal safe wrapper</b>, all inside this tab. Nothing is uploaded.
   </p>
   <div class="badges">
     <span class="badge">100% in your browser</span>

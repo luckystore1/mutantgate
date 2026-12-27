@@ -177,7 +177,7 @@ beyond the license key, and never sends repository data anywhere.
 - Documentation: `https://github.com/luckystore1/mutantgate#readme`
 - Issues: `https://github.com/luckystore1/mutantgate/issues`
 - Pricing & licenses: `https://luckystore1.github.io/mutantgate/pricing.md` (live price list and Polar checkout links) · compare table: `https://luckystore1.github.io/mutantgate/#compare`
-- Security: `security@mutantgate.dev` (placeholder — replace before publishing)
+- Security: `mutantgate.hg@gmail.com` · hub: https://luckystore1.github.io/mutantgate/
 
 ---
 

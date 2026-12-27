@@ -3,11 +3,11 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>mail-path-guard — signup email failed? SPF, DKIM, DMARC, send code</title>
-<meta name="description" content="Paste DNS records, Gmail Show-original headers and your send code: find two SPF records, DMARC p=none, onboarding@resend.dev and unchecked Resend errors. Free." />
+<title>mail-path-guard: 40 rules find a signup email that failed silently</title>
+<meta name="description" content="Paste DNS records, Gmail Show-original headers and send code: 40 rules find two SPF records, DMARC p=none, onboarding@resend.dev, unchecked Resend errors. Free." />
 <link rel="canonical" href="https://luckystore1.github.io/mutantgate/mail-path-guard/" />
-<meta property="og:title" content="mail-path-guard — the signup email that failed silently: SPF / DKIM / DMARC / header / code checker" />
-<meta property="og:description" content="One domain, two SPF records, and a quota that's gone by noon. Find out whether your signup, reset or magic-link email is failing silently — DNS records, Gmail headers and the send code, checked in the browser. Free, nothing uploaded." />
+<meta property="og:title" content="mail-path-guard: 40 rules find a signup email that failed silently" />
+<meta property="og:description" content="One domain, two SPF records, and a quota that's gone by noon. Find out whether your signup, reset or magic-link email is failing silently. DNS records, Gmail headers and the send code, checked in the browser. Free, nothing uploaded." />
 <meta property="og:type" content="website" />
 <meta property="og:url" content="https://luckystore1.github.io/mutantgate/mail-path-guard/" />
 <meta property="og:image" content="https://luckystore1.github.io/mutantgate/og/mail-path-guard.png">
@@ -198,14 +198,14 @@
     <div><span class="chip" id="verChip">v1.0.0</span></div>
   </div>
 
-  <h1>The signup email failed silently. <span class="accent">Is it SPF, DKIM, DMARC — or the send code?</span></h1>
+  <h1>The signup email failed silently. <span class="accent">Is it SPF, DKIM, DMARC, or the send code?</span></h1>
   <p class="lede">
     A review of <b>484 AI-built apps</b> (2026-12-19) ranked email second among the five boring things that break live:
-    <b>“One domain, two SPF records, and a quota that's gone by noon”</b> — <code>v=spf1</code> is allowed once per domain,
+    <b>“One domain, two SPF records, and a quota that's gone by noon”</b>: <code>v=spf1</code> is allowed once per domain,
     providers add a second TXT record next to it (<b>permerror</b>), and when the free tier's 100/day is spent the API says
     <b>429</b> while the screen already says “Thanks for signing up!”. So paste three things: your <b>DNS records</b>,
     a Gmail <b>“Show original”</b> header block, and your <b>send code</b>. The page scores each one <b>0–100 · A–F</b>
-    and names the fix. All in this tab — nothing is uploaded.
+    and names the fix. All in this tab, nothing is uploaded.
   </p>
   <div class="badges">
     <span class="badge">100% in your browser</span>

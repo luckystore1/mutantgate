@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>reconcile-lite — match invoices to bank and Stripe exports in your tab</title>
-<meta name="description" content="Drop an invoice CSV and a bank or Stripe export: paid, partly paid, unpaid, combined and duplicate rows, plus a markdown report. In your browser, 0 uploads." />
+<title>reconcile-lite: sort invoices into 5 statuses from bank or Stripe CSV</title>
+<meta name="description" content="Drop an invoice CSV and a bank or Stripe export: 5 statuses (paid, partial, unpaid, overpaid, credit) plus duplicates and a markdown report. In-tab, 0 uploads." />
 <link rel="canonical" href="https://luckystore1.github.io/mutantgate/reconcile-lite/" />
 <style>
   :root{
@@ -127,16 +127,52 @@
   .vnext p{margin:0;font-size:12.5px;color:var(--muted);flex:1 1 260px;min-width:0;overflow-wrap:anywhere}
   .vnext p b{color:#c9d1d9;font-size:inherit}
 </style>
-<meta property="og:title" content="reconcile-lite — match invoices to bank and Stripe exports in your tab">
-<meta property="og:description" content="Drop an invoice CSV and a bank or Stripe export: paid, partly paid, unpaid, combined and duplicate rows, plus a markdown report. In your browser, 0 uploads.">
+<meta property="og:title" content="reconcile-lite: sort invoices into 5 statuses from bank or Stripe CSV">
+<meta property="og:description" content="Drop an invoice CSV and a bank or Stripe export: 5 statuses (paid, partial, unpaid, overpaid, credit) plus duplicates and a markdown report. In-tab, 0 uploads.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://luckystore1.github.io/mutantgate/reconcile-lite/">
 <meta property="og:image" content="https://luckystore1.github.io/mutantgate/og/reconcile-lite.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="reconcile-lite — match invoices to bank &amp; Stripe receipts in your browser">
+<meta property="og:image:alt" content="reconcile-lite: match invoices to bank &amp; Stripe receipts in your browser">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://luckystore1.github.io/mutantgate/og/reconcile-lite.png">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "reconcile-lite",
+  "url": "https://luckystore1.github.io/mutantgate/reconcile-lite/",
+  "description": "Invoice CSV against a bank or Stripe export: paid, partly paid, unpaid, combined, duplicate, plus a markdown report. Free in the browser; $9 Pro pack runs a whole folder of months.",
+  "applicationCategory": "DeveloperApplication",
+  "operatingSystem": "Web browser",
+  "isAccessibleForFree": true,
+  "publisher": {
+    "@type": "Organization",
+    "name": "MutantGate",
+    "url": "https://luckystore1.github.io/mutantgate/"
+  },
+  "offers": [
+    {
+      "@type": "Offer",
+      "name": "Free in browser",
+      "price": "0",
+      "priceCurrency": "USD",
+      "availability": "https://schema.org/InStock",
+      "url": "https://luckystore1.github.io/mutantgate/reconcile-lite/"
+    },
+    {
+      "@type": "Offer",
+      "name": "reconcile-lite Pro pack (one-time, digital download)",
+      "price": "9",
+      "priceCurrency": "USD",
+      "availability": "https://schema.org/InStock",
+      "url": "https://buy.polar.sh/polar_cl_frWXiH34lJSpMFysX11I9IX3Nay9HvxFoe0032jPBi9"
+    }
+  ],
+  "disambiguatingDescription": "Independent open-source project, MIT-licensed. Not affiliated with, sponsored by or endorsed by Stripe or Wise."
+}
+</script>
 </head>
 <body>
 <div class="wrap">
@@ -145,21 +181,21 @@
     <span>reconcile-lite <span class="kbd">v1.0</span></span>
   </div>
 
-  <h1>Month-end reconciliation in one pass — not one afternoon</h1>
+  <h1>Month-end reconciliation in one pass, not one afternoon</h1>
   <p class="lede">
-    Drop your invoice list and the matching bank or Stripe export. reconcile-lite tells you which invoices are
-    paid in full, partly paid, still unpaid, paid by several receipts together, or look like duplicates —
+    Drop your invoice list and the matching bank or Stripe export. reconcile-lite sorts every invoice into
+    5 statuses (paid, partial, unpaid, overpaid, credit) plus combined and duplicate flags,
     then writes the markdown your accountant actually asks for.
   </p>
   <div class="badges">
-    <span class="badge">100% in your browser — nothing uploaded</span>
+    <span class="badge">100% in your browser · nothing uploaded</span>
     <span class="badge blue">No sign-up, no install</span>
     <span class="badge grey">MIT · works offline once loaded</span>
   </div>
 
   <p class="split">
     <b class="f">Free, in this tab:</b> one month of invoices against one bank or Stripe export, as often as you
-    like, nothing uploaded. &nbsp;·&nbsp; <b>$9 once:</b> the same engine as a local CLI — a whole folder of
+    like, nothing uploaded. &nbsp;·&nbsp; <b>$9 once:</b> the same engine as a local CLI: a whole folder of
     months in one headless run, your own FX and withholding rules, the report written next to your books.
     <a href="#pro">What the pack adds ↓</a>
   </p>
