@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MutantGate Freebies — 댓글 남긴 자료, 전부 여기 있습니다 · Free archive</title>
-<meta name="description" content="댓글 약속 무료 체크리스트·템플릿(WEBHOOK·LINEAGE·REVIEW-LOOP·DOCKER)과 무료 진단기 6종(webhook-guard·review-loop-guard·agent-lineage·agent-undo-guard·schema-contract-guard·mail-path-guard). 복사·다운로드, 업로드 0, 가입 없음.">
+<meta name="description" content="댓글에서 약속한 무료 체크리스트·템플릿 4종(WEBHOOK·LINEAGE·REVIEW-LOOP·DOCKER)과 무료 진단기 6종. 복사·.md 다운로드, 업로드 0, 가입 없음.">
 <meta property="og:title" content="MutantGate Freebies — 댓글 남긴 자료, 전부 여기 있습니다">
 <meta property="og:description" content="무료 체크리스트 4종 · 무료 진단기 6종 · 업로드 0 · 가입 없음 — 댓글에서 약속한 MutantGate 무료 자료 아카이브.">
 <meta property="og:type" content="website">
@@ -61,6 +61,9 @@
   .privline{display:inline-block;margin:18px 0 0;padding:10px 14px;border:1px solid var(--border);background:rgba(18,23,34,.75);border-radius:10px;font-size:12.5px;color:var(--soft);line-height:1.55}
   .privline b{color:var(--text);font-weight:650}
   .privline span{color:var(--muted);font-size:11.5px}
+  .kithint{display:block;margin:16px 0 0;padding:10px 14px;border:1px solid var(--amber-bd);background:var(--amber-bg);border-radius:10px;font-size:13px;color:var(--soft);line-height:1.55;word-break:keep-all}
+  .kithint b{color:var(--amber-t);font-weight:650}
+  .kithint a{color:var(--text);font-weight:650;text-decoration:underline;text-underline-offset:2px}
   .btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:10px 15px;border-radius:10px;font-weight:650;font-size:14px;line-height:1.3;border:1px solid var(--border);background:#161d29;color:var(--text);transition:border-color .15s,background .15s;text-align:center;cursor:pointer}
   .btn:hover{text-decoration:none;border-color:var(--border2);background:#1c2434}
   .btn.primary{background:#238636;border-color:#2ea043;color:#fff}
@@ -103,7 +106,7 @@
   .fb-links .meta{font-family:var(--mono);font-size:11.5px;color:var(--dim)}
 
   /* value ladder */
-  .ladder{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+  .ladder{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
   .ladder>*{min-width:0}
   .tier{display:flex;flex-direction:column;background:var(--card);border:1px solid var(--border);border-radius:16px;padding:20px}
   .tier.vip{border-color:var(--amber-bd);background:linear-gradient(135deg,rgba(210,153,34,.10),rgba(18,23,34,.92) 58%)}
@@ -188,7 +191,7 @@
     <nav class="navlinks" aria-label="Primary">
       <a href="../">Hub</a>
       <a href="#archive">Archive</a>
-      <a class="hide-m" href="#ladder">Free → $9 → $49</a>
+      <a class="hide-m" href="#ladder">Free → $9 → $19 → $49</a>
       <a class="hide-m" href="#buildlog">Build log</a>
       <a class="hide-m" href="#glossary">Glossary</a>
       <a class="navcta" href="https://buy.polar.sh/polar_cl_4L1zh7f9WEzSYBeYH3XipK7QCfrBv8Cb5UEqO1GINho" rel="noopener">VIP $49</a>
@@ -206,8 +209,10 @@
     <p class="lede">Shorts · Reels · Threads 댓글에서 약속한 체크리스트와 템플릿을 한 페이지에 모았습니다. 복사하거나 <code>.md</code>로 내려받고, 진단기·빌더는 브라우저 탭 안에서 바로 돌려 보세요. <strong>가입 없음, 서버 업로드 0.</strong></p>
     <div class="cta">
       <a class="btn primary" href="#archive">무료 자료 보기 · Open the archive <span class="arr">→</span></a>
+      <a class="btn" href="../sample-audit/">샘플 진단 리포트 <span class="arr">→</span></a>
       <a class="btn" href="../">MutantGate Hub <span class="arr">→</span></a>
     </div>
+    <p class="kithint"><b>내 저장소는?</b> 1페이지 <a href="../sample-audit/">샘플 진단 리포트</a>로 형식을 먼저 보고, 같은 형식으로 점검하려면 <a href="https://buy.polar.sh/polar_cl_uj19FufkEqTIdU6AG1SDMXXKm59ZTCrKp4uK80GQa6N" rel="noopener"><b>$19 MutantGate Diagnostic Kit</b></a> — 7파일 · 60문항 · 즉시 다운로드.</p>
     <p class="privline"><b>제3자 제공 없음 · 업로드 0 · 문의/삭제: <a href="mailto:mutantgate.hg@gmail.com">mutantgate.hg@gmail.com</a></b><br><span>No third-party sharing · 0 server uploads · Contact / removal: mutantgate.hg@gmail.com</span></p>
     <div class="stats">
       <div class="stat green"><div class="v">4</div><div class="k">댓글 약속 무료 자료 · freebies</div></div>
@@ -567,8 +572,8 @@ docker run -p 127.0.0.1:5432:5432 postgres:16
   <div class="wrap">
     <div class="sec-head">
       <div>
-        <h2 id="ladder-h">3단 가치 사다리 · Free → $9 → $49 <span class="en">Honest ladder — no fake checkouts</span></h2>
-        <p class="sec-sub">무료는 브라우저 탭 안의 진단기·체크리스트 전체입니다(티저 아님). Pro는 같은 엔진을 저장소·CI에 붙이는 원타임 팩이고, VIP는 8팩과 향후 신규 팩을 한 번에 묶습니다. <span>Free is the complete check; Pro wires it into your repo; the VIP pass bundles every pack.</span></p>
+        <h2 id="ladder-h">4단 가치 사다리 · Free → $9 → $19 → $49 <span class="en">Honest ladder — no fake checkouts</span></h2>
+        <p class="sec-sub">무료는 브라우저 탭 안의 진단기·체크리스트 전체입니다(티저 아님). $9 Pro는 같은 엔진을 저장소·CI에 붙이는 원타임 팩, $19 Diagnostic Kit는 내 저장소 하나를 1페이지 형식으로 점검하는 자기진단 문서, VIP는 8팩과 향후 신규 팩을 한 번에 묶습니다. <span>Free is the complete check; $9 Pro wires it into your repo; $19 is the self-serve diagnostic kit; $49 VIP bundles every pack.</span></p>
       </div>
     </div>
 
@@ -607,6 +612,21 @@ docker run -p 127.0.0.1:5432:5432 postgres:16
         <div class="actions"><a class="btn sm" href="../pricing.md">Pricing 원문 보기 <span class="arr">→</span></a></div>
       </article>
 
+      <article class="tier kit" id="kit">
+        <div class="price">$19 <small>once · instant download</small></div>
+        <h3>MutantGate Diagnostic Kit — 1페이지 진단</h3>
+        <p class="tier-desc">내 저장소 하나를 5개 영역(결제 웹훅 · CI/CD · AI 리뷰 루프 · .env·Docker · 코딩 에이전트 설정)으로 점검하는 자기진단 키트. <a href="../sample-audit/">1페이지 샘플 리포트</a>가 이 형식 그대로입니다.</p>
+        <ul class="checks">
+          <li><code>mutantgate-diagnostic-kit-1.0.0.zip</code> · 7파일 · 20,879 B</li>
+          <li>1페이지 리포트 템플릿 + 채운 예시</li>
+          <li>5개 영역 60문항 체크리스트 (문항마다 합격 조건·규칙 ID)</li>
+          <li>자주 나오는 실패 11개 최소 수정 diff</li>
+          <li>코딩 에이전트용 감사 프롬프트 + 수정 후 재점검 체크리스트</li>
+        </ul>
+        <p class="tier-note"><b>디지털 문서 다운로드</b> — 사람이 대신 해 주는 서비스가 아니고, 계정 연결·업로드가 없습니다.</p>
+        <div class="actions"><a class="btn sm" href="../sample-audit/">샘플 리포트 먼저 보기 <span class="arr">→</span></a><a class="btn sm primary" href="https://buy.polar.sh/polar_cl_uj19FufkEqTIdU6AG1SDMXXKm59ZTCrKp4uK80GQa6N" rel="noopener">$19 Kit 사기 <span class="arr">→</span></a></div>
+      </article>
+
       <article class="tier vip">
         <div class="price">$49 <small>once · lifetime</small></div>
         <h3>AI Lifecycle &amp; Tools VIP Pass · v1.1.0</h3>
@@ -620,7 +640,7 @@ docker run -p 127.0.0.1:5432:5432 postgres:16
         <div class="actions"><a class="btn pro" href="https://buy.polar.sh/polar_cl_4L1zh7f9WEzSYBeYH3XipK7QCfrBv8Cb5UEqO1GINho" rel="noopener">Buy the VIP pass <span class="arr">→</span></a></div>
       </article>
     </div>
-    <p class="tnote">모든 Polar 체크아웃 링크는 <code>docs/pricing.md</code>(2026-12-23 KST)의 실제 라이브 URL만 사용했습니다. 없는 URL·할인·수량은 표기하지 않습니다. · Only live Polar URLs from pricing.md; no invented checkouts.</p>
+    <p class="tnote">모든 Polar 체크아웃 링크는 <code>docs/pricing.md</code>(2026-12-27 KST)의 실제 라이브 URL만 사용했습니다. 없는 URL·할인·수량은 표기하지 않습니다. · Only live Polar URLs from pricing.md; no invented checkouts.</p>
   </div>
 </section>
 
