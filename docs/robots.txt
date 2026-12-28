@@ -1,4 +1,10 @@
 User-agent: *
 Allow: /
 
+# 2026-12-28 (Round 7): comparison + destination pages are open to crawlers
+# https://luckystore1.github.io/mutantgate/vs/coderabbit/
+# https://luckystore1.github.io/mutantgate/vs/snyk-free/
+# https://luckystore1.github.io/mutantgate/for/vibe-coders/
+# https://luckystore1.github.io/mutantgate/metrics/
+
 Sitemap: https://luckystore1.github.io/mutantgate/sitemap.xml

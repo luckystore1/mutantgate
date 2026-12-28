@@ -4,7 +4,7 @@
 
 - Hub: https://luckystore1.github.io/mutantgate/
 - Plain-text pricing (this file): https://luckystore1.github.io/mutantgate/pricing.md
-- Last updated: 2026-12-27 (KST)
+- Last updated: 2026-12-28 (KST)
 
 ## Free — in the browser ($0)
 
@@ -21,7 +21,7 @@
   - agent-lineage — 2 generations · 5 nodes, watermarked preview crest, `#diary` chronicle
   - ai-colosseum — Season 0: Webhook Bug Hunt, 8 questions, 100 points, free to enter (GENESIS #001–#030)
   - ai-memorial — B1 floor
-  - review-loop-guard — 22 checks on CodeRabbit / Greptile configs and PR review rounds, with the 3-round-cap snippet (free; its $9 Pro pack is not on sale yet)
+  - review-loop-guard — 22 checks on CodeRabbit / Greptile configs and PR review rounds, with the 3-round-cap snippet (free; its Pro pack is included in the $49 All-Access VIP Pass when it ships)
   - agent-undo-guard — 19 delete-risk rules for Shell / PowerShell / Python / Node / Kotlin lines (symlink- and junction-following deletes, Claude #119923 / #118294 classes) plus a 16-rule ~/.claude/settings.json permission check (Bash(*) allow, missing deny/ask, no PreToolUse Bash hook, sandbox off), 0–100 · A–F, and a symlink-safe snapshot + restore-verify script (44 tests)
   - schema-contract-guard — Anthropic Structured Outputs v2 (2026-12-21 breaking change) silent-failure scanner: 13 code rules (SCG1xx — stop_reason end_turn / tool_use gate, HTTP 200-only checks, 2x max_tokens headroom, stop_details, Batch succeeded, OpenAI finish_reason length, messages.parse parsed_output) and 9 JSON Schema heuristics (SCG2xx), 0–100 · A–F, plus a minimal safe wrapper (38 tests)
   - mail-path-guard — signup / reset email silent-failure checker: DNS auth text parser (14 rules MPG1xx — two v=spf1 records permerror, SPF lookups over 10, +all/?all, missing or revoked DKIM p=, _dmarc p=none, rua=, pct), Gmail "Show original" header parser (12 rules MPG2xx — spf=/dkim=/dmarc= verdicts, d= vs From alignment, envelope sender, resend.dev or free-mail From) and an app code scan (14 rules MPG3xx — onboarding@resend.dev, unchecked Resend error, send without await, catch returning ok:true, no 429 quota branch, Supabase built-in SMTP, hardcoded re_ key), 0–100 · A–F, plus a safe send wrapper and DNS records snippet (54 tests)
@@ -41,7 +41,7 @@
   - agent-kin Pro — https://buy.polar.sh/polar_cl_8A7dN2NTIcOJY40HkmAgcDmh3afNSziIVDYHl3VXZU4
   - ai-memorial Pro — https://buy.polar.sh/polar_cl_D1RTKifVFJATaYdeG0oua2n5OSH1Aox51jbQz4GvbaL
   - agent-lineage Branch Entry — $9: 5 generations · 24 nodes, watermark-free crest, `lineage_cli.py`, `verify_lineage.py`, pre-commit hook and 52 Python tests — https://buy.polar.sh/polar_cl_0uirKtHmiJz9hVbLAG18oPwDrvR5F05S2yKxd0q5ke7
-  - review-loop-guard Pro — not on sale yet (no checkout exists). The free checker is complete; the $49 VIP pass includes every future pack.
+  - review-loop-guard Pro — included in the $49 All-Access VIP Pass (8 Pro packs now + every future pack, this pack when it ships) — https://buy.polar.sh/polar_cl_4L1zh7f9WEzSYBeYH3XipK7QCfrBv8Cb5UEqO1GINho
 
 ## Diagnostic Kit — $19 one-time (digital download)
 
@@ -69,7 +69,7 @@
   - `VIP_SANCTUARY_TEMPLATE.md` — hall registry template
   - `verify.py` + `SHA256SUMS` — checks all 23 listed files in about ten seconds
   - a **Royal Floor R-slot** in ai-memorial — issued by hand with your order number
-- **Every future pack included** — no second checkout.
+- **Every future pack included** — no second checkout. The four tools whose Pro pack is not a separate $9 item yet (review-loop-guard, agent-undo-guard, schema-contract-guard, mail-path-guard) ship under this pass when their packs are ready.
 - **Delivery:** Polar checkout, same ZIP on the confirmation page, receipt email and customer portal.
 - **Checkout:** https://buy.polar.sh/polar_cl_4L1zh7f9WEzSYBeYH3XipK7QCfrBv8Cb5UEqO1GINho
 

@@ -228,6 +228,38 @@
     .flow{grid-template-columns:1fr}
     .zipbox{white-space:pre-wrap;word-break:break-word;font-size:11px}
   }
+  /* Round 7: hero grid, one-click sample result preview, shared free scan meter */
+  .hero-grid{display:grid;grid-template-columns:1.06fr .94fr;gap:26px;align-items:start}
+  .hero-main{min-width:0}
+  .meter{margin:14px 0 0;font-size:12.5px;color:var(--muted);line-height:1.6}
+  .meter .mchip{display:inline-block;font-family:var(--mono);font-size:11.5px;font-weight:700;color:var(--amber-t);border:1px solid var(--amber-bd);background:var(--amber-bg);border-radius:6px;padding:2px 8px;margin:0 6px 0 0}
+  .meter a{color:var(--blue)}
+  .preview{min-width:0;background:linear-gradient(180deg,#111826,#0d121b);border:1px solid var(--border);border-radius:14px;padding:14px}
+  .pv-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin:0 0 10px}
+  .pv-kicker{font-family:var(--mono);font-size:10.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--green)}
+  .pv-tabs{display:flex;flex-wrap:wrap;gap:4px}
+  .pv-tab{font-family:var(--mono);font-size:11px;font-weight:600;color:var(--muted);background:#0b1018;border:1px solid var(--border);border-radius:6px;padding:3px 7px;cursor:pointer}
+  .pv-tab.on{color:var(--text);border-color:var(--green-bd);background:var(--green-bg)}
+  .pv-pane[hidden]{display:none}
+  .pv-verdict{border:1px solid rgba(248,81,73,.45);background:rgba(248,81,73,.09);border-radius:10px;padding:10px 12px;margin:0 0 9px}
+  .pv-verdict b{display:block;font-size:13.5px;color:#ff8b84}
+  .pv-verdict span{display:block;font-size:11.5px;color:var(--muted);margin-top:2px;line-height:1.45}
+  .pv-tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:0 0 9px}
+  .pv-tiles span{background:#0b1018;border:1px solid var(--border);border-radius:6px;padding:5px 7px;min-width:0}
+  .pv-tiles i{display:block;font-style:normal;font-family:var(--mono);font-size:9.5px;letter-spacing:.05em;color:var(--dim);text-transform:uppercase}
+  .pv-tiles b{display:block;font-family:var(--mono);font-size:15px;color:var(--text);font-variant-numeric:tabular-nums}
+  .pv-finding{background:#0b1018;border:1px solid var(--border);border-left:3px solid var(--red);border-radius:8px;padding:8px 10px;margin:0 0 9px}
+  .pv-id{display:block;font-family:var(--mono);font-size:10px;color:var(--muted);margin:0 0 3px;word-break:break-word}
+  .pv-finding b{display:block;font-size:12.5px;font-weight:650;line-height:1.4;margin:0 0 4px}
+  .pv-finding code{display:block;font-family:var(--mono);font-size:11px;color:#c9d1d9;white-space:pre-wrap;word-break:break-word}
+  .pv-open{display:inline-block;font-size:12.5px;font-weight:650}
+  .pv-note{margin:9px 0 0;font-size:11.5px;color:var(--dim);line-height:1.45}
+  @media (max-width:960px){
+    .hero-grid{grid-template-columns:1fr}
+  }
+  @media (max-width:900px){
+    .navlinks a.hide-m{display:none}
+  }
 </style>
 <meta property="og:image" content="https://luckystore1.github.io/mutantgate/og/mutantgate.png">
 <meta property="og:image:width" content="1200">
@@ -278,7 +310,7 @@
     {"@type": "ListItem", "position": 7, "item": {"@type": "SoftwareApplication", "name": "agent-lineage", "url": "https://luckystore1.github.io/mutantgate/agent-lineage/", "description": "AI family tree from founder to grandchildren, sealed in a SHA-256 lineage hash chain, 3 crest themes, PNG/SVG certificate, LINEAGE.json, FAMILY_TREE.md and a classic RPG diary (#diary) where every deed is signed. Free: 2 generations, 5 nodes; $9 Branch Entry: 5 generations, 24 nodes; $49 Founder Clan Crest via the VIP pass.", "applicationCategory": "DeveloperApplication", "operatingSystem": "Web browser", "offers": [{"@type": "Offer", "name": "Free in browser (2 generations, 5 nodes)", "price": "0", "priceCurrency": "USD"}, {"@type": "Offer", "name": "Branch Entry Pro pack", "price": "9", "priceCurrency": "USD"}, {"@type": "Offer", "name": "Founder Clan Crest (VIP pass)", "price": "49", "priceCurrency": "USD"}]}},
     {"@type": "ListItem", "position": 8, "item": {"@type": "SoftwareApplication", "name": "ai-colosseum", "url": "https://luckystore1.github.io/mutantgate/ai-colosseum/", "description": "AI Colosseum Season 0 - Webhook Bug Hunt. 8 webhook-security questions, 100 points, deterministic 0-100 score, S/A/B/C grade and SHA-256 signature; same JSON = same score. Diary card engraves into agent-lineage #diary. Free to enter. Skill-based, no betting, no securities; not affiliated with OpenAI.", "applicationCategory": "DeveloperApplication", "operatingSystem": "Web browser", "offers": [{"@type": "Offer", "name": "Free Season 0 entry", "price": "0", "priceCurrency": "USD"}, {"@type": "Offer", "name": "Early Patron (first 50)", "price": "9", "priceCurrency": "USD"}, {"@type": "Offer", "name": "Founding Sponsor (first 10, VIP pass)", "price": "49", "priceCurrency": "USD"}]}},
     {"@type": "ListItem", "position": 9, "item": {"@type": "SoftwareApplication", "name": "ai-memorial", "url": "https://luckystore1.github.io/mutantgate/ai-memorial/", "description": "Pre-need columbarium for AI agents: B1 free, 1F-3F, 5F, 10F+ Royal Floor at $49; 17 patterns of tokens, cards and national ids masked before sealing; EPITAPH.md and a reservation card in the browser. Free: B1; $9 Pro: private suite and memorial_pack.py; $49 VIP: Royal Floor R-slot.", "applicationCategory": "DeveloperApplication", "operatingSystem": "Web browser", "offers": [{"@type": "Offer", "name": "Free (B1)", "price": "0", "priceCurrency": "USD"}, {"@type": "Offer", "name": "Pro private suite", "price": "9", "priceCurrency": "USD"}, {"@type": "Offer", "name": "Royal Floor (VIP pass)", "price": "49", "priceCurrency": "USD"}]}},
-    {"@type": "ListItem", "position": 10, "item": {"@type": "SoftwareApplication", "name": "review-loop-guard", "url": "https://luckystore1.github.io/mutantgate/review-loop-guard/", "description": "CodeRabbit or Greptile config and PR review rounds: rounds vs the 3-round cap, estimated per-review bill at 2026-12-23 list prices, 22 checks, and a paste-ready 3-round-cap snippet. Free in the browser; no $9 checkout yet.", "applicationCategory": "DeveloperApplication", "operatingSystem": "Web browser", "offers": [{"@type": "Offer", "name": "Free in browser", "price": "0", "priceCurrency": "USD"}]}}
+    {"@type": "ListItem", "position": 10, "item": {"@type": "SoftwareApplication", "name": "review-loop-guard", "url": "https://luckystore1.github.io/mutantgate/review-loop-guard/", "description": "CodeRabbit or Greptile config and PR review rounds: rounds vs the 3-round cap, estimated per-review bill at 2026-12-23 list prices, 22 checks, and a paste-ready 3-round-cap snippet. Free in the browser; the $49 All-Access VIP Pass covers its Pro pack when it ships.", "applicationCategory": "DeveloperApplication", "operatingSystem": "Web browser", "offers": [{"@type": "Offer", "name": "Free in browser", "price": "0", "priceCurrency": "USD"}, {"@type": "Offer", "name": "AI Lifecycle & Tools VIP Pass", "price": "49", "priceCurrency": "USD", "url": "https://buy.polar.sh/polar_cl_4L1zh7f9WEzSYBeYH3XipK7QCfrBv8Cb5UEqO1GINho"}]}}
 ,
     {"@type": "ListItem", "position": 11, "item": {"@type": "SoftwareApplication", "name": "agent-undo-guard", "url": "https://luckystore1.github.io/mutantgate/agent-undo-guard/", "description": "Delete-risk code scanner for Shell, PowerShell, Python, Node and Kotlin lines (19 rules) plus a 16-rule ~/.claude/settings.json permission check, 0-100 A-F, and a symlink-safe snapshot + restore-verify script."}},
     {"@type": "ListItem", "position": 12, "item": {"@type": "SoftwareApplication", "name": "schema-contract-guard", "url": "https://luckystore1.github.io/mutantgate/schema-contract-guard/", "description": "Anthropic Structured Outputs v2 silent-failure scanner: 13 code rules (SCG1xx) and 9 JSON Schema heuristics (SCG2xx), 0-100 A-F, plus a minimal safe wrapper."}},
@@ -302,6 +334,7 @@
       <a class="hide-m" href="#compare">Free vs Pro</a>
       <a class="hide-m" href="#how">How it works</a>
       <a class="hide-m" href="#cli">CLI</a>
+      <a class="hide-m" href="./metrics/">Metrics</a>
       <a class="navcta" href="#vip">VIP $49</a>
       <a class="hide-m" href="https://github.com/luckystore1/mutantgate">GitHub</a>
     </nav>
@@ -312,6 +345,8 @@
 
 <div class="hero">
   <div class="wrap">
+   <div class="hero-grid">
+    <div class="hero-main">
     <p class="eyebrow">Local tools for AI-built software · free in your browser</p>
     <h1>Catch what breaks an AI-built app <em>before your users do.</em></h1>
     <p class="lede">MutantGate is a set of 16 free local browser tools that check an AI-built app for the failures that cost money: 26 webhook rules, 40 email rules and 19 delete-risk rules among them. Paste a webhook handler, a database migration, an invoice CSV or your agent's session log, and every finding comes back in one second with the line and the replacement. The browser page is free; $9 adds the same engine as a CLI, pre-commit hook and CI gate. Your file never leaves this tab, and the page keeps working with the network off.</p>
@@ -323,6 +358,55 @@
 
     <p class="proof"><b>Measured on unjs/defu PR #111:</b> diff mutation score 52.9% → 91.2% after 6 focused tests. 26 webhook rules · 20 pairing checks · 6 token-waste patterns · 22 review-loop checks · 19 delete-risk rules · 40 mail rules · MIT · works offline.</p>
     <p class="secnote"><b>Security note:</b> every scan runs inside this browser tab: 0 server uploads, no sign-up, and your file is never sent to a server.</p>
+    <p class="meter" id="hubMeter"><span class="mchip" data-mgmeter>Today's free scans: 3 of 3 left</span> <span data-mgmeter-in>shared by the top 3 checkers, kept in this browser only, reset daily.</span> <span data-mgmeter-out hidden>refills tomorrow · <a href="https://buy.polar.sh/polar_cl_uj19FufkEqTIdU6AG1SDMXXKm59ZTCrKp4uK80GQa6N" rel="noopener">$19 Diagnostic Kit</a> · <a href="https://buy.polar.sh/polar_cl_4L1zh7f9WEzSYBeYH3XipK7QCfrBv8Cb5UEqO1GINho" rel="noopener">$49 All-Access VIP Pass</a></span></p>
+    </div>
+
+    <aside class="preview" id="samplePreview" aria-label="Sample result preview">
+      <div class="pv-head">
+        <span class="pv-kicker">Sample result · 1-click preview</span>
+        <div class="pv-tabs" role="tablist" aria-label="Sample checker">
+          <button class="pv-tab on" type="button" role="tab" aria-selected="true" aria-controls="pv-webhook" id="pvtab-webhook" data-pv="webhook">webhook-guard</button>
+          <button class="pv-tab" type="button" role="tab" aria-selected="false" aria-controls="pv-migration" id="pvtab-migration" data-pv="migration">migration-guard</button>
+          <button class="pv-tab" type="button" role="tab" aria-selected="false" aria-controls="pv-session" id="pvtab-session" data-pv="session">session-burn-audit</button>
+        </div>
+      </div>
+
+      <div class="pv-pane" id="pv-webhook" role="tabpanel" aria-labelledby="pvtab-webhook" data-pv-pane="webhook">
+        <div class="pv-verdict"><b>Do not take a real payment through this</b><span>4 finding(s) let an order, a plan or a credit move without Stripe proving it moved.</span></div>
+        <div class="pv-tiles"><span><i>Critical</i><b>4</b></span><span><i>Warn</i><b>3</b></span><span><i>Files</i><b>4</b></span><span><i>Risk</i><b>100</b></span></div>
+        <div class="pv-finding">
+          <span class="pv-id">WG004 · CRITICAL · .env.production:4</span>
+          <b>Webhook signing secret sitting in an env file</b>
+          <code>STRIPE_WEBHOOK_SECRET=whsec_9f8e…</code>
+        </div>
+        <a class="pv-open" href="./webhook-guard/">Open webhook-guard free →</a>
+      </div>
+
+      <div class="pv-pane" id="pv-migration" role="tabpanel" aria-labelledby="pvtab-migration" data-pv-pane="migration" hidden>
+        <div class="pv-verdict"><b>Do not merge this migration</b><span>8 statement(s) remove data or break the deploy that is running right now.</span></div>
+        <div class="pv-tiles"><span><i>Critical</i><b>8</b></span><span><i>Warn</i><b>1</b></span><span><i>Checked</i><b>8</b></span><span><i>Risk</i><b>100</b></span></div>
+        <div class="pv-finding">
+          <span class="pv-id">MG002 · CRITICAL · prisma/migrations/20261215093000_cleanup/migration.sql:2</span>
+          <b>DROP COLUMN User.name: the live deploy still selects it</b>
+          <code>ALTER TABLE "User" DROP COLUMN "name";</code>
+        </div>
+        <a class="pv-open" href="./migration-guard/">Open migration-guard free →</a>
+      </div>
+
+      <div class="pv-pane" id="pv-session" role="tabpanel" aria-labelledby="pvtab-session" data-pv-pane="session" hidden>
+        <div class="pv-verdict"><b>Estimated recoverable waste: $1.00, 6 of 6 patterns fired</b><span>Out of $2.22 spent in this log (45.3%).</span></div>
+        <div class="pv-tiles"><span><i>Spend</i><b>$2.22</b></span><span><i>Waste</i><b>$1.00</b></span><span><i>Turns</i><b>28</b></span><span><i>Patterns</i><b>6/6</b></span></div>
+        <div class="pv-finding">
+          <span class="pv-id">SB001 · CRITICAL · 1 retry loop · $0.07 waste</span>
+          <b>Retry loop: the same call retried after an error</b>
+          <code>4 calls spent on 3 failing retries</code>
+        </div>
+        <a class="pv-open" href="./session-burn-audit/">Open session-burn-audit free →</a>
+      </div>
+
+      <p class="pv-note">Static preview of the real in-tab output: verdict, tiles and the first finding with its line. Nothing is uploaded: the live checkers run inside this tab.</p>
+    </aside>
+   </div>
 
     <ul class="trust" aria-label="Trust badges">
       <li>
@@ -489,7 +573,7 @@
         <div class="actions">
           <a class="btn primary" href="./review-loop-guard/">Open free tool <span class="arr">→</span></a>
         </div>
-        <p class="fine"><b>Free:</b> every check and the snippet, as often as you like. <b>$9 Pro pack:</b> not on sale yet — no checkout until the pack exists; the $49 VIP Pass includes every future pack. <a href="./sample-audit/">See real sample audit →</a> · <a href="https://buy.polar.sh/polar_cl_uj19FufkEqTIdU6AG1SDMXXKm59ZTCrKp4uK80GQa6N" rel="noopener">$19 Diagnostic Kit (instant download) →</a></p>
+        <p class="fine"><b>Free:</b> every check and the snippet, as often as you like. <b>$49 All-Access VIP Pass:</b> <a href="https://buy.polar.sh/polar_cl_4L1zh7f9WEzSYBeYH3XipK7QCfrBv8Cb5UEqO1GINho" rel="noopener">one checkout</a> covers the 8 Pro packs on sale now and every future pack, this tool's Pro pack included when it ships. <a href="./sample-audit/">See real sample audit →</a> · <a href="https://buy.polar.sh/polar_cl_uj19FufkEqTIdU6AG1SDMXXKm59ZTCrKp4uK80GQa6N" rel="noopener">$19 Diagnostic Kit (instant download) →</a></p>
       </article>
 
 <article class="tool" id="agent-undo-guard">
@@ -513,7 +597,7 @@
         <div class="actions">
           <a class="btn primary" href="./agent-undo-guard/">Open free tool <span class="arr">→</span></a>
         </div>
-        <p class="fine"><b>Free:</b> the code scan, the settings score and the snapshot command, as often as you like. <b>$9 Pro pack:</b> not on sale yet — no checkout until the pack exists; the $49 VIP Pass includes every future pack. <a href="./sample-audit/">See real sample audit →</a> · <a href="https://buy.polar.sh/polar_cl_uj19FufkEqTIdU6AG1SDMXXKm59ZTCrKp4uK80GQa6N" rel="noopener">$19 Diagnostic Kit (instant download) →</a></p>
+        <p class="fine"><b>Free:</b> the code scan, the settings score and the snapshot command, as often as you like. <b>$49 All-Access VIP Pass:</b> <a href="https://buy.polar.sh/polar_cl_4L1zh7f9WEzSYBeYH3XipK7QCfrBv8Cb5UEqO1GINho" rel="noopener">one checkout</a> covers the 8 Pro packs on sale now and every future pack, this tool's Pro pack included when it ships. <a href="./sample-audit/">See real sample audit →</a> · <a href="https://buy.polar.sh/polar_cl_uj19FufkEqTIdU6AG1SDMXXKm59ZTCrKp4uK80GQa6N" rel="noopener">$19 Diagnostic Kit (instant download) →</a></p>
       </article>
 
 <article class="tool" id="schema-contract-guard">
@@ -537,7 +621,7 @@
         <div class="actions">
           <a class="btn primary" href="./schema-contract-guard/">Open free tool <span class="arr">→</span></a>
         </div>
-        <p class="fine"><b>Free:</b> the code scan, the schema heuristics and the wrapper snippet, as often as you like. <b>$9 Pro pack:</b> not on sale yet — no checkout until the pack exists; the $49 VIP Pass includes every future pack. <a href="./sample-audit/">See real sample audit →</a> · <a href="https://buy.polar.sh/polar_cl_uj19FufkEqTIdU6AG1SDMXXKm59ZTCrKp4uK80GQa6N" rel="noopener">$19 Diagnostic Kit (instant download) →</a></p>
+        <p class="fine"><b>Free:</b> the code scan, the schema heuristics and the wrapper snippet, as often as you like. <b>$49 All-Access VIP Pass:</b> <a href="https://buy.polar.sh/polar_cl_4L1zh7f9WEzSYBeYH3XipK7QCfrBv8Cb5UEqO1GINho" rel="noopener">one checkout</a> covers the 8 Pro packs on sale now and every future pack, this tool's Pro pack included when it ships. <a href="./sample-audit/">See real sample audit →</a> · <a href="https://buy.polar.sh/polar_cl_uj19FufkEqTIdU6AG1SDMXXKm59ZTCrKp4uK80GQa6N" rel="noopener">$19 Diagnostic Kit (instant download) →</a></p>
       </article>
 
 <article class="tool" id="mail-path-guard">
@@ -561,7 +645,7 @@
         <div class="actions">
           <a class="btn primary" href="./mail-path-guard/">Open free tool <span class="arr">→</span></a>
         </div>
-        <p class="fine"><b>Free:</b> the DNS parser, the header parser and the code scan, as often as you like. <b>$9 Pro pack:</b> not on sale yet — no checkout until the pack exists; the $49 VIP Pass includes every future pack. <a href="./sample-audit/">See real sample audit →</a> · <a href="https://buy.polar.sh/polar_cl_uj19FufkEqTIdU6AG1SDMXXKm59ZTCrKp4uK80GQa6N" rel="noopener">$19 Diagnostic Kit (instant download) →</a></p>
+        <p class="fine"><b>Free:</b> the DNS parser, the header parser and the code scan, as often as you like. <b>$49 All-Access VIP Pass:</b> <a href="https://buy.polar.sh/polar_cl_4L1zh7f9WEzSYBeYH3XipK7QCfrBv8Cb5UEqO1GINho" rel="noopener">one checkout</a> covers the 8 Pro packs on sale now and every future pack, this tool's Pro pack included when it ships. <a href="./sample-audit/">See real sample audit →</a> · <a href="https://buy.polar.sh/polar_cl_uj19FufkEqTIdU6AG1SDMXXKm59ZTCrKp4uK80GQa6N" rel="noopener">$19 Diagnostic Kit (instant download) →</a></p>
       </article>
 
 <article class="tool" id="local-outreach-queue">
@@ -847,6 +931,7 @@ npx skills add luckystore1/mutantgate --skill mcp-audit</pre>
         <p class="sec-sub">The free page is complete — not a teaser. The Pro pack is the same engine wired into the places work actually runs: a CLI, a pre-commit hook and CI. All eight Pro packs together are the $49 VIP pass.</p>
       </div>
     </div>
+    <p class="tnote" style="margin:-10px 0 14px">Compare pages: <a href="./vs/coderabbit/">MutantGate vs CodeRabbit</a> · <a href="./vs/snyk-free/">MutantGate vs the Snyk free plan</a> · <a href="./for/vibe-coders/">MutantGate for vibe coders</a> · <a href="./metrics/">open metrics</a></p>
 
     <div class="tw">
       <table>
@@ -886,25 +971,25 @@ npx skills add luckystore1/mutantgate --skill mcp-audit</pre>
 <tr>
             <td>review-loop-guard</td>
             <td>One CodeRabbit / Greptile config and/or PR review JSON — the rounds a PR took, the estimated bill per bot at 2026-12-23 list prices, <b>22 checks</b> and the paste-ready 3-round-cap snippet.</td>
-            <td>Not on sale yet — no $9 checkout until the Pro pack exists. The $49 VIP pass includes every future pack.</td>
+            <td><b>$49 All-Access VIP Pass</b> covers this Pro pack when it ships, plus the 8 Pro packs on sale now (8 × $9 = $72). <a href="https://buy.polar.sh/polar_cl_4L1zh7f9WEzSYBeYH3XipK7QCfrBv8Cb5UEqO1GINho" rel="noopener">Get the VIP Pass →</a></td>
             <td><a href="./review-loop-guard/">Open free</a> · <a href="./sample-audit/">Sample audit</a> · <a href="https://buy.polar.sh/polar_cl_uj19FufkEqTIdU6AG1SDMXXKm59ZTCrKp4uK80GQa6N" rel="noopener">$19 Diagnostic Kit</a></td>
           </tr>
 <tr>
             <td>agent-undo-guard</td>
             <td>Delete code in Shell · Kotlin · Node · Python · PowerShell — <b>19 delete-risk rules</b>, a <b>16-check</b> <code>~/.claude/settings.json</code> permission score (0–100 · A–F) and a symlink-safe snapshot + restore-verify script.</td>
-            <td>Not on sale yet — no $9 checkout until the Pro pack exists. The $49 VIP pass includes every future pack.</td>
+            <td><b>$49 All-Access VIP Pass</b> covers this Pro pack when it ships, plus the 8 Pro packs on sale now (8 × $9 = $72). <a href="https://buy.polar.sh/polar_cl_4L1zh7f9WEzSYBeYH3XipK7QCfrBv8Cb5UEqO1GINho" rel="noopener">Get the VIP Pass →</a></td>
             <td><a href="./agent-undo-guard/">Open free</a> · <a href="./sample-audit/">Sample audit</a> · <a href="https://buy.polar.sh/polar_cl_uj19FufkEqTIdU6AG1SDMXXKm59ZTCrKp4uK80GQa6N" rel="noopener">$19 Diagnostic Kit</a></td>
           </tr>
 <tr>
             <td>schema-contract-guard</td>
             <td>Anthropic Structured Outputs v2 scanner — <b>13 code rules</b> (SCG1xx) for HTTP 200-only checks, missing <code>stop_reason</code> gates and thin <code>max_tokens</code>, plus <b>9 JSON Schema heuristics</b> (SCG2xx), 0–100 · A–F.</td>
-            <td>Not on sale yet — no $9 checkout until the Pro pack exists. The $49 VIP pass includes every future pack.</td>
+            <td><b>$49 All-Access VIP Pass</b> covers this Pro pack when it ships, plus the 8 Pro packs on sale now (8 × $9 = $72). <a href="https://buy.polar.sh/polar_cl_4L1zh7f9WEzSYBeYH3XipK7QCfrBv8Cb5UEqO1GINho" rel="noopener">Get the VIP Pass →</a></td>
             <td><a href="./schema-contract-guard/">Open free</a> · <a href="./sample-audit/">Sample audit</a> · <a href="https://buy.polar.sh/polar_cl_uj19FufkEqTIdU6AG1SDMXXKm59ZTCrKp4uK80GQa6N" rel="noopener">$19 Diagnostic Kit</a></td>
           </tr>
 <tr>
             <td>mail-path-guard</td>
             <td>Signup and reset email silent failures — <b>40 rules</b>: 14 DNS (SPF · DKIM · DMARC), 12 Gmail header and 14 send-code checks, 0–100 · A–F.</td>
-            <td>Not on sale yet — no $9 checkout until the Pro pack exists. The $49 VIP pass includes every future pack.</td>
+            <td><b>$49 All-Access VIP Pass</b> covers this Pro pack when it ships, plus the 8 Pro packs on sale now (8 × $9 = $72). <a href="https://buy.polar.sh/polar_cl_4L1zh7f9WEzSYBeYH3XipK7QCfrBv8Cb5UEqO1GINho" rel="noopener">Get the VIP Pass →</a></td>
             <td><a href="./mail-path-guard/">Open free</a> · <a href="./sample-audit/">Sample audit</a> · <a href="https://buy.polar.sh/polar_cl_uj19FufkEqTIdU6AG1SDMXXKm59ZTCrKp4uK80GQa6N" rel="noopener">$19 Diagnostic Kit</a></td>
           </tr>
 <tr>
@@ -1050,6 +1135,10 @@ npx skills add luckystore1/mutantgate --skill mcp-audit</pre>
   <div class="wrap">
     <div class="flinks">
       <a href="./freebies/">Freebies / Archive</a>
+      <a href="./metrics/">Open metrics</a>
+      <a href="./vs/coderabbit/">vs CodeRabbit</a>
+      <a href="./vs/snyk-free/">vs Snyk free plan</a>
+      <a href="./for/vibe-coders/">For vibe coders</a>
       <a href="https://github.com/luckystore1/mutantgate">GitHub</a>
       <a href="https://www.npmjs.com/package/mutantgate">npm</a>
       <a href="https://github.com/luckystore1/mutantgate/blob/main/docs/benchmark-real.md">Benchmark</a>
@@ -1066,5 +1155,79 @@ npx skills add luckystore1/mutantgate --skill mcp-audit</pre>
   </div>
 </footer>
 
+<script id="mg-scan-meter">
+(function () {
+  var KEY = 'mg_scan_meter_v1';
+  var LIMIT = 3;
+  var mem = { d: '', n: 0 };
+  function day() {
+    var t = new Date();
+    return t.getFullYear() + '-' + ('0' + (t.getMonth() + 1)).slice(-2) + '-' + ('0' + t.getDate()).slice(-2);
+  }
+  function norm(s) {
+    if (s && s.d === day() && typeof s.n === 'number' && s.n >= 0) return { d: s.d, n: Math.floor(s.n) };
+    return { d: day(), n: 0 };
+  }
+  function read() {
+    try {
+      var raw = window.localStorage.getItem(KEY);
+      return norm(raw ? JSON.parse(raw) : null);
+    } catch (e) {
+      return norm(mem);
+    }
+  }
+  function write(s) {
+    mem = s;
+    try { window.localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) {}
+  }
+  function left() {
+    return Math.max(0, LIMIT - read().n);
+  }
+  function paint() {
+    var l = left();
+    var t = l > 0
+      ? "Today's free scans: " + l + " of " + LIMIT + " left"
+      : "Today's " + LIMIT + " free scans are used \u00b7 refills tomorrow";
+    var i;
+    var els = document.querySelectorAll('[data-mgmeter]');
+    for (i = 0; i < els.length; i++) els[i].textContent = t;
+    var outs = document.querySelectorAll('[data-mgmeter-out]');
+    for (i = 0; i < outs.length; i++) { if (l === 0) outs[i].removeAttribute('hidden'); else outs[i].setAttribute('hidden', ''); }
+    var ins = document.querySelectorAll('[data-mgmeter-in]');
+    for (i = 0; i < ins.length; i++) { if (l > 0) ins[i].removeAttribute('hidden'); else ins[i].setAttribute('hidden', ''); }
+  }
+  function record() {
+    var s = read();
+    s.n = Math.min(999, s.n + 1);
+    write(s);
+    paint();
+    return Math.max(0, LIMIT - s.n);
+  }
+  window.MGScanMeter = { LIMIT: LIMIT, left: left, used: function () { return read().n; }, record: record, paint: paint };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', paint); else paint();
+  window.addEventListener('storage', function (e) { if (e.key === KEY) paint(); });
+})();
+</script>
+<script id="mg-sample-preview">
+(function () {
+  var tabs = document.querySelectorAll('.pv-tab');
+  var panes = document.querySelectorAll('.pv-pane');
+  function show(key) {
+    var i;
+    for (i = 0; i < tabs.length; i++) {
+      var on = tabs[i].getAttribute('data-pv') === key;
+      tabs[i].classList.toggle('on', on);
+      tabs[i].setAttribute('aria-selected', on ? 'true' : 'false');
+    }
+    for (i = 0; i < panes.length; i++) {
+      if (panes[i].getAttribute('data-pv-pane') === key) panes[i].removeAttribute('hidden');
+      else panes[i].setAttribute('hidden', '');
+    }
+  }
+  for (var k = 0; k < tabs.length; k++) {
+    tabs[k].addEventListener('click', function () { show(this.getAttribute('data-pv')); });
+  }
+})();
+</script>
 </body>
 </html>

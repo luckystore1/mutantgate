@@ -75,6 +75,16 @@
   .verdict.lean{border-color:rgba(63,185,80,.45);background:rgba(63,185,80,.08)}
   .verdict.lean b{color:var(--accent)}
   .verdict .sub{color:var(--muted);font-size:13px;margin-top:4px}
+  .upbridge{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 14px;
+    margin:14px 0 4px;padding:12px 14px;border:1px solid rgba(210,153,34,.45);border-radius:12px;
+    background:rgba(210,153,34,.08)}
+  .upbridge p{margin:0;font-size:13px;color:#c9d1d9;flex:1 1 320px;min-width:0}
+  .upbridge p b{color:#fff}
+  .upbridge .upbridge-act{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
+  .upbridge .upbridge-sub{font-size:12.5px;color:var(--blue)}
+  .meterout{margin:0 0 12px;padding:9px 12px;border:1px solid rgba(210,153,34,.45);border-radius:10px;
+    background:rgba(210,153,34,.08);font-size:12.5px;color:#c9d1d9;line-height:1.5}
+  .meterout a{color:var(--blue);font-weight:600}
   .finding{border:1px solid var(--border);border-radius:12px;padding:14px 15px;margin:0 0 12px;background:var(--card2)}
   .finding.critical{border-left:3px solid var(--crit)}
   .finding.warn{border-left:3px solid var(--warn)}
@@ -83,7 +93,7 @@
   .finding .head{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:6px}
   .finding .rid{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:11px;
     font-weight:700;color:var(--muted);border:1px solid var(--border);border-radius:5px;padding:0 5px}
-  .finding h3{font-size:14.5px;margin:0;font-weight:650;line-height:1.35;flex:1 1 320px}
+  .finding h3{font-size:14.5px;margin:0;font-weight:650;line-height:1.35;flex:1 1 320px;min-width:0;overflow-wrap:anywhere}
   .finding .summary{font-size:13px;color:#c9d1d9;margin:2px 0 8px}
   .finding .metric{font-size:13px;color:var(--muted);margin:0 0 8px}
   .finding .metric b{font-size:17px;color:#fff;font-variant-numeric:tabular-nums}
@@ -222,8 +232,11 @@
       <div class="row">
         <span class="chip" id="fmtChip">waiting for input</span>
         <span class="chip grey" id="sizeChip">0 chars</span>
+        <span class="chip grey" id="scanMeter" data-mgmeter>Today's free scans: 3 of 3 left</span>
       </div>
     </div>
+
+    <div class="meterout" data-mgmeter-out hidden><b>Today's 3 free scans are used.</b> The meter refills tomorrow, and the auditor still runs free in this tab today. <a href="https://buy.polar.sh/polar_cl_Wgx2jzZggsQcgvwrWtdcEumH9pTfdQkP2nkZm32yJak" target="_blank" rel="noopener">$9 Pro: the same engine as a local CLI, unlimited →</a></div>
 
     <div class="row" style="margin-bottom:12px">
       <span style="font-size:12px;color:var(--muted)">No log handy? Try one:</span>
@@ -259,6 +272,13 @@ Ctrl / ⌘ + Enter audits immediately. Nothing is uploaded, stored or fetched.">
         <span class="empty" style="padding:0" id="runMeta"></span>
       </div>
       <div id="patterns"></div>
+      <div class="upbridge" id="upBridge">
+        <p><b>This pattern is not blocked before the next call →</b> $9 Pro: CLI + <code>--ci</code> gate + PreToolUse hook (exit 2) over your whole log history.</p>
+        <div class="upbridge-act">
+          <a class="btn primary sm" id="upBridgePro" href="https://buy.polar.sh/polar_cl_Wgx2jzZggsQcgvwrWtdcEumH9pTfdQkP2nkZm32yJak" target="_blank" rel="noopener">Get the $9 Pro pack</a>
+          <a class="upbridge-sub" id="upBridgeKit" href="https://buy.polar.sh/polar_cl_uj19FufkEqTIdU6AG1SDMXXKm59ZTCrKp4uK80GQa6N" target="_blank" rel="noopener">$19 Diagnostic Kit →</a>
+        </div>
+      </div>
       <div class="exports">
         <button class="btn" type="button" id="mdBtn">Download the report (.md)</button>
         <button class="btn ghost" type="button" id="jsonBtn">Download findings (.json)</button>
@@ -2029,6 +2049,10 @@ Ctrl / ⌘ + Enter audits immediately. Nothing is uploaded, stored or fetched.">
     return '<li>' + head + (snip ? '<span class="snip">' + esc(snip) + '</span>' : '') + '</li>';
   }
 
+  function countScan() {
+    if (window.MGScanMeter && input.value.trim()) window.MGScanMeter.record();
+  }
+
   function run() {
     var text = input.value;
     updateChips();
@@ -2065,10 +2089,10 @@ Ctrl / ⌘ + Enter audits immediately. Nothing is uploaded, stored or fetched.">
   input.addEventListener('input', debounced);
   input.addEventListener('paste', debounced);
   input.addEventListener('keydown', function (e) {
-    if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') { e.preventDefault(); run(); }
+    if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') { e.preventDefault(); countScan(); run(); }
   });
 
-  $('checkBtn').addEventListener('click', run);
+  $('checkBtn').addEventListener('click', function () { countScan(); run(); });
   $('resetBtn').addEventListener('click', function () {
     input.value = '';
     sourceLabel = '';
@@ -2085,6 +2109,7 @@ Ctrl / ⌘ + Enter audits immediately. Nothing is uploaded, stored or fetched.">
       sourceLabel = s.filename;
       input.value = s.text;
       updateChips();
+      countScan();
       run();
       results.scrollIntoView({ behavior: 'smooth', block: 'start' });
     });
@@ -2108,6 +2133,7 @@ Ctrl / ⌘ + Enter audits immediately. Nothing is uploaded, stored or fetched.">
           input.value = texts.join('\n');
           updateChips();
           setStatus('Loaded ' + files.length + ' file(s): ' + names.join(', '));
+          countScan();
           run();
           results.scrollIntoView({ behavior: 'smooth', block: 'start' });
         }
@@ -2179,6 +2205,59 @@ Ctrl / ⌘ + Enter audits immediately. Nothing is uploaded, stored or fetched.">
 
   $('verChip').textContent = 'v' + SessionBurnAudit.VERSION;
   updateChips();
+})();
+</script>
+<script id="mg-scan-meter">
+(function () {
+  var KEY = 'mg_scan_meter_v1';
+  var LIMIT = 3;
+  var mem = { d: '', n: 0 };
+  function day() {
+    var t = new Date();
+    return t.getFullYear() + '-' + ('0' + (t.getMonth() + 1)).slice(-2) + '-' + ('0' + t.getDate()).slice(-2);
+  }
+  function norm(s) {
+    if (s && s.d === day() && typeof s.n === 'number' && s.n >= 0) return { d: s.d, n: Math.floor(s.n) };
+    return { d: day(), n: 0 };
+  }
+  function read() {
+    try {
+      var raw = window.localStorage.getItem(KEY);
+      return norm(raw ? JSON.parse(raw) : null);
+    } catch (e) {
+      return norm(mem);
+    }
+  }
+  function write(s) {
+    mem = s;
+    try { window.localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) {}
+  }
+  function left() {
+    return Math.max(0, LIMIT - read().n);
+  }
+  function paint() {
+    var l = left();
+    var t = l > 0
+      ? "Today's free scans: " + l + " of " + LIMIT + " left"
+      : "Today's " + LIMIT + " free scans are used \u00b7 refills tomorrow";
+    var i;
+    var els = document.querySelectorAll('[data-mgmeter]');
+    for (i = 0; i < els.length; i++) els[i].textContent = t;
+    var outs = document.querySelectorAll('[data-mgmeter-out]');
+    for (i = 0; i < outs.length; i++) { if (l === 0) outs[i].removeAttribute('hidden'); else outs[i].setAttribute('hidden', ''); }
+    var ins = document.querySelectorAll('[data-mgmeter-in]');
+    for (i = 0; i < ins.length; i++) { if (l > 0) ins[i].removeAttribute('hidden'); else ins[i].setAttribute('hidden', ''); }
+  }
+  function record() {
+    var s = read();
+    s.n = Math.min(999, s.n + 1);
+    write(s);
+    paint();
+    return Math.max(0, LIMIT - s.n);
+  }
+  window.MGScanMeter = { LIMIT: LIMIT, left: left, used: function () { return read().n; }, record: record, paint: paint };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', paint); else paint();
+  window.addEventListener('storage', function (e) { if (e.key === KEY) paint(); });
 })();
 </script>
 </body>

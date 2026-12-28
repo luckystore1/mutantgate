@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MutantGate open metrics: 0 revenue, 16 tools, 0 uploads (2026-12-28)</title>
+<meta name="description" content="Dated build-in-public numbers as of 2026-12-28: Agensi 253 views / 0 uses, Polar 0 orders / $0 revenue, npm 311 downloads last week, GitHub 0 stars, 16 tools.">
+<meta property="og:title" content="MutantGate open metrics: 0 revenue, 16 tools, 0 uploads">
+<meta property="og:description" content="A dated snapshot as of 2026-12-28: Agensi 253 views / 0 uses, Polar 0 orders / $0 revenue, npm 311 downloads last week, GitHub 0 stars, 16 free browser tools, MIT.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://luckystore1.github.io/mutantgate/metrics/">
+<meta property="og:image" content="https://luckystore1.github.io/mutantgate/og/metrics.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://luckystore1.github.io/mutantgate/og/metrics.png">
+<link rel="canonical" href="https://luckystore1.github.io/mutantgate/metrics/">
+<meta name="theme-color" content="#0b0e14">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%230b0e14'/%3E%3Ctext x='50' y='68' font-family='monospace' font-size='54' fill='%233fb950' text-anchor='middle'%3EM%3C/text%3E%3C/svg%3E">
+<style>
+  :root{
+    --bg:#0b0e14; --bg2:#0e131c; --card:#121722; --card2:#0e131c; --border:#232b3b; --border2:#34425a;
+    --text:#e6edf3; --soft:#c9d1d9; --muted:#8b949e; --dim:#6e7a8a;
+    --green:#3fb950; --green-bg:rgba(63,185,80,.12); --green-bd:rgba(63,185,80,.38);
+    --blue:#58a6ff; --blue-bg:rgba(88,166,255,.10); --blue-bd:rgba(88,166,255,.35);
+    --amber:#d29922; --amber-t:#e5b45a; --amber-bg:rgba(210,153,34,.10); --amber-bd:rgba(210,153,34,.42);
+    --red:#f85149; --red-bg:rgba(248,81,73,.10); --red-bd:rgba(248,81,73,.45);
+    --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;
+    --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  }
+  *{box-sizing:border-box}
+  html,body{max-width:100%;overflow-x:hidden}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:var(--sans);line-height:1.6;-webkit-font-smoothing:antialiased}
+  a{color:var(--blue);text-decoration:none}
+  a:hover{text-decoration:underline}
+  code{font-family:var(--mono);font-size:.92em;background:#0b1018;border:1px solid var(--border);border-radius:4px;padding:1px 4px;overflow-wrap:anywhere}
+  .wrap{max-width:1060px;margin:0 auto;padding:0 20px}
+  header.site{position:sticky;top:0;z-index:30;background:rgba(11,14,20,.88);backdrop-filter:blur(10px);border-bottom:1px solid var(--border)}
+  .nav{display:flex;align-items:center;gap:18px;min-height:58px;flex-wrap:wrap}
+  .brand{font-family:var(--mono);font-weight:800;letter-spacing:-.02em;color:var(--text);font-size:17px;white-space:nowrap}
+  .brand span{color:var(--green)}
+  .brand:hover{text-decoration:none}
+  .navlinks{display:flex;align-items:center;gap:16px;margin-left:auto;flex-wrap:wrap}
+  .navlinks a{color:var(--muted);font-size:13px;white-space:nowrap}
+  .navlinks a:hover{color:var(--text);text-decoration:none}
+  .navlinks a.on{color:var(--text);font-weight:650}
+  .hero{padding:46px 0 8px;background:radial-gradient(820px 360px at 50% -140px,rgba(63,185,80,.12),transparent 65%),radial-gradient(640px 300px at 85% 0,rgba(88,166,255,.07),transparent 70%)}
+  .eyebrow{display:inline-flex;align-items:center;gap:8px;font-family:var(--mono);font-size:11.5px;font-weight:700;letter-spacing:.08em;color:var(--amber-t);border:1px solid var(--amber-bd);background:var(--amber-bg);border-radius:999px;padding:5px 12px;margin:0 0 18px;text-transform:uppercase}
+  h1{font-size:clamp(28px,4.6vw,44px);line-height:1.08;letter-spacing:-.03em;margin:0 0 14px;font-weight:800;max-width:22em}
+  h1 em{font-style:normal;color:var(--green)}
+  .lede{font-size:clamp(15px,1.7vw,17.5px);color:var(--soft);max-width:62em;margin:0 0 16px}
+  .lede strong{color:var(--text)}
+  .badges{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}
+  .badge{display:inline-block;font-size:12px;font-weight:650;padding:4px 11px;border-radius:999px;line-height:1.45;background:var(--green-bg);color:var(--green);border:1px solid var(--green-bd)}
+  .badge.amber{background:var(--amber-bg);color:var(--amber-t);border-color:var(--amber-bd)}
+  .badge.blue{background:var(--blue-bg);color:var(--blue);border-color:var(--blue-bd)}
+  .badge.grey{background:rgba(139,148,158,.08);color:var(--muted);border-color:var(--border)}
+  .cta{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 6px}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:10px 15px;border-radius:10px;font-weight:650;font-size:14px;line-height:1.3;border:1px solid var(--border);background:#161d29;color:var(--text);text-align:center}
+  .btn:hover{text-decoration:none;border-color:var(--border2);background:#1c2434}
+  .btn.primary{background:#238636;border-color:#2ea043;color:#fff}
+  .btn.primary:hover{background:#2ea043}
+  .btn.ghost{background:transparent;color:var(--blue)}
+  .btn.sm{padding:7px 11px;font-size:13px}
+  section{padding:34px 0 0}
+  h2{font-size:clamp(21px,2.7vw,27px);letter-spacing:-.02em;line-height:1.25;margin:0 0 8px}
+  h3{font-size:16px;margin:0 0 6px;line-height:1.35}
+  .kicker{font-family:var(--mono);font-size:11.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);font-weight:700;margin:0 0 4px}
+  .sub{color:var(--muted);font-size:14px;margin:0 0 14px;max-width:62em}
+  p{margin:0 0 12px;font-size:14.5px;color:var(--soft)}
+  ul.plain{margin:6px 0 0 18px;padding:0;color:var(--soft);font-size:14px}
+  ul.plain li{margin:0 0 6px}
+  ul.plain li b{color:var(--text)}
+  .cols{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:0 0 6px}
+  .card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:16px 18px;min-width:0}
+  .card h3{margin:0 0 6px}
+  .card p:last-child,.card ul:last-child{margin-bottom:0}
+  .card.you{border-color:var(--green-bd);background:linear-gradient(180deg,rgba(63,185,80,.06),var(--card))}
+  .card.them{border-color:var(--blue-bd);background:linear-gradient(180deg,rgba(88,166,255,.06),var(--card))}
+  .tag{display:inline-block;font-family:var(--mono);font-size:10.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:0 0 4px}
+  .tw{overflow-x:auto;border:1px solid var(--border);border-radius:12px;background:var(--card);margin:0 0 8px}
+  table{width:100%;border-collapse:collapse;font-size:13.5px;min-width:560px}
+  th,td{padding:11px 14px;text-align:left;border-bottom:1px solid var(--border);vertical-align:top}
+  th{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);background:var(--card2);font-weight:700}
+  tr:last-child td{border-bottom:none}
+  td b{color:var(--text)}
+  td .num{font-family:var(--mono);font-variant-numeric:tabular-nums}
+  .src{margin:0 0 4px;font-size:12.5px;color:var(--dim);line-height:1.55}
+  .callout{border:1px solid var(--amber-bd);background:var(--amber-bg);border-radius:12px;padding:14px 16px;margin:14px 0 0;font-size:13.5px;color:var(--soft)}
+  .callout b{color:var(--text)}
+  .cta-band{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:16px 0 0}
+  .faq h3{margin:14px 0 4px}
+  .faq p{margin:0}
+  .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:14px 0 0}
+  .tile{background:var(--card);border:1px solid var(--border);border-radius:11px;padding:11px 13px;min-width:0}
+  .tile .k{font-size:10.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:650}
+  .tile .v{font-family:var(--mono);font-size:20px;font-weight:800;letter-spacing:-.02em;margin-top:2px;line-height:1.2;overflow-wrap:anywhere}
+  .tile .n{font-size:11.5px;color:var(--muted);margin-top:2px;overflow-wrap:anywhere}
+  .tile.alert .v{color:var(--red)}
+  .tile.good .v{color:var(--green)}
+  .tile.amber .v{color:var(--amber-t)}
+  footer{margin-top:54px;border-top:1px solid var(--border);padding:24px 0 44px;color:var(--dim);font-size:13px}
+  .flinks{display:flex;flex-wrap:wrap;gap:16px;margin:0 0 12px}
+  footer a{color:var(--muted)}
+  footer p{margin:8px 0 0;max-width:72em;font-size:12.5px;color:var(--dim);line-height:1.6}
+  @media (max-width:760px){
+    .hide-m{display:none}
+    .cols{grid-template-columns:1fr}
+    .nav{gap:14px}
+    .cta .btn{flex:1 1 100%}
+  }
+</style>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebPage",
+  "name": "MutantGate open metrics (2026-12-28)",
+  "description": "A dated build-in-public snapshot as of 2026-12-28 KST: Agensi 253 views / 0 uses, Polar 0 orders / $0 revenue, npm 311 downloads last week (2026-12-21 to 2026-12-27), GitHub 0 stars, 16 free browser tools, MIT, 0 uploads.",
+  "url": "https://luckystore1.github.io/mutantgate/metrics/",
+  "datePublished": "2026-12-28",
+  "dateModified": "2026-12-28",
+  "inLanguage": "en",
+  "isPartOf": {"@type": "WebSite", "name": "MutantGate", "url": "https://luckystore1.github.io/mutantgate/"},
+  "publisher": {"@type": "Organization", "name": "MutantGate", "url": "https://luckystore1.github.io/mutantgate/", "logo": "https://luckystore1.github.io/mutantgate/og/mutantgate.png"},
+  "disambiguatingDescription": "Independent open-source project, MIT-licensed. Numbers are a hand-updated snapshot read on 2026-12-28 KST. No user counts, reviews or testimonials are claimed; the site ships no analytics."
+}
+</script>
+</head>
+<body>
+
+<header class="site">
+  <div class="wrap nav">
+    <a class="brand" href="../">Mutant<span>Gate</span></a>
+    <nav class="navlinks" aria-label="Primary">
+      <a class="hide-m" href="../#tools">Tools</a>
+      <a class="hide-m" href="../freebies/">Freebies</a>
+      <a class="on" href="./">Metrics</a>
+      <a class="hide-m" href="https://github.com/luckystore1/mutantgate" target="_blank" rel="noopener">GitHub</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+<div class="hero">
+  <div class="wrap">
+    <p class="eyebrow">Open metrics · snapshot 2026-12-28 (KST)</p>
+    <h1>Open metrics: the numbers <em>as they are on 2026-12-28.</em></h1>
+    <p class="lede">We publish what we can measure and nothing we cannot. This is a dated snapshot of a small open-source project at the start: <strong>0 revenue, 0 orders, 0 stars</strong>, and 16 free browser checkers that work. Every number below names where it came from and when it was read. No projection, no user count, no testimonial.</p>
+    <div class="badges">
+      <span class="badge amber">Snapshot 2026-12-28 (KST)</span>
+      <span class="badge grey">Hand-updated · no analytics script</span>
+      <span class="badge blue">No cookies · no tracking</span>
+    </div>
+  </div>
+</div>
+
+<section>
+  <div class="wrap">
+    <p class="kicker">The numbers</p>
+    <h2>What the dashboards and registries say today</h2>
+    <div class="tw">
+      <table>
+        <thead><tr><th scope="col">Metric</th><th scope="col">Value (2026-12-28)</th><th scope="col">Where it was read</th></tr></thead>
+        <tbody>
+          <tr><td><b>Agensi listings</b></td><td class="num">253 views · 0 uses</td><td>Agensi creator dashboard (read-only)</td></tr>
+          <tr><td><b>Polar sales</b></td><td class="num">0 orders · $0 revenue</td><td>Polar dashboard (read-only)</td></tr>
+          <tr><td><b>npm downloads</b></td><td class="num">311 last week</td><td>npm downloads API: <code>api.npmjs.org/downloads/point/last-week/mutantgate</code>, covering 2026-12-21 to 2026-12-27 (about 300 a week). 874 in the last 30 days.</td></tr>
+          <tr><td><b>GitHub repository</b></td><td class="num">0 stars · 0 forks</td><td><a href="https://github.com/luckystore1/mutantgate" target="_blank" rel="noopener">github.com/luckystore1/mutantgate</a></td></tr>
+          <tr><td><b>Free browser tools</b></td><td class="num">16</td><td>The hub's tool grid: 16 linked checker pages</td></tr>
+          <tr><td><b>License</b></td><td>MIT</td><td><code>LICENSE</code> in the repository (MIT)</td></tr>
+          <tr><td><b>Uploads per scan</b></td><td class="num">0 bytes</td><td>Each checker is one self-contained HTML page; no network call runs the check</td></tr>
+          <tr><td><b>Paying customers</b></td><td class="num">0</td><td>Polar dashboard (read-only)</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="src">Read on 2026-12-28 (KST). npm counts come from the public npm downloads API (<a href="https://api.npmjs.org/downloads/point/last-week/mutantgate" target="_blank" rel="noopener">last-week JSON</a>) and move every day. Agensi and Polar numbers come from their dashboards, which are not public pages; we quote them here as read, without a screenshot.</p>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <p class="kicker">Project facts</p>
+    <h2>Product numbers that anyone can re-check on the site</h2>
+    <div class="tiles">
+      <div class="tile"><div class="k">Free browser tools</div><div class="v">16</div><div class="n">0 uploads · no sign-up · MIT</div></div>
+      <div class="tile"><div class="k">Pro packs</div><div class="v">8</div><div class="n">$9 once each = $72; $49 All-Access VIP Pass</div></div>
+      <div class="tile"><div class="k">Diagnostic Kit</div><div class="v">$19</div><div class="n">7 files · 60-point checklist</div></div>
+      <div class="tile"><div class="k">Measured diff score</div><div class="v">52.9% → 91.2%</div><div class="n">unjs/defu PR #111, 6 focused tests</div></div>
+    </div>
+    <p class="src">Tool rule counts and prices are on the <a href="../#compare">Free vs Pro table</a> and <a href="../pricing.md">pricing.md</a>; the benchmark is in <a href="../benchmark-real.md">benchmark-real.md</a>.</p>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <p class="kicker">What this page does not have</p>
+    <h2>No page-view counter, because the site ships no tracker</h2>
+    <p>MutantGate pages carry no analytics, no cookies and no third-party script: that is the same promise as "0 uploads · no sign-up · no tracking". So we cannot report visits to this site, and we do not invent a number for them. The only traffic signals we have are the ones above: Agensi views, npm downloads, GitHub stars.</p>
+    <p>This snapshot is updated by hand when a number changes. It is a record of where the project stands, not a forecast.</p>
+    <div class="cta-band">
+      <a class="btn primary" href="../">Open the hub <span class="arr">→</span></a>
+      <a class="btn" href="../vs/coderabbit/">vs CodeRabbit <span class="arr">→</span></a>
+      <a class="btn" href="../vs/snyk-free/">vs Snyk free plan <span class="arr">→</span></a>
+      <a class="btn" href="../for/vibe-coders/">For vibe coders <span class="arr">→</span></a>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="flinks">
+      <a href="../">MutantGate Hub</a>
+      <a href="../#compare">Free vs Pro</a>
+      <a href="../vs/coderabbit/">vs CodeRabbit</a>
+      <a href="../vs/snyk-free/">vs Snyk free plan</a>
+      <a href="../for/vibe-coders/">For vibe coders</a>
+      <a href="../metrics/">Open metrics</a>
+      <a href="../freebies/">Freebies / Archive</a>
+      <a href="../pricing.md">Pricing (plain text)</a>
+      <a href="../llms.txt">llms.txt</a>
+      <a href="https://github.com/luckystore1/mutantgate" target="_blank" rel="noopener">GitHub</a>
+    </div>
+    <p>MutantGate is an independent open-source project, MIT-licensed. It is not affiliated with, sponsored by, or endorsed by CodeRabbit, Snyk, OpenAI, Anthropic, Anysphere or any model provider. Third-party names are used only to identify the products compared; all quoted third-party prices were read from the official pricing pages on 2026-12-28 (KST) and can change. No user counts, star counts, reviews or testimonials are claimed on this page.</p>
+    <p>&copy; 2026 luckystore1 &middot; <a href="mailto:mutantgate.hg@gmail.com">mutantgate.hg@gmail.com</a></p>
+  </div>
+</footer>
+
+</body>
+</html>
