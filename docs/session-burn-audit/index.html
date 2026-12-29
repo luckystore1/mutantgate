@@ -82,6 +82,13 @@
   .upbridge p b{color:#fff}
   .upbridge .upbridge-act{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
   .upbridge .upbridge-sub{font-size:12.5px;color:var(--blue)}
+  .kitbanner{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 16px;
+    margin:16px 0 0;padding:12px 16px;border:1px solid rgba(88,166,255,.35);border-radius:12px;
+    background:rgba(88,166,255,.07)}
+  .kitbanner-copy{flex:1 1 320px;min-width:0}
+  .kitbanner-line{margin:0;font-size:13px;line-height:1.5;color:#c9d1d9}
+  .kitbanner-fine{margin:4px 0 0;font-size:12px;line-height:1.4;color:var(--muted)}
+  .kitbanner .btn{flex:0 0 auto}
   .meterout{margin:0 0 12px;padding:9px 12px;border:1px solid rgba(210,153,34,.45);border-radius:10px;
     background:rgba(210,153,34,.08);font-size:12.5px;color:#c9d1d9;line-height:1.5}
   .meterout a{color:var(--blue);font-weight:600}
@@ -297,6 +304,13 @@ Ctrl / ⌘ + Enter audits immediately. Nothing is uploaded, stored or fetched.">
           address you enter — the same download stays in your Polar customer portal.
         </p>
         <a class="btn primary" id="resBuy" href="https://buy.polar.sh/polar_cl_Wgx2jzZggsQcgvwrWtdcEumH9pTfdQkP2nkZm32yJak" target="_blank" rel="noopener">Get the $9 pack</a>
+      </div>
+      <div class="kitbanner" id="kitBanner">
+        <div class="kitbanner-copy">
+          <p class="kitbanner-line">Fixed the retry loop? The $19 Security Shield Kit checks the rest of your launch surface (secrets, auth, CORS, rate limits, webhooks) with one command.</p>
+          <p class="kitbanner-fine">Static checks only — not a penetration test, no breach guarantee.</p>
+        </div>
+        <a class="btn primary sm" id="kitBannerLink" href="https://luckystore1.github.io/mutantgate/security-shield-kit/?utm_source=free_checker&amp;utm_medium=result_banner&amp;utm_campaign=session_burn_audit">See the $19 Security Shield Kit →</a>
       </div>
     </div>
   </div>

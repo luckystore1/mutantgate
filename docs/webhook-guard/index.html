@@ -92,6 +92,13 @@
   .upbridge p b{color:#fff}
   .upbridge .upbridge-act{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
   .upbridge .upbridge-sub{font-size:12.5px;color:var(--blue)}
+  .kitbanner{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 16px;
+    margin:16px 0 0;padding:12px 16px;border:1px solid rgba(88,166,255,.35);border-radius:12px;
+    background:rgba(88,166,255,.07)}
+  .kitbanner-copy{flex:1 1 320px;min-width:0}
+  .kitbanner-line{margin:0;font-size:13px;line-height:1.5;color:#c9d1d9}
+  .kitbanner-fine{margin:4px 0 0;font-size:12px;line-height:1.4;color:var(--muted)}
+  .kitbanner .btn{flex:0 0 auto}
   .meterout{margin:0 0 12px;padding:9px 12px;border:1px solid rgba(210,153,34,.45);border-radius:10px;
     background:rgba(210,153,34,.08);font-size:12.5px;color:#c9d1d9;line-height:1.5}
   .meterout a{color:var(--blue);font-weight:600}
@@ -303,6 +310,13 @@ Ctrl / ⌘ + Enter checks immediately. Nothing leaves this tab."></textarea>
           <b>CI gate</b> that exit non-zero on a critical finding — plus five verified handlers to paste instead.
         </span>
         <a class="btn primary" id="buyBtn2" href="https://buy.polar.sh/polar_cl_F8R3zAWPukqsd6ZVeodc3o8JNpuCDPeuDmYH40FZFlY" target="_blank" rel="noopener">Block it on every PR — $9</a>
+      </div>
+      <div class="kitbanner" id="kitBanner">
+        <div class="kitbanner-copy">
+          <p class="kitbanner-line">Found it in one file? The $19 Security Shield Kit runs 16 static checks like this across your whole repo — one-time, no subscription, CI exits 1 on any FAIL.</p>
+          <p class="kitbanner-fine">Static checks only — not a penetration test, no breach guarantee.</p>
+        </div>
+        <a class="btn primary sm" id="kitBannerLink" href="https://luckystore1.github.io/mutantgate/security-shield-kit/?utm_source=free_checker&amp;utm_medium=result_banner&amp;utm_campaign=webhook_guard">See the $19 Security Shield Kit →</a>
       </div>
     </div>
   </div>
