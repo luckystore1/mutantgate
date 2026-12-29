@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vibe-Coder App Security Shield Kit: 16 checks, CI exit 1 · $19</title>
+<meta name="description" content="16-check pre-launch scanner for AI-built apps. CI exits 1 on any FAIL; the bundled sample goes 6/100 to 100/100. 20-page PDF + 44-file ZIP, $19 one-time.">
+<meta property="og:title" content="Vibe-Coder App Security Shield Kit: 16 checks, CI exit 1">
+<meta property="og:description" content="A zero-dependency pre-launch scanner, drop-in nginx / Cloudflare / Next.js guards and an hourly probe digest. Sample 6/100 → 100/100, self-test 33 PASS. $19 once.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://luckystore1.github.io/mutantgate/security-shield-kit/">
+<meta property="og:image" content="https://luckystore1.github.io/mutantgate/og/security-shield-kit.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://luckystore1.github.io/mutantgate/og/security-shield-kit.png">
+<link rel="canonical" href="https://luckystore1.github.io/mutantgate/security-shield-kit/">
+<meta name="theme-color" content="#0b0e14">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%230b0e14'/%3E%3Ctext x='50' y='68' font-family='monospace' font-size='54' fill='%233fb950' text-anchor='middle'%3EM%3C/text%3E%3C/svg%3E">
+<style>
+  :root{
+    --bg:#0b0e14; --bg2:#0e131c; --card:#121722; --card2:#0e131c; --border:#232b3b; --border2:#34425a;
+    --text:#e6edf3; --soft:#c9d1d9; --muted:#8b949e; --dim:#6e7a8a;
+    --green:#3fb950; --green-bg:rgba(63,185,80,.12); --green-bd:rgba(63,185,80,.38);
+    --blue:#58a6ff; --blue-bg:rgba(88,166,255,.10); --blue-bd:rgba(88,166,255,.35);
+    --amber:#d29922; --amber-t:#e5b45a; --amber-bg:rgba(210,153,34,.10); --amber-bd:rgba(210,153,34,.42);
+    --red:#f85149; --red-bg:rgba(248,81,73,.10); --red-bd:rgba(248,81,73,.45);
+    --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;
+    --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  }
+  *{box-sizing:border-box}
+  html,body{max-width:100%;overflow-x:hidden}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:var(--sans);line-height:1.6;-webkit-font-smoothing:antialiased}
+  a{color:var(--blue);text-decoration:none}
+  a:hover{text-decoration:underline}
+  code{font-family:var(--mono);font-size:.92em;background:#0b1018;border:1px solid var(--border);border-radius:4px;padding:1px 4px;overflow-wrap:anywhere}
+  .wrap{max-width:1060px;margin:0 auto;padding:0 20px}
+  header.site{position:sticky;top:0;z-index:30;background:rgba(11,14,20,.88);backdrop-filter:blur(10px);border-bottom:1px solid var(--border)}
+  .nav{display:flex;align-items:center;gap:18px;min-height:58px;flex-wrap:wrap}
+  .brand{font-family:var(--mono);font-weight:800;letter-spacing:-.02em;color:var(--text);font-size:17px;white-space:nowrap}
+  .brand span{color:var(--green)}
+  .brand:hover{text-decoration:none}
+  .navlinks{display:flex;align-items:center;gap:16px;margin-left:auto;flex-wrap:wrap}
+  .navlinks a{color:var(--muted);font-size:13px;white-space:nowrap}
+  .navlinks a:hover{color:var(--text);text-decoration:none}
+  .navlinks a.on{color:var(--text);font-weight:650}
+  .hero{padding:46px 0 8px;background:radial-gradient(820px 360px at 50% -140px,rgba(63,185,80,.12),transparent 65%),radial-gradient(640px 300px at 85% 0,rgba(88,166,255,.07),transparent 70%)}
+  .eyebrow{display:inline-flex;align-items:center;gap:8px;font-family:var(--mono);font-size:11.5px;font-weight:700;letter-spacing:.08em;color:var(--amber-t);border:1px solid var(--amber-bd);background:var(--amber-bg);border-radius:999px;padding:5px 12px;margin:0 0 18px;text-transform:uppercase}
+  h1{font-size:clamp(28px,4.6vw,44px);line-height:1.08;letter-spacing:-.03em;margin:0 0 14px;font-weight:800;max-width:22em}
+  h1 em{font-style:normal;color:var(--green)}
+  .lede{font-size:clamp(15px,1.7vw,17.5px);color:var(--soft);max-width:62em;margin:0 0 16px}
+  .lede strong{color:var(--text)}
+  .badges{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}
+  .badge{display:inline-block;font-size:12px;font-weight:650;padding:4px 11px;border-radius:999px;line-height:1.45;background:var(--green-bg);color:var(--green);border:1px solid var(--green-bd)}
+  .badge.amber{background:var(--amber-bg);color:var(--amber-t);border-color:var(--amber-bd)}
+  .badge.blue{background:var(--blue-bg);color:var(--blue);border-color:var(--blue-bd)}
+  .badge.grey{background:rgba(139,148,158,.08);color:var(--muted);border-color:var(--border)}
+  .cta{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 6px}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:10px 15px;border-radius:10px;font-weight:650;font-size:14px;line-height:1.3;border:1px solid var(--border);background:#161d29;color:var(--text);text-align:center}
+  .btn:hover{text-decoration:none;border-color:var(--border2);background:#1c2434}
+  .btn.primary{background:#238636;border-color:#2ea043;color:#fff}
+  .btn.primary:hover{background:#2ea043}
+  .btn.ghost{background:transparent;color:var(--blue)}
+  .btn.sm{padding:7px 11px;font-size:13px}
+  section{padding:34px 0 0}
+  h2{font-size:clamp(21px,2.7vw,27px);letter-spacing:-.02em;line-height:1.25;margin:0 0 8px}
+  h3{font-size:16px;margin:0 0 6px;line-height:1.35}
+  .kicker{font-family:var(--mono);font-size:11.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);font-weight:700;margin:0 0 4px}
+  .sub{color:var(--muted);font-size:14px;margin:0 0 14px;max-width:62em}
+  p{margin:0 0 12px;font-size:14.5px;color:var(--soft)}
+  ul.plain{margin:6px 0 0 18px;padding:0;color:var(--soft);font-size:14px}
+  ul.plain li{margin:0 0 6px}
+  ul.plain li b{color:var(--text)}
+  .cols{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:0 0 6px}
+  .card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:16px 18px;min-width:0}
+  .card h3{margin:0 0 6px}
+  .card p:last-child,.card ul:last-child{margin-bottom:0}
+  .card.you{border-color:var(--green-bd);background:linear-gradient(180deg,rgba(63,185,80,.06),var(--card))}
+  .card.them{border-color:var(--blue-bd);background:linear-gradient(180deg,rgba(88,166,255,.06),var(--card))}
+  .tag{display:inline-block;font-family:var(--mono);font-size:10.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:0 0 4px}
+  .tw{overflow-x:auto;border:1px solid var(--border);border-radius:12px;background:var(--card);margin:0 0 8px}
+  table{width:100%;border-collapse:collapse;font-size:13.5px;min-width:560px}
+  th,td{padding:11px 14px;text-align:left;border-bottom:1px solid var(--border);vertical-align:top}
+  th{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);background:var(--card2);font-weight:700}
+  tr:last-child td{border-bottom:none}
+  td b{color:var(--text)}
+  td .num{font-family:var(--mono);font-variant-numeric:tabular-nums}
+  .src{margin:0 0 4px;font-size:12.5px;color:var(--dim);line-height:1.55}
+  .callout{border:1px solid var(--amber-bd);background:var(--amber-bg);border-radius:12px;padding:14px 16px;margin:14px 0 0;font-size:13.5px;color:var(--soft)}
+  .callout b{color:var(--text)}
+  .cta-band{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:16px 0 0}
+  .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:14px 0 0}
+  .tile{background:var(--card);border:1px solid var(--border);border-radius:11px;padding:11px 13px;min-width:0}
+  .tile .k{font-size:10.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:650}
+  .tile .v{font-family:var(--mono);font-size:20px;font-weight:800;letter-spacing:-.02em;margin-top:2px;line-height:1.2;overflow-wrap:anywhere}
+  .tile .n{font-size:11.5px;color:var(--muted);margin-top:2px;overflow-wrap:anywhere}
+  .tile.alert .v{color:var(--red)}
+  .tile.good .v{color:var(--green)}
+  .tile.amber .v{color:var(--amber-t)}
+  .term{background:#0b1018;border:1px solid var(--border);border-radius:12px;margin:0 0 12px;overflow:hidden}
+  .term .bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid var(--border);background:var(--card2);font-family:var(--mono);font-size:11px;color:var(--muted)}
+  .term .bar b{font-weight:700;color:var(--soft)}
+  .term .bar .exit{margin-left:auto;font-weight:700}
+  .term .bar .exit.bad{color:var(--red)}
+  .term .bar .exit.good{color:var(--green)}
+  .term pre{margin:0;padding:12px 14px;overflow-x:auto;font-family:var(--mono);font-size:12.5px;line-height:1.55;color:var(--soft);white-space:pre;max-width:100%}
+  .term .ok{color:var(--green)}
+  .term .bad{color:var(--red)}
+  .term .dim{color:var(--dim)}
+  .term .hl{color:var(--text);font-weight:700}
+  footer{margin-top:54px;border-top:1px solid var(--border);padding:24px 0 44px;color:var(--dim);font-size:13px}
+  .flinks{display:flex;flex-wrap:wrap;gap:16px;margin:0 0 12px}
+  footer a{color:var(--muted)}
+  footer p{margin:8px 0 0;max-width:72em;font-size:12.5px;color:var(--dim);line-height:1.6}
+  @media (max-width:760px){
+    .hide-m{display:none}
+    .cols{grid-template-columns:1fr}
+    .nav{gap:14px}
+    .cta .btn{flex:1 1 100%}
+  }
+</style>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "Vibe-Coder App Security Shield Kit",
+  "description": "16-check zero-dependency pre-launch scanner (SHIELD001-016, --ci exits 1 on any FAIL), drop-in guards for nginx, Cloudflare Workers and Next.js middleware, an hourly probe digest, two GitHub Actions workflows, a firewall escalation runbook and a 20-page PDF with a 44-file ZIP appendix. Bundled self-test: 33 PASS; sample project 6/100 (exit 1) to 100/100 (exit 0).",
+  "applicationCategory": "DeveloperApplication",
+  "operatingSystem": "Any (Python 3, nginx, Cloudflare Workers, Next.js)",
+  "url": "https://luckystore1.github.io/mutantgate/security-shield-kit/",
+  "datePublished": "2026-12-29",
+  "dateModified": "2026-12-29",
+  "inLanguage": "en",
+  "isPartOf": {"@type": "WebSite", "name": "MutantGate", "url": "https://luckystore1.github.io/mutantgate/"},
+  "offers": {
+    "@type": "Offer",
+    "name": "Vibe-Coder App Security Shield Kit (PDF + ZIP, one-time)",
+    "price": "19",
+    "priceCurrency": "USD",
+    "availability": "https://schema.org/InStock",
+    "url": "https://buy.polar.sh/polar_cl_yraiHfoHsdZ4mXgZGznv8RNwfZeWOX9jxjPC54BF0ZS"
+  },
+  "publisher": {"@type": "Organization", "name": "MutantGate", "url": "https://luckystore1.github.io/mutantgate/", "logo": "https://luckystore1.github.io/mutantgate/og/mutantgate.png"},
+  "disambiguatingDescription": "Independent open-source project, MIT-licensed. Not affiliated with, sponsored by or endorsed by OpenAI, Anthropic, Anysphere, Cloudflare, Vercel, Supabase or any model provider. Not a penetration test and not a guarantee that an app cannot be breached. No user counts or testimonials are claimed."
+}
+</script>
+</head>
+<body>
+
+<header class="site">
+  <div class="wrap nav">
+    <a class="brand" href="../">Mutant<span>Gate</span></a>
+    <nav class="navlinks" aria-label="Primary">
+      <a class="hide-m" href="../#tools">Tools</a>
+      <a class="hide-m" href="../freebies/">Freebies</a>
+      <a class="hide-m" href="../metrics/">Metrics</a>
+      <a class="on" href="./">Security Shield Kit</a>
+      <a class="hide-m" href="https://github.com/luckystore1/mutantgate" target="_blank" rel="noopener">GitHub</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+<div class="hero">
+  <div class="wrap">
+    <p class="eyebrow">Vibe-Coder App Security Shield Kit · $19 once · PDF + ZIP</p>
+    <h1>16 checks before launch. <em>CI exits 1 on any FAIL.</em></h1>
+    <p class="lede">Most AI-built apps ship with the same handful of doors open: a secret in a public env file, a debug route, no auth on a private API, source maps on, wildcard CORS, no rate limit. This kit is a zero-dependency Python scanner that runs 16 checks on your repo, plus drop-in guards for nginx, Cloudflare Workers and Next.js middleware, an hourly probe digest and a CI gate. On the bundled sample project it goes from <strong>6/100 (exit 1)</strong> to <strong>100/100 (exit 0)</strong> after the guards are applied.</p>
+    <div class="badges">
+      <span class="badge">16 checks · SHIELD001–016</span>
+      <span class="badge blue">--ci exits 1 on any FAIL</span>
+      <span class="badge grey">20-page PDF + 44-file ZIP</span>
+      <span class="badge amber">Self-test 33 PASS</span>
+    </div>
+    <div class="cta">
+      <a class="btn primary" href="https://buy.polar.sh/polar_cl_yraiHfoHsdZ4mXgZGznv8RNwfZeWOX9jxjPC54BF0ZS" target="_blank" rel="noopener">Buy the kit — $19 once <span class="arr">→</span></a>
+      <a class="btn" href="#checks">See the 16 checks <span class="arr">↓</span></a>
+    </div>
+    <p class="src" style="margin-top:10px">Instant download via Polar · card or Link · one-time $19, no subscription. The ZIP and PDF are shown on the confirmation page and emailed to the address you enter.</p>
+  </div>
+</div>
+
+<section id="proof" aria-labelledby="proof-h">
+  <div class="wrap">
+    <p class="kicker">Before → after, from the bundled self-test</p>
+    <h2 id="proof-h">The same sample project, before and after the kit's guards</h2>
+    <p class="sub">Three terminal cuts, copied from the kit's own <code>selftest/</code> folder and re-run on 2026-12-29 (KST). Nothing is a projection: the scanner and the 33-case test suite are part of the ZIP.</p>
+
+    <div class="term">
+      <div class="bar"><b>BEFORE</b> <span>python3 security_shield_check.py --path selftest/before --ci</span> <span class="exit bad">exit 1</span></div>
+<pre><span class="dim">security_shield_check.py v1.0.0
+path: selftest/before  |  files scanned: 11</span>
+==============================================================================
+<span class="bad">[FAIL] SHIELD001 (P0) Secret-shaped literals in source or config</span>
+       .env.production:3 — A public env prefix is used for a secret-sounding variable (it ships to the browser).
+       public/.env:1 — Stripe live secret key literal found in file.
+<span class="bad">[FAIL] SHIELD002 (P0) .env files not publicly exposed and gitignored</span>
+       public/.env — Environment file sits in a public/build folder — it can be downloaded by anyone.
+<span class="bad">[FAIL] SHIELD004 (P0) Private API routes enforce auth on the server</span>
+       app/api/orders/route.ts — Route touches privileged data but has no server-side auth check.
+       app/api/search/route.ts — Route touches privileged data but has no server-side auth check.
+<span class="dim">... 11 more FAIL lines ...</span>
+==============================================================================
+<span class="hl">SUMMARY  PASS 0 · WARN 2 · FAIL 14 · SKIP 0   score 6/100</span>
+<span class="bad">VERDICT  NOT READY — fix FAIL items</span></pre>
+    </div>
+
+    <div class="term">
+      <div class="bar"><b>AFTER</b> <span>python3 security_shield_check.py --path selftest/after --ci</span> <span class="exit good">exit 0</span></div>
+<pre><span class="dim">security_shield_check.py v1.0.0
+path: selftest/after  |  files scanned: 14</span>
+==============================================================================
+<span class="ok">[PASS] SHIELD001 (P0) Secret-shaped literals in source or config</span>
+<span class="ok">[PASS] SHIELD002 (P0) .env files not publicly exposed and gitignored</span>
+<span class="ok">[PASS] SHIELD003 (P0) Privileged keys are not reachable from client code</span>
+<span class="ok">[PASS] SHIELD004 (P0) Private API routes enforce auth on the server</span>
+<span class="ok">[PASS] SHIELD005 (P0) No debug endpoint or dev mode left in production</span>
+<span class="dim">... SHIELD006 to SHIELD015 PASS ...</span>
+<span class="ok">[PASS] SHIELD016 (P1) No SQL built by string concatenation</span>
+==============================================================================
+<span class="hl">SUMMARY  PASS 16 · WARN 0 · FAIL 0 · SKIP 0   score 100/100</span>
+<span class="ok">VERDICT  SELF-AUDIT PASSED</span></pre>
+    </div>
+
+    <div class="term">
+      <div class="bar"><b>SELF-TEST</b> <span>python3 selftest/run_kit_tests.py</span> <span class="exit good">exit 0 · 33 PASS</span></div>
+<pre>[PASS] security_shield_check before: exit 1 + many FAIL — exit 1, PASS 0 WARN 2 FAIL 14 score 6
+[PASS] security_shield_check after: exit 0 + 16 PASS — exit 0, PASS 16 WARN 0 FAIL 0 score 100
+[PASS] hourly_probe_alert green: exit 0 + level GREEN — exit 0 level GREEN metrics=14 events
+[PASS] hourly_probe_alert yellow: exit 1 + level YELLOW — exit 1 level YELLOW metrics=657 events
+[PASS] hourly_probe_alert red: exit 2 + level RED — exit 2 level RED metrics=106 events
+[PASS] nginx-shield.conf decoy vectors — 8 patterns · block vectors 35/35 · allow safe 15/15
+[PASS] cloudflare-worker-shield.js decoy vectors — 8 patterns · block vectors 35/35 · allow safe 15/15
+[PASS] nextjs-middleware-shield.ts decoy vectors — 8 patterns · block vectors 35/35 · allow safe 15/15
+<span class="dim">... brace balance, required directives, workflow checks ...</span>
+<span class="hl">RESULT: ALL PASS (33 pass)</span></pre>
+    </div>
+    <p class="src">Numbers: <code>selftest/test-results.txt</code> and <code>selftest/before-report.txt</code> / <code>after-report.txt</code> inside the ZIP; re-run on 2026-12-29 with the same results. Decoy vectors: in each of the three guards (nginx, Cloudflare Worker, Next.js middleware) 35 of 35 probe vectors for .env, .git, admin, backup and config paths were blocked and 15 of 15 normal routes were served.</p>
+  </div>
+</section>
+
+<section id="inside" aria-labelledby="inside-h">
+  <div class="wrap">
+    <p class="kicker">What is in the kit</p>
+    <h2 id="inside-h">PDF guide + drop-in files you copy into a repo</h2>
+    <div class="cols">
+      <div class="card you">
+        <span class="tag">Executable assets</span>
+        <ul class="plain">
+          <li><b><code>security_shield_check.py</code></b> — 16 checks, zero dependencies. <code>--ci</code> exits 1 on any FAIL, <code>--json</code> for dashboards, <code>--list-checks</code>, <code>--exclude a,b</code>.</li>
+          <li><b><code>nginx-shield.conf</code></b> — uniform 404 block for decoy entrances (.env, .git, admin, backup, config), auth/API rate-limit zones, connection cap, baseline security headers, <code>server_tokens off</code>.</li>
+          <li><b><code>cloudflare-worker-shield.js</code></b> — Workers edge guard: the same decoy 404s, optional per-IP <code>RATE_LIMITER</code> binding, forwards clean traffic to <code>ORIGIN_HOST</code>.</li>
+          <li><b><code>nextjs-middleware-shield.ts</code></b> — Next.js App Router middleware: same decoy 404 logic plus security headers. Copy to <code>middleware.ts</code>.</li>
+          <li><b><code>hourly_probe_alert.py</code></b> — hourly digest of probes, 5xx rate, login failures, checkout failures and webhook 5xx. Exit 0 GREEN / 1 YELLOW / 2 RED; Slack, Discord or generic webhook.</li>
+        </ul>
+      </div>
+      <div class="card them">
+        <span class="tag">Production wiring + docs</span>
+        <ul class="plain">
+          <li><b><code>.github/workflows/security-gate.yml</code></b> — runs <code>security_shield_check.py --path . --ci</code> on push and pull request and uploads the report.</li>
+          <li><b><code>.github/workflows/hourly-probe-alert.yml</code></b> — the hourly cron digest job, with an optional <code>ALERT_WEBHOOK_URL</code> secret.</li>
+          <li><b><code>firewall-escalation-runbook.md</code></b> — L0–L4 escalation ladder with numeric triggers, per-provider steps (Cloudflare, nginx, Vercel, AWS WAF, Supabase), and the first-15-minutes incident checklist.</li>
+          <li><b><code>security-audit-16-checklist.csv</code></b> — the 16 checks as a tracker with status, evidence, owner and due date.</li>
+          <li><b>20-page PDF</b> — the walkthrough that ties the scanner, the guards, the digest and the CI gate together.</li>
+          <li><b><code>selftest/</code></b> — the before and after sample projects, green/yellow/red logs, the test runner and <code>test-results.txt</code> (33 PASS).</li>
+        </ul>
+      </div>
+    </div>
+    <p class="src">ZIP: 44 entries, 62,316 bytes. PDF: 20 pages, 194,653 bytes. Both are delivered by Polar as file downloads.</p>
+  </div>
+</section>
+
+<section id="checks" aria-labelledby="checks-h">
+  <div class="wrap">
+    <p class="kicker">Free summary — the scanner's --list-checks output</p>
+    <h2 id="checks-h">The 16 checks, with priority</h2>
+    <p class="sub">Running <code>python3 security_shield_check.py --list-checks</code> prints these 16 lines. Each check is a deterministic rule over files you already have — no login to Stripe, Supabase or your hosting provider.</p>
+    <div class="tw">
+      <table>
+        <thead><tr><th scope="col">ID</th><th scope="col">Priority</th><th scope="col">What it catches</th></tr></thead>
+        <tbody>
+          <tr><td class="num"><b>SHIELD001</b></td><td>P0</td><td>Secret-shaped literals and public-prefixed secret names (<code>NEXT_PUBLIC_</code>, <code>VITE_</code>, <code>REACT_APP_</code>)</td></tr>
+          <tr><td class="num"><b>SHIELD002</b></td><td>P0</td><td><code>.env</code> files in public/build folders, or not listed in <code>.gitignore</code></td></tr>
+          <tr><td class="num"><b>SHIELD003</b></td><td>P0</td><td>Privileged keys referenced from <code>"use client"</code> or public JS</td></tr>
+          <tr><td class="num"><b>SHIELD004</b></td><td>P0</td><td>Sensitive API route with no server-side auth check</td></tr>
+          <tr><td class="num"><b>SHIELD005</b></td><td>P0</td><td>Debug API route or dev mode left on in a production env</td></tr>
+          <tr><td class="num"><b>SHIELD006</b></td><td>P1</td><td>Source maps enabled or <code>*.map</code> files in public/build output</td></tr>
+          <tr><td class="num"><b>SHIELD007</b></td><td>P1</td><td>Missing uniform decoy blocking for .env, .git, admin, backup</td></tr>
+          <tr><td class="num"><b>SHIELD008</b></td><td>P1</td><td>Missing baseline security headers (HSTS, X-Content-Type-Options, Referrer-Policy, X-Frame-Options)</td></tr>
+          <tr><td class="num"><b>SHIELD009</b></td><td>P1</td><td><code>server_tokens on</code> or <code>X-Powered-By</code> exposed</td></tr>
+          <tr><td class="num"><b>SHIELD010</b></td><td>P1</td><td>Wildcard CORS</td></tr>
+          <tr><td class="num"><b>SHIELD011</b></td><td>P1</td><td>Rate limiting missing, or an in-memory Map only</td></tr>
+          <tr><td class="num"><b>SHIELD012</b></td><td>P1</td><td>Webhook handler without signature verification</td></tr>
+          <tr><td class="num"><b>SHIELD013</b></td><td>P1</td><td><code>eval</code>, <code>new Function</code> or unsanitized <code>dangerouslySetInnerHTML</code></td></tr>
+          <tr><td class="num"><b>SHIELD014</b></td><td>P2</td><td><code>.gitignore</code> misses env files, dependencies or build output</td></tr>
+          <tr><td class="num"><b>SHIELD015</b></td><td>P2</td><td><code>console.*</code> calls that log credential terms</td></tr>
+          <tr><td class="num"><b>SHIELD016</b></td><td>P1</td><td>SQL built by string concatenation</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section id="start" aria-labelledby="start-h">
+  <div class="wrap">
+    <p class="kicker">Five-minute start</p>
+    <h2 id="start-h">Scan the repo, drop one guard, add the CI gate</h2>
+    <div class="term">
+      <div class="bar"><b>SETUP</b> <span>from the kit README</span></div>
+<pre># 1) Scan your project (copy security_shield_check.py into your repo root first)
+python3 security_shield_check.py --path . --ci      # exit 1 while any FAIL remains
+python3 security_shield_check.py --path . --json    # machine-readable report
+
+# 2) Drop in ONE guard for your host
+#    nginx        -&gt; copy nginx-shield.conf to /etc/nginx/conf.d/yy-shield.conf,
+#                    edit domain + upstream, then: sudo nginx -t &amp;&amp; sudo systemctl reload nginx
+#    Cloudflare   -&gt; paste cloudflare-worker-shield.js into a Worker, set ORIGIN_HOST,
+#                    route app.example.com/*
+#    Next.js      -&gt; copy nextjs-middleware-shield.ts to middleware.ts
+
+# 3) Schedule the hourly digest (cron minute 7, or the included GitHub Actions workflow)
+python3 hourly_probe_alert.py --log /var/log/nginx/access.log --window-min 60
+
+# 4) Add the CI gate
+#    copy .github/workflows/security-gate.yml and hourly-probe-alert.yml to .github/workflows/</pre>
+    </div>
+  </div>
+</section>
+
+<section id="buy" aria-labelledby="buy-h">
+  <div class="wrap">
+    <p class="kicker">What it costs</p>
+    <h2 id="buy-h">$19 once. No subscription, no account.</h2>
+    <div class="tiles">
+      <div class="tile good"><div class="k">Security Shield Kit</div><div class="v">$19</div><div class="n">one-time · PDF + 44-file ZIP · instant download</div></div>
+      <div class="tile"><div class="k">16 checks</div><div class="v">--ci exit 1</div><div class="n">the scanner, the guards, the digest and the CI gate</div></div>
+      <div class="tile amber"><div class="k">Bundled self-test</div><div class="v">33 PASS</div><div class="n">sample: 6/100 → 100/100</div></div>
+    </div>
+    <div class="cta-band">
+      <a class="btn primary" href="https://buy.polar.sh/polar_cl_yraiHfoHsdZ4mXgZGznv8RNwfZeWOX9jxjPC54BF0ZS" target="_blank" rel="noopener">Buy the Security Shield Kit — $19 <span class="arr">→</span></a>
+      <a class="btn" href="../for/vibe-coders/">Free checkers for vibe coders <span class="arr">→</span></a>
+      <a class="btn" href="../supa-guard/">Free supa-guard (RLS check) <span class="arr">→</span></a>
+    </div>
+    <div class="callout"><b>Honest limits:</b> this kit is a static check, edge hardening and an hourly log digest. It does not exploit your app, is not a penetration test, does not cover row-level security (RLS) policies (that is the free <a href="../supa-guard/">supa-guard</a> checker), and cannot promise an app will never be breached. Test in staging before production. If a check has no rule for your failure, it will not find it. No user counts, star counts, reviews or testimonials are claimed.</div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="flinks">
+      <a href="../">MutantGate Hub</a>
+      <a href="../#compare">Free vs Pro</a>
+      <a href="../for/vibe-coders/">For vibe coders</a>
+      <a href="../webhook-guard/">webhook-guard</a>
+      <a href="../migration-guard/">migration-guard</a>
+      <a href="../supa-guard/">supa-guard</a>
+      <a href="../freebies/">Freebies / Archive</a>
+      <a href="../pricing.md">Pricing (plain text)</a>
+      <a href="../llms.txt">llms.txt</a>
+      <a href="https://github.com/luckystore1/mutantgate" target="_blank" rel="noopener">GitHub</a>
+    </div>
+    <p>MutantGate is an independent open-source project, MIT-licensed. It is not affiliated with, sponsored by, or endorsed by Cloudflare, Vercel, Supabase, OpenAI, Anthropic, Anysphere or any model provider. Third-party product names are used only to identify the hosts the guard files are written for. Numbers on this page come from the kit's bundled self-test run on 2026-12-29 (KST). No user counts, star counts, reviews or testimonials are claimed on this page.</p>
+    <p>&copy; 2026 luckystore1 &middot; <a href="mailto:mutantgate.hg@gmail.com">mutantgate.hg@gmail.com</a></p>
+  </div>
+</footer>
+
+</body>
+</html>

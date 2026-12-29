@@ -274,7 +274,7 @@
   "@type": "SoftwareApplication",
   "name": "MutantGate",
   "url": "https://luckystore1.github.io/mutantgate/",
-  "description": "Local browser tools that check an AI-built app for the failures that cost money — webhook signatures, database migrations, reconciliation, agent token burn, review bot loops and outreach — plus a four-stage AI lifecycle: agent-kin pairing, agent-lineage pedigree, ai-colosseum arena and ai-memorial. Free in the browser; $9 one-time per Pro pack; $19 one-time for the Diagnostic Kit; $49 one-time for the AI Lifecycle & Tools VIP Pass with all 8 packs.",
+  "description": "Local browser tools that check an AI-built app for the failures that cost money — webhook signatures, database migrations, reconciliation, agent token burn, review bot loops and outreach — plus a four-stage AI lifecycle: agent-kin pairing, agent-lineage pedigree, ai-colosseum arena and ai-memorial. Free in the browser; $9 one-time per Pro pack; $19 one-time for the Diagnostic Kit; $19 one-time for the Vibe-Coder App Security Shield Kit; $49 one-time for the AI Lifecycle & Tools VIP Pass with all 8 packs.",
   "applicationCategory": "DeveloperApplication",
   "operatingSystem": "Web browser",
   "isAccessibleForFree": true,
@@ -289,6 +289,7 @@
     {"@type": "Offer", "name": "Free in browser", "price": "0", "priceCurrency": "USD", "availability": "https://schema.org/InStock", "url": "https://luckystore1.github.io/mutantgate/"},
     {"@type": "Offer", "name": "Pro pack (one-time, per tool)", "price": "9", "priceCurrency": "USD", "availability": "https://schema.org/InStock", "url": "https://luckystore1.github.io/mutantgate/#compare"},
     {"@type": "Offer", "name": "MutantGate Diagnostic Kit (1-Time, digital download)", "price": "19", "priceCurrency": "USD", "availability": "https://schema.org/InStock", "url": "https://buy.polar.sh/polar_cl_uj19FufkEqTIdU6AG1SDMXXKm59ZTCrKp4uK80GQa6N"},
+    {"@type": "Offer", "name": "Vibe-Coder App Security Shield Kit (PDF + ZIP, one-time)", "price": "19", "priceCurrency": "USD", "availability": "https://schema.org/InStock", "url": "https://buy.polar.sh/polar_cl_yraiHfoHsdZ4mXgZGznv8RNwfZeWOX9jxjPC54BF0ZS"},
     {"@type": "Offer", "name": "AI Lifecycle & Tools VIP Pass v1.1.0 (8 Pro packs, one-time)", "price": "49", "priceCurrency": "USD", "availability": "https://schema.org/InStock", "url": "https://buy.polar.sh/polar_cl_4L1zh7f9WEzSYBeYH3XipK7QCfrBv8Cb5UEqO1GINho"}
   ],
   "disambiguatingDescription": "Independent open-source project, MIT-licensed. Not affiliated with, sponsored by or endorsed by OpenAI, Anthropic, Anysphere or Stryker. ai-colosseum is a skill-based, deterministic competition with no betting, no securities and no prize pool built from entry fees. No user counts or testimonials are claimed."
@@ -430,7 +431,7 @@
     <div class="stats">
       <div class="stat green"><div class="v">16</div><div class="k">free browser tools, unlimited use</div></div>
       <div class="stat blue"><div class="v">0 bytes</div><div class="k">uploaded to a server, ever</div></div>
-      <div class="stat amber"><div class="v">$9</div><div class="k">per Pro pack · $19 Diagnostic Kit · $49 VIP (all 8 packs)</div></div>
+      <div class="stat amber"><div class="v">$9</div><div class="k">per Pro pack · $19 Security Shield Kit · $49 VIP (all 8 packs)</div></div>
       <div class="stat"><div class="v">52.9% → 91.2%</div><div class="k">measured diff mutation score, unjs/defu PR #111</div></div>
     </div>
   </div>
@@ -923,6 +924,32 @@ npx skills add luckystore1/mutantgate --skill mcp-audit</pre>
 </section>
 
 
+<section id="shield-kit" aria-labelledby="shield-kit-h">
+  <div class="wrap">
+    <div class="vipband" style="border-color:var(--green-bd);background:linear-gradient(135deg,rgba(63,185,80,.10),rgba(18,23,34,.92) 58%)">
+      <div>
+        <h3 id="shield-kit-h">New · Vibe-Coder App Security Shield Kit <span class="tag">$19 · PDF + ZIP</span></h3>
+        <p><b>16 checks, CI exit 1.</b> A zero-dependency pre-launch scanner for AI-built apps, drop-in guards for nginx, Cloudflare Workers and Next.js middleware, an hourly probe digest, two GitHub Actions workflows and a 20-page guide. On the bundled sample project: <b>PASS 0 · WARN 2 · FAIL 14 · score 6/100</b> (exit 1) → <b>16/16 PASS · 100/100</b> (exit 0). Self-test: <b>33 PASS</b>. Decoy-path vectors: <b>35/35 blocked</b> and 15/15 normal routes served in each of the three guards.</p>
+        <ul>
+          <li><b>security_shield_check.py</b> — 16 checks (SHIELD001–016), <code>--ci</code> exits 1 on any FAIL, <code>--json</code>, <code>--list-checks</code></li>
+          <li><b>Drop-in guards</b> — nginx-shield.conf · cloudflare-worker-shield.js · nextjs-middleware-shield.ts</li>
+          <li><b>Hourly probe digest</b> — hourly_probe_alert.py: GREEN / YELLOW / RED exit 0 / 1 / 2, Slack or Discord webhook</li>
+          <li><b>CI gate + runbook</b> — security-gate.yml and hourly-probe-alert.yml, plus the L0–L4 firewall escalation runbook</li>
+          <li><b>Honest limits</b> — static checks, not a penetration test; no row-level security (RLS) coverage (use the free <a href="./supa-guard/">supa-guard</a>), and no promise an app cannot be breached</li>
+        </ul>
+      </div>
+      <div class="side">
+        <div class="price">$19 <small>once · PDF + ZIP</small></div>
+        <div class="actions" style="margin-top:12px">
+          <a class="btn pro" href="https://buy.polar.sh/polar_cl_yraiHfoHsdZ4mXgZGznv8RNwfZeWOX9jxjPC54BF0ZS" target="_blank" rel="noopener">Buy the Security Shield Kit <span class="arr">→</span></a>
+          <a class="btn" href="./security-shield-kit/">See the 16 checks <span class="arr">→</span></a>
+        </div>
+        <p class="tnote">One-time $19 · card or Link via Polar · instant download: 20-page PDF + 44-file ZIP (44 entries, 62,316 bytes).</p>
+      </div>
+    </div>
+  </div>
+</section>
+
 <section id="compare" aria-labelledby="compare-h">
   <div class="wrap">
     <div class="sec-head">
@@ -1139,6 +1166,7 @@ npx skills add luckystore1/mutantgate --skill mcp-audit</pre>
       <a href="./vs/coderabbit/">vs CodeRabbit</a>
       <a href="./vs/snyk-free/">vs Snyk free plan</a>
       <a href="./for/vibe-coders/">For vibe coders</a>
+      <a href="./security-shield-kit/">Security Shield Kit</a>
       <a href="https://github.com/luckystore1/mutantgate">GitHub</a>
       <a href="https://www.npmjs.com/package/mutantgate">npm</a>
       <a href="https://github.com/luckystore1/mutantgate/blob/main/docs/benchmark-real.md">Benchmark</a>

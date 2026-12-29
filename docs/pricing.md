@@ -1,10 +1,10 @@
 # Pricing — MutantGate
 
-> MutantGate is a set of local browser tools that check an AI-built app before it costs money: webhooks, database migrations, invoice reconciliation, agent token burn, outreach lists, and a four-stage AI lifecycle (pairing → lineage → arena → memorial). Every browser tool runs in the tab with 0 server uploads and no sign-up. Free in the browser; $9 once per Pro pack; $19 once for the Diagnostic Kit; $49 once for all 8 packs.
+> MutantGate is a set of local browser tools that check an AI-built app before it costs money: webhooks, database migrations, invoice reconciliation, agent token burn, outreach lists, and a four-stage AI lifecycle (pairing → lineage → arena → memorial). Every browser tool runs in the tab with 0 server uploads and no sign-up. Free in the browser; $9 once per Pro pack; $19 once for the Diagnostic Kit; $19 once for the Vibe-Coder App Security Shield Kit; $49 once for all 8 packs.
 
 - Hub: https://luckystore1.github.io/mutantgate/
 - Plain-text pricing (this file): https://luckystore1.github.io/mutantgate/pricing.md
-- Last updated: 2026-12-28 (KST)
+- Last updated: 2026-12-29 (KST)
 
 ## Free — in the browser ($0)
 
@@ -42,6 +42,16 @@
   - ai-memorial Pro — https://buy.polar.sh/polar_cl_D1RTKifVFJATaYdeG0oua2n5OSH1Aox51jbQz4GvbaL
   - agent-lineage Branch Entry — $9: 5 generations · 24 nodes, watermark-free crest, `lineage_cli.py`, `verify_lineage.py`, pre-commit hook and 52 Python tests — https://buy.polar.sh/polar_cl_0uirKtHmiJz9hVbLAG18oPwDrvR5F05S2yKxd0q5ke7
   - review-loop-guard Pro — included in the $49 All-Access VIP Pass (8 Pro packs now + every future pack, this pack when it ships) — https://buy.polar.sh/polar_cl_4L1zh7f9WEzSYBeYH3XipK7QCfrBv8Cb5UEqO1GINho
+
+## Vibe-Coder App Security Shield Kit — $19 one-time (digital download)
+
+- **Landing page:** https://luckystore1.github.io/mutantgate/security-shield-kit/
+- **Product:** `Vibe-Coder App Security Shield Kit` — a 16-check zero-dependency pre-launch scanner for AI-built apps (`security_shield_check.py`, SHIELD001–016, `--ci` exits 1 on any FAIL, `--json`, `--list-checks`), drop-in guards for nginx, Cloudflare Workers and Next.js middleware, an hourly probe digest (`hourly_probe_alert.py`, exit 0/1/2), two GitHub Actions workflows, the L0–L4 firewall escalation runbook and a 16-check tracker CSV.
+- **Price:** $19 once. One-time purchase, no subscription.
+- **What you get:** `Vibe-Coder-App-Security-Shield-Kit.pdf` (20 pages, 194,653 bytes) + `vibe-coder-app-security-shield-appendix.zip` (44 entries, 62,316 bytes, includes `selftest/`).
+- **Measured self-test (2026-12-29):** bundled sample project before = exit 1, PASS 0 · WARN 2 · FAIL 14 · score 6/100 → after = exit 0, PASS 16 · WARN 0 · FAIL 0 · score 100/100; self-test suite 33 PASS; decoy-path vectors 35/35 blocked and 15/15 normal routes served in each of the three guards.
+- **Honest limits:** static checks, edge hardening and an hourly log digest. Not a penetration test, no row-level security (RLS) coverage (use the free supa-guard), and no promise that an app cannot be breached.
+- **Checkout:** https://buy.polar.sh/polar_cl_yraiHfoHsdZ4mXgZGznv8RNwfZeWOX9jxjPC54BF0ZS
 
 ## Diagnostic Kit — $19 one-time (digital download)
 
