@@ -94,6 +94,9 @@
   .src{margin:0 0 4px;font-size:12.5px;color:var(--dim);line-height:1.55}
   .callout{border:1px solid var(--amber-bd);background:var(--amber-bg);border-radius:12px;padding:14px 16px;margin:14px 0 0;font-size:13.5px;color:var(--soft)}
   .callout b{color:var(--text)}
+  .faq{margin:14px 0 0}
+  .faq h3{margin:14px 0 4px}
+  .faq p{margin:0}
   .cta-band{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:16px 0 0}
   .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:14px 0 0}
   .tile{background:var(--card);border:1px solid var(--border);border-radius:11px;padding:11px 13px;min-width:0}
@@ -339,6 +342,26 @@ python3 hourly_probe_alert.py --log /var/log/nginx/access.log --window-min 60
   </div>
 </section>
 
+<section id="faq" aria-labelledby="faq-h">
+  <div class="wrap">
+    <p class="kicker">FAQ — before you pay</p>
+    <h2 id="faq-h">Five questions before you buy the $19 kit</h2>
+    <p class="sub">Short answers, limits left in.</p>
+    <div class="faq">
+      <h3>Is this the same $19 product as the MutantGate Diagnostic Kit?</h3>
+      <p>No. The $19 MutantGate Diagnostic Kit is a 7-file self-assessment: a 1-page report template with an example, a 60-point checklist, 11 minimal fix diffs, an agent audit prompt and a verification checklist. This Security Shield Kit is the runnable one: a 16-check scanner, three drop-in guards, an hourly probe digest and a CI gate (20-page PDF + 44-file ZIP). Pick the Diagnostic Kit to write a 1-page report by hand or with your own agent; pick this kit to run a command that exits 1 on a FAIL.</p>
+      <h3>Does it find every vulnerability, or promise the app cannot be breached?</h3>
+      <p>No. It is a static review of files already in your repo plus edge-hardening configs. It is not a penetration test, it does not cover row-level security (RLS) policies — the free <a href="../supa-guard/">supa-guard</a> checker does — and it cannot promise an app will never be breached. If a check has no rule for your failure, it will not find it.</p>
+      <h3>What do I need to run it?</h3>
+      <p>Python 3 and your repo. <code>security_shield_check.py</code> has no dependencies, runs 16 deterministic checks over files you already have, and needs no login to Stripe, Supabase or your hosting provider. The guards are plain config files for nginx, Cloudflare Workers or Next.js middleware — copy the one for your host, or skip them and use only the scanner and CI gate.</p>
+      <h3>Is it a subscription? How do I get the files after paying?</h3>
+      <p>One-time $19, no subscription and no account. Polar takes card or Link. The ZIP and the 20-page PDF are shown on the confirmation page and emailed to the address you enter.</p>
+      <h3>What if my stack is not nginx, Cloudflare Workers or Next.js?</h3>
+      <p>The scanner, the 16-check tracker CSV, the CI workflow and the escalation runbook are not tied to a host; only the three guard files are specific to those platforms. Use the scanner and the CI gate anywhere, and add a guard only where it fits.</p>
+    </div>
+  </div>
+</section>
+
 <section id="buy" aria-labelledby="buy-h">
   <div class="wrap">
     <p class="kicker">What it costs</p>
@@ -353,6 +376,7 @@ python3 hourly_probe_alert.py --log /var/log/nginx/access.log --window-min 60
       <a class="btn" href="../for/vibe-coders/">Free checkers for vibe coders <span class="arr">→</span></a>
       <a class="btn" href="../supa-guard/">Free supa-guard (RLS check) <span class="arr">→</span></a>
     </div>
+    <p class="src" id="vsDiagnostic"><b>Not the same product as the other $19 kit:</b> the MutantGate Diagnostic Kit is a 7-file self-assessment (1-page report template, 60-point checklist, 11 fix diffs); this Security Shield Kit is the runnable 16-check scanner, three drop-in guards, hourly digest and CI gate. <a href="../pricing.md">Compare both in pricing.md →</a></p>
     <div class="callout"><b>Honest limits:</b> this kit is a static check, edge hardening and an hourly log digest. It does not exploit your app, is not a penetration test, does not cover row-level security (RLS) policies (that is the free <a href="../supa-guard/">supa-guard</a> checker), and cannot promise an app will never be breached. Test in staging before production. If a check has no rule for your failure, it will not find it. No user counts, star counts, reviews or testimonials are claimed.</div>
   </div>
 </section>

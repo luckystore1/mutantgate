@@ -120,6 +120,10 @@ No account, no sign-up and no install are needed to use any browser tool. A $9 o
 
 `ai-lifecycle-vip-1.1.0.zip` — 262,584 bytes (256.4 KB), 24 files: 8 Pro packs (a $72 value bought one at a time, including agent-lineage Pro), a multi-agent governance guide, a sanctuary template, verify.py + SHA256SUMS, and a Royal Floor R-slot in ai-memorial issued by hand. Every future pack is included.
 
+### Which $19 kit is which — the Security Shield Kit or the Diagnostic Kit?
+
+The **Vibe-Coder App Security Shield Kit** ($19) is the runnable kit: `security_shield_check.py` (16 checks, `--ci` exits 1 on any FAIL), nginx / Cloudflare Workers / Next.js guards, an hourly probe digest, two GitHub Actions workflows and a 20-page PDF + 44-entry ZIP. The **MutantGate Diagnostic Kit** ($19) is a 7-file self-assessment: a 1-page report template and example, a 60-point checklist, 11 minimal fix diffs, an agent audit prompt and a verification checklist. Pick the Diagnostic Kit to write a 1-page report by hand or with your own agent; pick the Security Shield Kit to run a command that fails CI on a finding.
+
 ### Does it work offline?
 
 Yes, once the page has loaded. Each browser tool is a single self-contained HTML file with no CDN and no network call, so grading, the diary card and the 1200×630 challenge card all work with the network switched off.
