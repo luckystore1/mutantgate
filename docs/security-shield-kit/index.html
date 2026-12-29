@@ -62,6 +62,12 @@
   .btn.primary:hover{background:#2ea043}
   .btn.ghost{background:transparent;color:var(--blue)}
   .btn.sm{padding:7px 11px;font-size:13px}
+  .trust{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 16px;margin:8px 0 0;font-size:13px;line-height:1.5;color:var(--muted)}
+  .trust a{color:var(--soft);text-decoration:underline;text-underline-offset:2px;text-decoration-color:var(--border2)}
+  .trust a:hover{color:var(--text);text-decoration-color:var(--text)}
+  .trust .free a{color:var(--blue)}
+  .trust .free a:hover{color:var(--text)}
+  .trust .lim{flex-basis:100%;font-size:12px;color:var(--dim)}
   section{padding:34px 0 0}
   h2{font-size:clamp(21px,2.7vw,27px);letter-spacing:-.02em;line-height:1.25;margin:0 0 8px}
   h3{font-size:16px;margin:0 0 6px;line-height:1.35}
@@ -173,9 +179,15 @@
       <span class="badge amber">Self-test 33 PASS</span>
     </div>
     <div class="cta">
-      <a class="btn primary" href="https://buy.polar.sh/polar_cl_yraiHfoHsdZ4mXgZGznv8RNwfZeWOX9jxjPC54BF0ZS" target="_blank" rel="noopener">Buy the kit — $19 once <span class="arr">→</span></a>
-      <a class="btn" href="#checks">See the 16 checks <span class="arr">↓</span></a>
+      <a class="btn primary" href="https://buy.polar.sh/polar_cl_yraiHfoHsdZ4mXgZGznv8RNwfZeWOX9jxjPC54BF0ZS" target="_blank" rel="noopener">Get the kit — $19 <span class="arr">→</span></a>
+      <a class="btn ghost" href="#checks">See the 16 checks <span class="arr">↓</span></a>
     </div>
+    <p class="trust">
+      <span>Built by <a href="https://x.com/lucky1store" target="_blank" rel="noopener">@lucky1store</a></span>
+      <span>Contact email: <a href="mailto:mutantgate.hg@gmail.com">mutantgate.hg@gmail.com</a></span>
+      <span class="free"><a href="../for/vibe-coders/">Try free checkers first <span class="arr">→</span></a></span>
+      <span class="lim">Honest limits: static checks and edge hardening only — not a penetration test, RLS not covered, no breach guarantee.</span>
+    </p>
     <p class="src" style="margin-top:10px">Instant download via Polar · card or Link · one-time $19, no subscription. The ZIP and PDF are shown on the confirmation page and emailed to the address you enter.</p>
   </div>
 </div>
