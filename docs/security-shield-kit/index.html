@@ -126,6 +126,16 @@
     .cols{grid-template-columns:1fr}
     .nav{gap:14px}
     .cta .btn{flex:1 1 100%}
+    #checks .tw{overflow-x:visible}
+    #checks table{min-width:0}
+    #checks thead{display:none}
+    #checks tbody,#checks tr,#checks td{display:block}
+    #checks tr{padding:10px 14px;border-bottom:1px solid var(--border)}
+    #checks tr:last-child{border-bottom:none}
+    #checks td{padding:0;border:none}
+    #checks td:nth-child(1),#checks td:nth-child(2){display:inline}
+    #checks td:nth-child(2){margin-left:8px;font-family:var(--mono);font-size:11px;color:var(--muted);letter-spacing:.04em}
+    #checks td:nth-child(3){margin-top:3px;line-height:1.5}
   }
 </style>
 <script type="application/ld+json">
