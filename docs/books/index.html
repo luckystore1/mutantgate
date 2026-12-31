@@ -78,7 +78,7 @@
   .store.soon{background:rgba(246,241,228,.04);border:1px dashed rgba(246,241,228,.36);color:#e8e1cd;cursor:not-allowed}
   .store.soon small{color:#bfb7a2}
   .store .tag{display:inline-block;font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;border:1px solid rgba(226,192,122,.55);color:#e2c07a;border-radius:4px;padding:1px 6px;margin-left:8px;vertical-align:2px;font-weight:700}
-  .store .tag.open{border-color:#f6f1e4;color:#f6f1e4}
+  .store .tag.open{border-color:#1c293a;color:#1c293a;background:transparent}
   .under{font-size:13px;color:var(--cream-dim);margin:12px 0 0;max-width:38em}
   .help{font-size:13px;color:var(--cream-dim);margin:6px 0 0;max-width:38em}
   .help a{color:#f1ebda}
@@ -86,6 +86,26 @@
   .other-editions h3{font-size:19px;margin:0 0 8px}
   .other-editions p{margin:0 0 6px;color:var(--ink-2);font-size:15.5px}
   .other-editions p:last-child{margin-bottom:0}
+
+  /* contents + free sample (Round 19) */
+  .sample-cta{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin:0 0 24px;padding:16px;background:var(--paper-3);border:1px solid var(--rule);border-radius:12px}
+  a.btn-sample{display:inline-block;background:var(--navy);color:var(--cream);text-decoration:none;font-weight:700;font-size:16px;line-height:1.3;border-radius:8px;padding:12px 16px;border:1px solid var(--navy-2)}
+  a.btn-sample:hover{background:var(--navy-2);color:#ffffff}
+  .sample-cta p{margin:0;font-size:14px;line-height:1.5;color:var(--ink-2);flex:1;min-width:220px}
+  .toc{list-style:none;padding:0;margin:0;border-top:1px solid var(--rule)}
+  .toc li{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:16px;align-items:baseline;padding:12px 0;border-bottom:1px solid var(--rule)}
+  .toc .t{font-family:var(--serif);font-size:18px;line-height:1.35;font-weight:700;color:var(--navy)}
+  .toc li.front .t{font-weight:600}
+  .toc .pg{font-family:var(--mono);font-size:13px;color:var(--muted);white-space:nowrap}
+  .toc .b{grid-column:1 / -1;font-size:15px;line-height:1.5;color:var(--ink-2);margin-top:4px}
+  .toc-note{font-size:13px;color:var(--muted);margin:12px 0 0}
+
+  /* FAQ (Round 19) */
+  .faq{display:grid;gap:12px;margin:0}
+  .faq .qa{background:var(--paper-3);border:1px solid var(--rule);border-radius:12px;padding:16px}
+  .faq h3{font-size:18px;line-height:1.35;margin:0 0 4px}
+  .faq p{margin:0;color:var(--ink-2);font-size:16px}
+  .faq a{font-weight:600}
 
   /* sections */
   section.block{padding:54px 0 8px}
@@ -224,19 +244,42 @@
   </div>
 </section>
 
+<section class="block" id="contents">
+  <div class="wrap">
+    <p class="eyebrow">Contents · free Chapter 1 sample</p>
+    <h2>What is inside: the full contents</h2>
+    <p class="intro">Every chapter and appendix, with its page number, in the order it is printed in the 175-page book. Each line also says what you can do after reading it.</p>
+
+    <div class="sample-cta">
+      <a class="btn-sample" href="ai-for-seniors-sample.pdf" target="_blank" rel="noopener">Read Free Sample (Chapter 1, PDF)</a>
+      <p>25 pages · free · no email needed. The same pages as the printed book: title page, contents, Quick Find, Your 7 Days at a Glance and Chapter 1.</p>
+    </div>
+
+    <ol class="toc">
+      <li class="front"><span class="t">Before You Begin: Read This First</span><span class="pg">p. 3</span><span class="b">Two minutes: what you need (a phone, tablet or computer, your glasses, a pen) and the three promises the book makes.</span></li>
+      <li class="front"><span class="t">Quick Find</span><span class="pg">p. 11</span><span class="b">Look up any task — “read a pill bottle”, “fix a frozen screen” — and turn straight to its page.</span></li>
+      <li class="front"><span class="t">Your 7 Days at a Glance</span><span class="pg">p. 13</span><span class="b">The whole first week on one page: 15 minutes a day, with a checkbox for each day.</span></li>
+      <li><span class="t">Chapter 1 · Welcome &amp; Your 7-Day Starter Plan</span><span class="pg">p. 15</span><span class="b">Free in the sample. After this chapter you can: explain why a wrong tap cannot break anything, write out the five safety rules, and pick the one page to start on today.</span></li>
+      <li><span class="t">Chapter 2 · What AI Is (and Isn’t)</span><span class="pg">p. 27</span><span class="b">After this chapter you can: say what an AI chat does in plain words, pick one app (ChatGPT, Gemini or Claude), and know what the free version gives you.</span></li>
+      <li><span class="t">Chapter 3 · Set It Up in 30 Minutes: iPhone, Android, Computer</span><span class="pg">p. 37</span><span class="b">After this chapter you can: make the writing bigger, install the real app on an iPhone, Android phone or computer, check it is not a copycat, use the microphone button, and fix the 12 most common bumps.</span></li>
+      <li><span class="t">Chapter 4 · Your First Conversations: The TALK Method</span><span class="pg">p. 55</span><span class="b">After this chapter you can: ask a good question in four steps (Tell it, Add details, Limit the answer, Keep going), follow four guided examples, and fix a bad answer in four ways.</span></li>
+      <li><span class="t">Chapter 5 · The Scam Shield: Texts, Calls, Voice Clones &amp; Deepfakes</span><span class="pg">p. 69</span><span class="b">After this chapter you can: run STOP · CHECK · ASK · CALL on a suspicious text, recognize 20 common scam texts line by line, pick a family code word, and follow the six-step recovery if you already clicked or paid.</span></li>
+      <li><span class="t">Chapter 6 · Photo-to-Answer: Pills, Medical Letters, Bills &amp; Forms</span><span class="pg">p. 97</span><span class="b">After this chapter you can: take a photo AI can read, get a plain-English answer from a pill bottle, lab result, bill or government letter, and cover your name and ID before you upload.</span></li>
+      <li><span class="t">Chapter 7 · Everyday Life: Letters, Meals, Travel &amp; Family Stories</span><span class="pg">p. 115</span><span class="b">After this chapter you can: write an email, thank-you note or polite complaint, plan a meal from the fridge, pack for a trip, and start a one-page family memoir.</span></li>
+      <li><span class="t">Chapter 8 · Keep It Going: Your 30-Day Habit &amp; When to Ask a Person</span><span class="pg">p. 127</span><span class="b">After this chapter you can: keep a five-minute daily habit, follow a 30-day calendar, know when to ask a person instead, and keep the one-page cheat sheet.</span></li>
+      <li><span class="t">Appendix A · 50 Copy-Paste Question Cards (Q01 to Q50)</span><span class="pg">p. 139</span><span class="b">50 ready-made questions to copy, say or show — one for each task in the book.</span></li>
+      <li><span class="t">Appendix B · The One-Page Family Setup Sheet (for Adult Children)</span><span class="pg">p. 157</span><span class="b">A son, daughter or friend can set up a parent’s phone with them in about 30 minutes — plus emergency numbers, wallet cards and the family code word.</span></li>
+      <li><span class="t">Appendix C · Glossary, Trouble Index &amp; Where to Get Help</span><span class="pg">p. 165</span><span class="b">33 words in plain English, a trouble index that tells you which page fixes a problem, and the official phone numbers (checked December 2026).</span></li>
+    </ol>
+    <p class="toc-note">Page numbers match the 175-page large-print PDF. The free sample PDF ends after page 25 and shows where Chapter 2 begins on page 27.</p>
+  </div>
+</section>
+
 <section class="block">
   <div class="wrap">
-    <p class="eyebrow">What is inside</p>
+    <p class="eyebrow">How it is written</p>
     <h2>175 pages, one small task at a time</h2>
     <p class="intro">Set in Atkinson Hyperlegible at 16 pt, with a checkbox for each step and a page number for every task. No screenshots that go out of date — the book tells you what to look for on your screen.</p>
-    <ul class="inside">
-      <li><b>The 7-Day Starter Plan</b><span>15 minutes a day, with checkboxes and page numbers — start on page 13.</span></li>
-      <li><b>Set up in 30 minutes (Ch. 3)</b><span>iPhone, Android and computer; how to spot a fake app; the microphone button; 12 fixes for common problems.</span></li>
-      <li><b>The TALK method (Ch. 4)</b><span>A four-step way to ask a good question, with four guided examples and fixes for four kinds of bad answers.</span></li>
-      <li><b>The Scam Shield (Ch. 5)</b><span>STOP · CHECK · ASK · CALL, 20 scam text drills line by line, the “grandchild in trouble” voice-clone call, a family code word, and a 6-step recovery list if you already clicked or paid.</span></li>
-      <li><b>Photo-to-Answer (Ch. 6)</b><span>Four photo rules, ten worked examples (P01–P10: pill bottle, lab result, bill, government letter) and a cover-before-you-upload checklist that keeps your name, address and insurance number private.</span></li>
-      <li><b>Cards and sheets (Appendices A–C)</b><span>50 copy-paste question cards, a one-page family setup sheet a son or daughter can finish in 30 minutes, wallet cards, a 33-term glossary, and official reporting numbers re-checked December 2026.</span></li>
-    </ul>
 
     <div class="twocol">
       <div class="panel">
@@ -250,6 +293,35 @@
     </div>
 
     <p class="disclaimer"><b>Honest note:</b> This book is not medical, legal, tax or financial advice. AI is not a substitute for a doctor, pharmacist, or lawyer — always confirm medicine, bills and money questions with your pharmacist, doctor or bank. Written with AI tools and edited by a person (see “How this book was made” in Appendix C). ChatGPT, Gemini and Claude are names of their owners; this book is not affiliated with or endorsed by them.</p>
+  </div>
+</section>
+
+<section class="block" id="faq">
+  <div class="wrap">
+    <p class="eyebrow">Questions before you buy</p>
+    <h2>Five questions beginners ask</h2>
+    <div class="faq">
+      <div class="qa">
+        <h3>Is this book too basic for me — or too hard for my mom?</h3>
+        <p>It is written for adults 60 and older who have never used AI, and for the son, daughter, grandchild, friend or caregiver who wants to help. If you can take a photo and type one sentence, you can use this book: one small task per page, 16-point text, no jargon. If you already use AI every day and want advanced prompting, coding or business automation, this book is not for you.</p>
+      </div>
+      <div class="qa">
+        <h3>How long is it, and what do I get?</h3>
+        <p>175 pages of large print (16-point text) in two files: a PDF for a computer, tablet or printing, and an EPUB for reading apps. One-time $9.99 — no subscription and no paid add-ons.</p>
+      </div>
+      <div class="qa">
+        <h3>How do I get the files after I pay?</h3>
+        <p>Right after payment, Polar emails your receipt with the download buttons for the PDF and the EPUB — there is no account to create on this page. If the email has not arrived in a few minutes, check your spam folder.</p>
+      </div>
+      <div class="qa">
+        <h3>What if the files don’t arrive, won’t open, or aren’t what I expected?</h3>
+        <p>Digital download — sample included above so you can check the layout and style before buying. If the files do not arrive or will not open, email <a href="mailto:mutantgate.hg@gmail.com">mutantgate.hg@gmail.com</a> and we will resend them.</p>
+      </div>
+      <div class="qa">
+        <h3>What can I read it on?</h3>
+        <p>Any phone, tablet or computer. Open the PDF in any PDF reader; open the EPUB in a reading app such as Apple Books, Google Play Books or the Kindle app. The 16-point text stays large on every screen, and you can print any page you like.</p>
+      </div>
+    </div>
   </div>
 </section>
 
