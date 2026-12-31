@@ -107,6 +107,12 @@
   .faq p{margin:0;color:var(--ink-2);font-size:16px}
   .faq a{font-weight:600}
 
+  /* closing buy CTA after FAQ (Round 20) */
+  .buy-end{display:flex;flex-wrap:wrap;align-items:center;gap:12px 16px;margin:24px 0 0;padding:16px;background:var(--paper-3);border:1px solid var(--rule);border-radius:12px}
+  .buy-end p{margin:0;flex:1;min-width:220px;font-size:15px;line-height:1.5;color:var(--ink-2)}
+  .buy-end p b{color:var(--navy)}
+  .buy-end .btn-sample{flex:none}
+
   /* sections */
   section.block{padding:54px 0 8px}
   .eyebrow{font-family:var(--mono);font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--gold);margin:0 0 8px;font-weight:700}
@@ -322,6 +328,11 @@
         <p>Any phone, tablet or computer. Open the PDF in any PDF reader; open the EPUB in a reading app such as Apple Books, Google Play Books or the Kindle app. The 16-point text stays large on every screen, and you can print any page you like.</p>
       </div>
     </div>
+
+    <div class="buy-end" id="buy-end">
+      <p><b>Get the full 175-page book.</b> Chapters 2–8 and Appendices A–C continue after the free Chapter 1 sample — 16-point large print, PDF + EPUB, instant download. One-time $9.99, no subscription.</p>
+      <a id="polar-buy-end" class="btn-sample" href="https://buy.polar.sh/polar_cl_V81vTfLc6b48dy3ZScmnNw9KAwVSaTXQvAMuQ1mwDjn" rel="noopener">Get the 175-page PDF + EPUB — $9.99</a>
+    </div>
   </div>
 </section>
 
@@ -372,19 +383,22 @@
 
 <script>
 (function () {
-  var buy = document.getElementById('polar-buy');
-  if (!buy) return;
+  var buys = [document.getElementById('polar-buy'), document.getElementById('polar-buy-end')];
   var params = new URLSearchParams(window.location.search);
   var keys = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term'];
-  try {
-    var url = new URL(buy.getAttribute('href'));
-    var changed = false;
-    for (var i = 0; i < keys.length; i++) {
-      var v = params.get(keys[i]);
-      if (v) { url.searchParams.set(keys[i], v); changed = true; }
-    }
-    if (changed) buy.setAttribute('href', url.toString());
-  } catch (e) { /* leave the plain checkout link in place */ }
+  for (var j = 0; j < buys.length; j++) {
+    var buy = buys[j];
+    if (!buy) continue;
+    try {
+      var url = new URL(buy.getAttribute('href'));
+      var changed = false;
+      for (var i = 0; i < keys.length; i++) {
+        var v = params.get(keys[i]);
+        if (v) { url.searchParams.set(keys[i], v); changed = true; }
+      }
+      if (changed) buy.setAttribute('href', url.toString());
+    } catch (e) { /* leave the plain checkout link in place */ }
+  }
   if (params.get('purchased') === '1') {
     var b = document.getElementById('bought');
     if (b) b.className = 'on';
