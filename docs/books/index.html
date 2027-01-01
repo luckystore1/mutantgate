@@ -24,7 +24,7 @@
     --navy:#1c293a; --navy-2:#16222f; --navy-3:#243649;
     --paper:#f6f1e4; --paper-2:#efe7d2; --paper-3:#fbf8ef;
     --ink:#1c293a; --ink-2:#33455a; --muted:#5d6c7d; --rule:#d9cfb6;
-    --gold:#b98a2f; --gold-bg:#f3e6c4;
+    --gold:#b98a2f; --gold-bg:#f3e6c4; --gold-ink:#6b4f12;
     --cream:#f6f1e4; --cream-dim:#c9c2b0;
     --serif:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,"Times New Roman",serif;
     --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
@@ -131,7 +131,8 @@
 
   /* sections */
   section.block{padding:54px 0 8px}
-  .eyebrow{font-family:var(--mono);font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--gold);margin:0 0 8px;font-weight:700}
+  /* Round 24: eyebrow text uses the dark gold ink (#6b4f12, already the .status text colour) — #b98a2f on --paper was 2.76:1; #6b4f12 on --paper is 6.77:1 (WCAG AA 4.5:1). --gold stays for the decorative disclaimer rule. */
+  .eyebrow{font-family:var(--mono);font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--gold-ink);margin:0 0 8px;font-weight:700}
   h2{font-family:var(--serif);font-size:clamp(26px,3.4vw,36px);line-height:1.14;margin:0 0 14px;letter-spacing:-.01em}
   h3{font-family:var(--serif);font-size:21px;line-height:1.25;margin:0 0 6px}
   .intro{color:var(--ink-2);max-width:46em;margin:0 0 22px;font-size:17.5px}
@@ -166,7 +167,9 @@
   footer{margin-top:64px;background:var(--navy);color:var(--cream-dim);padding:34px 0 44px;font-size:13.5px}
   footer a{color:#e6e0cf}
   footer a:hover{color:#fff}
-  .flinks{display:flex;flex-wrap:wrap;gap:10px 18px;margin:0 0 16px}
+  .flinks{display:flex;flex-wrap:wrap;gap:0 10px;margin:0 0 12px}
+  /* Round 24: footer links are 44x44 tap targets (were 22px tall) */
+  .flinks a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:44px;padding:0 6px}
   footer p{margin:8px 0 0;max-width:72em;font-size:12.5px;line-height:1.65;color:#a9a291}
 
   @media (max-width:820px){
@@ -265,7 +268,7 @@
       </div>
       <!-- Round 22: real launch-price deadline. On 2027-01-16 the Polar price is raised from $9.99 to $14.99 and every "$9.99" on this page is updated (work/metrics/notes.md, Round 22). Do not extend the date. -->
       <p class="launch-anchor"><span class="now"><del>$14.99</del> $9.99</span> · Launch price $9.99 through Jan 15, 2027 · Regular price $14.99 starting Jan 16</p>
-      <p class="under">Buy the PDF + EPUB now, direct from the author. The Amazon and Google Play editions are in review — links will be added to this page when they are live.</p>
+      <p class="under">Buy the PDF + EPUB now, direct from the author. The Amazon Kindle edition is live — see Other editions below. Google Play Books is in review.</p>
       <p class="hero-sample"><a href="ai-for-seniors-sample.pdf" target="_blank" rel="noopener">Read the free 25-page sample first (Chapter 1, PDF) →</a></p>
       <p class="help">Instant download. Right after payment, Polar emails your receipt with the download buttons for the PDF and EPUB. If the files do not arrive or will not open, email <a href="mailto:mutantgate.hg@gmail.com">mutantgate.hg@gmail.com</a> and we will send them to you.</p>
       <p class="loss-line">Adults 60 and older reported <b>nearly $2.4 billion</b> in fraud losses in 2024 (<a href="https://www.govinfo.gov/content/pkg/CMR-FT1-00197928/pdf/CMR-FT1-00197928.pdf" target="_blank" rel="noopener">FTC, Protecting Older Consumers 2024–2025</a>). For $9.99, Chapter 5’s Scam Shield gives you a plain-English STOP · CHECK · ASK · CALL check before you tap, pay or call back.</p>
@@ -273,7 +276,7 @@
 
     <figure class="cover">
       <img src="ai-for-seniors-cover.jpg" width="720" height="1152" alt="Cover of AI for Seniors: Just Snap a Photo — The Large-Print Photo-to-Answer Guide, by MutantGate. A phone shows the text: Photo taken. Reading Glasses. Found on side table. Text read aloud: on.">
-      <figcaption>Cover C · 1600 × 2560 · large-print interior</figcaption>
+      <figcaption>The cover of the large-print edition.</figcaption>
     </figure>
   </div>
 </section>
@@ -386,7 +389,7 @@
 
     <div class="other-editions" id="other-editions">
       <h3>Other editions</h3>
-      <p><b>Amazon edition</b> — in review. The direct PDF + EPUB is available now above.</p>
+      <p><b>Amazon Kindle edition</b> — <a href="https://www.amazon.com/dp/B0HYNJSMYY" target="_blank" rel="noopener">AI for Seniors on Amazon (Kindle, $7.99)</a>. The paperback is not available yet. The direct PDF + EPUB is available now above.</p>
       <p><b>Google Play Books edition</b> — in review. The direct PDF + EPUB is available now above.</p>
     </div>
   </div>
