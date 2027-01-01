@@ -72,9 +72,9 @@
   .store{display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;padding:13px 18px;border-radius:10px;font-family:var(--sans);font-size:17px;line-height:1.3;font-weight:650;text-align:left;text-decoration:none;border:1px solid transparent}
   .store b{font-weight:700}
   .store small{font-size:14px;font-weight:500;line-height:1.4}
-  a.store.buy{background:#f6f1e4;color:var(--navy);border-color:#fbf7ea;box-shadow:0 2px 0 #a3936f}
+  a.store.buy{background:#fffdf5;color:var(--navy);border:2px solid #e2c07a;box-shadow:0 3px 0 #a3936f,0 10px 24px rgba(0,0,0,.3);padding:16px 20px;font-size:18.5px}
   a.store.buy:hover{background:#ffffff;color:var(--navy)}
-  a.store.buy small{color:#4a5a6c}
+  a.store.buy small{color:#4a5a6c;font-size:14.5px}
   .store.soon{background:rgba(246,241,228,.04);border:1px dashed rgba(246,241,228,.36);color:#e8e1cd;cursor:not-allowed}
   .store.soon small{color:#bfb7a2}
   .store .tag{display:inline-block;font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;border:1px solid rgba(226,192,122,.55);color:#e2c07a;border-radius:4px;padding:1px 6px;margin-left:8px;vertical-align:2px;font-weight:700}
@@ -85,6 +85,19 @@
   .hero-sample{margin:8px 0 0}
   .hero-sample a{display:inline-block;padding:10px 0;font-size:15px;font-weight:600;color:#f1ebda;text-decoration:underline;text-underline-offset:3px}
   .hero-sample a:hover{color:#ffffff}
+  /* Round 22: launch-price anchor (real deadline 2027-01-15) + stronger buy buttons + sourced loss line */
+  .launch-anchor{margin:8px 0 0;font-size:13.5px;line-height:1.45;color:#e6e0cf}
+  .launch-anchor .now{font-size:16px;font-weight:700;color:#fffdf5;white-space:nowrap}
+  .launch-anchor del{color:#c9c2b0;font-weight:600;margin-right:4px}
+  a.btn-buy{display:inline-block;background:var(--navy);color:var(--cream);text-decoration:none;font-weight:700;font-size:17px;line-height:1.3;text-align:center;border-radius:8px;padding:15px 22px;border:2px solid var(--navy-2);box-shadow:0 3px 0 #0f1925}
+  a.btn-buy:hover{background:var(--navy-2);color:#ffffff}
+  .buy-end .btn-buy{flex:none}
+  .buy-end .launch-anchor{display:inline-block;margin:6px 0 0;color:var(--ink-2)}
+  .buy-end .launch-anchor .now{font-size:15px;color:var(--navy)}
+  .buy-end .launch-anchor del{color:var(--muted)}
+  .loss-line{margin:14px 0 0;font-size:13.5px;line-height:1.55;color:#c9c2b0;max-width:38em}
+  .loss-line b{color:#fbf7ea;font-weight:700}
+  .loss-line a{color:#f1ebda}
   .other-editions{margin-top:18px;background:var(--paper-3);border:1px solid var(--rule);border-radius:12px;padding:18px 20px}
   .other-editions h3{font-size:19px;margin:0 0 8px}
   .other-editions p{margin:0 0 6px;color:var(--ink-2);font-size:15.5px}
@@ -165,10 +178,17 @@
   @media (max-width:420px){
     body{font-size:16.5px}
     .wrap{padding:0 16px}
-    .hero{padding:24px 0 32px}
-    h1{font-size:40px}
+    .hero{padding:14px 0 32px}
+    h1{font-size:40px;margin-bottom:8px}
+    .kicker{margin-bottom:12px}
+    .sub2{margin-bottom:12px}
+    .lede{margin-bottom:14px}
+    .facts{margin-bottom:12px;gap:6px}
     .store{font-size:16px;padding:12px 14px}
+    a.store.buy{padding:14px 14px;font-size:16.5px}
     .store .tag{margin-left:0;display:inline-block;margin-top:2px}
+    .under{margin-top:8px}
+    .hero-sample a{padding:6px 0}
   }
 </style>
 <script type="application/ld+json">
@@ -190,6 +210,7 @@
     "name": "AI for Seniors: The Large-Print Photo-to-Answer Guide (PDF + EPUB, one-time)",
     "price": "9.99",
     "priceCurrency": "USD",
+    "priceValidUntil": "2027-01-15",
     "availability": "https://schema.org/InStock",
     "url": "https://buy.polar.sh/polar_cl_V81vTfLc6b48dy3ZScmnNw9KAwVSaTXQvAMuQ1mwDjn"
   },
@@ -242,9 +263,12 @@
           <small>One-time payment · no subscription · instant download</small>
         </a>
       </div>
+      <!-- Round 22: real launch-price deadline. On 2027-01-16 the Polar price is raised from $9.99 to $14.99 and every "$9.99" on this page is updated (work/metrics/notes.md, Round 22). Do not extend the date. -->
+      <p class="launch-anchor"><span class="now"><del>$14.99</del> $9.99</span> · Launch price $9.99 through Jan 15, 2027 · Regular price $14.99 starting Jan 16</p>
       <p class="under">Buy the PDF + EPUB now, direct from the author. The Amazon and Google Play editions are in review — links will be added to this page when they are live.</p>
       <p class="hero-sample"><a href="ai-for-seniors-sample.pdf" target="_blank" rel="noopener">Read the free 25-page sample first (Chapter 1, PDF) →</a></p>
       <p class="help">Instant download. Right after payment, Polar emails your receipt with the download buttons for the PDF and EPUB. If the files do not arrive or will not open, email <a href="mailto:mutantgate.hg@gmail.com">mutantgate.hg@gmail.com</a> and we will send them to you.</p>
+      <p class="loss-line">Adults 60 and older reported <b>nearly $2.4 billion</b> in fraud losses in 2024 (<a href="https://www.govinfo.gov/content/pkg/CMR-FT1-00197928/pdf/CMR-FT1-00197928.pdf" target="_blank" rel="noopener">FTC, Protecting Older Consumers 2024–2025</a>). For $9.99, Chapter 5’s Scam Shield gives you a plain-English STOP · CHECK · ASK · CALL check before you tap, pay or call back.</p>
     </div>
 
     <figure class="cover">
@@ -334,8 +358,8 @@
     </div>
 
     <div class="buy-end" id="buy-end">
-      <p><b>Get the full 175-page book.</b> Chapters 2–8 and Appendices A–C continue after the free Chapter 1 sample — 16-point large print, PDF + EPUB, instant download. One-time $9.99, no subscription.</p>
-      <a id="polar-buy-end" class="btn-sample" href="https://buy.polar.sh/polar_cl_V81vTfLc6b48dy3ZScmnNw9KAwVSaTXQvAMuQ1mwDjn" rel="noopener">Get the 175-page PDF + EPUB — $9.99</a>
+      <p><b>Get the full 175-page book.</b> Chapters 2–8 and Appendices A–C continue after the free Chapter 1 sample — 16-point large print, PDF + EPUB, instant download. One-time $9.99, no subscription.<br><span class="launch-anchor"><span class="now"><del>$14.99</del> $9.99</span> · Launch price $9.99 through Jan 15, 2027 · Regular price $14.99 starting Jan 16</span></p>
+      <a id="polar-buy-end" class="btn-buy" href="https://buy.polar.sh/polar_cl_V81vTfLc6b48dy3ZScmnNw9KAwVSaTXQvAMuQ1mwDjn" rel="noopener">Get the 175-page PDF + EPUB — $9.99</a>
     </div>
   </div>
 </section>
