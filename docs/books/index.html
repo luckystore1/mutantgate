@@ -46,10 +46,11 @@
   .brand{font-family:var(--serif);font-weight:700;letter-spacing:.01em;color:var(--cream);font-size:20px;white-space:nowrap;text-decoration:none}
   .brand span{color:#e2c07a}
   .brand:hover{color:var(--cream)}
-  .navlinks{display:flex;align-items:center;gap:16px;margin-left:auto;flex-wrap:wrap}
-  .navlinks a{color:var(--cream-dim);font-size:13.5px;white-space:nowrap;text-decoration:none}
+  /* Round 26: header nav links are 44px tap targets (were 22–26px tall) */
+  .navlinks{display:flex;align-items:center;gap:4px;margin-left:auto;flex-wrap:wrap}
+  .navlinks a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:44px;padding:0 8px;color:var(--cream-dim);font-size:13.5px;white-space:nowrap;text-decoration:none}
   .navlinks a:hover{color:var(--cream)}
-  .navlinks a.on{color:var(--cream);font-weight:650;border-bottom:2px solid #e2c07a;padding-bottom:2px}
+  .navlinks a.on{color:var(--cream);font-weight:650;border-bottom:2px solid #e2c07a}
 
   /* hero */
   .hero{background:var(--navy);color:var(--cream);padding:46px 0 54px;background-image:radial-gradient(720px 340px at 12% -10%,rgba(226,192,122,.16),transparent 65%),radial-gradient(600px 320px at 95% 8%,rgba(255,255,255,.06),transparent 70%)}
